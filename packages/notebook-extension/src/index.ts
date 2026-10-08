@@ -2497,19 +2497,6 @@ function activateNotebookHandler(
 
   const ft = app.docRegistry.getFileType('notebook');
 
-  function applyNotebookViewOnlyUI(
-    panel: NotebookPanel,
-    viewOnly: boolean
-  ): void {
-    const el = panel.toolbar.node.querySelector(
-      '[data-jp-item-name="save"]'
-    ) as HTMLElement | null;
-
-    if (el) {
-      el.style.display = viewOnly ? 'none' : '';
-    }
-  }
-
   factory.widgetCreated.connect((sender, widget) => {
     // If the notebook panel does not have an ID, assign it one.
     widget.id = widget.id || `notebook-${++id}`;
@@ -2536,9 +2523,7 @@ function activateNotebookHandler(
     // Add the notebook panel to the tracker.
     void tracker.add(widget);
 
-    applyNotebookViewOnlyUI(widget, widget.viewOnly);
     widget.content.viewOnlyChanged.connect((_, viewOnly) => {
-      applyNotebookViewOnlyUI(widget, viewOnly);
       if (viewOnly) {
         Private.preventKernelStart(widget.context.sessionContext);
       } else {
