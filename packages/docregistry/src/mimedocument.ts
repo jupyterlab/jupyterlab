@@ -152,7 +152,10 @@ export class MimeContent extends Widget {
         data[this.mimeType] = model.toJSON();
       } catch (reason) {
         this._setError(
-          this._trans.__('The file does not contain valid JSON: %1', `${reason}`)
+          this._trans.__(
+            'The file does not contain valid JSON: %1',
+            `${reason}`
+          )
         );
         return;
       }
