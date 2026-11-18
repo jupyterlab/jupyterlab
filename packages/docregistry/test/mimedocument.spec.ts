@@ -45,6 +45,13 @@ const fooFactory: IRenderMime.IRendererFactory = {
   createRenderer: options => new FooText(options)
 };
 
+// `defaultRenderMime()` has no JSON renderer: it lives in json-extension.
+const jsonFactory: IRenderMime.IRendererFactory = {
+  mimeTypes: ['application/json'],
+  safe: true,
+  createRenderer: options => new RenderedText(options)
+};
+
 describe('docregistry/mimedocument', () => {
   let dContext: Context<DocumentRegistry.IModel>;
 
@@ -124,6 +131,10 @@ describe('docregistry/mimedocument', () => {
 
     describe('invalid JSON', () => {
       const errorSelector = '.jp-MimeDocument-errorBanner';
+
+      beforeAll(() => {
+        RENDERMIME.addFactory(jsonFactory);
+      });
 
       it('should show an inline error banner instead of failing silently', async () => {
         const renderer = RENDERMIME.createRenderer('application/json');
