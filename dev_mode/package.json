@@ -227,7 +227,8 @@
     "style-loader": "^4.0.0",
     "webpack-bundle-analyzer": "^4.8.0",
     "webpack-merge": "^5.8.0",
-    "worker-loader": "^3.0.2"
+    "worker-loader": "^3.0.2",
+    "yarn-berry-deduplicate": "6.1.2"
   },
   "engines": {
     "node": ">=20.0.0"
