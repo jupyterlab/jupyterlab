@@ -48,8 +48,14 @@ fi
 if [[ $GROUP == js* ]]; then
 
     if [[ $GROUP == js-shard ]]; then
-        # one of the JS_SHARDS parts of the packages that have tests
-        read -ra PKGS <<< "$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")"
+        # One of the JS_SHARDS parts of the packages that have tests, assigned
+        # on its own line so that a failure of the script stops the job
+        SHARD_PKGS=$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")
+        read -ra PKGS <<< "${SHARD_PKGS}"
+        if [[ ${#PKGS[@]} -eq 0 ]]; then
+            echo "::error title=JS tests::Shard ${JS_SHARD} of ${JS_SHARDS} has no package to test"
+            exit 1
+        fi
     else
         # extract the group name
         PKGS=("${GROUP#*-}")
