@@ -48,31 +48,14 @@ fi
 if [[ $GROUP == js* ]]; then
 
     if [[ $GROUP == js-shard ]]; then
-        # The tests of each shard take about 5 minutes. The grouping follows the
-        # median durations in 48 CI runs with one job for each package, in
-        # November 2026: services 304 s, notebook 161 s, debugger 140 s,
-        # apputils 58 s, outputarea 46 s, docmanager 45 s, and 37 s or less for
-        # each of the other packages.
-        SHARDS=(
-            "services vega5-extension"
-            "console documentsearch hub-extension logconsole mathjax-extension notebook observables settingregistry terminal ui-components"
-            "cell-toolbar completer debugger docregistry help-extension launcher markdownviewer nbformat settingeditor statusbar translation"
-            "apputils apputils-extension cells codeeditor coreutils extensionmanager imageviewer lsp mermaid metadataform pluginmanager shortcuts-extension testing workspaces"
-            "application codemirror csvviewer docmanager filebrowser fileeditor inspector mainmenu metapackage outputarea rendermime statedb toc"
-        )
-        if [[ ! $JS_SHARD =~ ^[1-9][0-9]*$ ]] || (( JS_SHARD > ${#SHARDS[@]} || JS_SHARDS != ${#SHARDS[@]} )); then
-            echo "::error title=JS tests::There is no shard ${JS_SHARD} of ${JS_SHARDS}: SHARDS has ${#SHARDS[@]} shards"
+        # One of the JS_SHARDS parts of the packages that have tests, assigned
+        # on its own line so that a failure of the script stops the job
+        SHARD_PKGS=$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")
+        read -ra PKGS <<< "${SHARD_PKGS}"
+        if [[ ${#PKGS[@]} -eq 0 ]]; then
+            echo "::error title=JS tests::Shard ${JS_SHARD} of ${JS_SHARDS} has no package to test"
             exit 1
         fi
-        # Each package that has tests must be in one shard
-        TESTED=$(grep -l '"test:cov"' packages/*/package.json | sed -E 's|packages/(.*)/package.json|\1|' | sort)
-        ASSIGNED=$(tr ' ' '\n' <<< "${SHARDS[*]}" | sort)
-        if [[ "${TESTED}" != "${ASSIGNED}" ]]; then
-            echo "::error title=JS tests::Update SHARDS in scripts/ci_script.sh (< has tests, > is in a shard)"
-            diff <(echo "${TESTED}") <(echo "${ASSIGNED}") || true
-            exit 1
-        fi
-        read -ra PKGS <<< "${SHARDS[JS_SHARD - 1]}"
     else
         # extract the group name
         PKGS=("${GROUP#*-}")
