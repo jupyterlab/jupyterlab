@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A push to a pull request cancels the runs for its previous commit
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   linuxtests:
     name: Linux
