@@ -13,7 +13,7 @@ PACKAGES = Path(__file__).parent.parent / "packages"
 # services 304 s, notebook 161 s, debugger 140 s, apputils 58 s, outputarea 46 s,
 # docmanager 45 s, and 37 s or less for each of the other packages.
 SHARDS = [
-    ["services", "vega5-extension"],
+    ["services"],
     [
         "console",
         "documentsearch",
@@ -38,6 +38,7 @@ SHARDS = [
         "settingeditor",
         "statusbar",
         "translation",
+        "vega5-extension",
     ],
     [
         "apputils",
