@@ -11,16 +11,18 @@ PACKAGES = Path(__file__).parent.parent / "packages"
 # Seconds that the tests of a package take on CI, for the packages that take
 # longer than DEFAULT_SECONDS. The summary of each JS job lists the durations.
 SECONDS = {
-    "services": 260,
-    "notebook": 165,
+    "services": 305,
+    "notebook": 160,
     "debugger": 140,
     "apputils": 60,
-    "cells": 45,
     "docmanager": 45,
-    "application": 40,
-    "outputarea": 40,
+    "outputarea": 45,
+    "cells": 35,
+    "filebrowser": 35,
+    "metadataform": 35,
+    "application": 30,
 }
-DEFAULT_SECONDS = 25
+DEFAULT_SECONDS = 18
 
 
 def shards(count: int) -> list[list[str]]:
