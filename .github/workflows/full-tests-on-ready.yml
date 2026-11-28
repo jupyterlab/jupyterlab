@@ -1,0 +1,27 @@
+name: Full Tests When Ready for Review
+
+on:
+  pull_request:
+    types: [ready_for_review]
+
+permissions: {}
+
+jobs:
+  start:
+    name: Start the tests that the draft skipped
+    # Only a repository that saves runner time skips tests of a draft pull request.
+    # A branch of another repository cannot be started from here.
+    if: ${{ (github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start workflow runs
+    steps:
+      - name: Start UI Tests, macOS Tests and Windows Tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          for workflow in galata.yml macostests.yml windowstests.yml; do
+            gh workflow run "${workflow}" --repo "${GITHUB_REPOSITORY}" --ref "${HEAD_REF}" ||
+              echo "::warning::Could not start ${workflow}"
+          done

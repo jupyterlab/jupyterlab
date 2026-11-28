@@ -7,12 +7,16 @@ on:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   macostests:
+    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
+    # save runner time: they do not test pushes to main or draft pull requests
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && !github.event.pull_request.draft) }}
     name: macOS
     strategy:
       matrix:

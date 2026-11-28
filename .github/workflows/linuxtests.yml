@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   linuxtests:
+    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
+    # save runner time: they do not test pushes to main
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Linux
     env:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw-browsers
@@ -113,6 +116,7 @@ jobs:
             ./build/${{ matrix.group }}_output
 
   test_minimum_versions:
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Test Minimum Versions
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -135,6 +139,7 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Make SDist
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -188,6 +193,7 @@ jobs:
           pytest -vv || pytest -vv --lf
 
   check_links:
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
