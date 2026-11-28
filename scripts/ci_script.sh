@@ -47,16 +47,42 @@ fi
 
 if [[ $GROUP == js* ]]; then
 
-    # extract the group name
-    export PKG="${GROUP#*-}"
-    pushd "packages/${PKG}"
-
-    jlpm build:test; true
+    if [[ $GROUP == js-shard ]]; then
+        # one of the JS_SHARDS parts of the packages that have tests
+        read -ra PKGS <<< "$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")"
+    else
+        # extract the group name
+        PKGS=("${GROUP#*-}")
+    fi
 
     export FORCE_COLOR=1
     CMD="jlpm test:cov"
-    $CMD || $CMD || $CMD
-    jlpm clean
+    SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
+    printf '| Package | Result | Seconds |\n| --- | --- | --: |\n' >> "${SUMMARY}"
+    FAILED=()
+    for PKG in "${PKGS[@]}"; do
+        echo "::group::Test ${PKG}"
+        pushd "packages/${PKG}"
+        SECONDS=0
+        if jlpm build:test && { $CMD || $CMD || $CMD; }; then
+            RESULT=passed
+        else
+            RESULT=failed
+            FAILED+=("${PKG}")
+        fi
+        # The packages tested next in a shard load the build of this one
+        if [[ $GROUP != js-shard ]]; then
+            jlpm clean
+        fi
+        popd
+        echo "::endgroup::"
+        echo "| ${PKG} | ${RESULT} | ${SECONDS} |" >> "${SUMMARY}"
+    done
+
+    if [[ ${#FAILED[@]} -gt 0 ]]; then
+        echo "::error title=JS tests::Tests failed in: ${FAILED[*]}"
+        exit 1
+    fi
 fi
 
 
