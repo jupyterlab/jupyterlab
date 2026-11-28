@@ -12,43 +12,15 @@ permissions:
   contents: read
 
 jobs:
-  setup:
-    name: Setup test matrix
-    runs-on: ubuntu-latest
-    outputs:
-      group: ${{ steps.set-matrix.outputs.group }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-        with:
-          persist-credentials: false
-
-      - name: Set matrix
-        id: set-matrix
-        shell: python
-        run: |
-          import json, os
-          from pathlib import Path
-
-          packages = []
-          for p in Path('packages').iterdir():
-              pkg_json = p / 'package.json'
-              if pkg_json.exists():
-                  data = json.loads(pkg_json.read_text())
-                  if data.get('scripts', {}).get('test:cov'):
-                      packages.append(f'js-{p.name}')
-          assert len(packages) > 0, "No packages found for testing"
-
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f'group={json.dumps(sorted(packages))}\n')
-
   linuxjs:
-    name: JS
-    needs: setup
+    name: JS (${{ matrix.shard }}/${{ matrix.shards }})
     strategy:
       matrix:
         python-version: ["3.15"]
-        group: ${{ fromJson(needs.setup.outputs.group) }}
+        # Each job builds JupyterLab first, so that a job for each package
+        # would spend most of the runner time on builds.
+        shard: [1, 2, 3, 4, 5]
+        shards: [5]
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -67,12 +39,14 @@ jobs:
 
       - name: Install dependencies
         env:
-          GROUP: ${{ matrix.group }}
+          GROUP: js-shard
         run: |
           bash ./scripts/ci_install.sh
 
-      - name: Run test ${{ matrix.group }}
+      - name: Run tests
         env:
-          GROUP: ${{ matrix.group }}
+          GROUP: js-shard
+          JS_SHARD: ${{ matrix.shard }}
+          JS_SHARDS: ${{ matrix.shards }}
         run: |
           bash ./scripts/ci_script.sh
