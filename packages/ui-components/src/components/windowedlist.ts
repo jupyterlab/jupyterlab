@@ -1681,15 +1681,14 @@ export class WindowedList<
         }
       }
 
-      // Only the items above the window set its position
+      // Only the items above the window set its position, so compute it first
       const top =
         this.viewModel.windowingActive && stopIndex >= 0
           ? this.viewModel.getSpan(startIndex, startIndex)[0]
           : 0;
-      // A layout read must find the window on its first item, or the scroll can clamp
-      const firstItem = this.layout.widgets[0];
-      const itemsJoinAbove = !!firstItem && toAdd.indexOf(firstItem) > 0;
-      if (this.viewModel.windowingActive && stopIndex >= 0 && !itemsJoinAbove) {
+      // A layout read while the window ends higher makes the browser scroll up
+      const addsItemsAbove = toAdd.indexOf(this.layout.widgets[0]) > 0;
+      if (this.viewModel.windowingActive && stopIndex >= 0 && !addsItemsAbove) {
         this._viewport.style.transform = `translateY(${top}px)`;
       }
 
@@ -1719,8 +1718,10 @@ export class WindowedList<
 
       if (this.viewModel.windowingActive) {
         if (stopIndex >= 0) {
-          // Update position of window container
-          this._viewport.style.transform = `translateY(${top}px)`;
+          // Items added above the window go in before it moves up
+          if (addsItemsAbove) {
+            this._viewport.style.transform = `translateY(${top}px)`;
+          }
 
           // Read this value after creating the cells.
           // So their actual sizes are taken into account
