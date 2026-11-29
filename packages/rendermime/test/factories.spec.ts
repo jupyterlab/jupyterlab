@@ -422,6 +422,25 @@ describe('rendermime/factories', () => {
         expect(imgEl).toBeTruthy();
         expect(imgEl.src).toContain(encodeURIComponent(displaySource));
       });
+
+      it('should restore the width constraint when a later SVG output omits unconfined', async () => {
+        const mimeType = 'image/svg+xml';
+        const data = { [mimeType]: '<svg></svg>' };
+        const renderer = svgRendererFactory.createRenderer({
+          mimeType,
+          ...defaultOptions
+        });
+        const model = new MimeModel({
+          data,
+          metadata: { [mimeType]: { width: 840, unconfined: true } },
+          trusted: true
+        });
+        await renderer.renderModel(model);
+        expect(renderer.hasClass('jp-mod-unconfined')).toBe(true);
+        model.setData({ metadata: { [mimeType]: { width: 840 } } });
+        await renderer.renderModel(model);
+        expect(renderer.hasClass('jp-mod-unconfined')).toBe(false);
+      });
     });
   });
 

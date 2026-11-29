@@ -36,6 +36,30 @@ function imageOutputCell(size: { width?: number; height?: number }) {
   };
 }
 
+function svgOutputCell(size: {
+  width?: number | string;
+  height?: number | string;
+  unconfined?: boolean;
+}) {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120">' +
+    '<rect width="240" height="120" fill="steelblue"/></svg>';
+  return {
+    cell_type: 'code',
+    execution_count: 1,
+    id: 'svg-output',
+    metadata: {},
+    outputs: [
+      {
+        data: { 'image/svg+xml': svg },
+        metadata: { 'image/svg+xml': size },
+        output_type: 'display_data'
+      }
+    ],
+    source: []
+  };
+}
+
 function htmlOutputCell(html: string) {
   return {
     cell_type: 'code',
@@ -80,6 +104,17 @@ const files: Record<string, string> = {
   'output-size.ipynb': notebook(imageOutputCell({ width: 300, height: 30 })),
   'output-wide.ipynb': notebook(imageOutputCell({ width: 1530, height: 2165 })),
   'output-height-wide.ipynb': notebook(imageOutputCell({ height: 2165 })),
+  'svg-size.ipynb': notebook(svgOutputCell({ width: 80, height: 60 })),
+  'svg-pixel-size.ipynb': notebook(
+    svgOutputCell({ width: '100px', height: '75px' })
+  ),
+  'svg-height-only.ipynb': notebook(svgOutputCell({ height: 40 })),
+  'svg-width-only.ipynb': notebook(svgOutputCell({ width: 120 })),
+  'svg-resize.ipynb': notebook(svgOutputCell({ width: 840, height: 630 })),
+  'svg-unconfined.ipynb': notebook(
+    svgOutputCell({ width: 840, height: 630, unconfined: true })
+  ),
+  'svg-intrinsic-size.ipynb': notebook(svgOutputCell({})),
   'markdown-height.ipynb': notebook(
     markdownCell(`<img src="${IMAGE}" height="30">`)
   ),
@@ -107,14 +142,14 @@ const files: Record<string, string> = {
 /**
  * Wait for the image data to load, then return the box of the image.
  */
-async function loadedImageBox(image: Locator) {
+async function loadedImageBox(image: Locator, naturalWidth = IMAGE_WIDTH) {
   await expect
     .poll(() =>
       image.evaluate(element =>
         element instanceof HTMLImageElement ? element.naturalWidth : 0
       )
     )
-    .toBe(IMAGE_WIDTH);
+    .toBe(naturalWidth);
   return (await image.boundingBox())!;
 }
 
@@ -173,6 +208,80 @@ test.describe('Image size', () => {
       .toBeCloseTo(0, 0);
     // The height from the metadata makes the image wider than its data.
     expect((await image.boundingBox())!.width).toBeGreaterThan(IMAGE_WIDTH);
+  });
+
+  for (const { name, width, height } of [
+    { name: 'size', width: 80, height: 60 },
+    { name: 'pixel-size', width: 100, height: 75 },
+    { name: 'height-only', width: 80, height: 40 },
+    { name: 'width-only', width: 120, height: 60 },
+    { name: 'intrinsic-size', width: 240, height: 120 }
+  ]) {
+    test(`Show an SVG output at its expected size (${name})`, async ({
+      page,
+      tmpPath
+    }) => {
+      await page.notebook.openByPath(`${tmpPath}/svg-${name}.ipynb`);
+      expect(await page.notebook.trust()).toBe(true);
+
+      const box = await loadedImageBox(
+        page.locator('.jp-RenderedSVG img'),
+        240
+      );
+
+      expect(box.width).toBeCloseTo(width, 0);
+      expect(box.height).toBeCloseTo(height, 0);
+    });
+  }
+
+  test('Fit the SVG to the output while keeping the requested ratio as the window resizes', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.notebook.openByPath(`${tmpPath}/svg-resize.ipynb`);
+    expect(await page.notebook.trust()).toBe(true);
+    const output = page.locator('.jp-RenderedSVG');
+    const image = output.locator('img');
+    await loadedImageBox(image, 240);
+
+    for (const viewportWidth of [1480, 760, 580, 1480]) {
+      await page.setViewportSize({ width: viewportWidth, height: 900 });
+      await expect(async () => {
+        const availableWidth = await output.evaluate(node => {
+          const style = getComputedStyle(node);
+          return (
+            node.clientWidth -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight)
+          );
+        });
+        if (viewportWidth === 1480) {
+          expect(availableWidth).toBeGreaterThanOrEqual(840);
+        } else {
+          expect(availableWidth).toBeGreaterThan(0);
+          expect(availableWidth).toBeLessThan(840);
+        }
+        const box = (await image.boundingBox())!;
+        expect(
+          Math.abs(box.width - Math.min(840, availableWidth))
+        ).toBeLessThan(1);
+        expect(box.height).toBeCloseTo((box.width * 630) / 840, 0);
+      }).toPass({ timeout: 5000 });
+    }
+  });
+
+  test('Keep the requested SVG width in a narrow unconfined output', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.setViewportSize({ width: 580, height: 900 });
+    await page.notebook.openByPath(`${tmpPath}/svg-unconfined.ipynb`);
+    expect(await page.notebook.trust()).toBe(true);
+    const output = page.locator('.jp-RenderedSVG');
+    const box = await loadedImageBox(output.locator('img'), 240);
+    expect((await output.boundingBox())!.width).toBeLessThan(840);
+    expect(box.width).toBeCloseTo(840, 0);
+    expect(box.height).toBeCloseTo(630, 0);
   });
 
   test('Show a Markdown image at the height from its attribute', async ({
