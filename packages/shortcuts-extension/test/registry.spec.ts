@@ -31,6 +31,7 @@ describe('@jupyterlab/shortcut-extension', () => {
       user: { shortcuts: [] as CommandRegistry.IKeyBindingOptions[] }
     };
     let options: ShortcutRegistry.IOptions;
+    let settings: DummySettings;
 
     beforeEach(async () => {
       commandRegistry = new CommandRegistry();
@@ -50,7 +51,7 @@ describe('@jupyterlab/shortcut-extension', () => {
         remove: jest.fn()
       };
       const settingRegistry = new SettingRegistry({ connector });
-      const settings = new DummySettings({
+      settings = new DummySettings({
         plugin: plugin as any,
         registry: settingRegistry
       });
@@ -99,6 +100,29 @@ describe('@jupyterlab/shortcut-extension', () => {
         expect(targets[0].keybindings).toHaveLength(2);
       });
 
+      it('should resolve platform-specific keys', () => {
+        // The `keys` value is the cross-platform fallback; `winKeys`/`linuxKeys`/
+        // `macKeys` take precedence on their respective platform (as done by
+        // Lumino's `addKeyBinding`). The registry should expose the resolved
+        // keys so the UI reflects the binding that is actually active.
+        data.composite.shortcuts.push({
+          command: 'test:command',
+          keys: ['Accel Shift Z'],
+          winKeys: ['Ctrl Y'],
+          linuxKeys: ['Ctrl Y'],
+          selector: 'body'
+        } as CommandRegistry.IKeyBindingOptions);
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const target = [...shortcutRegistry.values()][0];
+        expect(target.keybindings[0].keys).toEqual(
+          CommandRegistry.normalizeKeys({
+            keys: ['Accel Shift Z'],
+            winKeys: ['Ctrl Y'],
+            linuxKeys: ['Ctrl Y']
+          } as CommandRegistry.IKeyBindingOptions)
+        );
+      });
+
       it('should mark keybindings created by user as non-default', () => {
         const shortcut = {
           command: 'test:command',
@@ -112,6 +136,40 @@ describe('@jupyterlab/shortcut-extension', () => {
         expect(target.keybindings[0].isDefault).toBe(false);
       });
 
+      it('should mark keybindings created by user with a selector of JupyterLab 4.0 as non-default', () => {
+        const shortcut = {
+          command: 'test:command',
+          keys: ['Ctrl W'],
+          selector:
+            '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus'
+        };
+        data.composite.shortcuts.push(shortcut);
+        data.user.shortcuts.push({
+          ...shortcut,
+          selector: '.jp-Notebook:focus'
+        });
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const target = [...shortcutRegistry.values()][0];
+        expect(target.keybindings[0].isDefault).toBe(false);
+      });
+
+      it('should not mark default shortcuts with a selector of JupyterLab 4.0 as user defined', () => {
+        const shortcut = {
+          command: 'test:command',
+          keys: ['Shift B'],
+          selector: '.jp-Notebook:focus'
+        };
+        jest.spyOn(settings, 'default').mockReturnValue([shortcut]);
+        data.composite.shortcuts.push({
+          ...shortcut,
+          selector:
+            '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus'
+        });
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const target = [...shortcutRegistry.values()][0];
+        expect(target.userDefined).toBe(false);
+      });
+
       it('should mark default keybindings as default', () => {
         data.composite.shortcuts.push({
           command: 'test:command',
@@ -121,6 +179,18 @@ describe('@jupyterlab/shortcut-extension', () => {
         const shortcutRegistry = new ShortcutRegistry(options);
         const target = [...shortcutRegistry.values()][0];
         expect(target.keybindings[0].isDefault).toBe(true);
+      });
+
+      it('should preserve preventDefault on keybindings', () => {
+        data.composite.shortcuts.push({
+          command: 'test:command',
+          keys: ['Ctrl W'],
+          selector: 'body',
+          preventDefault: false
+        });
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const target = [...shortcutRegistry.values()][0];
+        expect(target.keybindings[0].preventDefault).toBe(false);
       });
     });
 
@@ -143,6 +213,20 @@ describe('@jupyterlab/shortcut-extension', () => {
         expect(conflicts).toHaveLength(1);
       });
 
+      it('should normalize keys before checking conflicts', () => {
+        data.composite.shortcuts.push({
+          command: 'test:command',
+          keys: ['Accel S'],
+          selector: 'body'
+        });
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const conflicts = shortcutRegistry.findConflictsFor(
+          ['Accel S'],
+          'body'
+        );
+        expect(conflicts).toHaveLength(1);
+      });
+
       it('should return conflicts for individual chords', () => {
         data.composite.shortcuts.push({
           command: 'test:command',
@@ -151,6 +235,20 @@ describe('@jupyterlab/shortcut-extension', () => {
         });
         const shortcutRegistry = new ShortcutRegistry(options);
         const conflicts = shortcutRegistry.findConflictsFor(['X', 'X'], 'body');
+        expect(conflicts).toHaveLength(1);
+      });
+
+      it('should normalize keys before checking individual chords', () => {
+        data.composite.shortcuts.push({
+          command: 'test:command',
+          keys: ['Accel S'],
+          selector: 'body'
+        });
+        const shortcutRegistry = new ShortcutRegistry(options);
+        const conflicts = shortcutRegistry.findConflictsFor(
+          ['Accel K', 'Accel S'],
+          'body'
+        );
         expect(conflicts).toHaveLength(1);
       });
 

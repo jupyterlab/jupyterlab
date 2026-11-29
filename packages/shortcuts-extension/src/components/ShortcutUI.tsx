@@ -5,8 +5,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { ISettingRegistry } from '@jupyterlab/settingregistry';
+import { SettingRegistry } from '@jupyterlab/settingregistry';
+import { CommandRegistry } from '@lumino/commands';
 import type { ReadonlyJSONObject } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
+import { Platform } from '@lumino/domutils';
 import * as React from 'react';
 import { NewShortcutItem } from './NewShortcutItem';
 import { ShortcutItem } from './ShortcutItem';
@@ -22,6 +25,10 @@ import type {
   IShortcutTarget,
   IShortcutUI
 } from '../types';
+
+type ShortcutOverride = CommandRegistry.IKeyBindingOptions & {
+  disabled?: boolean;
+};
 
 /** Props for ShortcutUI component */
 export interface IShortcutUIProps {
@@ -82,15 +89,18 @@ export class ShortcutUI
 
   /** Fetch shortcut list on mount */
   componentDidMount(): void {
+    this._isMounted = false;
     this.props.external.actionRequested.connect(this._onActionRequested, this);
-    void this._refreshShortcutList();
+    void this._loadShortcutList();
   }
 
   componentWillUnmount(): void {
+    this._isMounted = true;
     this.props.external.actionRequested.disconnect(
       this._onActionRequested,
       this
     );
+    this._disconnectSettings();
   }
 
   private async _onActionRequested(
@@ -105,10 +115,27 @@ export class ShortcutUI
     }
   }
 
-  /** Fetch shortcut list from SettingRegistry  */
-  private async _refreshShortcutList(): Promise<void> {
-    const settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout> =
-      await this.props.external.getSettings();
+  /** Load shortcut settings from SettingRegistry. */
+  private async _loadShortcutList(): Promise<void> {
+    const settings = await this.props.external.getSettings();
+    if (this._isMounted) {
+      return;
+    }
+
+    this._disconnectSettings();
+    this._settings = settings;
+    this._settings.changed.connect(this._refreshShortcutList, this);
+    this._refreshShortcutList(settings);
+  }
+
+  /** Refresh shortcut list from loaded settings. */
+  private _refreshShortcutList(
+    settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout> | null = this
+      ._settings
+  ): void {
+    if (!settings || this._isMounted) {
+      return;
+    }
     const shortcutRegistry = new ShortcutRegistry({
       commandRegistry: this.props.external.commandRegistry,
       settings
@@ -123,6 +150,13 @@ export class ShortcutUI
         this.sortShortcuts();
       }
     );
+  }
+
+  private _disconnectSettings(): void {
+    if (this._settings) {
+      this._settings.changed.disconnect(this._refreshShortcutList, this);
+      this._settings = null;
+    }
   }
 
   /** Set the current search query */
@@ -167,7 +201,6 @@ export class ShortcutUI
   resetShortcuts = async (): Promise<void> => {
     const settings = await this.props.external.getSettings();
     await settings.set('shortcuts', []);
-    await this._refreshShortcutList();
   };
 
   /**
@@ -223,37 +256,49 @@ export class ShortcutUI
     if (keys.length === 1 && keys[0] == '') {
       keys = [];
     }
+    // `keybinding.keys` as exposed by the registry are platform-resolved and
+    // normalized, while `keys` come from user input which may use e.g. `Accel`
+    // where the registry surfaces `Cmd` or `Ctrl`; normalize before comparing.
+    // The replacement/new binding still persists the raw `keys` so that
+    // platform-agnostic modifiers like `Accel` are preserved in the user
+    // settings; entries derived from existing keybindings (such as the
+    // `disabled` override of a default) persist the resolved `keybinding.keys`.
+    const normalizedKeys = keys.map(CommandRegistry.normalizeKeystroke);
     const settings = await this.props.external.getSettings();
     const userShortcuts = settings.user.shortcuts ?? [];
+    const selectors = Private.upgradedSelectors(userShortcuts);
     const newUserShortcuts = [];
     let found = false;
     // Copy over existing user keybindings
-    for (let shortcut of userShortcuts) {
+    for (const [index, shortcut] of userShortcuts.entries()) {
       // If this is the query keybinding, update it with new `keys`
       if (
         shortcut.command === target.command &&
-        shortcut.selector === target.selector &&
+        selectors[index] === target.selector &&
         JSONExt.deepEqual(shortcut.args ?? {}, target.args ?? {}) &&
         keybinding &&
-        JSONExt.deepEqual(keybinding.keys, shortcut.keys)
+        // `keybinding.keys` are the resolved (normalized) platform keys exposed
+        // by the registry, so compare against the resolved keys of the raw user
+        // shortcut rather than its (possibly platform-specific) `keys` fallback.
+        JSONExt.deepEqual(
+          keybinding.keys,
+          CommandRegistry.normalizeKeys(shortcut)
+        )
       ) {
         const matchesDefault =
-          keybinding.isDefault && JSONExt.deepEqual(keybinding.keys, keys);
+          keybinding.isDefault &&
+          JSONExt.deepEqual(keybinding.keys, normalizedKeys);
 
         // If the new `keys` are empty, do not copy this one over.
         // Also, if the keybinding is a default keybinding and the desired
         // new `keys` are the same as default, it does not need to be added.
         if (keys.length !== 0 && !matchesDefault) {
-          newUserShortcuts.push({
-            command: shortcut.command,
-            selector: shortcut.selector,
-            keys: keys
-          });
+          newUserShortcuts.push(this._setShortcutKeys(shortcut, keys));
         }
         found = true;
       } else if (
         shortcut.command === target.command &&
-        shortcut.selector === target.selector &&
+        selectors[index] === target.selector &&
         JSONExt.deepEqual(shortcut.args ?? {}, target.args ?? {}) &&
         !keybinding &&
         keys.length === 0
@@ -265,28 +310,86 @@ export class ShortcutUI
     }
     if (!found) {
       const requiresChange =
-        !keybinding || !JSONExt.deepEqual(keybinding.keys, keys);
+        !keybinding || !JSONExt.deepEqual(keybinding.keys, normalizedKeys);
+      if (!requiresChange) {
+        return;
+      }
       const shouldDisableDefault =
         keybinding && keybinding.isDefault && requiresChange;
       if (shouldDisableDefault) {
-        // If the replaced keybinding is the default, disable it.
-        newUserShortcuts.push({
-          command: target.command,
-          selector: target.selector,
-          disabled: true,
-          keys: keybinding.keys
-        });
+        // If the replaced keybinding is the default, disable it with the
+        // selector that it is stored with, as earlier versions compare that.
+        const selector = Private.storedDefaultSelector(
+          settings,
+          target,
+          keybinding
+        );
+        newUserShortcuts.push(
+          this._shortcutFromTarget({ ...target, selector }, keybinding.keys, {
+            disabled: true,
+            preventDefault: keybinding.preventDefault
+          })
+        );
       }
-      if (keys.length !== 0) {
-        newUserShortcuts.push({
-          command: target.command,
-          selector: target.selector,
-          keys: keys
-        });
+      // If the new keys are equivalent to the current ones there is nothing
+      // to change; adding an override would duplicate the existing keybinding.
+      if (keys.length !== 0 && requiresChange) {
+        newUserShortcuts.push(
+          this._shortcutFromTarget(target, keys, {
+            preventDefault: keybinding?.preventDefault
+          })
+        );
       }
     }
     await settings.set('shortcuts', newUserShortcuts as any);
-    await this._refreshShortcutList();
+  }
+
+  private _setShortcutKeys(
+    shortcut: CommandRegistry.IKeyBindingOptions,
+    keys: string[]
+  ): CommandRegistry.IKeyBindingOptions {
+    const keyField = this._platformKeys(shortcut);
+    return {
+      ...shortcut,
+      [keyField]: keys
+    };
+  }
+
+  private _shortcutFromTarget(
+    target: IShortcutTarget,
+    keys: string[],
+    options: { disabled?: boolean; preventDefault?: boolean } = {}
+  ): ShortcutOverride {
+    const shortcut: ShortcutOverride = {
+      command: target.command,
+      selector: target.selector,
+      keys
+    };
+    if (target.args && !JSONExt.deepEqual(target.args, {})) {
+      shortcut.args = target.args;
+    }
+    if (options.disabled) {
+      shortcut.disabled = true;
+    }
+    if (options.preventDefault !== undefined) {
+      shortcut.preventDefault = options.preventDefault;
+    }
+    return shortcut;
+  }
+
+  private _platformKeys(
+    shortcut: CommandRegistry.IKeyBindingOptions
+  ): 'keys' | 'winKeys' | 'macKeys' | 'linuxKeys' {
+    if (Platform.IS_WIN && shortcut.winKeys) {
+      return 'winKeys';
+    }
+    if (Platform.IS_MAC && shortcut.macKeys) {
+      return 'macKeys';
+    }
+    if (!Platform.IS_WIN && !Platform.IS_MAC && shortcut.linuxKeys) {
+      return 'linuxKeys';
+    }
+    return 'keys';
   }
 
   /**
@@ -298,10 +401,13 @@ export class ShortcutUI
   ): Promise<boolean> => {
     const settings = await this.props.external.getSettings();
     const userShortcuts = settings.user.shortcuts ?? [];
+    const selectors = Private.upgradedSelectors(userShortcuts);
     const shortcuts = userShortcuts.filter(
-      shortcut =>
+      (shortcut, index) =>
         shortcut.command === target.command &&
-        shortcut.selector === target.selector &&
+        // The target of a new shortcut has the selector as typed.
+        (shortcut.selector === target.selector ||
+          selectors[index] === target.selector) &&
         JSONExt.deepEqual(shortcut.args ?? {}, target.args ?? {})
     );
     if (!shortcuts.length) {
@@ -314,7 +420,6 @@ export class ShortcutUI
     });
 
     await settings.set('shortcuts', userShortcuts as any);
-    await this._refreshShortcutList();
     return true;
   };
 
@@ -399,9 +504,9 @@ export class ShortcutUI
       <div className="jp-Shortcuts-ShortcutUI" id="jp-shortcutui">
         <TopNav
           updateSearchQuery={this.updateSearchQuery}
-          resetShortcuts={this.resetShortcuts}
           toggleSelectors={this.toggleSelectors}
           showSelectors={this.state.showSelectors}
+          showAddCommand={this.state.showAddCommand}
           updateSort={this.updateSort}
           currentSort={this.state.currentSort}
           toggleAddCommandRow={this.toggleAddCommandRow}
@@ -447,5 +552,49 @@ export class ShortcutUI
     );
   }
 
+  private _isMounted = false;
   private _newShortcutItem: NewShortcutItem;
+  private _settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout> | null =
+    null;
+}
+
+/**
+ * A namespace for private module data.
+ */
+namespace Private {
+  /**
+   * The selectors of the stored shortcuts, upgraded as in the composite shortcuts.
+   */
+  export function upgradedSelectors(
+    shortcuts: CommandRegistry.IKeyBindingOptions[]
+  ): string[] {
+    return SettingRegistry.upgradeShortcuts(shortcuts).map(
+      shortcut => shortcut.selector
+    );
+  }
+
+  /**
+   * The selector that a default keybinding is stored with.
+   */
+  export function storedDefaultSelector(
+    settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout>,
+    target: IShortcutTarget,
+    keybinding: IKeybinding
+  ): string {
+    const defaults = (settings.default('shortcuts') ??
+      []) as unknown as ShortcutOverride[];
+    const selectors = upgradedSelectors(defaults);
+    const shortcut = defaults.find(
+      (shortcut, index) =>
+        !shortcut.disabled &&
+        shortcut.command === target.command &&
+        selectors[index] === target.selector &&
+        JSONExt.deepEqual(shortcut.args ?? {}, target.args ?? {}) &&
+        JSONExt.deepEqual(
+          CommandRegistry.normalizeKeys(shortcut),
+          keybinding.keys
+        )
+    );
+    return shortcut?.selector ?? target.selector;
+  }
 }

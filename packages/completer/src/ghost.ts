@@ -246,7 +246,10 @@ class GhostTextWidget extends WidgetType {
       content = content.substring(0, content.length - addition.length);
     }
 
-    const maxLines = this.options.maxLines || Infinity;
+    const maxLines =
+      this.options.maxLines === undefined || this.options.maxLines === 0
+        ? Infinity
+        : this.options.maxLines;
     if (maxLines !== Infinity) {
       // Split into content to show immediately and the hidden part
       const lines = content.split('\n');
@@ -257,7 +260,7 @@ class GhostTextWidget extends WidgetType {
     const minLines = Math.min(this.options.minLines ?? 0, maxLines);
     const linesToAdd = Math.max(0, minLines - content.split('\n').length + 1);
     const placeHolderLines = new Array(linesToAdd).fill('').join('\n');
-    dom.innerHTML = '';
+    dom.replaceChildren();
 
     if (this.isSpacer) {
       dom.innerText = content + placeHolderLines;

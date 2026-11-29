@@ -43,6 +43,10 @@
               }
             ]
           },
+          "_CELL-ID": {
+            "title": "Cell ID",
+            "type": "null"
+          },
           "/slideshow/slide_type": {
             "title": "Slide Type",
             "type": "string",
@@ -108,14 +112,33 @@
           "/toc/base_numbering": {
             "title": "Table of content - Base number",
             "type": "integer"
+          },
+          "/kernel_lock": {
+            "title": "Notebook kernel",
+            "type": "boolean",
+            "default": false,
+            "oneOf": [
+              {
+                "const": false,
+                "title": "Unlocked"
+              },
+              {
+                "const": true,
+                "title": "Locked"
+              }
+            ]
           }
         }
       },
       "uiSchema": {
+        "ui:order": ["_CELL-TOOL", "/editable", "/deletable", "_CELL-ID", "*"],
         "/editable": {
           "ui:widget": "select"
         },
         "/deletable": {
+          "ui:widget": "select"
+        },
+        "/kernel_lock": {
           "ui:widget": "select"
         }
       },
@@ -123,10 +146,16 @@
         "_CELL-TOOL": {
           "customRenderer": "@jupyterlab/notebook-extension:active-cell-tool.renderer"
         },
+        "_CELL-ID": {
+          "customRenderer": "@jupyterlab/notebook-extension:active-cell-tool.cell-id"
+        },
         "/raw_mimetype": {
           "cellTypes": ["raw"]
         },
         "/toc/base_numbering": {
+          "metadataLevel": "notebook"
+        },
+        "/kernel_lock": {
           "metadataLevel": "notebook"
         }
       }

@@ -3,9 +3,9 @@
  * Distributed under the terms of the Modified BSD License.
  */
 import type { ISettingRegistry } from '@jupyterlab/settingregistry';
+import { SettingRegistry } from '@jupyterlab/settingregistry';
 import { ArrayExt, StringExt } from '@lumino/algorithm';
-import type { CommandRegistry } from '@lumino/commands';
-import type { PartialJSONArray } from '@lumino/coreutils';
+import { CommandRegistry } from '@lumino/commands';
 import type {
   IKeybinding,
   ISearchResult,
@@ -53,28 +53,33 @@ export class ShortcutRegistry
         this.set(targetKey, shortcutTarget);
       }
     } else if (settings) {
-      const userBindings = settings.user.shortcuts ?? [];
+      // The composite shortcuts have the upgraded selectors.
+      const userBindings = SettingRegistry.upgradeShortcuts(
+        settings.user.shortcuts ?? []
+      );
       const setByUser = new Set(
         userBindings.map(this._computeKeybindingId.bind(this))
       );
 
       const luminoKeybindings = settings.composite.shortcuts ?? [];
       // Compute the target ID for the shortcuts defined by an extension.
-      const shortcutsFromExtensions = (
-        settings.default('shortcuts') as PartialJSONArray
-      ).map(shortcut => {
-        return this._computeTargetId(
-          shortcut as unknown as CommandRegistry.IKeyBindingOptions
-        );
-      });
+      const shortcutsFromExtensions = SettingRegistry.upgradeShortcuts(
+        settings.default(
+          'shortcuts'
+        ) as unknown as CommandRegistry.IKeyBindingOptions[]
+      ).map(shortcut => this._computeTargetId(shortcut));
 
       for (const shortcut of luminoKeybindings) {
         const targetKey = this._computeTargetId(shortcut);
         const keybindingKey = this._computeKeybindingId(shortcut);
 
         const keybinding: IKeybinding = {
-          keys: shortcut.keys,
-          isDefault: !setByUser.has(keybindingKey)
+          // Resolve platform-specific keys (`winKeys`/`linuxKeys`/`macKeys` with fallback to `keys`)
+          keys: CommandRegistry.normalizeKeys(shortcut),
+          isDefault: !setByUser.has(keybindingKey),
+          ...(shortcut.preventDefault === undefined
+            ? {}
+            : { preventDefault: shortcut.preventDefault })
         };
 
         const shortcutTarget = this.get(targetKey);
@@ -106,16 +111,17 @@ export class ShortcutRegistry
    */
   findConflictsFor(keys: string[], selector: string): IShortcutTarget[] {
     const checker = new KeybindingsConflictChecker({ registry: this });
+    const normalizedKeys = keys.map(CommandRegistry.normalizeKeystroke);
 
     // First check the full chain
-    let conflicts = checker.findConflicts(keys, selector);
+    let conflicts = checker.findConflicts(normalizedKeys, selector);
 
     if (conflicts.length !== 0) {
       return conflicts;
     }
 
     // Then check each piece of the chain
-    for (const binding of keys) {
+    for (const binding of normalizedKeys) {
       conflicts = checker.findConflicts([binding], selector);
       if (conflicts.length !== 0) {
         return conflicts;
@@ -142,7 +148,7 @@ export class ShortcutRegistry
       shortcut.command,
       shortcut.selector,
       JSON.stringify(shortcut.args ?? {}),
-      shortcut.keys.join(' ')
+      CommandRegistry.normalizeKeys(shortcut).join(' ')
     ].join('_');
   }
 }
