@@ -29,7 +29,7 @@ def workspaces() -> dict[str, Path]:
 def projects(package: str) -> list[str]:
     """Return the folders, relative to the package, of the workspace packages that its tests import."""
     folder = ROOT / "packages" / package
-    names = {"@jupyterlab/testing"}
+    names = set()
     for path in [
         *folder.glob("test/**/*.ts"),
         *folder.glob("test/**/*.tsx"),
