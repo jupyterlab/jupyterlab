@@ -35,7 +35,11 @@ jobs:
   find-reviewers:
     name: Find reviewers for the new labels
     needs: triage
-    if: github.repository == 'jupyterlab/jupyterlab' && !github.event.pull_request.draft
+    # A closed PR still gets labels, for example from the backport bot
+    if: >-
+      github.repository == 'jupyterlab/jupyterlab'
+      && github.event.pull_request.state == 'open'
+      && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # A failure must not fail the workflow run that All Green waits for
     continue-on-error: true
