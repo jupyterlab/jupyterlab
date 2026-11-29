@@ -7,6 +7,7 @@ import type { ITranslator } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
 import type {
   ReadonlyJSONObject,
+  ReadonlyJSONValue,
   ReadonlyPartialJSONObject
 } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
@@ -428,6 +429,8 @@ export class RenderedSVG extends RenderedCommon {
       host: this.node,
       source: String(model.data[this.mimeType]),
       trusted: model.trusted,
+      width: Private.svgDimensionInPixels(metadata?.width),
+      height: Private.svgDimensionInPixels(metadata?.height),
       unconfined: metadata && (metadata.unconfined as boolean | undefined),
       translator: this.translator
     }));
@@ -537,6 +540,22 @@ export class RenderedJavaScript extends RenderedCommon {
  * The namespace for module implementation details.
  */
 namespace Private {
+  /**
+   * Normalize numeric and pixel-string SVG metadata to HTML dimensions.
+   */
+  export function svgDimensionInPixels(
+    value: ReadonlyJSONValue | undefined
+  ): number | undefined {
+    const size =
+      typeof value === 'string' && /^\d+(?:px)?$/i.test(value.trim())
+        ? Number.parseInt(value, 10)
+        : value;
+    if (typeof size === 'number' && Number.isSafeInteger(size) && size >= 0) {
+      return size;
+    }
+    return undefined;
+  }
+
   /**
    * Run typesetter on the given node and harden links.
    */
