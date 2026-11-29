@@ -166,6 +166,10 @@ test.describe('Notebook Edit', () => {
 
     // The pasted Markdown cell is active and its text hides the toolbar
     await waitForActiveCellToolbar(page);
+    // The table of contents adds the collapse button 200 ms after the change
+    await expect(
+      nbPanel!.locator('.jp-mod-active .jp-collapseHeadingButton')
+    ).toBeVisible();
     expect(await nbPanel!.screenshot()).toMatchSnapshot(imageName);
   });
 
