@@ -434,7 +434,7 @@ test.describe('Terminal', () => {
       // independently of the renderer; once the output arrives the terminal
       // is scrolled to the bottom, so the slider moves away from the top.
       const slider = terminal.locator(
-        '.xterm-scrollable-element > .scrollbar.vertical > .slider'
+        '.xterm-scrollable-element > .xterm-scrollbar.xterm-vertical > .xterm-slider'
       );
       const sliderTop = () =>
         slider.evaluate(element => parseFloat(element.style.top || '0'));
@@ -470,6 +470,87 @@ test.describe('Terminal', () => {
       await page.keyboard.press('End');
       await expect.poll(sliderTop).toBeGreaterThan(pageUpPosition);
     });
+  });
+
+  test.describe('Emoji', () => {
+    test('should give emoji two cells when printing and editing', async ({
+      page
+    }) => {
+      const terminal = page.locator(TERMINAL_SELECTOR);
+      await waitForTerminal(page);
+      const terminalBody = terminal.locator('.jp-Terminal-body:visible');
+
+      await page.terminal.runCommand('echo a😀🚀🌍b', { terminal });
+      // The text appears once in the command and once in its output.
+      await expect(terminalBody).toContainText(/a😀🚀🌍b.*a😀🚀🌍b/s);
+
+      await page.keyboard.type('echo c🍕🎉🥳d');
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press('ArrowLeft');
+      }
+      await page.keyboard.press('Backspace');
+      await page.keyboard.type('X');
+      await expect(terminalBody).toContainText('echo c🍕X🥳d');
+
+      // Crop the screenshot below the last line of text.
+      const terminalBox = await terminal.boundingBox();
+      const lineBox = await terminalBody
+        .getByText('echo c🍕X🥳d')
+        .boundingBox();
+      if (!terminalBox || !lineBox) {
+        throw new Error('Could not get the position of the terminal text');
+      }
+      expect(
+        await page.screenshot({
+          clip: {
+            x: terminalBox.x,
+            y: terminalBox.y,
+            width: terminalBox.width,
+            height: lineBox.y + lineBox.height + 8 - terminalBox.y
+          }
+        })
+      ).toMatchSnapshot('unicode-emoji.png');
+    });
+  });
+});
+
+test.describe('Terminal on macOS', () => {
+  test.beforeEach(async ({ page }) => {
+    // xterm reads the platform once when its module loads.
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'platform', {
+        get: () => 'MacIntel'
+      });
+    });
+    await page.reload();
+  });
+
+  test('Option key should not be sent as a Meta prefix', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('websocket', ws => {
+      if (!ws.url().includes('/terminals/websocket/')) {
+        return;
+      }
+      ws.on('framesent', ({ payload }) => {
+        const [type, data] = JSON.parse(payload.toString());
+        if (type === 'stdin') {
+          sent.push(data);
+        }
+      });
+    });
+
+    await page.menu.clickMenuItem('File>New>Terminal');
+    const terminal = page.locator(TERMINAL_SELECTOR);
+    await waitForTerminal(page);
+    await terminal.locator('.xterm-screen').click();
+    await expect(terminal.locator(TERMINAL_INPUT_SELECTOR)).toBeFocused();
+
+    await page.keyboard.press('Alt+Digit1');
+    // Plain input as a marker that the previous keystroke was processed.
+    await page.keyboard.press('KeyX');
+    await expect.poll(() => sent.join('')).toContain('x');
+
+    expect(sent.join('')).not.toContain('\x1b');
   });
 });
 
