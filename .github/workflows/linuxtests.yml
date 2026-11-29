@@ -16,7 +16,7 @@ on:
         type: choice
         options:
           - all
-          - packaging
+          - skipped
 
 permissions:
   contents: read
@@ -38,12 +38,12 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # A run started by hand lists the jobs it was asked for. Other runs leave out the
-      # release and packaging checks in a repository that saves runner time.
+      # A run started by hand lists the jobs it was asked for. Other runs leave out the release
+      # and packaging checks and the oldest Python in a repository that saves runner time.
       - name: List the jobs
         id: matrix
         env:
-          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'no-packaging' || 'all') }}
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'main' || 'all') }}
         run: python scripts/ci_linux_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
 
   linuxtests:
@@ -115,7 +115,7 @@ jobs:
             ./build/${{ matrix.group }}_output
 
   test_minimum_versions:
-    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'packaging' }}
+    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'skipped' }}
     name: Test Minimum Versions
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -193,7 +193,7 @@ jobs:
           pytest -vv || pytest -vv --lf
 
   check_links:
-    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'packaging' }}
+    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

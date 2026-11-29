@@ -30,10 +30,10 @@ jobs:
               start "${workflow}"
             done
           else
-            # A pull request has run the main UI tests and the Linux tests without the
-            # release and packaging checks
+            # A pull request has run the main UI tests, and the Linux tests without the
+            # release and packaging checks and the oldest Python
             start galata.yml -f jobs=skipped
-            start linuxtests.yml -f jobs=packaging
+            start linuxtests.yml -f jobs=skipped
           fi
           start macostests.yml
           start windowstests.yml
