@@ -771,6 +771,9 @@ test.describe('General', () => {
       await expect(palette).toBeHidden();
     }
 
+    // The Settings Editor opens late and its focus would close the palette.
+    await expect(page.activity.getTabLocator(/^Settings$/)).toBeVisible();
+
     await page.keyboard.press('Control+Shift+C');
     await expect(palette.locator('.jp-CommandPalette-recentBadge')).toHaveCount(
       3
