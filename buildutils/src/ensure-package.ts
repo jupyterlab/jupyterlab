@@ -335,19 +335,22 @@ export async function ensurePackage(
     });
   }
 
-  // Handle references.
+  // Handle references, in the order that `package.json` lists dependencies
+  // once sorted, so that a dependency added at the end needs no second run.
   const references: { [key: string]: string } = Object.create(null);
-  Object.keys(deps).forEach(name => {
-    if (!(name in locals)) {
-      return;
-    }
-    const target = locals[name];
-    if (!fs.existsSync(path.join(target, 'tsconfig.json'))) {
-      return;
-    }
-    const ref = path.relative(pkgPath, locals[name]);
-    references[name] = ref.split(path.sep).join('/');
-  });
+  Object.keys(deps)
+    .sort()
+    .forEach(name => {
+      if (!(name in locals)) {
+        return;
+      }
+      const target = locals[name];
+      if (!fs.existsSync(path.join(target, 'tsconfig.json'))) {
+        return;
+      }
+      const ref = path.relative(pkgPath, locals[name]);
+      references[name] = ref.split(path.sep).join('/');
+    });
 
   if (
     usesTS &&
@@ -359,7 +362,7 @@ export async function ensurePackage(
     Object.keys(references).forEach(name => {
       tsConfigData.references.push({ path: references[name] });
     });
-    utils.writeJSONFile(tsConfigPath, tsConfigData);
+    messages.push(...(await ensureJSONFile(tsConfigPath, tsConfigData)));
   }
 
   // Inherit from the base tsconfig.
@@ -376,7 +379,7 @@ export async function ensurePackage(
       prefix += '../';
     }
     tsConfigData.extends = path.posix.join(prefix, 'tsconfigbase');
-    utils.writeJSONFile(tsConfigPath, tsConfigData);
+    messages.push(...(await ensureJSONFile(tsConfigPath, tsConfigData)));
   }
 
   // Handle references in tsconfig.test.json if it exists
@@ -387,24 +390,28 @@ export async function ensurePackage(
     // Add a reference to self to build the local package as well.
     testReferences['.'] = '.';
 
-    Object.keys(devDeps).forEach(name => {
-      if (!(name in locals)) {
-        return;
-      }
-      const target = locals[name];
-      if (!fs.existsSync(path.join(target, 'tsconfig.json'))) {
-        return;
-      }
-      const ref = path.relative(pkgPath, locals[name]);
-      testReferences[name] = ref.split(path.sep).join('/');
-    });
+    Object.keys(devDeps)
+      .sort()
+      .forEach(name => {
+        if (!(name in locals)) {
+          return;
+        }
+        const target = locals[name];
+        if (!fs.existsSync(path.join(target, 'tsconfig.json'))) {
+          return;
+        }
+        const ref = path.relative(pkgPath, locals[name]);
+        testReferences[name] = ref.split(path.sep).join('/');
+      });
 
     const tsConfigTestData = utils.readJSONFile(tsConfigTestPath);
     tsConfigTestData.references = [];
     Object.keys(testReferences).forEach(name => {
       tsConfigTestData.references.push({ path: testReferences[name] });
     });
-    utils.writeJSONFile(tsConfigTestPath, tsConfigTestData);
+    messages.push(
+      ...(await ensureJSONFile(tsConfigTestPath, tsConfigTestData))
+    );
   }
 
   // Get a list of all the published files.
@@ -881,6 +888,19 @@ export interface IEnsurePackageOptions {
    * Whether Node.js imports are allowed.
    */
   allowNodeDependencies?: boolean;
+}
+
+/**
+ * Ensure the contents of a JSON file, formatted as `prettier` formats it.
+ *
+ * @param fpath - The path to the JSON file, which must exist.
+ *
+ * @param data - The desired data.
+ *
+ * @returns a string array with 0 or 1 messages.
+ */
+async function ensureJSONFile(fpath: string, data: unknown): Promise<string[]> {
+  return ensureFile(fpath, JSON.stringify(data, null, 2) + '\n');
 }
 
 /**
