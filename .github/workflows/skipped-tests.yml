@@ -1,0 +1,37 @@
+# Starts, for the branch it is run on, the tests that a repository which saves
+# runner time does not run automatically. See CI_SAVE_RUNNER_TIME in the other workflows.
+name: Tests Skipped to Save Runner Time
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    name: Start the skipped tests
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start workflow runs
+    steps:
+      - name: Start the workflows on the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          start() {
+            gh workflow run "$@" --repo "${GITHUB_REPOSITORY}" --ref "${BRANCH}" ||
+              echo "::warning::Could not start $1"
+          }
+          if [[ "${BRANCH}" == "${DEFAULT_BRANCH}" ]]; then
+            # No workflow has tested the pushes to this branch
+            for workflow in galata.yml linuxjs-tests.yml linuxtests.yml codeql-analysis.yml check-external-links.yml; do
+              start "${workflow}"
+            done
+          else
+            # A pull request has run the UI tests without the Firefox jobs
+            start galata.yml -f jobs=firefox
+          fi
+          start macostests.yml
+          start windowstests.yml

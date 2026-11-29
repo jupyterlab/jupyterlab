@@ -35,10 +35,10 @@ volunteered) and open a pull request with proposed implementation.
 If you are not certain about the implementation, using draft pull requests is encouraged.
 
 CI saves runner time in a private repository, and in a repository that sets the
-`CI_SAVE_RUNNER_TIME` repository variable to `true`: it does not test pushes to `main`,
-a draft pull request skips the Firefox UI tests and the macOS and Windows tests until it is
-marked as ready for review, and the UI tests use all CPU cores and record a video of a test
-only when it is retried.
+`CI_SAVE_RUNNER_TIME` repository variable to `true`. It then does not test pushes to `main`,
+does not run the Firefox UI tests or the macOS and Windows tests for a pull request, and runs
+the UI tests on all CPU cores, with a video of a test only when it is retried.
+To run the skipped tests for a branch, start the "Tests Skipped to Save Runner Time" workflow.
 
 If you believe you've found a security vulnerability in JupyterLab or
 any Jupyter project, please report it as described in the

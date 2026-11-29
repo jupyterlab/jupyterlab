@@ -14,14 +14,21 @@ SUITES = [
     ("chromium", "csp", "csp", 1, None),
     ("chromium", "memory-leak", "memory-leak", 2, None),
 ]
+# Firefox repeats the tests of Chromium without comparing snapshots, so a
+# repository that saves runner time runs its jobs only when asked to
+SELECTIONS = {
+    "all": lambda browser: True,
+    "no-firefox": lambda browser: browser != "firefox",
+    "firefox": lambda browser: browser == "firefox",
+}
 
 
-def jobs(skip_firefox: bool) -> list[dict[str, str | int]]:
-    """Return the matrix entries, without the Firefox jobs if asked."""
+def jobs(selection: str) -> list[dict[str, str | int]]:
+    """Return the matrix entries of the selected jobs."""
+    selected = SELECTIONS[selection]
     result: list[dict[str, str | int]] = []
     for browser, project, suite, shards, optional_dependencies in SUITES:
-        # Firefox repeats the tests of Chromium without comparing snapshots
-        if skip_firefox and browser == "firefox":
+        if not selected(browser):
             continue
         for shard in range(1, shards + 1):
             job: dict[str, str | int] = {
@@ -38,6 +45,4 @@ def jobs(skip_firefox: bool) -> list[dict[str, str | int]]:
 
 
 if __name__ == "__main__":
-    # The argument is "true" for a draft pull request in a repository that saves runner time
-    skip_firefox = len(sys.argv) > 1 and sys.argv[1] == "true"
-    sys.stdout.write(f"matrix={json.dumps(jobs(skip_firefox))}\n")
+    sys.stdout.write(f"matrix={json.dumps(jobs(sys.argv[1]))}\n")
