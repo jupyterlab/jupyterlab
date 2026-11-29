@@ -2295,6 +2295,12 @@ function activateNotebookHandler(
       `${sideBySideOutputRatio}fr`
     );
 
+  const setScrolledOutputMaxHeight = (scrolledOutputMaxHeight: string) =>
+    document.documentElement.style.setProperty(
+      '--jp-cell-scrolled-output-max-height',
+      scrolledOutputMaxHeight
+    );
+
   // Fetch settings if possible.
   const fetchSettings = settingRegistry
     ? settingRegistry.load(trackerPlugin.id)
@@ -2626,6 +2632,9 @@ function activateNotebookHandler(
       showMinimap: settings.get('showMinimap').composite as boolean
     };
     setSideBySideOutputRatio(factory.notebookConfig.sideBySideOutputRatio);
+    setScrolledOutputMaxHeight(
+      settings.get('scrolledOutputMaxHeight').composite as string
+    );
     const sideBySideMarginStyle = `.jp-mod-sideBySide.jp-Notebook .jp-Notebook-cell {
       margin-left: ${factory.notebookConfig.sideBySideLeftMarginOverride} !important;
       margin-right: ${factory.notebookConfig.sideBySideRightMarginOverride} !important;
@@ -3013,6 +3022,13 @@ function addCommands(
     return Private.isEnabledAndSingleSelected(shell, tracker, args);
   };
 
+  const isKernelLocked = (): boolean => {
+    return (
+      tracker.currentWidget?.context.sessionContext.kernelPreference.locked ===
+      true
+    );
+  };
+
   const refreshCellCollapsed = (notebook: Notebook): void => {
     for (const cell of notebook.widgets) {
       if (cell instanceof MarkdownCell && cell.headingCollapsed) {
@@ -3143,6 +3159,9 @@ function addCommands(
         commands.notifyCommandChanged(CommandIDs.selectLastModifiedCell);
         commands.notifyCommandChanged(CommandIDs.selectNextModifiedCell);
       }
+    });
+    panel.context.sessionContext.kernelPreferenceChanged.connect(() => {
+      commands.notifyCommandChanged(CommandIDs.changeKernel);
     });
   });
 
@@ -4962,7 +4981,8 @@ function addCommands(
         return sessionDialogs.selectKernel(current.context.sessionContext);
       }
     },
-    isEnabled: args => isEnabled() && !Private.isViewOnly(tracker, args),
+    isEnabled: args =>
+      isEnabled() && !Private.isViewOnly(tracker, args) && !isKernelLocked(),
     isVisible: args => !Private.isViewOnly(tracker, args),
     describedBy: {
       args: {
