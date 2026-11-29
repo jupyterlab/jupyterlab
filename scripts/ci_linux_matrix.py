@@ -29,13 +29,21 @@ EXTRA = {
     "release_test": {"upload-output": True, "node-version": "26.x"},
     "lint": {"cache-path": "./.eslintcache\n./.prettiercache\n./.stylelintcache\n"},
 }
-# These groups check how JupyterLab is built, packaged and released, so a
-# repository that saves runner time runs them only when asked to
+# A repository that saves runner time runs these jobs only when asked to. The
+# groups check how JupyterLab is built, packaged and released. "Test Minimum
+# Versions" keeps the unit tests on the oldest Python.
 PACKAGING = ["integrity2", "integrity3", "release_test", "splice_source", "nonode"]
+
+
+def skipped(group: str, version: str) -> bool:
+    """Return whether a repository that saves runner time skips the job."""
+    return group in PACKAGING or version != NEWEST_PYTHON
+
+
 SELECTIONS = {
-    "all": lambda group: True,
-    "no-packaging": lambda group: group not in PACKAGING,
-    "packaging": lambda group: group in PACKAGING,
+    "all": lambda group, version: True,
+    "main": lambda group, version: not skipped(group, version),
+    "skipped": skipped,
 }
 
 
@@ -44,14 +52,13 @@ def jobs(selection: str) -> list[dict[str, str | bool]]:
     selected = SELECTIONS[selection]
     result: list[dict[str, str | bool]] = []
     for group in GROUPS:
-        if not selected(group):
-            continue
         versions = [NEWEST_PYTHON]
         if group in OLDEST_PYTHON_GROUPS:
             versions.insert(0, OLDEST_PYTHON)
         result.extend(
             {"group": group, "python-version": version, **EXTRA.get(group, {})}
             for version in versions
+            if selected(group, version)
         )
     return result
 
