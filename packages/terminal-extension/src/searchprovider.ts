@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { ColorUtils, MainAreaWidget } from '@jupyterlab/apputils';
+import { MainAreaWidget } from '@jupyterlab/apputils';
 import type {
   IReplaceOptions,
   ISearchProvider
@@ -179,7 +179,7 @@ export class TerminalSearchProvider extends SearchProvider<TerminalWidget> {
    * @returns Color string of form '#rrggbb'
    */
   private _colorToRRGGBB(color: string, backgroundColor: string): string {
-    const foreground = ColorUtils.parse(color);
+    const foreground = Private.parseColor(color);
     if (!foreground) {
       // The search addon needs a valid color.
       return '#888888';
@@ -187,7 +187,7 @@ export class TerminalSearchProvider extends SearchProvider<TerminalWidget> {
     if (foreground.alpha === 1) {
       return Private.toHex(foreground);
     }
-    const background = ColorUtils.parse(backgroundColor);
+    const background = Private.parseColor(backgroundColor);
     if (!background) {
       return '#888888';
     }
@@ -281,16 +281,80 @@ export class TerminalSearchProvider extends SearchProvider<TerminalWidget> {
  */
 namespace Private {
   /**
+   * A color as red, green, blue and alpha channels.
+   */
+  export interface IRGBA {
+    /**
+     * The red channel, from 0 to 255.
+     */
+    red: number;
+
+    /**
+     * The green channel, from 0 to 255.
+     */
+    green: number;
+
+    /**
+     * The blue channel, from 0 to 255.
+     */
+    blue: number;
+
+    /**
+     * The alpha channel, from 0 (transparent) to 1 (opaque).
+     */
+    alpha: number;
+  }
+
+  /**
+   * Parse a CSS color with the browser.
+   *
+   * Keep in sync with `parseColor()` in `@jupyterlab/terminal`.
+   *
+   * @param color - The CSS color, such as the value of a theme variable.
+   * @returns The color, or `null` when the browser does not accept it or
+   * reads it back in a syntax other than `#rrggbb` and `rgba()`, as Chromium
+   * does for `oklch()` and `color-mix()`.
+   */
+  export function parseColor(color: string): IRGBA | null {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) {
+      return null;
+    }
+    // A canvas keeps its previous fill style when given an invalid color.
+    context.fillStyle = '#000000';
+    context.fillStyle = color;
+    const parsed = context.fillStyle;
+    context.fillStyle = '#ffffff';
+    context.fillStyle = color;
+    if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
+      return null;
+    }
+    // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
+    if (parsed.startsWith('#')) {
+      const value = parseInt(parsed.slice(1), 16);
+      return {
+        red: (value >> 16) & 255,
+        green: (value >> 8) & 255,
+        blue: value & 255,
+        alpha: 1
+      };
+    }
+    // Chromium reads back colors such as `oklch()` in their own syntax.
+    if (!parsed.startsWith('rgba(')) {
+      return null;
+    }
+    const channels = parsed.slice('rgba('.length, -1).split(',');
+    const [red, green, blue, alpha] = channels.map(Number);
+    return { red, green, blue, alpha };
+  }
+
+  /**
    * Mix two colors with the Sass formula, as the `color` package did.
    *
    * `weight` is the share of the first color, adjusted by the difference of
    * the alphas, see https://github.com/sass/libsass/blob/0e6b4a2850092356aa3ece07c6b249f0221caced/functions.cpp#L209
    */
-  export function mix(
-    first: ColorUtils.IRGBA,
-    second: ColorUtils.IRGBA,
-    weight: number
-  ): ColorUtils.IRGBA {
+  export function mix(first: IRGBA, second: IRGBA, weight: number): IRGBA {
     const w = 2 * weight - 1;
     const a = first.alpha - second.alpha;
     const firstWeight = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2;
@@ -306,7 +370,7 @@ namespace Private {
   /**
    * Format the red, green and blue of a color as `#RRGGBB`.
    */
-  export function toHex(color: ColorUtils.IRGBA): string {
+  export function toHex(color: IRGBA): string {
     const hex = [color.red, color.green, color.blue].map(channel =>
       Math.round(channel).toString(16).padStart(2, '0')
     );

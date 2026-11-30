@@ -1,12 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import {
-  ColorUtils,
-  Dialog,
-  Notification,
-  showDialog
-} from '@jupyterlab/apputils';
+import { Dialog, Notification, showDialog } from '@jupyterlab/apputils';
 import type { Terminal as TerminalNS } from '@jupyterlab/services';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
@@ -851,15 +846,83 @@ namespace Private {
   /**
    * Whether a CSS color is dark, by its Rec. 709 luma.
    *
-   * A color that `ColorUtils.parse()` rejects counts as light.
+   * A color that `parseColor()` rejects counts as light.
    */
   function isDark(color: string): boolean {
-    const rgba = ColorUtils.parse(color);
+    const rgba = parseColor(color);
     if (!rgba) {
       return false;
     }
     const { red, green, blue } = rgba;
     return (red * 2126 + green * 7152 + blue * 722) / 10000 < 128;
+  }
+
+  /**
+   * A color as red, green, blue and alpha channels.
+   */
+  interface IRGBA {
+    /**
+     * The red channel, from 0 to 255.
+     */
+    red: number;
+
+    /**
+     * The green channel, from 0 to 255.
+     */
+    green: number;
+
+    /**
+     * The blue channel, from 0 to 255.
+     */
+    blue: number;
+
+    /**
+     * The alpha channel, from 0 (transparent) to 1 (opaque).
+     */
+    alpha: number;
+  }
+
+  /**
+   * Parse a CSS color with the browser.
+   *
+   * Keep in sync with `parseColor()` in `@jupyterlab/terminal-extension`.
+   *
+   * @param color - The CSS color, such as the value of a theme variable.
+   * @returns The color, or `null` when the browser does not accept it or
+   * reads it back in a syntax other than `#rrggbb` and `rgba()`, as Chromium
+   * does for `oklch()` and `color-mix()`.
+   */
+  function parseColor(color: string): IRGBA | null {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) {
+      return null;
+    }
+    // A canvas keeps its previous fill style when given an invalid color.
+    context.fillStyle = '#000000';
+    context.fillStyle = color;
+    const parsed = context.fillStyle;
+    context.fillStyle = '#ffffff';
+    context.fillStyle = color;
+    if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
+      return null;
+    }
+    // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
+    if (parsed.startsWith('#')) {
+      const value = parseInt(parsed.slice(1), 16);
+      return {
+        red: (value >> 16) & 255,
+        green: (value >> 8) & 255,
+        blue: value & 255,
+        alpha: 1
+      };
+    }
+    // Chromium reads back colors such as `oklch()` in their own syntax.
+    if (!parsed.startsWith('rgba(')) {
+      return null;
+    }
+    const channels = parsed.slice('rgba('.length, -1).split(',');
+    const [red, green, blue, alpha] = channels.map(Number);
+    return { red, green, blue, alpha };
   }
 }
 

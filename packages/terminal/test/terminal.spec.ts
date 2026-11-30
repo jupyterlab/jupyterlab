@@ -156,6 +156,27 @@ describe('terminal/index', () => {
       });
     });
 
+    describe('#getXTermTheme()', () => {
+      afterEach(() => {
+        document.body.style.removeProperty('--jp-layout-color0');
+      });
+
+      it('should use the dark match color on a dark background', () => {
+        document.body.style.setProperty('--jp-layout-color0', '#111');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#F57F17');
+      });
+
+      it('should use the light match color on a light background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'white');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+
+      it('should use the light match color on an invalid background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'not-a-color');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+    });
+
     describe('#dispose()', () => {
       it('should dispose of the resources used by the widget', () => {
         expect(widget.isDisposed).toBe(false);

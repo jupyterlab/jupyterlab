@@ -35,7 +35,6 @@ export type {
 } from '@jupyterlab/ui-components';
 
 export * from './clipboard';
-export * from './colorutils';
 export * from './commandlinker';
 export * from './commandpalette';
 export * from './dialog';
