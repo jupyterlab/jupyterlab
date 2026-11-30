@@ -22,8 +22,9 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.15"]
-        # Each job builds JupyterLab first, so that a job for each package
-        # would spend most of the runner time on builds.
+        # Each job spends about 45 s on setup before its tests, longer than
+        # the tests of most packages take, so that a job for each package
+        # would spend most of the runner time on setup.
         shard: [1, 2, 3, 4, 5]
         shards: [5]
       fail-fast: false
