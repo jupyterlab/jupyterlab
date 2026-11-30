@@ -778,29 +778,22 @@ test('Toolbar items rank editing does not reorder while typing and reorders afte
   );
 
   const settingsForm = page.locator('.jp-SettingsForm');
-  await expect(settingsForm).toBeVisible();
-
   const rankInputs = settingsForm.locator(
     'input[id*="_toolbar_"][id*="_rank"]'
   );
-  await expect(rankInputs.first()).toBeVisible();
-
+  const firstInput = rankInputs.first();
   const secondInput = rankInputs.nth(1);
-  const secondId = await secondInput.getAttribute('id');
 
-  // Focus and type a smaller rank into the second item
-  await secondInput.click();
   await secondInput.fill('1');
+  // Wait for the debounced save.
+  await settingsForm.locator('button.jp-RestoreButton').waitFor();
 
-  // While still focused, the input at this position must retain focus and position
+  await expect(secondInput).toHaveValue('1');
   await expect(secondInput).toBeFocused();
-  await expect(secondInput).toHaveAttribute('id', secondId);
+  await expect(firstInput).toHaveValue('');
 
-  // Press Enter to commit the change
   await secondInput.press('Enter');
 
-  // After Enter, the item with rank 1 is sorted to the first position and remains focused
-  const firstInput = rankInputs.first();
   await expect(firstInput).toHaveValue('1');
   await expect(firstInput).toBeFocused();
 });

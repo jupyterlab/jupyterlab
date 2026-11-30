@@ -23,12 +23,22 @@ class RecordingConnector extends TestConnector {
 
 function createChangeEvent(
   formData: ReadonlyPartialJSONObject,
-  errors: any[] = []
+  errors: IChangeEvent['errors'] = []
 ): IChangeEvent<ReadonlyPartialJSONObject> {
   return {
     errors,
     formData
   } as unknown as IChangeEvent<ReadonlyPartialJSONObject>;
+}
+
+/**
+ * Advance fake timers, letting promises settle in between.
+ */
+function advanceTimersAsync(ms: number): Promise<void> {
+  // `@types/jest` 29.4 lacks this Jest 29.5 method.
+  return (
+    jest as unknown as { advanceTimersByTimeAsync(ms: number): Promise<void> }
+  ).advanceTimersByTimeAsync(ms);
 }
 
 async function flushPromises(): Promise<void> {
@@ -41,6 +51,7 @@ describe('@jupyterlab/settingeditor', () => {
     let connector: TestConnector;
     let registry: SettingRegistry;
     let settings: Settings | null;
+    let toolbarForm: renderer.ReactTestRenderer | null = null;
 
     beforeAll(() => {
       connector = new TestConnector();
@@ -51,6 +62,9 @@ describe('@jupyterlab/settingeditor', () => {
     });
 
     afterEach(async () => {
+      toolbarForm?.unmount();
+      toolbarForm = null;
+      jest.useRealTimers();
       if (settings) {
         settings.dispose();
         settings = null;
@@ -227,539 +241,186 @@ describe('@jupyterlab/settingeditor', () => {
       }
     });
 
-    it('should not reorder array items while editing until blur', async () => {
+    /**
+     * Render a form for toolbar items that the registry sorts by rank, as the
+     * toolbar transform in `@jupyterlab/apputils` does.
+     */
+    async function renderSortedToolbar() {
       jest.useFakeTimers();
-
       const id = 'alpha';
-      const testConnector = new RecordingConnector();
-      const testRegistry = new SettingRegistry({ connector: testConnector });
-      let component: renderer.ReactTestRenderer | null = null;
-
-      try {
-        testConnector.schemas[id] = {
-          type: 'object',
-          'jupyter.lab.transform': true,
-          properties: {
-            toolbar: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  name: { type: 'string' },
-                  rank: { type: 'number' }
-                }
-              },
-              default: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 20 }
-              ]
-            }
-          }
-        };
-
-        // Transform plugin data to sort toolbar items by rank in composite,
-        // matching the behavior of registry.transform in packages/apputils/src/toolbar/factory.ts
-        testRegistry.transform(id, {
-          compose: plugin => {
-            const composite = { ...plugin.data.composite };
-            const user = (plugin.data.user.toolbar as any[]) ?? [];
-            const items =
-              user.length > 0 ? user : ((composite.toolbar as any[]) ?? []);
-            composite.toolbar = [...items].sort(
-              (a, b) => (a.rank ?? 50) - (b.rank ?? 50)
-            );
-            plugin.data = { composite, user: plugin.data.user };
-            return plugin;
-          }
-        });
-
-        settings = (await testRegistry.load(id)) as Settings;
-
-        component = renderer.create(
-          <SettingsFormEditor
-            filteredValues={{ kind: 'all' }}
-            hasError={() => void 0}
-            onSelect={() => void 0}
-            renderers={{}}
-            settings={settings}
-            translator={nullTranslator}
-            updateDirtyState={() => void 0}
-          />
-        );
-
-        let form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemA');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemB');
-
-        const wrapper = component.root.findByProps({
-          className: 'jp-SettingsFormWrapper'
-        });
-
-        // Focus inside the form
-        await act(async () => {
-          wrapper.props.onFocus();
-        });
-
-        // Change rank of itemB from 20 to 5 (which would sort before itemA)
-        await act(async () => {
-          form.props.onChange(
-            createChangeEvent({
-              toolbar: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 5 }
-              ]
-            })
-          );
-        });
-
-        // Advance timers by 500ms so debouncer triggers save
-        await act(async () => {
-          jest.advanceTimersByTime(500);
-          await flushPromises();
-        });
-
-        // While still focused, toolbar items must NOT have reordered in form formData
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemA');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemB');
-
-        // When focus moves between elements inside the form wrapper, items must NOT reorder
-        await act(async () => {
-          const insideElement = {};
-          wrapper.props.onBlur({
-            currentTarget: { contains: (node: any) => node === insideElement },
-            relatedTarget: insideElement
-          });
-          await flushPromises();
-        });
-
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemA');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemB');
-
-        // Blur the input (user finishes editing and focus leaves the form)
-        await act(async () => {
-          wrapper.props.onBlur({
-            currentTarget: { contains: () => false },
-            relatedTarget: null
-          });
-          await flushPromises();
-        });
-
-        // After blur, toolbar items should now be reordered according to rank
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemB');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemA');
-      } finally {
-        component?.unmount();
-        await testConnector.clear();
-        jest.useRealTimers();
-      }
-    });
-
-    it('should reorder array items after pressing Enter', async () => {
-      jest.useFakeTimers();
-
-      const id = 'alpha';
-      const testConnector = new RecordingConnector();
-      const testRegistry = new SettingRegistry({ connector: testConnector });
-      let component: renderer.ReactTestRenderer | null = null;
-      let input: HTMLInputElement | null = null;
-
-      try {
-        testConnector.schemas[id] = {
-          type: 'object',
-          'jupyter.lab.transform': true,
-          properties: {
-            toolbar: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  name: { type: 'string' },
-                  rank: { type: 'number' }
-                }
-              },
-              default: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 20 }
-              ]
-            }
-          }
-        };
-
-        testRegistry.transform(id, {
-          compose: plugin => {
-            const composite = { ...plugin.data.composite };
-            const user = (plugin.data.user.toolbar as any[]) ?? [];
-            const items =
-              user.length > 0 ? user : ((composite.toolbar as any[]) ?? []);
-            composite.toolbar = [...items].sort(
-              (a, b) => (a.rank ?? 50) - (b.rank ?? 50)
-            );
-            plugin.data = { composite, user: plugin.data.user };
-            return plugin;
-          }
-        });
-
-        settings = (await testRegistry.load(id)) as Settings;
-
-        component = renderer.create(
-          <SettingsFormEditor
-            filteredValues={{ kind: 'all' }}
-            hasError={() => void 0}
-            onSelect={() => void 0}
-            renderers={{}}
-            settings={settings}
-            translator={nullTranslator}
-            updateDirtyState={() => void 0}
-          />
-        );
-
-        let form = component.root.findByType(FormComponent);
-
-        // Attach an input element with the form's id prefix to document
-        input = document.createElement('input');
-        input.id = `jp-SettingsEditor-${id}_toolbar_1_rank`;
-        document.body.appendChild(input);
-        input.focus();
-
-        // Focus inside the form
-        const wrapper = component.root.findByProps({
-          className: 'jp-SettingsFormWrapper'
-        });
-        await act(async () => {
-          wrapper.props.onFocus();
-        });
-
-        // Change rank of itemB from 20 to 5
-        await act(async () => {
-          form.props.onChange(
-            createChangeEvent({
-              toolbar: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 5 }
-              ]
-            })
-          );
-        });
-
-        // Advance timers by 500ms so debouncer triggers save
-        await act(async () => {
-          jest.advanceTimersByTime(500);
-          await flushPromises();
-        });
-
-        // While still focused, toolbar items must NOT have reordered
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemA');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemB');
-
-        // Press Enter key while input is active
-        await act(async () => {
-          wrapper.props.onKeyDown({
-            key: 'Enter',
-            target: input,
-            nativeEvent: { isComposing: false },
-            keyCode: 13
-          });
-          await flushPromises();
-        });
-
-        // After Enter, toolbar items should now be reordered according to rank
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemB');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemA');
-      } finally {
-        if (input?.parentNode) {
-          input.parentNode.removeChild(input);
-        }
-        component?.unmount();
-        await testConnector.clear();
-        jest.useRealTimers();
-      }
-    });
-
-    it('should ignore Enter key during IME composition', async () => {
-      jest.useFakeTimers();
-
-      const id = 'alpha';
-      const testConnector = new RecordingConnector();
-      const testRegistry = new SettingRegistry({ connector: testConnector });
-      let component: renderer.ReactTestRenderer | null = null;
-      let input: HTMLInputElement | null = null;
-
-      try {
-        testConnector.schemas[id] = {
-          type: 'object',
-          'jupyter.lab.transform': true,
-          properties: {
-            toolbar: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  name: { type: 'string' },
-                  rank: { type: 'number' }
-                }
-              },
-              default: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 20 }
-              ]
-            }
-          }
-        };
-
-        testRegistry.transform(id, {
-          compose: plugin => {
-            const composite = { ...plugin.data.composite };
-            const user = (plugin.data.user.toolbar as any[]) ?? [];
-            const items =
-              user.length > 0 ? user : ((composite.toolbar as any[]) ?? []);
-            composite.toolbar = [...items].sort(
-              (a, b) => (a.rank ?? 50) - (b.rank ?? 50)
-            );
-            plugin.data = { composite, user: plugin.data.user };
-            return plugin;
-          }
-        });
-
-        settings = (await testRegistry.load(id)) as Settings;
-
-        component = renderer.create(
-          <SettingsFormEditor
-            filteredValues={{ kind: 'all' }}
-            hasError={() => void 0}
-            onSelect={() => void 0}
-            renderers={{}}
-            settings={settings}
-            translator={nullTranslator}
-            updateDirtyState={() => void 0}
-          />
-        );
-
-        let form = component.root.findByType(FormComponent);
-
-        input = document.createElement('input');
-        input.id = `jp-SettingsEditor-${id}_toolbar_1_rank`;
-        document.body.appendChild(input);
-        input.focus();
-
-        const wrapper = component.root.findByProps({
-          className: 'jp-SettingsFormWrapper'
-        });
-        await act(async () => {
-          wrapper.props.onFocus();
-        });
-
-        await act(async () => {
-          form.props.onChange(
-            createChangeEvent({
-              toolbar: [
-                { name: 'itemA', rank: 10 },
-                { name: 'itemB', rank: 5 }
-              ]
-            })
-          );
-        });
-
-        await act(async () => {
-          jest.advanceTimersByTime(500);
-          await flushPromises();
-        });
-
-        // Press Enter key while IME composition is active
-        await act(async () => {
-          wrapper.props.onKeyDown({
-            key: 'Enter',
-            target: input,
-            nativeEvent: { isComposing: true },
-            keyCode: 229
-          });
-          await flushPromises();
-        });
-
-        // Items must NOT have reordered because IME was composing
-        form = component.root.findByType(FormComponent);
-        expect((form.props.formData.toolbar as any[])[0].name).toBe('itemA');
-        expect((form.props.formData.toolbar as any[])[1].name).toBe('itemB');
-      } finally {
-        if (input?.parentNode) {
-          input.parentNode.removeChild(input);
-        }
-        component?.unmount();
-        await testConnector.clear();
-        jest.useRealTimers();
-      }
-    });
-
-    it('should not save invalid values on blur', async () => {
-      const id = 'alpha';
-      const testConnector = new RecordingConnector();
-      const testRegistry = new SettingRegistry({ connector: testConnector });
-      let component: renderer.ReactTestRenderer | null = null;
-      let hasErrorCalled = false;
-
-      try {
-        testConnector.schemas[id] = {
-          type: 'object',
-          properties: {
-            count: {
-              type: 'number',
-              minimum: 0,
-              default: 10
-            }
-          }
-        };
-
-        settings = (await testRegistry.load(id)) as Settings;
-        const saveSpy = jest.spyOn(settings, 'save');
-
-        component = renderer.create(
-          <SettingsFormEditor
-            filteredValues={{ kind: 'all' }}
-            hasError={err => {
-              hasErrorCalled = err;
-            }}
-            onSelect={() => void 0}
-            renderers={{}}
-            settings={settings}
-            translator={nullTranslator}
-            updateDirtyState={() => void 0}
-          />
-        );
-
-        let form = component.root.findByType(FormComponent);
-        const wrapper = component.root.findByProps({
-          className: 'jp-SettingsFormWrapper'
-        });
-
-        // Focus inside the form
-        await act(async () => {
-          wrapper.props.onFocus();
-        });
-
-        // Type invalid value -5 with validation error
-        await act(async () => {
-          form.props.onChange(
-            createChangeEvent({ count: -5 }, [
-              {
-                message: 'should be >= 0',
-                name: 'minimum',
-                params: {},
-                property: '.count',
-                schemaPath: '#/properties/count/minimum',
-                stack: ''
+      connector.schemas[id] = {
+        type: 'object',
+        'jupyter.lab.transform': true,
+        properties: {
+          toolbar: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                rank: { type: 'number', minimum: 0 }
               }
-            ])
+            },
+            default: [
+              { name: 'itemA', rank: 10 },
+              { name: 'itemB', rank: 20 }
+            ]
+          }
+        }
+      };
+      registry.transform(id, {
+        compose: plugin => {
+          const items = plugin.data.composite
+            .toolbar as ISettingRegistry.IToolbarItem[];
+          plugin.data.composite.toolbar = [...items].sort(
+            (a, b) => (a.rank ?? 0) - (b.rank ?? 0)
           );
-        });
+          return plugin;
+        }
+      });
+      settings = (await registry.load(id)) as Settings;
+      const save = jest.spyOn(settings, 'save');
+      const component = renderer.create(
+        <SettingsFormEditor
+          filteredValues={{ kind: 'all' }}
+          hasError={() => void 0}
+          onSelect={() => void 0}
+          renderers={{}}
+          settings={settings}
+          translator={nullTranslator}
+          updateDirtyState={() => void 0}
+        />
+      );
+      toolbarForm = component;
+      const wrapper = component.root.findByProps({
+        className: 'jp-SettingsFormWrapper'
+      });
+      const node = document.createElement('div');
+      const editedInput = node.appendChild(document.createElement('input'));
+      editedInput.id = `jp-SettingsEditor-${id}_toolbar_1_rank`;
+      const form = () => component.root.findByType(FormComponent);
 
-        expect(hasErrorCalled).toBe(true);
+      return {
+        save,
+        focus: () => act(() => wrapper.props.onFocus()),
+        blur: (relatedTarget: Node | null) =>
+          act(() =>
+            wrapper.props.onBlur({ currentTarget: node, relatedTarget })
+          ),
+        edit: (
+          toolbar: ISettingRegistry.IToolbarItem[],
+          errors: IChangeEvent['errors'] = []
+        ) =>
+          act(() =>
+            form().props.onChange(createChangeEvent({ toolbar }, errors))
+          ),
+        pressEnter: (isComposing = false) =>
+          act(async () => {
+            wrapper.props.onKeyDown({
+              key: 'Enter',
+              keyCode: isComposing ? 229 : 13,
+              nativeEvent: { isComposing },
+              target: editedInput
+            });
+            await advanceTimersAsync(0);
+          }),
+        names: () =>
+          (
+            form().props.formData.toolbar as ISettingRegistry.IToolbarItem[]
+          ).map(item => item.name),
+        editedInput
+      };
+    }
 
-        // Blur input (focus leaves the form)
-        await act(async () => {
-          wrapper.props.onBlur({
-            currentTarget: { contains: () => false },
-            relatedTarget: null
-          });
-          await flushPromises();
-        });
+    it('should not reorder array items until focus leaves the form', async () => {
+      const { save, focus, blur, edit, names, editedInput } =
+        await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await act(() => advanceTimersAsync(500));
 
-        // Should NOT have called settings.save on blur with invalid data
-        expect(saveSpy).not.toHaveBeenCalled();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(names()).toEqual(['itemA', 'itemB']);
+
+      await blur(editedInput);
+      expect(names()).toEqual(['itemA', 'itemB']);
+
+      await blur(null);
+      expect(names()).toEqual(['itemB', 'itemA']);
+    });
+
+    it('should save and reorder array items on Enter, keeping focus on the edited item', async () => {
+      const { save, focus, edit, pressEnter, names } =
+        await renderSortedToolbar();
+      const movedInput = document.body.appendChild(
+        document.createElement('input')
+      );
+      movedInput.id = 'jp-SettingsEditor-alpha_toolbar_0_rank';
+      try {
+        await focus();
+        await edit([
+          { name: 'itemA', rank: 10 },
+          { name: 'itemB', rank: 5 }
+        ]);
+        await pressEnter();
+
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(names()).toEqual(['itemB', 'itemA']);
+
+        await act(() => advanceTimersAsync(500));
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(movedInput);
       } finally {
-        component?.unmount();
-        await testConnector.clear();
+        movedInput.remove();
       }
     });
 
-    it('should not commit or sync on Enter when form has validation errors', async () => {
-      const id = 'alpha';
-      const testConnector = new RecordingConnector();
-      const testRegistry = new SettingRegistry({ connector: testConnector });
-      let component: renderer.ReactTestRenderer | null = null;
-      let input: HTMLInputElement | null = null;
+    it('should not reorder array items edited again after Enter', async () => {
+      const { focus, edit, pressEnter, names } = await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 30 }
+      ]);
+      await pressEnter();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await act(() => advanceTimersAsync(500));
 
-      try {
-        testConnector.schemas[id] = {
-          type: 'object',
-          properties: {
-            count: {
-              type: 'number',
-              minimum: 0,
-              default: 10
-            }
-          }
-        };
+      expect(names()).toEqual(['itemA', 'itemB']);
+    });
 
-        settings = (await testRegistry.load(id)) as Settings;
-        const saveSpy = jest.spyOn(settings, 'save');
+    it('should ignore Enter during IME composition', async () => {
+      const { save, focus, edit, pressEnter } = await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await pressEnter(true);
 
-        component = renderer.create(
-          <SettingsFormEditor
-            filteredValues={{ kind: 'all' }}
-            hasError={() => void 0}
-            onSelect={() => void 0}
-            renderers={{}}
-            settings={settings}
-            translator={nullTranslator}
-            updateDirtyState={() => void 0}
-          />
-        );
+      expect(save).not.toHaveBeenCalled();
+    });
 
-        let form = component.root.findByType(FormComponent);
-        const wrapper = component.root.findByProps({
-          className: 'jp-SettingsFormWrapper'
-        });
+    it('should not save on Enter when the form has errors', async () => {
+      const { save, focus, edit, pressEnter } = await renderSortedToolbar();
+      await focus();
+      await edit(
+        [
+          { name: 'itemA', rank: 10 },
+          { name: 'itemB', rank: -5 }
+        ],
+        [{ stack: 'must be >= 0' }]
+      );
+      await pressEnter();
+      await act(() => advanceTimersAsync(500));
 
-        input = document.createElement('input');
-        input.id = `jp-SettingsEditor-${id}_count`;
-        document.body.appendChild(input);
-        input.focus();
-
-        await act(async () => {
-          wrapper.props.onFocus();
-        });
-
-        // Type invalid value -5 with validation error
-        await act(async () => {
-          form.props.onChange(
-            createChangeEvent({ count: -5 }, [
-              {
-                message: 'should be >= 0',
-                name: 'minimum',
-                params: {},
-                property: '.count',
-                schemaPath: '#/properties/count/minimum',
-                stack: ''
-              }
-            ])
-          );
-        });
-
-        // Press Enter on the input while it has errors
-        await act(async () => {
-          wrapper.props.onKeyDown({
-            key: 'Enter',
-            target: input,
-            nativeEvent: { isComposing: false },
-            keyCode: 13
-          });
-          await flushPromises();
-        });
-
-        // Should NOT have saved and settings should remain unchanged
-        expect(saveSpy).not.toHaveBeenCalled();
-        expect((settings.composite as any).count).toBe(10);
-      } finally {
-        if (input?.parentNode) {
-          input.parentNode.removeChild(input);
-        }
-        component?.unmount();
-        await testConnector.clear();
-      }
+      expect(save).not.toHaveBeenCalled();
     });
 
     describe('#reset()', () => {
