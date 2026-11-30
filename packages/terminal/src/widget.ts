@@ -911,9 +911,7 @@ namespace Private {
    * Keep in sync with `parseColor()` in `@jupyterlab/terminal-extension`.
    *
    * @param color - The CSS color, such as the value of a theme variable.
-   * @returns The color, or `null` when the browser does not accept it or
-   * reads it back in a syntax other than `#rrggbb` and `rgba()`, as Chromium
-   * does for `oklch()` and `color-mix()`.
+   * @returns The color in sRGB, or `null` when the browser does not accept it.
    */
   function parseColor(color: string): IRGBA | null {
     const context = document.createElement('canvas').getContext('2d');
@@ -923,11 +921,17 @@ namespace Private {
     // A canvas keeps its previous fill style when given an invalid color.
     context.fillStyle = '#000000';
     context.fillStyle = color;
-    const parsed = context.fillStyle;
+    let parsed = context.fillStyle;
     context.fillStyle = '#ffffff';
     context.fillStyle = color;
     if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
       return null;
+    }
+    // Chromium and WebKit read back colors such as `oklch()` in their own
+    // syntax, and a mix in sRGB as `color(srgb r g b / a)`.
+    if (!parsed.startsWith('#') && !parsed.startsWith('rgba(')) {
+      context.fillStyle = `color-mix(in srgb, ${parsed}, ${parsed})`;
+      parsed = context.fillStyle as string;
     }
     // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
     if (parsed.startsWith('#')) {
@@ -939,13 +943,22 @@ namespace Private {
         alpha: 1
       };
     }
-    // Chromium reads back colors such as `oklch()` in their own syntax.
-    if (!parsed.startsWith('rgba(')) {
+    if (parsed.startsWith('rgba(')) {
+      const channels = parsed.slice('rgba('.length, -1).split(',');
+      const [red, green, blue, alpha] = channels.map(Number);
+      return { red, green, blue, alpha };
+    }
+    if (!parsed.startsWith('color(srgb ')) {
       return null;
     }
-    const channels = parsed.slice('rgba('.length, -1).split(',');
-    const [red, green, blue, alpha] = channels.map(Number);
-    return { red, green, blue, alpha };
+    // Channels go from 0 to 1 and can be outside the sRGB gamut; `none` is 0.
+    const toByte = (channel: string) =>
+      Math.round(Math.min(Math.max(Number(channel) || 0, 0), 1) * 255);
+    const [channels, alpha = '1'] = parsed
+      .slice('color(srgb '.length, -1)
+      .split(' / ');
+    const [red, green, blue] = channels.split(' ').map(toByte);
+    return { red, green, blue, alpha: Number(alpha) || 0 };
   }
 }
 
