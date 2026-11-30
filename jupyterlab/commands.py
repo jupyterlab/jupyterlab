@@ -217,12 +217,13 @@ def dedupe_yarn(path: str, logger: logging.Logger | None = None) -> None:
     version expected at publication time, but core should aggressively set
     pins above, for example, known-bad versions
     """
+    # A devDependency of the project, so its lockfile pins the version.
     had_dupes = (
         ProgressProcess(
             [
                 "node",
                 YARN_PATH,
-                "dlx",
+                "run",
                 "yarn-berry-deduplicate",
                 "-s",
                 "fewerHighest",
