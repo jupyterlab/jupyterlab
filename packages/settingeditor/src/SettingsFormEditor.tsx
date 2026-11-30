@@ -14,6 +14,7 @@ import { Button } from '@jupyterlab/ui-components';
 import type {
   PartialJSONObject,
   ReadonlyJSONObject,
+  ReadonlyJSONValue,
   ReadonlyPartialJSONObject
 } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
@@ -139,7 +140,6 @@ export class SettingsFormEditor extends React.Component<
     this._setFilteredSchema(prevProps.filteredValues);
 
     if (prevProps.settings !== this.props.settings) {
-      this._isFocused = false;
       this._needsSyncOnBlur = false;
       this._hasErrors = false;
       prevProps.settings.changed.disconnect(this._syncFormDataWithSettings);
@@ -166,25 +166,31 @@ export class SettingsFormEditor extends React.Component<
    * Handler for edits made in the form editor.
    */
   handleChange(): void {
-    this._handleChange(this._formData, this._changeId);
+    void this._handleChange(this._formData, this._changeId);
   }
 
-  private _applyOrDeferSettingsUpdate(): void {
-    if (this._isFocused) {
-      this._needsSyncOnBlur = true;
-      this.setState((prevState, props) => ({
-        isModified: props.settings.isModified
-      }));
-    } else {
-      this._needsSyncOnBlur = false;
+  /**
+   * Show the saved settings in the form, or wait until focus leaves the form:
+   * the registry may re-sort arrays (e.g. toolbar items by rank), which would
+   * move the item being edited.
+   */
+  private _applyOrDeferSettingsUpdate(
+    defer = this._isFocused,
+    callback?: () => void
+  ): void {
+    this._needsSyncOnBlur = defer;
+    if (!defer) {
       this._formData = this.props.settings.composite as ReadonlyJSONObject;
-      this.setState((prevState, props) => ({
-        isModified: props.settings.isModified
-      }));
     }
+    this.setState(
+      (prevState, props) => ({
+        isModified: props.settings.isModified
+      }),
+      callback
+    );
   }
 
-  private _saveSettings = (
+  private _handleChange = (
     formData: ReadonlyJSONObject,
     changeId: number
   ): Promise<void> => {
@@ -223,13 +229,6 @@ export class SettingsFormEditor extends React.Component<
       });
   };
 
-  private _handleChange = (
-    formData: ReadonlyJSONObject,
-    changeId: number
-  ): void => {
-    void this._saveSettings(formData, changeId);
-  };
-
   /**
    * Handler for the "Restore to defaults" button - asks for confirmation,
    * then clears all modified settings.
@@ -254,14 +253,13 @@ export class SettingsFormEditor extends React.Component<
       return;
     }
 
-    this._isFocused = false;
-    this._needsSyncOnBlur = false;
     this._hasErrors = false;
     this._changeId++;
     this._lastSettledChangeId = this._changeId;
     for (const field in this.props.settings.user) {
       await this.props.settings.remove(field);
     }
+    this._needsSyncOnBlur = false;
     this._formData = this.props.settings.composite as ReadonlyJSONObject;
     this.setState({ isModified: false });
   };
@@ -326,8 +324,8 @@ export class SettingsFormEditor extends React.Component<
   };
 
   private _onBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
-    const relatedTarget = event.relatedTarget as Node | null;
-    if (relatedTarget && event.currentTarget.contains(relatedTarget)) {
+    const target = event.relatedTarget;
+    if (target instanceof Node && event.currentTarget.contains(target)) {
       return;
     }
     this._isFocused = false;
@@ -336,103 +334,54 @@ export class SettingsFormEditor extends React.Component<
     }
   };
 
+  /**
+   * Save the edit on Enter and show the re-sorted settings, moving focus to
+   * the edited array item at its new position.
+   */
   private _onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+    const input = event.target;
+    if (
+      event.key !== 'Enter' ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      !(input instanceof HTMLInputElement) ||
+      this._hasErrors
+    ) {
       return;
     }
 
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-      if (this._hasErrors) {
+    const changeId = this._changeId;
+    let saved = Promise.resolve();
+    if (changeId !== this._lastSettledChangeId) {
+      void this._debouncer.stop();
+      saved = this._handleChange(this._formData, changeId);
+    }
+    void saved.then(() => {
+      // Nothing was saved, or the user has edited again since.
+      if (!this._needsSyncOnBlur || changeId !== this._changeId) {
         return;
       }
-      const input = event.target;
-      const inputId = input.id;
-      const idPrefix = `jp-SettingsEditor-${this.props.settings.id}`;
-
-      let getNewIdToFocus: (() => string | null) | null = null;
-      if (inputId.startsWith(idPrefix + '_')) {
-        const suffix = inputId.slice(idPrefix.length + 1);
-        for (const [propName, currentArray] of Object.entries(
-          (this._formData as any) ?? {}
-        )) {
-          if (!Array.isArray(currentArray)) {
-            continue;
-          }
-          const propPrefix = `${propName}_`;
-          if (!suffix.startsWith(propPrefix)) {
-            continue;
-          }
-          const rest = suffix.slice(propPrefix.length);
-          const nextUnderscore = rest.indexOf('_');
-          if (nextUnderscore === -1) {
-            continue;
-          }
-          const indexStr = rest.slice(0, nextUnderscore);
-          if (!/^\d+$/.test(indexStr)) {
-            continue;
-          }
-          const oldIndex = parseInt(indexStr, 10);
-          const fieldName = rest.slice(nextUnderscore + 1);
-          if (fieldName && currentArray[oldIndex]) {
-            const editedItem = currentArray[oldIndex];
-            getNewIdToFocus = () => {
-              const compositeArray = (this.props.settings.composite as any)?.[
-                propName
-              ];
-              if (Array.isArray(compositeArray)) {
-                const newIndex = compositeArray.findIndex((item: any) => {
-                  if (
-                    editedItem.name !== undefined &&
-                    item?.name !== undefined
-                  ) {
-                    return item.name === editedItem.name;
-                  }
-                  if (editedItem.id !== undefined && item?.id !== undefined) {
-                    return item.id === editedItem.id;
-                  }
-                  return JSONExt.deepEqual(item, editedItem);
-                });
-                if (newIndex !== -1) {
-                  return `${idPrefix}_${propName}_${newIndex}_${fieldName}`;
-                }
-              }
-              return null;
-            };
-            break;
-          }
+      const { settings } = this.props;
+      const movedId = Private.findMovedInputId(
+        input.id,
+        `jp-SettingsEditor-${settings.id}`,
+        this._formData,
+        settings.composite as ReadonlyJSONObject
+      );
+      this._applyOrDeferSettingsUpdate(false, () => {
+        if (!movedId) {
+          return;
         }
-      }
-
-      this._isFocused = false;
-
-      const finishEnter = () => {
-        this._applyOrDeferSettingsUpdate();
-        window.requestAnimationFrame(() => {
-          const newId = getNewIdToFocus ? getNewIdToFocus() : null;
-          const el = newId ? document.getElementById(newId) : input;
-          if (el instanceof HTMLElement) {
-            el.focus();
-            if (
-              el instanceof HTMLInputElement &&
-              el.type !== 'checkbox' &&
-              el.type !== 'radio'
-            ) {
-              el.select();
-            }
+        // The form renders its new data after this update is committed.
+        requestAnimationFrame(() => {
+          const moved = document.getElementById(movedId);
+          if (moved instanceof HTMLInputElement) {
+            moved.focus();
+            moved.select();
           }
         });
-      };
-
-      if (this._changeId !== this._lastSettledChangeId && !this._hasErrors) {
-        void this._debouncer.stop();
-        void this._saveSettings(this._formData, this._changeId).then(
-          finishEnter,
-          finishEnter
-        );
-      } else {
-        finishEnter();
-      }
-    }
+      });
+    });
   };
 
   private _onChange = (e: IChangeEvent<ReadonlyPartialJSONObject>): void => {
@@ -577,5 +526,55 @@ namespace Private {
       return null;
     }
     return [...new Set(match.matches.map(property => property.path[0]))];
+  }
+
+  /**
+   * Get the id of the input showing the same field of an array item after the
+   * array is re-sorted, or `null` if the item did not move.
+   */
+  export function findMovedInputId(
+    inputId: string,
+    idPrefix: string,
+    oldData: ReadonlyJSONObject,
+    newData: ReadonlyJSONObject
+  ): string | null {
+    for (const [key, oldItems] of Object.entries(oldData)) {
+      const newItems = newData[key];
+      const arrayPrefix = `${idPrefix}_${key}_`;
+      if (
+        !JSONExt.isArray(oldItems) ||
+        !JSONExt.isArray(newItems) ||
+        !inputId.startsWith(arrayPrefix)
+      ) {
+        continue;
+      }
+      const match = /^(\d+)_(.+)$/.exec(inputId.slice(arrayPrefix.length));
+      if (!match || Number(match[1]) >= oldItems.length) {
+        continue;
+      }
+      const oldIndex = Number(match[1]);
+      const newIndex = newItems.findIndex(item =>
+        isSameItem(oldItems[oldIndex], item)
+      );
+      return newIndex === -1 || newIndex === oldIndex
+        ? null
+        : `${arrayPrefix}${newIndex}_${match[2]}`;
+    }
+    return null;
+  }
+
+  /**
+   * Whether two array items are the same item, compared by `name` or `id`
+   * when both have one, since an edit may change any other field.
+   */
+  function isSameItem(a: ReadonlyJSONValue, b: ReadonlyJSONValue): boolean {
+    if (JSONExt.isObject(a) && JSONExt.isObject(b)) {
+      for (const key of ['name', 'id']) {
+        if (a[key] !== undefined && b[key] !== undefined) {
+          return a[key] === b[key];
+        }
+      }
+    }
+    return JSONExt.deepEqual(a, b);
   }
 }
