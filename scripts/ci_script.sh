@@ -47,22 +47,92 @@ fi
 
 if [[ $GROUP == js* ]]; then
 
-    # extract the group name
-    export PKG="${GROUP#*-}"
-    pushd "packages/${PKG}"
-
-    # The tests also load packages that the test project does not reference;
-    # assigned on its own line so that a failure of the script stops the job
-    TEST_DEPS=$(python ../../scripts/ci_js_test_projects.py "${PKG}")
-    read -ra TEST_DEPS <<< "${TEST_DEPS}"
-    jlpm tsc -b "${TEST_DEPS[@]}"
-
-    jlpm build:test; true
+    if [[ $GROUP == js-shard ]]; then
+        # One of the JS_SHARDS parts of the packages that have tests, assigned
+        # on its own line so that a failure of the script stops the job
+        SHARD_PKGS=$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")
+        read -ra PKGS <<< "${SHARD_PKGS}"
+        if [[ ${#PKGS[@]} -eq 0 ]]; then
+            echo "::error title=JS tests::Shard ${JS_SHARD} of ${JS_SHARDS} has no package to test"
+            exit 1
+        fi
+    else
+        # extract the group name
+        PKGS=("${GROUP#*-}")
+    fi
 
     export FORCE_COLOR=1
     CMD="jlpm test:cov"
-    $CMD || $CMD || $CMD
-    jlpm clean
+
+    # List the packages that the tests of a package load, including those that
+    # its test project does not reference, relative to the packages folder
+    test_projects() {
+        local deps
+        deps=$(cd "packages/$1" && python ../../scripts/ci_js_test_projects.py "$1") || return 1
+        read -ra deps <<< "${deps}"
+        echo "${deps[@]/#/../$1/}"
+    }
+
+    # Build what the tests of all the packages load in one TypeScript process,
+    # which reads the declarations that the packages share once. `tsc -b` orders
+    # projects only by their references, so the test projects come last.
+    build_all() {
+        local pkg deps all=() tests=()
+        for pkg in "${PKGS[@]}"; do
+            deps=$(test_projects "${pkg}") || return 1
+            read -ra deps <<< "${deps}"
+            all+=("${deps[@]}")
+            tests+=("../${pkg}/tsconfig.test.json")
+        done
+        (cd "packages/${PKGS[0]}" && jlpm tsc -b "${all[@]}" "${tests[@]}")
+    }
+
+    # Build a package and what its tests load, unless build_all did, then run
+    # its tests
+    test_package() {
+        if [[ -z ${BUILT} ]]; then
+            local deps
+            deps=$(cd ../.. && test_projects "$1") || return 1
+            read -ra deps <<< "${deps}"
+            jlpm tsc -b "${deps[@]}" && jlpm build:test || return 1
+        fi
+        $CMD || $CMD || $CMD
+    }
+
+    # After a failure, each package builds on its own, to report which ones fail
+    echo "::group::Build the packages that the tests load"
+    BUILT=
+    if build_all; then
+        BUILT=1
+    fi
+    echo "::endgroup::"
+
+    SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
+    printf '| Package | Result | Seconds |\n| --- | --- | --: |\n' >> "${SUMMARY}"
+    FAILED=()
+    for PKG in "${PKGS[@]}"; do
+        echo "::group::Test ${PKG}"
+        pushd "packages/${PKG}"
+        SECONDS=0
+        if test_package "${PKG}"; then
+            RESULT=passed
+        else
+            RESULT=failed
+            FAILED+=("${PKG}")
+        fi
+        # The packages tested next in a shard load the build of this one
+        if [[ $GROUP != js-shard ]]; then
+            jlpm clean
+        fi
+        popd
+        echo "::endgroup::"
+        echo "| ${PKG} | ${RESULT} | ${SECONDS} |" >> "${SUMMARY}"
+    done
+
+    if [[ ${#FAILED[@]} -gt 0 ]]; then
+        echo "::error title=JS tests::Tests failed in: ${FAILED[*]}"
+        exit 1
+    fi
 fi
 
 
