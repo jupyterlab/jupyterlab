@@ -844,11 +844,34 @@ namespace Private {
   }
 
   /**
+   * Whether a CSS color is dark.
+   *
+   * A color that the browser rejects counts as light.
+   */
+  function isDark(color: string): boolean {
+    // Drop this fallback and `parseColor()` once LTS versions of browsers
+    // support `contrast-color()`.
+    if (!CSS.supports('color', 'contrast-color(white)')) {
+      return isDarkByLuma(color);
+    }
+    const probe = document.createElement('div');
+    probe.style.color = `contrast-color(${color})`;
+    if (!probe.style.color) {
+      return false;
+    }
+    document.body.appendChild(probe);
+    // `contrast-color()` gives white for a dark color.
+    const dark = getComputedStyle(probe).color === 'rgb(255, 255, 255)';
+    probe.remove();
+    return dark;
+  }
+
+  /**
    * Whether a CSS color is dark, by its Rec. 709 luma.
    *
    * A color that `parseColor()` rejects counts as light.
    */
-  function isDark(color: string): boolean {
+  function isDarkByLuma(color: string): boolean {
     const rgba = parseColor(color);
     if (!rgba) {
       return false;
