@@ -550,7 +550,11 @@ namespace Private {
       typeof value === 'string' && /^\d+(?:px)?$/i.test(value.trim())
         ? Number.parseInt(value, 10)
         : value;
-    if (typeof size === 'number' && Number.isSafeInteger(size) && size >= 0) {
+    if (
+      typeof size === 'number' &&
+      size >= 0 &&
+      size <= Number.MAX_SAFE_INTEGER
+    ) {
       return size;
     }
     return undefined;
