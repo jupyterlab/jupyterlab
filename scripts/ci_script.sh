@@ -28,7 +28,7 @@ wait_for_condition() {
 }
 
 
-if [[ $GROUP != nonode ]]; then
+if [[ $GROUP != nonode && $GROUP != js-* ]]; then
     python -c "from jupyterlab.commands import build_check; build_check()"
 fi
 
@@ -63,6 +63,15 @@ if [[ $GROUP == js* ]]; then
 
     export FORCE_COLOR=1
     CMD="jlpm test:cov"
+
+    # Build the packages that the tests of a package load, including those that
+    # its test project does not reference, then run its tests
+    test_package() {
+        local deps
+        deps=$(python ../../scripts/ci_js_test_projects.py "$1") || return 1
+        read -ra deps <<< "${deps}"
+        jlpm tsc -b "${deps[@]}" && jlpm build:test && { $CMD || $CMD || $CMD; }
+    }
     SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
     printf '| Package | Result | Seconds |\n| --- | --- | --: |\n' >> "${SUMMARY}"
     FAILED=()
@@ -70,7 +79,7 @@ if [[ $GROUP == js* ]]; then
         echo "::group::Test ${PKG}"
         pushd "packages/${PKG}"
         SECONDS=0
-        if jlpm build:test && { $CMD || $CMD || $CMD; }; then
+        if test_package "${PKG}"; then
             RESULT=passed
         else
             RESULT=failed
