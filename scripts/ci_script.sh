@@ -95,6 +95,10 @@ if [[ $GROUP == js* ]]; then
             deps=$(cd ../.. && test_projects "$1") || return 1
             read -ra deps <<< "${deps}"
             jlpm tsc -b "${deps[@]}" && jlpm build:test || return 1
+        elif [[ $(python -c "import json; print(json.load(open('package.json'))['scripts']['build:test'])") \
+                != "tsc --build tsconfig.test.json" ]]; then
+            # The script does more than build_all did, such as generating a parser
+            jlpm build:test || return 1
         fi
         $CMD || $CMD || $CMD
     }
