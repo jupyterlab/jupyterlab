@@ -1510,7 +1510,7 @@ __metadata:
     webpack-bundle-analyzer: ^4.8.0
     webpack-merge: ^5.8.0
     worker-loader: ^3.0.2
-    yarn-berry-deduplicate: 6.1.2
+    yarn-berry-deduplicate: 6.1.3
   languageName: unknown
   linkType: soft
 
@@ -3841,7 +3841,7 @@ __metadata:
     typedoc: ~0.27.4
     typedoc-plugin-mdn-links: ^4.0.4
     typescript-eslint: ^8.0.0
-    yarn-berry-deduplicate: 6.1.2
+    yarn-berry-deduplicate: 6.1.3
   languageName: unknown
   linkType: soft
 
@@ -6768,7 +6768,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@yarnpkg/core@npm:^4.0.0-rc.37, @yarnpkg/core@npm:~4.9.1":
+"@yarnpkg/core@npm:^4.4.1, @yarnpkg/core@npm:~4.9.1":
   version: 4.9.3
   resolution: "@yarnpkg/core@npm:4.9.3"
   dependencies:
@@ -6824,7 +6824,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@yarnpkg/parsers@npm:^3.0.0, @yarnpkg/parsers@npm:^3.0.0-rc.37, @yarnpkg/parsers@npm:^3.1.0":
+"@yarnpkg/parsers@npm:^3.0.0, @yarnpkg/parsers@npm:^3.0.3, @yarnpkg/parsers@npm:^3.1.0":
   version: 3.1.0
   resolution: "@yarnpkg/parsers@npm:3.1.0"
   dependencies:
@@ -16510,18 +16510,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yarn-berry-deduplicate@npm:6.1.2":
-  version: 6.1.2
-  resolution: "yarn-berry-deduplicate@npm:6.1.2"
+"yarn-berry-deduplicate@npm:6.1.3":
+  version: 6.1.3
+  resolution: "yarn-berry-deduplicate@npm:6.1.3"
   dependencies:
-    "@yarnpkg/core": ^4.0.0-rc.37
-    "@yarnpkg/parsers": ^3.0.0-rc.37
+    "@yarnpkg/core": ^4.4.1
+    "@yarnpkg/parsers": ^3.0.3
     commander: ^9.4.1
     semver: ^7.3.8
     tslib: ^2.4.1
   bin:
     yarn-berry-deduplicate: dist/cli.js
-  checksum: 72606b5b1c4f112c47302975c1f61940bc8a3ce6f57adb11052fce5936e173af92c0bcd546cd05990775450713e12e3c42edc1fe73c14decd5b240b8cf4dc8f2
+  checksum: 8f5afa2d51c38629ca01b5c650fdf5bbc43caa8035d4e74cacd607e47596afa0baab1b787c7111997e37ff12991097502ee4371d61f0a4aa94c21b88e53c812f
   languageName: node
   linkType: hard
 
