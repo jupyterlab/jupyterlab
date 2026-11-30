@@ -1,9 +1,9 @@
 {
   "name": "@jupyterlab/mock-extension",
-  "version": "4.7.0-beta.2",
+  "version": "4.7.0-beta.3",
   "private": true,
   "dependencies": {
-    "@jupyterlab/launcher": "^4.7.0-beta.2"
+    "@jupyterlab/launcher": "^4.7.0-beta.3"
   },
   "devDependencies": {
     "@jupyter/builder": "^1.3.1"
