@@ -105,6 +105,8 @@ const files: Record<string, string> = {
   'output-wide.ipynb': notebook(imageOutputCell({ width: 1530, height: 2165 })),
   'output-height-wide.ipynb': notebook(imageOutputCell({ height: 2165 })),
   'svg-size.ipynb': notebook(svgOutputCell({ width: 80, height: 60 })),
+  'svg-fractional-width.ipynb': notebook(svgOutputCell({ width: 100.5 })),
+  'svg-fractional-height.ipynb': notebook(svgOutputCell({ height: 40.5 })),
   'svg-pixel-size.ipynb': notebook(
     svgOutputCell({ width: '100px', height: '75px' })
   ),
@@ -212,6 +214,8 @@ test.describe('Image size', () => {
 
   for (const { name, width, height } of [
     { name: 'size', width: 80, height: 60 },
+    { name: 'fractional-width', width: 100, height: 50 },
+    { name: 'fractional-height', width: 80, height: 40 },
     { name: 'pixel-size', width: 100, height: 75 },
     { name: 'height-only', width: 80, height: 40 },
     { name: 'width-only', width: 120, height: 60 },
