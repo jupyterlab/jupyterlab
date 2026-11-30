@@ -9,33 +9,8 @@
   ],
   // Not a Trusted Types sink.
   "ban-base-href-assignments": ["**/*.ts", "**/*.tsx"],
-  // Safe calls: execCommand() runs only 'copy' and 'cut'.
+  // Safe calls: execCommand() runs only 'copy' and 'cut', and eval('require')
+  // runs only in Node, when the page has no config data.
   "ban-document-execcommand": ["packages/apputils/src/clipboard.ts"],
-  "ban-eval-calls": [
-    // Safe call: eval('require') runs only in Node, when the page has no config data.
-    "packages/coreutils/src/pageconfig.ts",
-    // Real sink, to fix in stage 3 of #20531.
-    "packages/javascript-extension/src/index.ts"
-  ],
-  // Real sinks, to fix in stage 3 of #20531.
-  "ban-document-write-calls": ["packages/outputarea/src/widget.ts"],
-  "ban-domparser-parsefromstring": [
-    "packages/htmlviewer/src/widget.tsx",
-    "packages/mermaid/src/manager.ts",
-    "packages/toc/src/utils/markdown.ts",
-    "packages/ui-components/src/icon/labicon.tsx"
-  ],
-  "ban-element-innerhtml-assignments": [
-    "packages/completer/src/widget.ts",
-    "packages/inspector/src/inspector.ts",
-    "packages/rendermime/src/renderers.ts",
-    "packages/toc/src/utils/common.ts"
-  ],
-  "ban-element-insertadjacenthtml": ["packages/htmlviewer/src/widget.tsx"],
-  "ban-element-setattribute": ["packages/rendermime/src/renderers.ts"],
-  "ban-function-calls": ["packages/translation/src/gettext.ts"],
-  "ban-iframe-srcdoc-assignments": ["packages/apputils/src/printing.ts"],
-  // A sink in Chromium only; Firefox and WebKit do not check object.data.
-  "ban-object-data-assignments": ["packages/pdf-extension/src/index.ts"],
-  "ban-script-content-assignments": ["packages/rendermime/src/renderers.ts"]
+  "ban-eval-calls": ["packages/coreutils/src/pageconfig.ts"]
 }
