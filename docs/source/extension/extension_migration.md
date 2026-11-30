@@ -82,6 +82,8 @@
 
 - `ToolbarRegistry.WIDGET_ID_ARG` in `@jupyterlab/apputils` holds the name of the `widgetId` argument. `CellBarExtension.WIDGET_ID_ARG` in `@jupyterlab/cell-toolbar` is deprecated: use `ToolbarRegistry.WIDGET_ID_ARG` instead. The factory returned by `createToolbarFactory` takes the command arguments to add to every item as an optional second parameter.
 
+- The JSON viewer now renders its tree with its own markup and `jp-RenderedJSON-*` class names. Themes and extensions that style or query elements inside `.jp-RenderedJSON` may need new selectors. The viewer keeps its `.container` and `.filter` classes. `@jupyterlab/json-extension` no longer depends on `react-json-tree` or `react-highlight-words`, so JupyterLab no longer shares them. An extension that sets `bundled: false` for either one in {ref}`sharedPackages <deduplication>` must now bundle its own copy.
+
 ### Testing with Jest
 
 - The Jest configuration of `@jupyterlab/testutils` now transforms the `@jupyterlab/` packages, and it takes more packages to transform in a new `esModules` option. If your `jest.config.js` sets its own `transformIgnorePatterns`, as the extension template does, remove it and your `esModules` list. Pass in the option only the packages that the base configuration does not list:
