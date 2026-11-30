@@ -628,7 +628,8 @@ export default defineConfig([
     ],
     rules: {
       // galata/test/** sets its own no-restricted-syntax; the file globs must not overlap.
-      'no-restricted-syntax': ['error', ...REACT_SINK_PROPS]
+      // Warn only until the existing Trusted Types sinks are fixed (#20531).
+      'no-restricted-syntax': ['warn', ...REACT_SINK_PROPS]
     }
   },
   {

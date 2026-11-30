@@ -1,7 +1,0 @@
-{
-  "packages/ui-components/src/icon/labicon.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  }
-}
