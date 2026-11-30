@@ -150,6 +150,13 @@ To lint shell scripts directly, run:
 jlpm run shellcheck
 ```
 
+To check the packages for DOM injection sinks with
+[tsec](https://github.com/google/tsec), run:
+
+```bash
+jlpm tsec
+```
+
 ## Submitting a Pull Request Contribution
 
 Generally, an issue should be opened describing a piece of proposed work
