@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
 
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@b9d5c28489f8b460cef48868f303b97c20f8fe1b # v1.1.2
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
 
       - name: Install dependencies
         run: |

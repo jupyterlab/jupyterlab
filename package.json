@@ -36,7 +36,7 @@
     "prebuild:all": "npm run build:utils",
     "build:all": "npm run _eachp run build:all",
     "postbuild:all": "npm run build:testutils && npm run build:galata",
-    "build:core": "cd jupyterlab/staging && jlpm && (npx -y -p yarn-berry-deduplicate@6.1.3 -p @yarnpkg/core@4.9.1 yarn-berry-deduplicate -s fewerHighest || jlpm) && jlpm && npm run build",
+    "build:core": "cd jupyterlab/staging && jlpm && (jlpm yarn-berry-deduplicate -s fewerHighest || jlpm) && jlpm && npm run build",
     "build:dev": "npm run integrity && npm run build:all && cd dev_mode && npm run build",
     "build:dev:prod": "npm run integrity && npm run build:all && cd dev_mode && npm run build:prod",
     "build:dev:prod:minimize": "npm run integrity && npm run build:all && cd dev_mode && npm run build:prod:minimize",
@@ -63,7 +63,7 @@
     "clean:utils": "cd buildutils && npm run clean",
     "create:package": "node buildutils/lib/create-package.js",
     "create:test": "node buildutils/lib/create-test-package.js",
-    "deduplicate": "npx -y -p yarn-berry-deduplicate@6.1.3 -p @yarnpkg/core@4.9.1 yarn-berry-deduplicate -s fewerHighest && jlpm",
+    "deduplicate": "jlpm yarn-berry-deduplicate -s fewerHighest && jlpm",
     "docs": "typedoc --options typedoc.js && python scripts/ensure_typedoc_links.py",
     "docs:init": "cd packages/ui-components && npm run docs:init",
     "eslint": "eslint --cache --fix .",
@@ -132,7 +132,8 @@
     "@jupyter/eslint-plugin": "^1.5.0",
     "tsec": "0.2.9",
     "typedoc": "~0.27.4",
-    "typedoc-plugin-mdn-links": "^4.0.4"
+    "typedoc-plugin-mdn-links": "^4.0.4",
+    "yarn-berry-deduplicate": "6.1.3"
   },
   "packageManager": "yarn@3.5.0"
 }

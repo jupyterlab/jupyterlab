@@ -42,15 +42,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.16.7, @babel/runtime@npm:^7.20.6":
-  version: 7.27.0
-  resolution: "@babel/runtime@npm:7.27.0"
-  dependencies:
-    regenerator-runtime: ^0.14.0
-  checksum: 3e73d9e65f76fad8f99802b5364c941f4a60c693b3eca66147bb0bfa54cf0fbe017232155e16e3fd83c0a049b51b8d7239efbd73626534abe8b54a6dd57dcb1b
-  languageName: node
-  linkType: hard
-
 "@braintree/sanitize-url@npm:^7.1.2":
   version: 7.1.2
   resolution: "@braintree/sanitize-url@npm:7.1.2"
@@ -353,31 +344,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emnapi/core@npm:1.10.0":
-  version: 1.10.0
-  resolution: "@emnapi/core@npm:1.10.0"
+"@emnapi/core@npm:2.0.0-beta.3":
+  version: 2.0.0-beta.3
+  resolution: "@emnapi/core@npm:2.0.0-beta.3"
   dependencies:
-    "@emnapi/wasi-threads": 1.2.1
+    "@emnapi/wasi-threads": 2.2.0
     tslib: ^2.4.0
-  checksum: d8cf0d6e0668db456190dda05bffb299395e58e814bacfbe78e6306aea9df8c48c0c276ad9ca787d5bbd4272e765fcc879e8156c0fc40398d5f43658819b7314
+  checksum: 958ac4f7d2083f07bf6773b46aee56fb1bc9e91ec878cd7f504f6f94fcfc5acc6f9808237e454d554f3e98a789a11190c3e3ad342b86483ab5c6f8222248ce3c
   languageName: node
   linkType: hard
 
-"@emnapi/runtime@npm:1.10.0":
-  version: 1.10.0
-  resolution: "@emnapi/runtime@npm:1.10.0"
+"@emnapi/runtime@npm:2.0.0-beta.3":
+  version: 2.0.0-beta.3
+  resolution: "@emnapi/runtime@npm:2.0.0-beta.3"
   dependencies:
     tslib: ^2.4.0
-  checksum: cc403db36a6875495f4f4a776eea8379c028d83d7d37a018b50079db226e7484f269a0447fc1e49235216d4fb2378bf2c61fa7f047d9f9c50e21698ce9b6e531
+  checksum: a2e3aa5fed90760dbc5c0749c0dd01ad1768e9f7f1d9df9973e33b15d81e1e21aa33a3077c08167ca34c414d44968d06973c6db8404dec50b37a0be2f6e1e70b
   languageName: node
   linkType: hard
 
-"@emnapi/wasi-threads@npm:1.2.1":
-  version: 1.2.1
-  resolution: "@emnapi/wasi-threads@npm:1.2.1"
+"@emnapi/wasi-threads@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@emnapi/wasi-threads@npm:2.2.0"
   dependencies:
     tslib: ^2.4.0
-  checksum: a2360553f8056e3e676f708b7e1639bae84212714ace6ee13b6e0ce667b3057bea6d120c7a4f5b32851f93d287fd4b5a0fd58b14f43363d365cb83bc538254d1
+  checksum: 5cbbd805f609b6f8a48368c8de0044f88d5891d5f40fdd9c32cfa20968734998b05efea89655f677620360566538e6dcb6fbbc8324a35f550e7bada0f89e8426
   languageName: node
   linkType: hard
 
@@ -464,29 +455,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyter/builder@npm:^1.0.0-beta.1":
-  version: 1.0.0-beta.1
-  resolution: "@jupyter/builder@npm:1.0.0-beta.1"
+"@jupyter/builder@npm:^1.3.1":
+  version: 1.3.1
+  resolution: "@jupyter/builder@npm:1.3.1"
   dependencies:
-    "@jupyterlab/core-meta": 4.6.0-alpha.4
+    "@jupyterlab/core-meta": ^4.6.4
     "@module-federation/runtime-tools": ^2.0.0
-    "@rspack/core": ^2.0.2
+    "@rspack/core": ^2.3.0
     ajv: ^8.12.0
     commander: ^9.4.1
-    css-loader: ^6.7.1
+    css-loader: ^7.1.4
     duplicate-package-checker-webpack-plugin: ^3.0.0
     fs-extra: ^10.1.0
-    glob: ~7.1.6
+    glob: ^13.0.6
     license-webpack-plugin: ^4.0.2
     mini-svg-data-uri: ^1.4.4
     path-browserify: ^1.0.0
     process: ^0.11.10
-    source-map-loader: ~1.0.2
-    style-loader: ~3.3.1
+    style-loader: ^4.0.0
     supports-color: ^7.2.0
     webpack-merge: ^5.8.0
-    worker-loader: ^3.0.2
-  checksum: 70b0900546f11ceed9ce3cebeff3e21eed4b6212a20eb81a75a9aa3f94ba7232c312f8df66ba1c2dd9bc4d720abd64e58a36a423ef583ea48bb1635e918923ac
+  checksum: b3d7eb9bcfe626c721e769b976a8af59aa76bdd989755503bbbdd5d69efd6ebfb4202b45d27030443fde405f674b3d32c30b31b77010c454465e952aaadbabea
   languageName: node
   linkType: hard
 
@@ -526,25 +515,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/application-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/application-extension@npm:4.7.0-beta.2"
+"@jupyterlab/application-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/application-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/property-inspector": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/property-inspector": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 63c498c89d262f3699f9208c65b087f2b5b76a86f99571b18e5a3f26b4b945f57657a4953530eedab484f802f2bdcc52df750651e0e8286323ae91b41668c3cd
+  checksum: 1eb79d0286ac688865392d9df16fc32ad5fc67bc8882b8f08bb9c46c36d93729d29aa2391e496bfa4d47ba44b27401f676823258624baf69e743413ecc091672
   languageName: node
   linkType: hard
 
@@ -552,61 +541,61 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/application-top@workspace:."
   dependencies:
-    "@jupyter/builder": ^1.0.0-beta.1
-    "@jupyterlab/application": ~4.7.0-beta.2
-    "@jupyterlab/application-extension": ~4.7.0-beta.2
-    "@jupyterlab/apputils-extension": ~4.7.0-beta.2
-    "@jupyterlab/audio-extension": ~4.7.0-beta.2
-    "@jupyterlab/buildutils": ^4.7.0-beta.2
-    "@jupyterlab/cell-toolbar-extension": ~4.7.0-beta.2
-    "@jupyterlab/celltags-extension": ~4.7.0-beta.2
-    "@jupyterlab/codemirror-extension": ~4.7.0-beta.2
-    "@jupyterlab/completer-extension": ~4.7.0-beta.2
-    "@jupyterlab/console-extension": ~4.7.0-beta.2
-    "@jupyterlab/coreutils": ~6.7.0-beta.2
-    "@jupyterlab/csvviewer-extension": ~4.7.0-beta.2
-    "@jupyterlab/debugger-extension": ~4.7.0-beta.2
-    "@jupyterlab/docmanager-extension": ~4.7.0-beta.2
-    "@jupyterlab/documentsearch-extension": ~4.7.0-beta.2
-    "@jupyterlab/extensionmanager-extension": ~4.7.0-beta.2
-    "@jupyterlab/filebrowser-extension": ~4.7.0-beta.2
-    "@jupyterlab/fileeditor-extension": ~4.7.0-beta.2
-    "@jupyterlab/help-extension": ~4.7.0-beta.2
-    "@jupyterlab/htmlviewer-extension": ~4.7.0-beta.2
-    "@jupyterlab/hub-extension": ~4.7.0-beta.2
-    "@jupyterlab/imageviewer-extension": ~4.7.0-beta.2
-    "@jupyterlab/inspector-extension": ~4.7.0-beta.2
-    "@jupyterlab/javascript-extension": ~4.7.0-beta.2
-    "@jupyterlab/json-extension": ~4.7.0-beta.2
-    "@jupyterlab/launcher-extension": ~4.7.0-beta.2
-    "@jupyterlab/logconsole-extension": ~4.7.0-beta.2
-    "@jupyterlab/lsp-extension": ~4.7.0-beta.2
-    "@jupyterlab/mainmenu-extension": ~4.7.0-beta.2
-    "@jupyterlab/markdownviewer-extension": ~4.7.0-beta.2
-    "@jupyterlab/markedparser-extension": ~4.7.0-beta.2
-    "@jupyterlab/mathjax-extension": ~4.7.0-beta.2
-    "@jupyterlab/mermaid-extension": ~4.7.0-beta.2
-    "@jupyterlab/metadataform-extension": ~4.7.0-beta.2
-    "@jupyterlab/notebook-extension": ~4.7.0-beta.2
-    "@jupyterlab/pdf-extension": ~4.7.0-beta.2
-    "@jupyterlab/pluginmanager-extension": ~4.7.0-beta.2
-    "@jupyterlab/rendermime-extension": ~4.7.0-beta.2
-    "@jupyterlab/running-extension": ~4.7.0-beta.2
-    "@jupyterlab/services-extension": ~4.7.0-beta.2
-    "@jupyterlab/settingeditor-extension": ~4.7.0-beta.2
-    "@jupyterlab/shortcuts-extension": ~5.5.0-beta.2
-    "@jupyterlab/statusbar-extension": ~4.7.0-beta.2
-    "@jupyterlab/terminal-extension": ~4.7.0-beta.2
-    "@jupyterlab/theme-dark-extension": ~4.7.0-beta.2
-    "@jupyterlab/theme-dark-high-contrast-extension": ~4.7.0-beta.2
-    "@jupyterlab/theme-light-extension": ~4.7.0-beta.2
-    "@jupyterlab/toc-extension": ~6.7.0-beta.2
-    "@jupyterlab/tooltip-extension": ~4.7.0-beta.2
-    "@jupyterlab/translation-extension": ~4.7.0-beta.2
-    "@jupyterlab/ui-components-extension": ~4.7.0-beta.2
-    "@jupyterlab/vega5-extension": ~4.7.0-beta.2
-    "@jupyterlab/video-extension": ~4.7.0-beta.2
-    "@jupyterlab/workspaces-extension": ~4.7.0-beta.2
+    "@jupyter/builder": ^1.3.1
+    "@jupyterlab/application": ~4.7.0-beta.3
+    "@jupyterlab/application-extension": ~4.7.0-beta.3
+    "@jupyterlab/apputils-extension": ~4.7.0-beta.3
+    "@jupyterlab/audio-extension": ~4.7.0-beta.3
+    "@jupyterlab/buildutils": ^4.7.0-beta.3
+    "@jupyterlab/cell-toolbar-extension": ~4.7.0-beta.3
+    "@jupyterlab/celltags-extension": ~4.7.0-beta.3
+    "@jupyterlab/codemirror-extension": ~4.7.0-beta.3
+    "@jupyterlab/completer-extension": ~4.7.0-beta.3
+    "@jupyterlab/console-extension": ~4.7.0-beta.3
+    "@jupyterlab/coreutils": ~6.7.0-beta.3
+    "@jupyterlab/csvviewer-extension": ~4.7.0-beta.3
+    "@jupyterlab/debugger-extension": ~4.7.0-beta.3
+    "@jupyterlab/docmanager-extension": ~4.7.0-beta.3
+    "@jupyterlab/documentsearch-extension": ~4.7.0-beta.3
+    "@jupyterlab/extensionmanager-extension": ~4.7.0-beta.3
+    "@jupyterlab/filebrowser-extension": ~4.7.0-beta.3
+    "@jupyterlab/fileeditor-extension": ~4.7.0-beta.3
+    "@jupyterlab/help-extension": ~4.7.0-beta.3
+    "@jupyterlab/htmlviewer-extension": ~4.7.0-beta.3
+    "@jupyterlab/hub-extension": ~4.7.0-beta.3
+    "@jupyterlab/imageviewer-extension": ~4.7.0-beta.3
+    "@jupyterlab/inspector-extension": ~4.7.0-beta.3
+    "@jupyterlab/javascript-extension": ~4.7.0-beta.3
+    "@jupyterlab/json-extension": ~4.7.0-beta.3
+    "@jupyterlab/launcher-extension": ~4.7.0-beta.3
+    "@jupyterlab/logconsole-extension": ~4.7.0-beta.3
+    "@jupyterlab/lsp-extension": ~4.7.0-beta.3
+    "@jupyterlab/mainmenu-extension": ~4.7.0-beta.3
+    "@jupyterlab/markdownviewer-extension": ~4.7.0-beta.3
+    "@jupyterlab/markedparser-extension": ~4.7.0-beta.3
+    "@jupyterlab/mathjax-extension": ~4.7.0-beta.3
+    "@jupyterlab/mermaid-extension": ~4.7.0-beta.3
+    "@jupyterlab/metadataform-extension": ~4.7.0-beta.3
+    "@jupyterlab/notebook-extension": ~4.7.0-beta.3
+    "@jupyterlab/pdf-extension": ~4.7.0-beta.3
+    "@jupyterlab/pluginmanager-extension": ~4.7.0-beta.3
+    "@jupyterlab/rendermime-extension": ~4.7.0-beta.3
+    "@jupyterlab/running-extension": ~4.7.0-beta.3
+    "@jupyterlab/services-extension": ~4.7.0-beta.3
+    "@jupyterlab/settingeditor-extension": ~4.7.0-beta.3
+    "@jupyterlab/shortcuts-extension": ~5.5.0-beta.3
+    "@jupyterlab/statusbar-extension": ~4.7.0-beta.3
+    "@jupyterlab/terminal-extension": ~4.7.0-beta.3
+    "@jupyterlab/theme-dark-extension": ~4.7.0-beta.3
+    "@jupyterlab/theme-dark-high-contrast-extension": ~4.7.0-beta.3
+    "@jupyterlab/theme-light-extension": ~4.7.0-beta.3
+    "@jupyterlab/toc-extension": ~6.7.0-beta.3
+    "@jupyterlab/tooltip-extension": ~4.7.0-beta.3
+    "@jupyterlab/translation-extension": ~4.7.0-beta.3
+    "@jupyterlab/ui-components-extension": ~4.7.0-beta.3
+    "@jupyterlab/vega5-extension": ~4.7.0-beta.3
+    "@jupyterlab/video-extension": ~4.7.0-beta.3
+    "@jupyterlab/workspaces-extension": ~4.7.0-beta.3
     "@module-federation/runtime-tools": ^2.0.0
     "@rsdoctor/rspack-plugin": ^1.5.16
     "@rspack/cli": ^2.0.2
@@ -623,28 +612,29 @@ __metadata:
     rimraf: ~5.0.5
     sort-package-json: ~1.53.1
     source-map-loader: ~1.0.2
+    style-loader: ^4.0.0
     webpack-bundle-analyzer: ^4.8.0
     webpack-merge: ^5.8.0
     worker-loader: ^3.0.2
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/application@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/application@npm:4.7.0-beta.2"
+"@jupyterlab/application@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/application@npm:4.7.0-beta.3"
   dependencies:
     "@fortawesome/fontawesome-free": ^5.12.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
-    "@lumino/application": ^2.4.11
+    "@lumino/application": ^2.4.12
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -652,28 +642,28 @@ __metadata:
     "@lumino/polling": ^2.1.6
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 1ddef5d4c13a1e482c7a0014c55974d2946da25de75b66e1d6904ce1fc218669b7b380b7c5f3cf0be9ea91e0c9d79c197beed49ffb769d0bd209fe9d1328dcc2
+    "@lumino/widgets": ^2.11.0
+  checksum: c1378e359d453cde78b0433acf749210fd7aecd8497c88ed26070ed4ba901e330cbd151ab103ad15eb787de788f53f05894b6ce2561bd72b97a97e7f229aebd7
   languageName: node
   linkType: hard
 
-"@jupyterlab/apputils-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/apputils-extension@npm:4.7.0-beta.2"
+"@jupyterlab/apputils-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/apputils-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-    "@jupyterlab/workspaces": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/workspaces": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -681,27 +671,27 @@ __metadata:
     "@lumino/domutils": ^2.0.5
     "@lumino/polling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     react-dom: ^18.2.0
     react-toastify: ^9.0.8
-  checksum: 8bbad646e312ab27223f867c9248f4fa008cfd57a430295652f244e2203d53b88476d0a91901fcf6bc89f69f1e57cd580af0995d2d39f10c05b3f569f8ebb45d
+  checksum: 7137531a6fdd480e510b84161b174d16d0c297cb8f41f4543ee417638e6dfa35ab44147c355e5c240457e1849fc0af85aebe9965e6586da39f0e359d7946e754
   languageName: node
   linkType: hard
 
-"@jupyterlab/apputils@npm:~4.8.0-beta.2":
-  version: 4.8.0-beta.2
-  resolution: "@jupyterlab/apputils@npm:4.8.0-beta.2"
+"@jupyterlab/apputils@npm:~4.8.0-beta.3":
+  version: 4.8.0-beta.3
+  resolution: "@jupyterlab/apputils@npm:4.8.0-beta.3"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -710,45 +700,45 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@types/react": ^18.0.26
     react: ^18.2.0
     sanitize-html: ~2.18.1
-  checksum: 64d4ddc6df0f1c97e7a76fbbc88e59a4d7900693b19e7f692e8233ae042a4fefcd023159fccfcc125ce08777bc472443e36d4d65e582f74e9273a32a2584c6e6
+  checksum: d9fb452d8af940c756cd9e3bffe508427a1a03a3ddc68105d9019964c6318e866a66b70edf007959998d4a23bfa754dc865e55f66292b016f899dd98afb063fb
   languageName: node
   linkType: hard
 
-"@jupyterlab/attachments@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/attachments@npm:4.7.0-beta.2"
+"@jupyterlab/attachments@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/attachments@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-  checksum: 2c0b4b75de8661d0182298c8da6ec364500831f4de58c4da34772c331604e6be89c4ff91de5ab5ef5af900ddba083c763a0802991ab73afd169c96dcb567d332
+  checksum: 5d6f6eaa24c138cd6214dce05b0229f0d44baba909c7b7c4858de5d34c0d27c689b745a2b5ed3be93fe433fce5368fa985ea164e1acbc20adf9faf99eecc7675
   languageName: node
   linkType: hard
 
-"@jupyterlab/audio-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/audio-extension@npm:4.7.0-beta.2"
+"@jupyterlab/audio-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/audio-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@lumino/widgets": ^2.10.0
-  checksum: 69ffcad1cb6c275653339793c129c0d40d9f7fc6d53fed40645520e8b7333827377f76f0320cb781133f74841609c17c6b3a8131a4508d4dd3b6ec2b9a2c14bf
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@lumino/widgets": ^2.11.0
+  checksum: b564d643c2859655d85edcdd95b5798d8133211ea6e0123fd91851c75029869721d6e6d5abff493200a1b1a113c861a0ede9e597e498ccb704c7105478a4372b
   languageName: node
   linkType: hard
 
-"@jupyterlab/buildutils@npm:^4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/buildutils@npm:4.7.0-beta.2"
+"@jupyterlab/buildutils@npm:^4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/buildutils@npm:4.7.0-beta.3"
   dependencies:
     "@yarnpkg/core": ~4.3.1
     "@yarnpkg/parsers": ^3.0.0
@@ -774,66 +764,66 @@ __metadata:
     update-dependency: lib/update-dependency.js
     update-dist-tag: lib/update-dist-tag.js
     update-staging-lock: lib/update-staging-lock.js
-  checksum: ffdd03fa2c007dc993ff8059bd0de9a27deee43c008cfdf0d594d8f45394f2e788fb465ed4132f4f2432ce9e820bbeae6888edf4d3aab509b89b0454f4d48ebc
+  checksum: 146ee5322f38aba9281f40a190eb9771f80bf411b145520f9e92e486bea655d53c4daa726563f3da0498d9c6ba02626b896666d0e4576d3ddf630f523e2bca2d
   languageName: node
   linkType: hard
 
-"@jupyterlab/cell-toolbar-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/cell-toolbar-extension@npm:4.7.0-beta.2"
+"@jupyterlab/cell-toolbar-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/cell-toolbar-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cell-toolbar": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 5db86ff23321ca691a50b97fe29f01bed7d56b6d8414c9a9fd0cc6a4d770fe573e91859ebc654e6ab987e6c51110ac9537be53a41df8e1517c35bccc15e1f154
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cell-toolbar": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: c7933bd471375f06f25feafa3e006a6f20bed41c1243540089e161eafc3ae100a09186570d42c7f731981c1f2540bbef497eca99cfd2c5849531796ddd0aafd7
   languageName: node
   linkType: hard
 
-"@jupyterlab/cell-toolbar@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/cell-toolbar@npm:4.7.0-beta.2"
+"@jupyterlab/cell-toolbar@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/cell-toolbar@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 8c8a35d71eac3c3786fb666bda92f736873a79584835c15b45400c1ac931377fa1168e06c391762927771eba92c6bfdf2fac6915fda74e5d7188424a49d8d133
+    "@lumino/widgets": ^2.11.0
+  checksum: caa4327f0c59e1c01a550528f1ab849487225367543c00130c981fb99b3de9f175db7d91e7329f9f72ff79aa9b1bb4b11c550be113a0a7fbe8978a3786441ab4
   languageName: node
   linkType: hard
 
-"@jupyterlab/cells@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/cells@npm:4.7.0-beta.2"
+"@jupyterlab/cells@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/cells@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/attachments": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/attachments": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/domutils": ^2.0.5
@@ -842,54 +832,54 @@ __metadata:
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 7b63b84118c9c647bee246d3534cabb88db7e335878a85abcc82f1425032596ea5994243a9d75111955c9b304ae7ebc363ad475ffd93d514f0c76174bdc663f6
+  checksum: b61d7b1b4541eb81be30f859aa72a3f57c2aba8907c417fb00e5ff41e522ffc8a67aaf94d4391f441ef9205622702fe429a964b15f09e726c958b211ff8dfeee
   languageName: node
   linkType: hard
 
-"@jupyterlab/celltags-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/celltags-extension@npm:4.7.0-beta.2"
+"@jupyterlab/celltags-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/celltags-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-  checksum: 43fe9fb5b012604de41e500005c642302adcb9704ee2e45e5d5e215b0b1396e82c4ae0ef8d96b58728d3ab77715a70578f218d2cc40a3dd879577d3717d2e20d
+  checksum: 737a207303d090bf43c1b2c0d24ea4b899b463d7a10d325b92abac5a43057eebf4889b19bbe5384183f80c8ba5ea45c9f5597e17d4c77c1953703424336f3a20
   languageName: node
   linkType: hard
 
-"@jupyterlab/codeeditor@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/codeeditor@npm:4.7.0-beta.2"
+"@jupyterlab/codeeditor@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/codeeditor@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/state": ^6.7.6
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/dragdrop": ^2.1.9
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 5a89a1fae5e6cd207a5c90c7430527e41c644f6d7b694baa9b14f61d9efd08255c51357cd9bbef22b4e40eb1b174e1e317b7c979ba2f8cfceb00a3a5c25dc33b
+  checksum: f9f91470a7dc125b03aab8dc9b26439539c929982bfafb79140ce80e21f123967fb799802e8eed21942da90ea1897cf298d468b58de283fcc3a0940e88f5ec32
   languageName: node
   linkType: hard
 
-"@jupyterlab/codemirror-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/codemirror-extension@npm:4.7.0-beta.2"
+"@jupyterlab/codemirror-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/codemirror-extension@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/commands": ^6.10.2
     "@codemirror/lang-markdown": ^6.5.0
@@ -900,27 +890,27 @@ __metadata:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@rjsf/utils": ^5.13.4
     "@rjsf/validator-ajv8": ^5.13.4
     react: ^18.2.0
-  checksum: 0a65fdd6bb6214982c1e5be65ee0c349877ffd75118e1d3b5c75e48560c36e44492be683d3cef5316c414a93cbcc690c67803c2a681ab8a823ad5968c743f26b
+  checksum: e7400bca98759fecfc69b84435b8f7465388f17483b294b4b246908e6c780ac4c39784794b9509509e5276df0b08047347c5b1981f58a2a87f9f605c1b14d32d
   languageName: node
   linkType: hard
 
-"@jupyterlab/codemirror@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/codemirror@npm:4.7.0-beta.2"
+"@jupyterlab/codemirror@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/codemirror@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/autocomplete": ^6.20.0
     "@codemirror/commands": ^6.10.2
@@ -943,11 +933,11 @@ __metadata:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lezer/common": ^1.2.1
     "@lezer/generator": ^1.7.0
     "@lezer/highlight": ^1.2.0
@@ -958,120 +948,120 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@plutojl/lang-julia": ^1.2.0
     yjs: ^13.5.40
-  checksum: f2b9c9025ddcecee0d69ea959d5a660a60cb8c8cafb8ff67ba2624fd378dffb4e63914242f1599d5b3636d8169b5ae40fc4478f26aa7bfd25d8c1cac6ec55d81
+  checksum: 4c8f264b90aba99e3ad98fba8de88f794995bbe607a7ef531307d35f64016b642f90b0a6b0710ef3b8e62ddc555d386dcbc80d4fda7231c7be52c30b160c44fd
   languageName: node
   linkType: hard
 
-"@jupyterlab/completer-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/completer-extension@npm:4.7.0-beta.2"
+"@jupyterlab/completer-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/completer-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-  checksum: d60e3e8122ce3bbd81fff3b1ebd85794888d042e97903cbeb44dbd8797f838006c70e641d7f1ca5622574488425be17c0c1c4083ba9f5669aae8cc4e3fde2485
+  checksum: feb8d18085b592f19cc929a83015231d561678853a3342faa6aace4165c4e4f0c79e5ed95428d5cc9efa39884e41d087c0e331b93599707b1a9aabab302bae51
   languageName: node
   linkType: hard
 
-"@jupyterlab/completer@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/completer@npm:4.7.0-beta.2"
+"@jupyterlab/completer@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/completer@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/language": ^6.12.1
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/domutils": ^2.0.5
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 24fa86fe19210ace8104f488b82fc803e531cc98c005b2abe9536ea3321f9d4f84539c7f26228dd146845b82d87d847c7857a2b548ea104a3168eaf9e3caeefb
+    "@lumino/widgets": ^2.11.0
+  checksum: fa540eaf93a5ff6f39186ae16aae795c7b844f913e6d8815de64ffc1903d87af3a923dca4382541f88319578efcbbcdc5de3296698aaa5ba1cea3a320cc468fb
   languageName: node
   linkType: hard
 
-"@jupyterlab/console-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/console-extension@npm:4.7.0-beta.2"
+"@jupyterlab/console-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/console-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/properties": ^2.0.5
-    "@lumino/widgets": ^2.10.0
-  checksum: 2635871dcfc0d6b3962b75773a2f42f3c084e9a9d59da52781d6d5d6b30a98ba15fe91ca5b5ed1d97976c17d987b2175939c4af17bb4f335526dd6103b1b3d21
+    "@lumino/widgets": ^2.11.0
+  checksum: 9ddcc813735f0d34b2a20df416efbb7c2a566d524b1a00d4f91fad837e7af852b90f5ecef24da5c275bb9d6a65a3c37fda897668319b0480246a86af956b8565
   languageName: node
   linkType: hard
 
-"@jupyterlab/console@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/console@npm:4.7.0-beta.2"
+"@jupyterlab/console@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/console@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/dragdrop": ^2.1.9
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 0eab9dbc0752de8505f60812a0d1e18cb43b90e506aa432fcc6b688e519174202ccccf55da8467a4113a1d81ac65628bf1674fe9fcca11c530d493ce460dd86c
+    "@lumino/widgets": ^2.11.0
+  checksum: e1d18550fcd6360905afee651b3896ad51ac101ceda62ce2d7a96f57026b69e110129a528f154ede81801f59b67b736b3c6665d5e3ae0ea9dafe3a5738c0a478
   languageName: node
   linkType: hard
 
-"@jupyterlab/core-meta@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/core-meta@npm:4.7.0-beta.2"
-  checksum: a0a547fe643ae2df2dbe9423a9bda53b32adc0534fa79c59c75ff5aa1b8ad20e265fb2cd6ff3bcf31ae0ac92a831312a3cfd7797b738ad1cbc30746ef8e78476
+"@jupyterlab/core-meta@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/core-meta@npm:4.7.0-beta.3"
+  checksum: 219987c5fedb532d8de62ce76a533bb5323b7a47bf6f57c4e8318c04e1922df3eae6c7278e8af024382f79bc7eb94fe2602486646763ba4de7d967c0a7e47058
   languageName: node
   linkType: hard
 
-"@jupyterlab/coreutils@npm:~6.7.0-beta.2":
-  version: 6.7.0-beta.2
-  resolution: "@jupyterlab/coreutils@npm:6.7.0-beta.2"
+"@jupyterlab/coreutils@npm:~6.7.0-beta.3":
+  version: 6.7.0-beta.3
+  resolution: "@jupyterlab/coreutils@npm:6.7.0-beta.3"
   dependencies:
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1079,153 +1069,153 @@ __metadata:
     minimist: ~1.2.0
     path-browserify: ^1.0.0
     url-parse: ~1.5.4
-  checksum: e1f358fa4f7bccb8d69453a3a23328ed2149a940599bad808caa6e7b1f842e0bfdc81057dac04b37c1b696abc633e0709e41a78d2cbb76904657d652daf177af
+  checksum: ea9f953ead6cc828dae284c1b2f9e44e380d454d869c46078e171ced4ba2cadd053f82f902c959c94083cf3f06e5b76efdb5b3ad512e78ed649ab43571827490
   languageName: node
   linkType: hard
 
-"@jupyterlab/csvviewer-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/csvviewer-extension@npm:4.7.0-beta.2"
+"@jupyterlab/csvviewer-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/csvviewer-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/csvviewer": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@lumino/datagrid": ^2.5.9
-    "@lumino/widgets": ^2.10.0
-  checksum: d5ed35a15ba262d5af18d6aedd5c444977cdd8defa121de18905e647fb91aa6f8ea6c07a2e7a2245c2fe7bcd0496d370cd05af2fd9ffc12eb7cd69d3ea7fe7b3
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/csvviewer": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@lumino/datagrid": ^2.6.0
+    "@lumino/widgets": ^2.11.0
+  checksum: 29828d88473d1d7ddbe19d402473fffe44a25b2ed880731cb785fdc22c0c66be4f4aa7b873c56ee48b0c1d12a20e664df1eb56ace453b447d952558245e00db2
   languageName: node
   linkType: hard
 
-"@jupyterlab/csvviewer@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/csvviewer@npm:4.7.0-beta.2"
+"@jupyterlab/csvviewer@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/csvviewer@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-    "@lumino/datagrid": ^2.5.9
+    "@lumino/datagrid": ^2.6.0
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 0c261e47ca962de9072aca0f8cbda4b850f8a93b4ddcd821e3e1c479e85de3e4d98ea59ec415ddf200f7c583072d2541324e528d9334f5b41688d4fefffe4f88
+    "@lumino/widgets": ^2.11.0
+  checksum: 937b61bc517c5f9c2a1d696582d51a0851110ee334655364bc2fc6464f67d796ce9395ae6a165f45482b3431c56c7317578e94c2b90eb982817ec5c746d82d5b
   languageName: node
   linkType: hard
 
-"@jupyterlab/debugger-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/debugger-extension@npm:4.7.0-beta.2"
+"@jupyterlab/debugger-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/debugger-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/debugger": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/fileeditor": ^4.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/debugger": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/fileeditor": ^4.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
-    "@lumino/widgets": ^2.10.0
-  checksum: 07e6e7544f9aafb698c06b14104b6c652b2d6bdf181c03e5fa1f981f2e5b579c4ce7481aaace03bccd816779f9171ff440e028ff81129b39316272d42f94ee65
+    "@lumino/widgets": ^2.11.0
+  checksum: bd31b3a43ea1f317f4e67d4df994e32c3e0c41c7fd777975961f29a1bcd8ce1e9657304c50a63aed0461342e0ba85b878bd444072d96e5c4c92e7c49f111b1e5
   languageName: node
   linkType: hard
 
-"@jupyterlab/debugger@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/debugger@npm:4.7.0-beta.2"
+"@jupyterlab/debugger@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/debugger@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/react-components": ^0.17.1
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/fileeditor": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/fileeditor": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
-    "@lumino/datagrid": ^2.5.9
+    "@lumino/datagrid": ^2.6.0
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@vscode/debugprotocol": ^1.51.0
     react: ^18.2.0
-  checksum: ddb8bbbb1f1276b7f3daf3053bbba122bc6592c990f761468caadfceacdb81f9195abf57d20671b33ed4233b0ef3e5cb342782fd72246c79b52a326588263435
+  checksum: 95c0acffd3b5b79cd089b94efc5d2e6a1edd01c1d6dcdbfdbb4538d3cd46c26a83ec84da5f74be4b485d0171d3c19a6d5f1b26edefa69ef60fdc7736d99a0a56
   languageName: node
   linkType: hard
 
-"@jupyterlab/docmanager-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/docmanager-extension@npm:4.7.0-beta.2"
+"@jupyterlab/docmanager-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/docmanager-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: eaa411ae79cf7d2724c50671ceb00bcec565b499c68327bfc9a811e11cf044d497884e2300dd01b01e093cfcf25d3deae2c653eaedc94d2e1e7d4b85b9c9cecb
+  checksum: eeea35603536df534ef99780d53f5fae2c094a87263bc05ea1add26069958ca2c810ffc6e2404bd754e2a4b7edc61fbf8780b2d997cfded20a52b94717163652
   languageName: node
   linkType: hard
 
-"@jupyterlab/docmanager@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/docmanager@npm:4.7.0-beta.2"
+"@jupyterlab/docmanager@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/docmanager@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1233,144 +1223,144 @@ __metadata:
     "@lumino/polling": ^2.1.6
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 2af638ed9f8d246c8ef2f8365b2e8dd22985509f3cf8fb38ecf63ecbca300d32fee3f228cd217eaca92cd24bc9c012ccd700301b90b04d928611d3e9162a2b43
+  checksum: e9a3dceeb845f1dc447572254d1a5e885e1d9097d38467d74545455ed855b3d54e9932e6be6fcfe163969d818bb20956c5ac2982eff158eae160a7cad2aed818
   languageName: node
   linkType: hard
 
-"@jupyterlab/docregistry@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/docregistry@npm:4.7.0-beta.2"
+"@jupyterlab/docregistry@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/docregistry@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 55419f94217dde93b6166e6c84abf836a61fafe8dff4aa64d84d6ff1f69e74467bd06cd8ae4cc39d2264ce1fceac28949be700e81451bddeca0924d7b56a7091
+  checksum: b85dcabbcf096661ffbe3a8c5db0159553918f311bab086943f8edf4ada3fbabdaf39c52f15c74a140b87167eb25af8c42f349a8b69e5c65f4554ec2b83b9874
   languageName: node
   linkType: hard
 
-"@jupyterlab/documentsearch-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/documentsearch-extension@npm:4.7.0-beta.2"
+"@jupyterlab/documentsearch-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/documentsearch-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
-    "@lumino/widgets": ^2.10.0
-  checksum: 31e04e1776249187495023958a637290cf5c26360d18763ff2d13f749e8eafe04897a0e12d6d4f03bbf551a30b13c0e1459142a6362ff45720a8cb783e59141e
+    "@lumino/widgets": ^2.11.0
+  checksum: e46df4b7569a729cf58b30a3bae4908df4605f44dddca3e50f797f40af544d738fe069bfc150c7741ea9d4b5b760b881eb4792897c48e32f4adf00b8354a1571
   languageName: node
   linkType: hard
 
-"@jupyterlab/documentsearch@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/documentsearch@npm:4.7.0-beta.2"
+"@jupyterlab/documentsearch@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/documentsearch@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: a0d9e0ca7ba84cd1e92a723b8f4eba8c21a75947d59107cea2fa7c67a6ece1dd2f0dc70555cc680ebbcb7a0303f2b64c737bc898ab54487dfa61fc4c705e3a94
+  checksum: 13a9cc35227a6c297dddb436cab485be6114514007f087a4b620c75b4fda66013341f90d4206cca48b3d4891fd6114b2ecfdffca517073ca587ffc9c034c46eb
   languageName: node
   linkType: hard
 
-"@jupyterlab/extensionmanager-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/extensionmanager-extension@npm:4.7.0-beta.2"
+"@jupyterlab/extensionmanager-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/extensionmanager-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/extensionmanager": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-  checksum: 4fd8a0c878a65fd858870730300e97d9bbf12c07dc0020e80b5f6fa05c860367772415427fd96ef322bc341b7a091c583cdf55a6c1a303dc4fd22cfd26b30386
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/extensionmanager": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+  checksum: 3e784ddd8bcca4cd7f6e7671d25ffa6100d39b2eb538134cb0b9857d084bc24db0ab3c1a686d5155acc1c7dd44760c7421bdcd9777e53eaf4b28ee1f8c37a5a0
   languageName: node
   linkType: hard
 
-"@jupyterlab/extensionmanager@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/extensionmanager@npm:4.7.0-beta.2"
+"@jupyterlab/extensionmanager@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/extensionmanager@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     react-paginate: ^6.3.2
     semver: ^7.5.2
-  checksum: fae7efe9958b869987e0a64e91c947c537ca4ab0b6c472458920a0579dc895e84f95438f6ffaf5f776527b4067520b3d6d99241c65a1be0a545e776085b90085
+  checksum: 0d700598e92e6bfaebfd0a4d98a3a6069c7a181325589f2b8a1597b44ebd9c824dd1783e9d8c8eba02a3d9a7fd59f4d54d9449331184c2ec3d110a3551eed5ed
   languageName: node
   linkType: hard
 
-"@jupyterlab/filebrowser-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/filebrowser-extension@npm:4.7.0-beta.2"
+"@jupyterlab/filebrowser-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/filebrowser-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: fe4baec3d047fc90198efbf42ab7c6fe9856f5313dd3f9a74685e27c202b1c2fbd5396e6c390c2f1a10dfb0956857e4c467a477dc22ef1b7784b1c1dc0ae9abc
+    "@lumino/widgets": ^2.11.0
+  checksum: 3fce9529906dd0aa5f90de0242a8c991bc9991e92355592616585d48dc41ecfaea7efb5fb077fc21d34d98e6d69dd35368fdfc48003a67afd65fd22724032ff4
   languageName: node
   linkType: hard
 
-"@jupyterlab/filebrowser@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/filebrowser@npm:4.7.0-beta.2"
+"@jupyterlab/filebrowser@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/filebrowser@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1380,606 +1370,603 @@ __metadata:
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 0f92f41a4b1a6720ea7a07d70e73061d6ce31eac2a98ab8112c2af869280edf7521e812a81f555741e42e208755e7f61a733a82a05f617d71e588f5c590c93b6
+  checksum: 7a6eeb0cefe243b6d5b8d49390a90a74a1ebc507e658e6ecb6f3b3a6e96852967e73cf1146e8b1ba105dc7ec8b56da6647c1da22e290c0ef274367917f6be3a1
   languageName: node
   linkType: hard
 
-"@jupyterlab/fileeditor-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/fileeditor-extension@npm:4.7.0-beta.2"
+"@jupyterlab/fileeditor-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/fileeditor-extension@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/commands": ^6.10.2
     "@codemirror/search": ^6.6.0
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/fileeditor": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/lsp": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/fileeditor": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/lsp": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: da3ac9ddce5a6d01a7d17965960c4f0ca3a8e0fd1f2213beab3d635f10731be247e888bf26cdc5d577dc71be9b8bda1940156ccde2bc768eb9e5e3ad2c3ee1ac
+    "@lumino/widgets": ^2.11.0
+  checksum: 7d027a1ebe40d1483d7a40735e2873d1fc63311d3599aedfdd8ce260ce0846f9cc01f6439f7c89144b626b3863412f2a2cccfae1035a659115605ec3b9f62737
   languageName: node
   linkType: hard
 
-"@jupyterlab/fileeditor@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/fileeditor@npm:4.7.0-beta.2"
+"@jupyterlab/fileeditor@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/fileeditor@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/lsp": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/lsp": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    regexp-match-indices: ^1.0.2
-  checksum: 79eba6bfefcda9af1928417ee4eaeb2904e0b33256e02b10ece2c43dc1e7f048d316673bb50320b220a45da806b007e2261eae4e8e93482c4ce1c18a85fc3880
+  checksum: 662c4840c389512b16f263449007c609223dc2acf59f378b362e3429a6263c6217cee006f8c6e4cd57d622e3e9b346199345842ab5bf4cdd9a51abb121f5a3a7
   languageName: node
   linkType: hard
 
-"@jupyterlab/help-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/help-extension@npm:4.7.0-beta.2"
+"@jupyterlab/help-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/help-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-    "@lumino/widgets": ^2.10.0
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 9ce033a235e332dd84d7ceb6055436dc6b69e36957a3859faa634e74dfe2ba8efc7b54311b82b29125d4b656922405591e14a9025c3dadce44825deeaa4e2318
+  checksum: c6f785c91732dc8bb22d3626b537a79c5fac524dffe80d15fb83e53b58b47ec39245298add54a8dd2ddafc1ecdce79360030081c86a1c866489de23bf229e562
   languageName: node
   linkType: hard
 
-"@jupyterlab/htmlviewer-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/htmlviewer-extension@npm:4.7.0-beta.2"
+"@jupyterlab/htmlviewer-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/htmlviewer-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/htmlviewer": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-  checksum: 2e86e581feede69d420468b07c3f50766ebb73108c6d425c64db353ba0d52b709f8830e143a2c3b48fd98526b13a4b61b590b7f2fb1a25d06d37d3f5ed4abc47
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/htmlviewer": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+  checksum: 93a9487ac7440fc17f66ecaa37e0c79b5a8f8941669fed09a6dcbb14d88737d143cc8ad9084aa02c186dad9d13a84c8474310ab6e2d8028b89102e6e7b21c3f6
   languageName: node
   linkType: hard
 
-"@jupyterlab/htmlviewer@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/htmlviewer@npm:4.7.0-beta.2"
+"@jupyterlab/htmlviewer@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/htmlviewer@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: b670a48a25d9682370d1a4e3f8f61bae751a7c5c0268121e02f177ecc9777a1a08f67864be367fb5938a151c3f4f6d60f4295d83ec765d9eb5004a19a9ef6e7f
+  checksum: daeed42f78c45f70be3885eaa450a41f9dc3c54d486ddb06bc58d5976d83a89cad75786f554ebc6638f15f4dcc7df6c89938fc90f85e6061849f61528119cf0b
   languageName: node
   linkType: hard
 
-"@jupyterlab/hub-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/hub-extension@npm:4.7.0-beta.2"
+"@jupyterlab/hub-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/hub-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 8da926112835399c71f90fc7a53693b0a5a5c7c2ff174cb6146557f2ff8df18c361bab7f7534a7a3e06220a4acab289dff4f39953ca95958626093e4cd27a948
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 4f2eb56b16fecfd936c46305bdfb2dab26abd363a4a41fb32752eac2dc1b7cbca5d47ca1b6d5ac4cbc1060ef282483cca6c56080dd7fef7a5c6f324db911c4cf
   languageName: node
   linkType: hard
 
-"@jupyterlab/imageviewer-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/imageviewer-extension@npm:4.7.0-beta.2"
+"@jupyterlab/imageviewer-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/imageviewer-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/imageviewer": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: ba24f07e6fa17136d55fe404bdb8a684c2f70a91ac087be0827fef66eabb4c8fe8504089d430484490fe8707b9d4bdc3512cd33424b647ef271f75947c9b6bd1
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/imageviewer": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: eb312e8c87a74614fdbe4f69320f1fde6247e3c9bee92e38879701cfc55f5d977d216e97d96c4e5438e82fb4fdc23724a0e2c7bd1fb9d9201a0bf86d88a1607b
   languageName: node
   linkType: hard
 
-"@jupyterlab/imageviewer@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/imageviewer@npm:4.7.0-beta.2"
+"@jupyterlab/imageviewer@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/imageviewer@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
-  checksum: 0a366c1d48c32f553c18903da6ed66c0ae1ccd0a504ae77ac72e209699648f497687ec901857063d73fd2adab0487a1b270048a48b2e572835696384e6d871c7
+    "@lumino/widgets": ^2.11.0
+  checksum: 14af9b6118825ab5a6c5834a207563b95d8dce9f2ecb739eefbc1ae67eb6bbf6e865cdf403d6451fb90be58bf82b72368c7bd116f88fff56d54982e9c5a06d8d
   languageName: node
   linkType: hard
 
-"@jupyterlab/inspector-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/inspector-extension@npm:4.7.0-beta.2"
+"@jupyterlab/inspector-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/inspector-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/inspector": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-    "@lumino/widgets": ^2.10.0
-  checksum: c7eb04f614cfa6f6896920a61de3c913bb670cdc72cd208389787b421f076c6500ec178b973e2780b33bde9117d2049aa9429c1bbb3abab79d03a7641beeb2a0
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/inspector": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@lumino/widgets": ^2.11.0
+  checksum: 129fe241bef4bee8590d6b94d7f1e61d63fd31ea44cf4282d6a5fea5cd926f521113e972547c6d778bb4b2734417216eee08930fd85e4456edb7217c29dc0314
   languageName: node
   linkType: hard
 
-"@jupyterlab/inspector@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/inspector@npm:4.7.0-beta.2"
+"@jupyterlab/inspector@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/inspector@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 745868a04d1704a0f5acb3ba5249d5bbe0569d9b24aa289b5274314d2e575875c034242dffc330e2517332ea6e994421ae112b11a627db272aeac7af6a41bbc7
+    "@lumino/widgets": ^2.11.0
+  checksum: 13931ef53ae47ceaf97d7dea60bc624712d60643d75ab20415b6320307ec3c94761356ef49e119e39465f5921c140097c3e7cf8ac3dfe58f73d209ff8e58e5d3
   languageName: node
   linkType: hard
 
-"@jupyterlab/javascript-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/javascript-extension@npm:4.7.0-beta.2"
+"@jupyterlab/javascript-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/javascript-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-  checksum: 720da0b54e3895efbe33b47fe5b1772550c81039ab6958416552ab19c5145287ae5ee99e6723155a333dbc2e91165ff818bd44547e50fd127768b73f1c915df9
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+  checksum: d360b0ca9245895d592374597d7907c47a5dc93f3d64475112f7a6b3b308681154b9f3f7d4d5249b450a9bf8b82abdb2bcaeb08a1da6245968880225f7d91b85
   languageName: node
   linkType: hard
 
-"@jupyterlab/json-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/json-extension@npm:4.7.0-beta.2"
+"@jupyterlab/json-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/json-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lezer/highlight": ^1.2.0
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     react-dom: ^18.2.0
-    react-highlight-words: ^0.20.0
-    react-json-tree: ^0.18.0
     style-mod: ^4.0.0
-  checksum: fc345c34fd638ecd27d657a67bd460fdd61853439d959b9172732b0d20ca15d9622636289a4f519a8401b8606fdc47ec815c5888a9bac5bc223a2aa895af6261
+  checksum: c933003ca51bb3911ffa2020e8069553cf224f628ed52058862efb24a6fa3e4e38123b410e3e57fad2d85e3edf1286ad7e430079e0d21a5f43147b5af3c2b93f
   languageName: node
   linkType: hard
 
-"@jupyterlab/launcher-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/launcher-extension@npm:4.7.0-beta.2"
+"@jupyterlab/launcher-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/launcher-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
-  checksum: 6a4a30046ab034cc3aa4d141cc01c7950b14e26e3c597f32dccdeb5c5115c412eb14a02a9fff67cf88aae636c988e0bfdae31f63b06b9359808aaae3727db83f
+    "@lumino/widgets": ^2.11.0
+  checksum: 36aa1cbf2189958ae344668f15ee025765749d6401702fa3fa688678c521f08bbd9972d7da7a91fc3c35a22f1b91a59c0e0fd7abd6015a42500c9e530dc5aa95
   languageName: node
   linkType: hard
 
-"@jupyterlab/launcher@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/launcher@npm:4.7.0-beta.2"
+"@jupyterlab/launcher@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/launcher@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/properties": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 00f8d1ef136a1ecb6125dc309cf8a44c256e741ae4cc865d035c3c82fbabe754439656af767c21c8ef20c2d627e49131eb49fad75c43b56e00c9138ccfd35841
+  checksum: 42ab4d1eb64dc7ba1f28d326834ea505aecde6dc214b55dca105c53280925b19ad89105136f7cff7d2d6469513fcf2315f6780fe0b2b7b9bae724f8b5729c09a
   languageName: node
   linkType: hard
 
-"@jupyterlab/logconsole-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/logconsole-extension@npm:4.7.0-beta.2"
+"@jupyterlab/logconsole-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/logconsole-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/logconsole": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/logconsole": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: faba1b379ff02c65924b0378663fdc190bfdc181f69b7ae3fa2a784383c01aa22724b91c5b2dbfb4304a680ae2a268824c17ddf0aa84ec65cbfd36ea43f6bebf
+  checksum: 9f6c7e38b43e12108f791a6a025d6c64db8d094d2a12358a526d0669a44021c54bb853bdbe439c26db3e5432a86de1a835e949739129c1c70677dc87fd34bc15
   languageName: node
   linkType: hard
 
-"@jupyterlab/logconsole@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/logconsole@npm:4.7.0-beta.2"
+"@jupyterlab/logconsole@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/logconsole@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 812cd0869d5b44fa98ac109565d4abc94748106f2c575bf8438adb3a4ba91e1e559804d9a9e02a1cd2cba603e2856a81920eb9cfb8e97ff90075990be4b9fedb
+    "@lumino/widgets": ^2.11.0
+  checksum: debd7a95867278be3f3c9d46270482c22a27346ba92e657282dbd96e9385a4fd573a7bf45d3e654d347e36b4a6897770037be532c3f1a78280ee65ed54253656
   languageName: node
   linkType: hard
 
-"@jupyterlab/lsp-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/lsp-extension@npm:4.7.0-beta.2"
+"@jupyterlab/lsp-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/lsp-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/lsp": ^4.7.0-beta.2
-    "@jupyterlab/running": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/lsp": ^4.7.0-beta.3
+    "@jupyterlab/running": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-  checksum: 63cfd4f2e50d20936b8a42bd6304715b0593202a2bdc75f90f3bf93f70db1eed6b1df2b53e6489773d560253a6f58e2eba7acd47f07e55424f548ba3cde6621c
+  checksum: 235803f4980702de4700904456dc2279df7a1dea22dee718c301eebff29f9402bb43eda807d8faa71ddc0b7adffd7529a4123270a4b21337c7007fc15b1d851f
   languageName: node
   linkType: hard
 
-"@jupyterlab/lsp@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/lsp@npm:4.7.0-beta.2"
+"@jupyterlab/lsp@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/lsp@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     lodash.mergewith: ^4.6.1
     vscode-jsonrpc: ^8.2.0
     vscode-languageserver-protocol: ^3.17.0
     vscode-ws-jsonrpc: ~1.0.2
-  checksum: 047c2189dae23099814f29314462babeec71c9abe3ca57898aaf774fc339e822ecdf8631d4ea4a9b1866aa0e5c294aedd2abfe0fbaa5ff77f7bf12c8361c1a57
+  checksum: 276ae13e89e1749e833e1ada4daed5c015478f3b67bb44bd3f0f3a841fa69841aa4e42b88a54777ffbcbea522949408e851f81afecd824e684b56b3a63ef6396
   languageName: node
   linkType: hard
 
-"@jupyterlab/mainmenu-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/mainmenu-extension@npm:4.7.0-beta.2"
+"@jupyterlab/mainmenu-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/mainmenu-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
-  checksum: 655b4a4fdf780725025794b1f5a2430b0b031415261ca20f939519aa0eb3eb306e34a5f4e9586787c486cfc6453e0ef0cfcfb89aff5cabd390092fad03d06924
+    "@lumino/widgets": ^2.11.0
+  checksum: 7b7104f23c51a8bdea5da0d08b70233239f79d17836fb3b9381ba49a813ac9b5c36d40bac1bfca7062c02a511780a7c268956760191f0c71fff41b7b1a937479
   languageName: node
   linkType: hard
 
-"@jupyterlab/mainmenu@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/mainmenu@npm:4.7.0-beta.2"
+"@jupyterlab/mainmenu@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/mainmenu@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
-  checksum: 135d383d36e8a10f54b553ba8b6f91d5c2a1671b993de6c6ebfa380e5ad4a1590a247d0445ab9299f5bb72fb932f160248e1484b55a4ccad3da20c6462a68c7c
+    "@lumino/widgets": ^2.11.0
+  checksum: 4f0ab9294ad5d08c971243916ede1ca70c5ba057da9ce5fa6daed1068553cc6a1f33d5d7aceccb6e8d34c88943b46fa27dac42a2c8188e815193dd52024091d6
   languageName: node
   linkType: hard
 
-"@jupyterlab/markdownviewer-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/markdownviewer-extension@npm:4.7.0-beta.2"
+"@jupyterlab/markdownviewer-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/markdownviewer-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/markdownviewer": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 8b8f89b1544da6a2a972b4e8ddda272d017cade08be71aa74d1e581e2177b4ec4a6fc9594f4b7da247239b9d98bd04bdb2c0ac5e7eb8cb5f25deddc2894f3c69
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/markdownviewer": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 1648dd2c71aa96e3a87a2e98742b8103e7b8c32704ceb31273182e6bddd647a3e991f93d82180f36c95a1cfeb643c6936190fef88d0fa572e0c77634f7913985
   languageName: node
   linkType: hard
 
-"@jupyterlab/markdownviewer@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/markdownviewer@npm:4.7.0-beta.2"
+"@jupyterlab/markdownviewer@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/markdownviewer@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 0a376ad5e28f97d314cf6794f11328522257e0fa3a30ef71ca08e4da719e1b3d92fa58052db6f34db84bfa824a27ee5f27a6e3336d7070058834f6ef9278cbab
+    "@lumino/widgets": ^2.11.0
+  checksum: ed29e41be687f4ff9789bc7a6a85115c32c40bd2db702f15ecd44869281a26ca050159872517e8cc5996714547418eff504eff8f03fbeee337ae07ae7a796ef9
   languageName: node
   linkType: hard
 
-"@jupyterlab/markedparser-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/markedparser-extension@npm:4.7.0-beta.2"
+"@jupyterlab/markedparser-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/markedparser-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/mermaid": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/mermaid": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     marked: ^17.0.6
     marked-gfm-heading-id: ^4.1.4
     marked-mangle: ^1.1.13
-  checksum: 846fefe862acb01203e5ff4c659adc678452d23d7f5f965b14d89cc9cda31396657495b2235dfe18192bcc842d71a00b2e6c789c942dcf33071a91d447852858
+  checksum: 8b5cad9b89d17a69665de1f1aef04e6e3cf0d01b36e50834e7ec2f296c8b8a98e48cc78e8a29db7769328ebb96a3eef9ea923bac2153b96df116318a95c356c7
   languageName: node
   linkType: hard
 
-"@jupyterlab/mathjax-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/mathjax-extension@npm:4.7.0-beta.2"
+"@jupyterlab/mathjax-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/mathjax-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@mathjax/mathjax-mhchem-font-extension": ^4.1.1
     "@mathjax/mathjax-tex-font": ^4.1.1
     "@mathjax/src": ^4.1.1
-  checksum: 9c3b9a2fa90b3b413963a7ab4b67b257e6606790e1c557d7fff7f49c3f96ec74d8cb62181e86222a4ddd7fc9d3ab77d632bb0c2d3e2c6d9c3b0cec1b38c0220e
+  checksum: e0e2515ec8ddfe87c819ca9c8646b09d29a868974b93849cf5c88ea53887a6eec72171710e86c1e4469bb4a79bf64b9e57fd44c930779e6843d3e2ac78c1aa6b
   languageName: node
   linkType: hard
 
-"@jupyterlab/mermaid-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/mermaid-extension@npm:4.7.0-beta.2"
+"@jupyterlab/mermaid-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/mermaid-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/mermaid": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: fe181178a2ae488703d6f4d3e28f5751412e9d4f715307a26763ebd715b980c5092056b2b6e0043e5f446e2220c14c60ba3e6751ba3909feafb170593b4e68ba
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/mermaid": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: fc3ce203d24612282c7a420900b0fce8ecf60c10887d1e44aaea10d0744de8989e3b5da5ac55e00d4808e4d93a838a75cdbcba71cb007b334793f8ab1b08f58d
   languageName: node
   linkType: hard
 
-"@jupyterlab/mermaid@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/mermaid@npm:4.7.0-beta.2"
+"@jupyterlab/mermaid@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/mermaid@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@mermaid-js/layout-elk": ^0.2.1
     mermaid: ^11.15.0
-  checksum: bb6c6d675dd8181b17ed1fa21922ed4cc06834804b8ac4646482be8b4a74e58a763788d9d5856f75cee0dd180b33b13b5c7dcf8e9e0a35bf50581314b85984f7
+  checksum: 270b46cd4cdd83ac83e61c48e7b5b74d60741f1696888180d588c307101233f560eccea59e1bea3618c3919575eb231959bbaed29127ebdb0037cae093f0ea10
   languageName: node
   linkType: hard
 
-"@jupyterlab/metadataform-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/metadataform-extension@npm:4.7.0-beta.2"
+"@jupyterlab/metadataform-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/metadataform-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/metadataform": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/metadataform": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-  checksum: d997390f245cf05467d939ff13acb13c4101efb85212d08090566da5b7e4ab195b6109fa030d3b1c76607663663ae4fce9637f82f0f3d925303692c314e193e3
+  checksum: 9e238f31fd6da0a72d298394a723977670301d52590530113a2316f9350be9cd28a86153a763688066abc45dbf6c66f514f1d7e5dfcffee80a75e085fa76543a
   languageName: node
   linkType: hard
 
-"@jupyterlab/metadataform@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/metadataform@npm:4.7.0-beta.2"
+"@jupyterlab/metadataform@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/metadataform@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@rjsf/core": ^5.13.4
     "@rjsf/utils": ^5.13.4
     "@rjsf/validator-ajv8": ^5.13.4
     json-schema: ^0.4.0
     react: ^18.2.0
-  checksum: 636fb8d2723137149f56bd0b22102742172dc5b56dbe550095930e0d08415223b61c42d6d95742f3f359b89b09ef5fb3d11ce177a63d45856bbb09a26d9adb25
+  checksum: 0e0c301a939c77d92c2f9b833d2caf2301c5687e47c9a86e402a8b82822cc612b74faca60ac80ed2a06a0879522e2f97abf4ff1fdd6881c10d2e349d6340fcef
   languageName: node
   linkType: hard
 
-"@jupyterlab/nbformat@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/nbformat@npm:4.7.0-beta.2"
+"@jupyterlab/nbformat@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/nbformat@npm:4.7.0-beta.3"
   dependencies:
     "@lumino/coreutils": ^2.2.3
-  checksum: 70e8ed12cb5f200fc3d4c3a20dea472f12cfed5eca25b039cea8392c2f4b982fbfd79481e80b9991ba546e306d83259dd21e3730e50116189fda2e0a564fbeab
+  checksum: 7588c04955adc27ce4d37db59032f56fb59347b8484d058301129b58708d9f641a810b5629c2627acb2502dca392107f7118b167a52b2f71e98b83575ca82c1f
   languageName: node
   linkType: hard
 
-"@jupyterlab/notebook-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/notebook-extension@npm:4.7.0-beta.2"
+"@jupyterlab/notebook-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/notebook-extension@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/completer": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/docmanager-extension": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/logconsole": ^4.7.0-beta.2
-    "@jupyterlab/lsp": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/metadataform": ^4.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/property-inspector": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/completer": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/docmanager-extension": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/logconsole": ^4.7.0-beta.3
+    "@jupyterlab/lsp": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/metadataform": ^4.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/property-inspector": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-  checksum: 9f5599dabd97d78804ff6b5e6772317329fb144ef71c2d092e6a33d933fa6856a8b5717993ed58d3a8bc80ca97ac3d5ae455bde472a33f8918e0cbd004930aa2
+  checksum: 60516ed801d52ce08c177bbf4fbb9c50879918f3b1d501152d61e92e315a228c9ebeb3e19c5079745a92f464a52c8c251d722a0c3c62a204633593676c8fc8b8
   languageName: node
   linkType: hard
 
-"@jupyterlab/notebook@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/notebook@npm:4.7.0-beta.2"
+"@jupyterlab/notebook@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/notebook@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/cells": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/codemirror": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/lsp": ^4.7.0-beta.2
-    "@jupyterlab/markedparser-extension": ^4.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/outputarea": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/cells": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/codemirror": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/lsp": ^4.7.0-beta.3
+    "@jupyterlab/markedparser-extension": ^4.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/outputarea": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -1991,259 +1978,259 @@ __metadata:
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: b9cbf28ecad3eab93d2f809bc10b964a1cea0c98a453e27e0b688037aad529ecf83af1d52d69fedcbfe30ca431978b8f733ea84bd8b2dd6e3ab6f52cf07fef39
+  checksum: 5131ccbd479ca6f4d021b22b8ba538ede39fe8ccdaaab04ff6d2c52bbf3c081d3ef33e57cd763777883f13e78037bba763e36f0c14bc553e0ce5a49274bd69d4
   languageName: node
   linkType: hard
 
-"@jupyterlab/observables@npm:~5.7.0-beta.2":
-  version: 5.7.0-beta.2
-  resolution: "@jupyterlab/observables@npm:5.7.0-beta.2"
+"@jupyterlab/observables@npm:~5.7.0-beta.3":
+  version: 5.7.0-beta.3
+  resolution: "@jupyterlab/observables@npm:5.7.0-beta.3"
   dependencies:
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-  checksum: c59e0d12b7aea6ce0e6703ba55a16fe9586bfac5d33c9cb7c166ccf5c6a14a3f2de1c296cb84f96298733afb34a460037a881aa5254a1a6389fa971c35edbb35
+  checksum: c3a393f132f6998febae6facd84252648b4013f8efecc9e421fde666ea58b8230c908d6ccb939aa96c830fa1da4d40a10f0164b0e0e187b757ddd11c278ee6f9
   languageName: node
   linkType: hard
 
-"@jupyterlab/outputarea@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/outputarea@npm:4.7.0-beta.2"
+"@jupyterlab/outputarea@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/outputarea@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: c3c5be02c439fb3aff26e8a99ef997b6e87b279ab7961590f3a71de6489bc9e591ac6aa1e3eaad0e98eacf4552091986e1d80bba7e73e7767ed9fd5d8f955020
+    "@lumino/widgets": ^2.11.0
+  checksum: a02e82fb2bc91fd6e54dfa46a10e1d598664e503b4a7b4d41f3760668198ed40012ff7ffbc3f4bac22b41806a79f8e5667ded840b0528bb85fdbc08133de6f40
   languageName: node
   linkType: hard
 
-"@jupyterlab/pdf-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/pdf-extension@npm:4.7.0-beta.2"
+"@jupyterlab/pdf-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/pdf-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: d6d05eb349f32fa4b1fb79d890a4a1c143be717030031bd132567792f3c70d0fb800df2dbf0a8f26ad3cc85909284edf6387f7967a85787a135c3080f32e5151
+    "@lumino/widgets": ^2.11.0
+  checksum: e6000d39573000d2d5ae26b1316f7fccf3890f82905dc2707d8d6b7d484abaf5968a861f4eee18240ad4772759bc5797afc357b37ed580f60a6f8fb03d873bf3
   languageName: node
   linkType: hard
 
-"@jupyterlab/pluginmanager-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/pluginmanager-extension@npm:4.7.0-beta.2"
+"@jupyterlab/pluginmanager-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/pluginmanager-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/pluginmanager": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/pluginmanager": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-  checksum: 6d71a55d9e3a92bc2c457e17407a08e5ab1835e0f0d70cb2a010ffb0e8c01bc69aa1bc38fa384b615792bcb254a44d47f859475eb92e42d99dc424a07617ff3d
+  checksum: a05782fad2e831288a3ce13159662b26c52b4e33db5f1b72e53866852d7e508bbb2da10fcd97433d3ffcd40d939ec6f18cdd234ad5faa3e94903b51f27e3d75e
   languageName: node
   linkType: hard
 
-"@jupyterlab/pluginmanager@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/pluginmanager@npm:4.7.0-beta.2"
+"@jupyterlab/pluginmanager@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/pluginmanager@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 45771418a4a0eed8194f341a1ca32321e472f2c52c59d6f21f40df35bfd03bc65291158afdaf4c86aa27cab228d1b947ef7ff1c8ff2c479aacaa2ab326ab5cb8
+  checksum: aeff939ef23ac88724dd11b590448d6f4487d418659fe35c02d23cf806b80ef7ca6556a7b987b76bae93ad2098045c58edb39964d6ea460aa8e46d1939ae29f6
   languageName: node
   linkType: hard
 
-"@jupyterlab/property-inspector@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/property-inspector@npm:4.7.0-beta.2"
+"@jupyterlab/property-inspector@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/property-inspector@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: ed6cc74dfc259a103880c73fc042a5131ae2106bf568ed2789a1865496f201c0bbe3c0642ae415ac7a383b210d0c790b7786892381f56d8cb2745665f94d8151
+  checksum: 6a95905b2ee034497ba256944712993f39e0e3d12b92ad7f28acc1386b1000a2d98306bd60377c828a040fad06350b03153c0a706caed1b0e57cb328e76ff779
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/rendermime-extension@npm:4.7.0-beta.2"
+"@jupyterlab/rendermime-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/rendermime-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 7cb516d509cb7f2a5c5ab1b446d659add43ae1dc0b6958fc1f9cc54f6272990945631e8ad5e05e5d17f09dbe011610dcc95db5aef9158393fdd94eb05e247d8b
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 8bcecf54261689404a90453c6c5b951972f609db7197c05b1f3a2658393ca3ad07c333cc6fdb8989033976b79e0d40298868e0fdcd0c393558e0afcfa7994f4d
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime-interfaces@npm:~3.15.0-beta.2":
-  version: 3.15.0-beta.2
-  resolution: "@jupyterlab/rendermime-interfaces@npm:3.15.0-beta.2"
+"@jupyterlab/rendermime-interfaces@npm:~3.15.0-beta.3":
+  version: 3.15.0-beta.3
+  resolution: "@jupyterlab/rendermime-interfaces@npm:3.15.0-beta.3"
   dependencies:
     "@lumino/coreutils": ^1.11.0 || ^2.2.3
-    "@lumino/widgets": ^1.37.2 || ^2.10.0
-  checksum: 12c1fc59dc786b730be6fd3f5a7681d70afbcf01e5a4f91d2148453bedb37181db55114c294eb301033b8931f77cece2ce972c399b2b086c74ad48187f5805ca
+    "@lumino/widgets": ^1.37.2 || ^2.11.0
+  checksum: c4aaad13fe81303b180457cdef9d43d6773657b8719eaca43b4e32a98f5e5f3f5bd720e509b39e30779260251864cb43e7c7db6a9ab6893efd07d71516a2f8a1
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/rendermime@npm:4.7.0-beta.2"
+"@jupyterlab/rendermime@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/rendermime@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     lodash.escape: ^4.0.1
-  checksum: 2686ee77eaf01693ad06160b7947be0d23a67feacf662214be3036eb6231dae31e1fe32e69fa2f631731e304282cf0a21894cbd37860430440e8c7c358c1bfa7
+  checksum: 9173a61bf209d557b79abc8b6f565817547ff529bffdbde1e278d063d6d24bdc37b73988e3351d8d9acaf0cfe2cd63527b5392687a775633b066b9ad4bed421f
   languageName: node
   linkType: hard
 
-"@jupyterlab/running-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/running-extension@npm:4.7.0-beta.2"
+"@jupyterlab/running-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/running-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docmanager": ^4.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/running": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docmanager": ^4.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/running": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 747ec76205db69549cd8a01f124816cb8403fa2087da5ae9607b1548706bcb0f71aee3a897d2538b87c3717b7d6f4fda9c8c6612812f8997d620fd98ffc09138
+  checksum: 7dd2f307f40a090335c5b423cc2ed871289082b89897b5d236fc692f8399fb2849b9ad3938d54d70b96f21f2865e8c6f1a44672fc97916ba811ece71274f8e32
   languageName: node
   linkType: hard
 
-"@jupyterlab/running@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/running@npm:4.7.0-beta.2"
+"@jupyterlab/running@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/running@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/react-components": ^0.17.1
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/domutils": ^2.0.5
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: f7d1f9b154489e04b923535e3c5096f99a7c993bf5cab88fea938bf217d715f32ad3271d4982cb5554bc4d8b6caf69dd519bd05d14e0d95405c38ebc0b7d28da
+  checksum: bda85d522b19b2b69a7a3ee0a6f82f5fa05ff5d952ee1deb085ce8f64f5b0488e31f7d84964183cc9ea65f80b8939f74ea55d2213615ef6df2a1b362c29695fa
   languageName: node
   linkType: hard
 
-"@jupyterlab/services-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/services-extension@npm:4.7.0-beta.2"
+"@jupyterlab/services-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/services-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/services": ^7.7.0-beta.2
+    "@jupyterlab/services": ^7.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-  checksum: 57492d613b09cc777a45f92723445e1f7c1d927089c9e218abce78ffd51462779ecfbfa45d542d8a5a314f0d9c494159863d73d1a2057e6df47cf809d3fb90d0
+  checksum: 8b79ff00705ed4ab1f50f814e6f2955ff93fabd8ec836184300cfeeef1aaf29fb8d2145b448f845e3a2968419a5666392751b40f57f1619c508a211a6d88c233
   languageName: node
   linkType: hard
 
-"@jupyterlab/services@npm:~7.7.0-beta.2":
-  version: 7.7.0-beta.2
-  resolution: "@jupyterlab/services@npm:7.7.0-beta.2"
+"@jupyterlab/services@npm:~7.7.0-beta.3":
+  version: 7.7.0-beta.3
+  resolution: "@jupyterlab/services@npm:7.7.0-beta.3"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
     ws: ^8.11.0
-  checksum: a29bfdd895ab19980385c0ecbe3413cea5016d30df24930cafa96e21e77b9c4cffe55da33c0337be3e785e1995022b7be4a727544c3ae1ea7848c41f17155d28
+  checksum: d19aef0ed85bafddbf6390d10e85b2c965023074120a38f939d166fdc3b0db200b8a0b674a261b3f176361b243ed83f87f37df6bffdcf9d9906169ff860ca0e0
   languageName: node
   linkType: hard
 
-"@jupyterlab/settingeditor-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/settingeditor-extension@npm:4.7.0-beta.2"
+"@jupyterlab/settingeditor-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/settingeditor-extension@npm:4.7.0-beta.3"
   dependencies:
     "@codemirror/commands": ^6.10.2
     "@codemirror/view": ^6.43.15
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/pluginmanager": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/settingeditor": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/pluginmanager": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/settingeditor": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/disposable": ^2.1.6
     react: ^18.2.0
-  checksum: 5fb200fc8321955ffd2ed1aa08b319ef52cd26355ce28a6211f232fa06eabbdfff4a89facd165bd1237de25842204101b52f140470014db830812179c869af8e
+  checksum: f173df7f12980bc864a2a133782fe859d9dae74797a725a1f6a899425b38d43714b79f20ce2160f1ea400f48385ea398b8a92552ad0e865c01c6f550557715f8
   languageName: node
   linkType: hard
 
-"@jupyterlab/settingeditor@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/settingeditor@npm:4.7.0-beta.2"
+"@jupyterlab/settingeditor@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/settingeditor@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/inspector": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/inspector": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2252,23 +2239,23 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@rjsf/core": ^5.13.4
     "@rjsf/utils": ^5.13.4
     "@rjsf/validator-ajv8": ^5.13.4
     json-schema: ^0.4.0
     react: ^18.2.0
-  checksum: 0b9efb9e80f99697c27066a0bf48e0a0caf178d4722fcaba794fc2b76324a9d0262b4f48326e5c34d80f81e1b8e98167767f894b42287eaacf69f0baaef7ba5e
+  checksum: bbbcc1681218b1a7f24a9dac278ac31e7277a1a4c2efbc0f35bd2b15a4ff24a70945bdcf34478e1d650b99e5bc9fc7e0e55c69f36340d105d0ce513185d99e92
   languageName: node
   linkType: hard
 
-"@jupyterlab/settingregistry@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/settingregistry@npm:4.7.0-beta.2"
+"@jupyterlab/settingregistry@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/settingregistry@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/nbformat": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -2279,20 +2266,20 @@ __metadata:
     json5: ^2.2.3
   peerDependencies:
     react: ">=16"
-  checksum: d7c727519d9ecd4668b4bcd743bd4a7600b1d2c40cde7677990041ac0fa832270804b7c536cd9d4126a2e06899ba041d2eb973b40704b0d28b66652af4167613
+  checksum: 984f37a71916b22c88ca8f7c68e41ac09dc1c3ad7ea5b467d3cc469f5e913394aa227a5381f1ce41cfea80b09546d727d874e2f8d9c0db65379dc815283fbcfe
   languageName: node
   linkType: hard
 
-"@jupyterlab/shortcuts-extension@npm:~5.5.0-beta.2":
-  version: 5.5.0-beta.2
-  resolution: "@jupyterlab/shortcuts-extension@npm:5.5.0-beta.2"
+"@jupyterlab/shortcuts-extension@npm:~5.5.0-beta.3":
+  version: 5.5.0-beta.3
+  resolution: "@jupyterlab/shortcuts-extension@npm:5.5.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2300,256 +2287,255 @@ __metadata:
     "@lumino/domutils": ^2.0.5
     "@lumino/keyboard": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 4749290f59a82ea0282a8d541c6eb5a28fbd8999da83538753c67dac626ab20d657241ae49d0dcb7e75c967e3c23f0d5f784a45994a1a312ab2d9af7530175b9
+  checksum: 79855811c84d53bb5b73aaa0b2099846fda410c543066060a453484bc6a318b6af6fbf333c4aa63b53c804625cad16d56b3193f11d6db56fb444d573a0749c75
   languageName: node
   linkType: hard
 
-"@jupyterlab/statedb@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/statedb@npm:4.7.0-beta.2"
+"@jupyterlab/statedb@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/statedb@npm:4.7.0-beta.3"
   dependencies:
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
-  checksum: 28bf842a0a2ff99197a64e6602cc41e0de2e173336dad4d76c393146885c1e3beef7bae13736573c8266bfd10db99a4d4e2be8277fcb4825cb56d0412d75164e
+  checksum: c35aa4cd77b3bdfc692c8c063346c3897cf94635311f1f181231288cb8c9f4fca228125424b303cfad5b1e4d3efff0e6691c07b4211330b7e593be0239860084
   languageName: node
   linkType: hard
 
-"@jupyterlab/statusbar-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/statusbar-extension@npm:4.7.0-beta.2"
+"@jupyterlab/statusbar-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/statusbar-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 2b67bbc051db96d2cb7a40fc9b2d0cb85a1fb75bc12778d1109da177ff153cc1485a1734e54a74dd5a042f8299506340d14fe3e31feb105f3e39b61a4fce82b9
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 6db090668aae7d8001dc8cfa58db5a9eae7e7800df7072d1eefb2bdf4ca2e5a8178bfb649cd6821cd7ce254ecc15f24e484260a6bec9786dbb32a589999963f7
   languageName: node
   linkType: hard
 
-"@jupyterlab/statusbar@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/statusbar@npm:4.7.0-beta.2"
+"@jupyterlab/statusbar@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/statusbar@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: 8288587a600801ee72fc61254d7491973bf7aec64837e1843e2e140cab752d795b959ad8881e9f0b06a5258474ddebaf8ec19d33a250401e4660ce8b71181c00
+  checksum: b0daef99d8af9c5dab0c927f6727a788e5bc537f04b0b48fdf3a025c1ed74c6585b8881fabfe0c9b93c65c0f7ea046315c134ce944c8f2a7d2d1a0c3790567a3
   languageName: node
   linkType: hard
 
-"@jupyterlab/terminal-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/terminal-extension@npm:4.7.0-beta.2"
+"@jupyterlab/terminal-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/terminal-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/documentsearch": ^4.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/launcher": ^4.7.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/running": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/statusbar": ^4.7.0-beta.2
-    "@jupyterlab/terminal": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/documentsearch": ^4.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/running": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/statusbar": ^4.7.0-beta.3
+    "@jupyterlab/terminal": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-    "@xterm/addon-search": ~0.16.0
-    color: ^5.0.0
-  checksum: e03e925afcc157f245a189b175da1ca35c0b5b3fbb707efca9ec8413d9da27184f519c89e6c2e95c6e15780d683d205de9128fe9548a0031e95390da8a018f76
+    "@lumino/widgets": ^2.11.0
+    "@xterm/addon-search": 0.17.0-beta.331
+  checksum: 9db084f22cacaef763f40d32c2ba6c38940277f74bfb01c1719caa562093f7034502bc701a940e9f0e62b7845f734ff141b13bdb0b0c4d94f6c28d14742de17a
   languageName: node
   linkType: hard
 
-"@jupyterlab/terminal@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/terminal@npm:4.7.0-beta.2"
+"@jupyterlab/terminal@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/terminal@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/domutils": ^2.0.5
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-    "@xterm/addon-fit": ~0.11.0
-    "@xterm/addon-search": ~0.16.0
-    "@xterm/addon-web-links": ~0.12.0
-    "@xterm/addon-webgl": ~0.19.0
-    "@xterm/xterm": ~6.0.0
-    color: ^5.0.0
-  checksum: d7c53a74ee99a7826cca755db63082a8af4cbd7f100c80bb3f0b067e8302c6ad345aa397c1431e881ee3d1095632f65713dec47d8716f31581b73ec5304aaec2
+    "@lumino/widgets": ^2.11.0
+    "@xterm/addon-fit": 0.12.0-beta.333
+    "@xterm/addon-search": 0.17.0-beta.331
+    "@xterm/addon-unicode11": 0.10.0-beta.331
+    "@xterm/addon-web-links": 0.13.0-beta.331
+    "@xterm/addon-webgl": 0.20.0-beta.330
+    "@xterm/xterm": 6.1.0-beta.337
+  checksum: ffa9cb674fd2abff8e50958650bffab66e9c00837f052db5219c40c20231e137bb8363fb9c4fa3365386a0a5ad5bcd5dd185fbc06a1e469d715c98fca081d097
   languageName: node
   linkType: hard
 
-"@jupyterlab/theme-dark-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/theme-dark-extension@npm:4.7.0-beta.2"
+"@jupyterlab/theme-dark-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/theme-dark-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 19ada21288627db03b57e0a48ffa3ed8eea4342001fa4ebb6dd8c7e9109cfedf5808affdf95aa98fddaeb6e31b33589361d90c4013de7d2b9aa0ff9efc5cd908
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 0715d71db047a54cfcbb5dd91796abd9bfc017ecde70692978e0d982a9a846019de48193d38dab2154c5500513abd7d6643abf504fa221e895e478c273d077c5
   languageName: node
   linkType: hard
 
-"@jupyterlab/theme-dark-high-contrast-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/theme-dark-high-contrast-extension@npm:4.7.0-beta.2"
+"@jupyterlab/theme-dark-high-contrast-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/theme-dark-high-contrast-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 2e78009283828824ec091879ca014ebb4ef1110107e3474f7340d5e2f61b8e852e7c9b957abc7d436aed5b0f9f26147b5dd174422f9c2e7a3b746c31e64f1a5e
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 1abf5bb6553749b442fd37b7f866854a084672a4fe32ab7f55e3cbae1b7eb592d0610e287a3879c790ad7ac69d5a5a39f6c04937518ec6ce96f9b57712d9de44
   languageName: node
   linkType: hard
 
-"@jupyterlab/theme-light-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/theme-light-extension@npm:4.7.0-beta.2"
+"@jupyterlab/theme-light-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/theme-light-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: 67d1fb2259902c42399f20c1186ae0efe4164e6037f00fc385e6686ff79eb27d6b4424adf456e6fb2683a78010e0fdf909772f1121d37b90babe041e37d25747
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 201fb6d585ccecd99dc1fa8493194adfac84272c07cd3cf7f1b097838b7fdc2d5d5e07f7b8bb3fce579741052c55a3b167bff9264651b9af8ad660c478a195a9
   languageName: node
   linkType: hard
 
-"@jupyterlab/toc-extension@npm:~6.7.0-beta.2":
-  version: 6.7.0-beta.2
-  resolution: "@jupyterlab/toc-extension@npm:6.7.0-beta.2"
+"@jupyterlab/toc-extension@npm:~6.7.0-beta.3":
+  version: 6.7.0-beta.3
+  resolution: "@jupyterlab/toc-extension@npm:6.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/toc": ^6.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/toc": ^6.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/disposable": ^2.1.6
-  checksum: fe8be9f0a0df8c52b88be49f3d5cd7d1b65c7e4057aaaf694c5c71a2c160be7e5ad78995b5199200d0f303e2f45e849aeb7d0290258902c406f9424357ce03e5
+  checksum: 58d33675edffac9454bda9073591464687ab3d179d48bb597a43ee7c0f65d3e71f577a4b11dae7bfa533ec621ce16e501ccb48c655612c52beeb26e9e98550f0
   languageName: node
   linkType: hard
 
-"@jupyterlab/toc@npm:~6.7.0-beta.2":
-  version: 6.7.0-beta.2
-  resolution: "@jupyterlab/toc@npm:6.7.0-beta.2"
+"@jupyterlab/toc@npm:~6.7.0-beta.3":
+  version: 6.7.0-beta.3
+  resolution: "@jupyterlab/toc@npm:6.7.0-beta.3"
   dependencies:
     "@jupyter/react-components": ^0.17.1
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-  checksum: d18013f0a7f6082f88ba2986ef862fc16b43affcb3a103146ca9045ea2901fdc2c9dd83c5f1153ea0b6ad856300007aad0f2a706ef9cd7c77481e06baf7502c2
+  checksum: 957455ee468055d1a3fb5d632f4d5fce82c72d3a7a44add017945669b4b0f1ff418e1a37f90c43c319093f91c1c8cc5d6e5a9b9acac2a6f6e77a95745b18cb14
   languageName: node
   linkType: hard
 
-"@jupyterlab/tooltip-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/tooltip-extension@npm:4.7.0-beta.2"
+"@jupyterlab/tooltip-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/tooltip-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/console": ^4.7.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/fileeditor": ^4.7.0-beta.2
-    "@jupyterlab/notebook": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/tooltip": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/console": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/fileeditor": ^4.7.0-beta.3
+    "@jupyterlab/notebook": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/tooltip": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
-  checksum: fb4cba98bb5a094534add79462dfed647e571b20b2c22c8b96bf42753b42431c8364f11d8a1312b5a468c30422ed5295ffaf8ed935e1177b007b60669597067b
+    "@lumino/widgets": ^2.11.0
+  checksum: 9a6acbfb89abbc935bb4eed9e91a8ce50fec2eb8fdc47c01f9b1d2049989dd219904fb572c787015d566ce55e7ded2f7a59ed0aa75e20de4b1b9c9f64e19ab58
   languageName: node
   linkType: hard
 
-"@jupyterlab/tooltip@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/tooltip@npm:4.7.0-beta.2"
+"@jupyterlab/tooltip@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/tooltip@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/codeeditor": ^4.7.0-beta.2
-    "@jupyterlab/rendermime": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
+    "@jupyterlab/codeeditor": ^4.7.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
-    "@lumino/widgets": ^2.10.0
-  checksum: 343b4abe55bc98604f0872efd2e6c6184f57141038f9bd6d2a773c3fe49573dc097e6f87601fa5d8cfa5dce41656d1e67d50230f4e5565d9a0a2e7cffbd3362d
+    "@lumino/widgets": ^2.11.0
+  checksum: 27a58273a5803baf4da5a25fbb13ed2280120c5c9a12d8b2bed3043c4590a0803e62f5901ff9f9ec7379eb90f9bfe8b6df84323b2bf765cecd87432e86869f18
   languageName: node
   linkType: hard
 
-"@jupyterlab/translation-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/translation-extension@npm:4.7.0-beta.2"
+"@jupyterlab/translation-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/translation-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/mainmenu": ^4.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-  checksum: d1fe4a5a76a35cb2eca96ef8a731fa8522108a24fc3f38c51fce254335eabe4b74137b9d09e9abc4f1616b889afcc385733baf179287f7729c4919521b25354d
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/mainmenu": ^4.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+  checksum: 8ce114e3427d5582bfade4e84299122e28445288835958451316ac4e4a69a1dae1ae5c63a94a595c2cd0c4d95f196e7fdb52a6d1b3fdab432a3ac915dd1e5781
   languageName: node
   linkType: hard
 
-"@jupyterlab/translation@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/translation@npm:4.7.0-beta.2"
+"@jupyterlab/translation@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/translation@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
-  checksum: 706027944bf6741b230001b3b23bb8a1263b36e0b1aab4b8594429db1f50645be4e29a90e30dfd81c0038e098f163726e5d7b3d4965f779c484063b8d6b48d64
+  checksum: 03ed27ce578a151e2b4e7177b098bdd028e0b75f98baa243198db6411ea7fe7b70473bacc8fc67621eea102c24859e91a2a6923c791ed8731f72337c362859df
   languageName: node
   linkType: hard
 
-"@jupyterlab/ui-components-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/ui-components-extension@npm:4.7.0-beta.2"
+"@jupyterlab/ui-components-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/ui-components-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-  checksum: 5463cedea0a3e23e0ef8cf8eeb73834aa9658335037a18c83c16445e545fd925913cb0159100ce7ce717f903a073d877edb4e0ee41aec74f567ce13e49485adb
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+  checksum: 956fb552a779f8add7d27398c16c16de973bf969e7c0ad5e7802e81b558d137c71ccc6b20dbba3c913c70cad64f83de9c7676609b8f84770d936c8af3e170e5b
   languageName: node
   linkType: hard
 
-"@jupyterlab/ui-components@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/ui-components@npm:4.7.0-beta.2"
+"@jupyterlab/ui-components@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/ui-components@npm:4.7.0-beta.3"
   dependencies:
     "@jupyter/react-components": ^0.17.1
     "@jupyter/web-components": ^0.17.1
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/observables": ^5.7.0-beta.2
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/observables": ^5.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2559,7 +2545,7 @@ __metadata:
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     "@rjsf/core": ^5.13.4
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
@@ -2567,68 +2553,68 @@ __metadata:
     typestyle: ^2.0.4
   peerDependencies:
     react: ^18.2.0
-  checksum: cc52927501aa5eca371bf3d7a4c042cc05693de8c54591045fb0c0ee2ab0f12f22f84e1fb98ee56ced36709343fe65309bea7d285b3e12868f271522c5dfec77
+  checksum: 1621023d0059c2beac5989ac72c112081149e24d0a0f19b7ce080ff0afa2ec8cd8d47564730310b6395859daee4cf16958f4b81a0dfd755eeb98470a71ac3a35
   languageName: node
   linkType: hard
 
-"@jupyterlab/vega5-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/vega5-extension@npm:4.7.0-beta.2"
+"@jupyterlab/vega5-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/vega5-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.2
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
+    "@lumino/widgets": ^2.11.0
     vega: ^5.20.0
     vega-embed: ^6.2.1
     vega-lite: ^5.6.1-next.1
-  checksum: 11ea22a98176d861ab68bf1dee7d770cb507f8cce81c70c4ef3349386777596cec9fa25a79660b81ee1cfb5b07e443f113ece7388344b28cf839ca135c838ce0
+  checksum: 911b30eabbd3090fe223576be53a9f9e912f3ee0e4586c5db0bcb1124d48150dbbe7b95629392ea523c3273ea6095a89c9f7f7a52fd246efb0538a21018e645c
   languageName: node
   linkType: hard
 
-"@jupyterlab/video-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/video-extension@npm:4.7.0-beta.2"
+"@jupyterlab/video-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/video-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/docregistry": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@lumino/widgets": ^2.10.0
-  checksum: 81ab839ed5011ec93b84b4280eb767b54acfe8f174f91df3fe73156d20d135f9f1824c6f1de64222332f8fe873e9cf21756871c922905b97bc3bf3b5c941ba1a
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/docregistry": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@lumino/widgets": ^2.11.0
+  checksum: 551f3194f6e731d4a54440f9b24c2a3af6fd4abfc2fa782a77b92344cb47af2ae4a05cd1837e7ad7704c6b43bdca5ebcd14d47d40129df459279475dfa6c91d1
   languageName: node
   linkType: hard
 
-"@jupyterlab/workspaces-extension@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/workspaces-extension@npm:4.7.0-beta.2"
+"@jupyterlab/workspaces-extension@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/workspaces-extension@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.2
-    "@jupyterlab/apputils": ^4.8.0-beta.2
-    "@jupyterlab/coreutils": ^6.7.0-beta.2
-    "@jupyterlab/filebrowser": ^4.7.0-beta.2
-    "@jupyterlab/running": ^4.7.0-beta.2
-    "@jupyterlab/services": ^7.7.0-beta.2
-    "@jupyterlab/settingregistry": ^4.7.0-beta.2
-    "@jupyterlab/statedb": ^4.7.0-beta.2
-    "@jupyterlab/translation": ^4.7.0-beta.2
-    "@jupyterlab/ui-components": ^4.7.0-beta.2
-    "@jupyterlab/workspaces": ^4.7.0-beta.2
+    "@jupyterlab/application": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/filebrowser": ^4.7.0-beta.3
+    "@jupyterlab/running": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/statedb": ^4.7.0-beta.3
+    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/workspaces": ^4.7.0-beta.3
     react: ^18.2.0
-  checksum: f096c730ffb69cf34191c12236c20b2280f18ab54ed93c3169b40f2bbaaf7b1b033cbbfbaa87632c6f9e1717f4f75b55a32e61ba89f159bb9090f7d8e88b0fc8
+  checksum: 19d803396a8110f1b914121e37041a7135a0b23340b217f29437965433a55bde88368c2b24faadb525fed2dd2cb645cfd846367d982d1c5f30e3f39fa450f8af
   languageName: node
   linkType: hard
 
-"@jupyterlab/workspaces@npm:~4.7.0-beta.2":
-  version: 4.7.0-beta.2
-  resolution: "@jupyterlab/workspaces@npm:4.7.0-beta.2"
+"@jupyterlab/workspaces@npm:~4.7.0-beta.3":
+  version: 4.7.0-beta.3
+  resolution: "@jupyterlab/workspaces@npm:4.7.0-beta.3"
   dependencies:
-    "@jupyterlab/services": ^7.7.0-beta.2
+    "@jupyterlab/services": ^7.7.0-beta.3
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-  checksum: df93bd124310452a5aa4f269e0a314aa4785f449b6180eb15edd23c7f5f8c4afe35492a7a72d1e0bb800e059f1cd03ed43ef4378973dae6ec1ec609670079616
+  checksum: 853985f4f83c225a7ea93a7ea93614b61c424523d512f3839bda0cec458a531eb069dfa88d095b2ed35dded4fcab28c7faa8bec321734de06b6e1038c6cb3992
   languageName: node
   linkType: hard
 
@@ -2796,13 +2782,13 @@ __metadata:
   linkType: hard
 
 "@lumino/application@npm:^2.3.0-alpha.1":
-  version: 2.4.11
-  resolution: "@lumino/application@npm:2.4.11"
+  version: 2.4.12
+  resolution: "@lumino/application@npm:2.4.12"
   dependencies:
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
-    "@lumino/widgets": ^2.10.0
-  checksum: 2eadb5c43bcfa331d71ae1d0d0459417dbc1414fa09d982447570eb19f6e58012c72d402ba1cc779dd32d20faac0b26eccb8f59573a7d6d19a4ead885216e585
+    "@lumino/widgets": ^2.11.0
+  checksum: 0173cb5be3c4415444b39c3f5235cd733b23616064f996d187d02b203d352476914035b25c20f6d2942251818d2bba36cd4e10785621fcaa9ed0b19d3c3c9b13
   languageName: node
   linkType: hard
 
@@ -2840,8 +2826,8 @@ __metadata:
   linkType: hard
 
 "@lumino/datagrid@npm:^2.3.0-alpha.1":
-  version: 2.5.9
-  resolution: "@lumino/datagrid@npm:2.5.9"
+  version: 2.6.0
+  resolution: "@lumino/datagrid@npm:2.6.0"
   dependencies:
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
@@ -2851,8 +2837,8 @@ __metadata:
     "@lumino/keyboard": ^2.0.5
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
-    "@lumino/widgets": ^2.10.0
-  checksum: 8ae3cbbf7fab5e4b64d91787ed3649edd4d7ff580f00b514db83f6842d6b6fce9004c29a8b7d1724b5e893ebe0591131688523c9b1b02e16cda47c0667e340e7
+    "@lumino/widgets": ^2.11.0
+  checksum: 68dbcf7b3f05f6a7a5c417e3d73f699877fcde45428c91c2d0a9ba1a7095ab59174b43c03db5201bea7d8bc2fc2e8968b0fdbb8981d841a93e19a463414d289d
   languageName: node
   linkType: hard
 
@@ -2937,8 +2923,8 @@ __metadata:
   linkType: hard
 
 "@lumino/widgets@npm:^2.3.1-alpha.1":
-  version: 2.10.0
-  resolution: "@lumino/widgets@npm:2.10.0"
+  version: 2.11.0
+  resolution: "@lumino/widgets@npm:2.11.0"
   dependencies:
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
@@ -2951,7 +2937,7 @@ __metadata:
     "@lumino/properties": ^2.0.5
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
-  checksum: c64e27e55b1178d06ff292a830984a33b467c43ff30d7f7bdb7990f2b4f91409443d2de00d8b7218543ac446e3416810444c434c183d659c00ed8d85302f196a
+  checksum: 353c9f888b7229d85d3fe2ae79702a20107c6778c78d8cfd5cef43d87f250a21a29210f0a9b542dbc101ed356cce039db47ee15b618342ff5594d8ad25a005d3
   languageName: node
   linkType: hard
 
@@ -3112,15 +3098,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@napi-rs/wasm-runtime@npm:1.1.4, @napi-rs/wasm-runtime@npm:^1.1.1":
-  version: 1.1.4
-  resolution: "@napi-rs/wasm-runtime@npm:1.1.4"
+"@napi-rs/wasm-runtime@npm:1.2.7, @napi-rs/wasm-runtime@npm:^1.1.1":
+  version: 1.2.7
+  resolution: "@napi-rs/wasm-runtime@npm:1.2.7"
   dependencies:
-    "@tybys/wasm-util": ^0.10.1
+    "@tybys/wasm-util": ^0.10.3
   peerDependencies:
-    "@emnapi/core": ^1.7.1
-    "@emnapi/runtime": ^1.7.1
-  checksum: b4e73515605a7d90a1e629e9c2a917f3719af6650637029cb791cb1db4703221fe55b038366ae11819fb9ccfbec026c0c30d6c40b0a19ec0936068fe7d4a0d4a
+    "@emnapi/core": ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
+    "@emnapi/runtime": ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
+  checksum: 2a780824b66a3850f8b347b849be2fe01f060a42b19209d18f03b5c3c05e376eaba4a86f11e8e281baecac77f12bb7f0b5371a2619db66890eff969ba8b80a45
   languageName: node
   linkType: hard
 
@@ -3375,94 +3361,126 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/binding-darwin-arm64@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-darwin-arm64@npm:2.0.2"
+"@rspack/binding-darwin-arm64@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-darwin-arm64@npm:2.3.4"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rspack/binding-darwin-x64@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-darwin-x64@npm:2.0.2"
+"@rspack/binding-darwin-x64@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-darwin-x64@npm:2.3.4"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-arm64-gnu@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-linux-arm64-gnu@npm:2.0.2"
+"@rspack/binding-linux-arm64-gnu@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-arm64-gnu@npm:2.3.4"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-arm64-musl@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-linux-arm64-musl@npm:2.0.2"
+"@rspack/binding-linux-arm64-musl@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-arm64-musl@npm:2.3.4"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-x64-gnu@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-linux-x64-gnu@npm:2.0.2"
+"@rspack/binding-linux-ppc64-gnu@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-ppc64-gnu@npm:2.3.4"
+  conditions: os=linux & cpu=ppc64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rspack/binding-linux-riscv64-gnu@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-riscv64-gnu@npm:2.3.4"
+  conditions: os=linux & cpu=riscv64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rspack/binding-linux-riscv64-musl@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-riscv64-musl@npm:2.3.4"
+  conditions: os=linux & cpu=riscv64 & libc=musl
+  languageName: node
+  linkType: hard
+
+"@rspack/binding-linux-s390x-gnu@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-s390x-gnu@npm:2.3.4"
+  conditions: os=linux & cpu=s390x & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@rspack/binding-linux-x64-gnu@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-x64-gnu@npm:2.3.4"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"@rspack/binding-linux-x64-musl@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-linux-x64-musl@npm:2.0.2"
+"@rspack/binding-linux-x64-musl@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-linux-x64-musl@npm:2.3.4"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"@rspack/binding-wasm32-wasi@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-wasm32-wasi@npm:2.0.2"
+"@rspack/binding-wasm32-wasi@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-wasm32-wasi@npm:2.3.4"
   dependencies:
-    "@emnapi/core": 1.10.0
-    "@emnapi/runtime": 1.10.0
-    "@napi-rs/wasm-runtime": 1.1.4
+    "@emnapi/core": 2.0.0-beta.3
+    "@emnapi/runtime": 2.0.0-beta.3
+    "@napi-rs/wasm-runtime": 1.2.7
   conditions: cpu=wasm32
   languageName: node
   linkType: hard
 
-"@rspack/binding-win32-arm64-msvc@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-win32-arm64-msvc@npm:2.0.2"
+"@rspack/binding-win32-arm64-msvc@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-win32-arm64-msvc@npm:2.3.4"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@rspack/binding-win32-ia32-msvc@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-win32-ia32-msvc@npm:2.0.2"
+"@rspack/binding-win32-ia32-msvc@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-win32-ia32-msvc@npm:2.3.4"
   conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
-"@rspack/binding-win32-x64-msvc@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding-win32-x64-msvc@npm:2.0.2"
+"@rspack/binding-win32-x64-msvc@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding-win32-x64-msvc@npm:2.3.4"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"@rspack/binding@npm:2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/binding@npm:2.0.2"
+"@rspack/binding@npm:2.3.4":
+  version: 2.3.4
+  resolution: "@rspack/binding@npm:2.3.4"
   dependencies:
-    "@rspack/binding-darwin-arm64": 2.0.2
-    "@rspack/binding-darwin-x64": 2.0.2
-    "@rspack/binding-linux-arm64-gnu": 2.0.2
-    "@rspack/binding-linux-arm64-musl": 2.0.2
-    "@rspack/binding-linux-x64-gnu": 2.0.2
-    "@rspack/binding-linux-x64-musl": 2.0.2
-    "@rspack/binding-wasm32-wasi": 2.0.2
-    "@rspack/binding-win32-arm64-msvc": 2.0.2
-    "@rspack/binding-win32-ia32-msvc": 2.0.2
-    "@rspack/binding-win32-x64-msvc": 2.0.2
+    "@rspack/binding-darwin-arm64": 2.3.4
+    "@rspack/binding-darwin-x64": 2.3.4
+    "@rspack/binding-linux-arm64-gnu": 2.3.4
+    "@rspack/binding-linux-arm64-musl": 2.3.4
+    "@rspack/binding-linux-ppc64-gnu": 2.3.4
+    "@rspack/binding-linux-riscv64-gnu": 2.3.4
+    "@rspack/binding-linux-riscv64-musl": 2.3.4
+    "@rspack/binding-linux-s390x-gnu": 2.3.4
+    "@rspack/binding-linux-x64-gnu": 2.3.4
+    "@rspack/binding-linux-x64-musl": 2.3.4
+    "@rspack/binding-wasm32-wasi": 2.3.4
+    "@rspack/binding-win32-arm64-msvc": 2.3.4
+    "@rspack/binding-win32-ia32-msvc": 2.3.4
+    "@rspack/binding-win32-x64-msvc": 2.3.4
   dependenciesMeta:
     "@rspack/binding-darwin-arm64":
       optional: true
@@ -3471,6 +3489,14 @@ __metadata:
     "@rspack/binding-linux-arm64-gnu":
       optional: true
     "@rspack/binding-linux-arm64-musl":
+      optional: true
+    "@rspack/binding-linux-ppc64-gnu":
+      optional: true
+    "@rspack/binding-linux-riscv64-gnu":
+      optional: true
+    "@rspack/binding-linux-riscv64-musl":
+      optional: true
+    "@rspack/binding-linux-s390x-gnu":
       optional: true
     "@rspack/binding-linux-x64-gnu":
       optional: true
@@ -3484,7 +3510,7 @@ __metadata:
       optional: true
     "@rspack/binding-win32-x64-msvc":
       optional: true
-  checksum: 2f78df9c7a54bf60dadab6dc1552c68bb1a18f17ef55c22f627987ebd6e8db439f8f430e71e0f8b14510bc4bfbbb5ac2246d3bd03da6a3d1103728662ed98715
+  checksum: ac7f643c01db3a5e3ffffbc54373894c9671863c8104a3bd39c52560796a77112c21781ce4e6d9e911ac750663d096c8c726af4a17b19d8d7854eb7415285bc0
   languageName: node
   linkType: hard
 
@@ -3503,20 +3529,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rspack/core@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "@rspack/core@npm:2.0.2"
+"@rspack/core@npm:^2.0.2, @rspack/core@npm:^2.3.0":
+  version: 2.3.4
+  resolution: "@rspack/core@npm:2.3.4"
   dependencies:
-    "@rspack/binding": 2.0.2
+    "@rspack/binding": 2.3.4
   peerDependencies:
     "@module-federation/runtime-tools": ^0.24.1 || ^2.0.0
-    "@swc/helpers": ">=0.5.1"
+    "@swc/helpers": ^0.5.23
   peerDependenciesMeta:
     "@module-federation/runtime-tools":
       optional: true
     "@swc/helpers":
       optional: true
-  checksum: 0082aa0e87bc62df277e985a26977e5d80ff96fadc6de20dfafc82deb58d6d6aada25c9f22c35a779b8d6ed147e7ac1d7d26e9b3b5407b0ff672b5e5c62bdf0b
+  checksum: b15d0d3adbd9349f13159799068294febe746db7ed54907ddf23c811e92b36bcee41407790d16743f7e9515b5c8f8c05288a2a98a0a6a9843a01f3175c68bcae
   languageName: node
   linkType: hard
 
@@ -3668,19 +3694,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tybys/wasm-util@npm:^0.10.1":
-  version: 0.10.1
-  resolution: "@tybys/wasm-util@npm:0.10.1"
+"@tybys/wasm-util@npm:^0.10.3":
+  version: 0.10.5
+  resolution: "@tybys/wasm-util@npm:0.10.5"
   dependencies:
     tslib: ^2.4.0
-  checksum: b8b281ffa9cd01cb6d45a4dddca2e28fd0cb6ad67cf091ba4a73ac87c0d6bd6ce188c332c489e87c20b0750b0b6fe3b99e30e1cd2227ec16da692f51c778944e
-  languageName: node
-  linkType: hard
-
-"@types/base16@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@types/base16@npm:1.0.2"
-  checksum: 5bc587d45066dae6fb14a4a7f72e57044fa1a8057eed86d4005f9e38a0c38b83009828ac3072e6e9e4be1cf5d5032849690adf8cd51efd545fa281bee5cf0fa5
+  checksum: c980f2f513ac6a67f23aef5b6c1a67b4fcedfe9433c6943b5c8c7828f68b2c779b9667fc393b83d416ed7d4acfd720a922348726558970e18b4976fa465370fa
   languageName: node
   linkType: hard
 
@@ -4054,13 +4073,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash@npm:^4.14.178, @types/lodash@npm:^4.14.191":
-  version: 4.17.24
-  resolution: "@types/lodash@npm:4.17.24"
-  checksum: 2b254973145ecdf9b052d83f00ebaa111245f319d45b217c78f81cea8892fda81180fc749bd50a99c08f4e5efceb834c774d3f74153a50a9c4a28648343dc9f3
-  languageName: node
-  linkType: hard
-
 "@types/minimatch@npm:*":
   version: 3.0.5
   resolution: "@types/minimatch@npm:3.0.5"
@@ -4396,38 +4408,55 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@xterm/addon-fit@npm:~0.11.0":
-  version: 0.11.0
-  resolution: "@xterm/addon-fit@npm:0.11.0"
-  checksum: 0a772c4fbeddd65f68c345c3d40ee7dae231784dd7095ccd3acba0832def24a5364c4705bf6f24c2f01016855f6bcf0ac4636267e50efa3a319474f80c8d3c7f
+"@xterm/addon-fit@npm:0.12.0-beta.333":
+  version: 0.12.0-beta.333
+  resolution: "@xterm/addon-fit@npm:0.12.0-beta.333"
+  peerDependencies:
+    "@xterm/xterm": ^6.1.0-beta.337
+  checksum: 7ec9a98ee132f32624149bef35bff0a224ebcea349b47979c99e7ef50c6ab354178a89e1d11dc9e0de2a950ad7e69bb5b84a125f8d9da50381640e9e5602f351
   languageName: node
   linkType: hard
 
-"@xterm/addon-search@npm:~0.16.0":
-  version: 0.16.0
-  resolution: "@xterm/addon-search@npm:0.16.0"
-  checksum: 73fed15118b87d9830e4b4d39e049bd03daf6f88fc05567d3dd55c4e8d3be77a35a0f7d5fa061a4dbfdf7f25e63f16463bacfaddd061d85c2bdaef59cc2efe2f
+"@xterm/addon-search@npm:0.17.0-beta.331":
+  version: 0.17.0-beta.331
+  resolution: "@xterm/addon-search@npm:0.17.0-beta.331"
+  peerDependencies:
+    "@xterm/xterm": ^6.1.0-beta.337
+  checksum: c77c2532f3cc2d32c3e6c74b875c4f0dfbcdc899a27590cd8e27fed9006fa3b3fa814406758049f42ea09bd8dcf1c5085ca69d7fa2e95ecf31565d84adc6e7c3
   languageName: node
   linkType: hard
 
-"@xterm/addon-web-links@npm:~0.12.0":
-  version: 0.12.0
-  resolution: "@xterm/addon-web-links@npm:0.12.0"
-  checksum: 3626ede0b2a8b1d9dbdfc0438b976d6848f3c931a4c67feb1b956a0d53bb413366a2758cb2133cada7d5042f6d4543613d98519208235699b9ba1bed22abb51f
+"@xterm/addon-unicode11@npm:0.10.0-beta.331":
+  version: 0.10.0-beta.331
+  resolution: "@xterm/addon-unicode11@npm:0.10.0-beta.331"
+  peerDependencies:
+    "@xterm/xterm": ^6.1.0-beta.337
+  checksum: 1434ccbf08d3b9010183a56e784c6693b4d2891b3bd6bb49684e9fd0e70afd8e003c5ac3cc3b3ba6b7ad9b203bb4ab011d7703abfda3a69fa064ccde7458b92b
   languageName: node
   linkType: hard
 
-"@xterm/addon-webgl@npm:~0.19.0":
-  version: 0.19.0
-  resolution: "@xterm/addon-webgl@npm:0.19.0"
-  checksum: ed8d94831e05f6bc4a1d368a8b7c24b01de827840c693022f1a4a0ca40ded716c72b9b59beee4c2b19c4ea5af9db3f7d1c5e0d381c7cc3a752713b5efd2bff07
+"@xterm/addon-web-links@npm:0.13.0-beta.331":
+  version: 0.13.0-beta.331
+  resolution: "@xterm/addon-web-links@npm:0.13.0-beta.331"
+  peerDependencies:
+    "@xterm/xterm": ^6.1.0-beta.337
+  checksum: 62fd3ae6908c29fb452b0285d4889cf446d8098e6ce84ea8a4f29d17eeb00cda9213c18c07d6f6e5bd6cec529e10496ae4720ca04c9269dfef928712d3670abe
   languageName: node
   linkType: hard
 
-"@xterm/xterm@npm:~6.0.0":
-  version: 6.0.0
-  resolution: "@xterm/xterm@npm:6.0.0"
-  checksum: 913f6523fe6148d36ef6e7b6f25276faee7f48ec6a9eab48b887c77e8d0cbe8bd77d278f19db5981f45d71d5778619e0580f516cdeeae6cd7ea32341b962677f
+"@xterm/addon-webgl@npm:0.20.0-beta.330":
+  version: 0.20.0-beta.330
+  resolution: "@xterm/addon-webgl@npm:0.20.0-beta.330"
+  peerDependencies:
+    "@xterm/xterm": ^6.1.0-beta.337
+  checksum: 4f2a9b95529381ad74b8c9c0c98eb3b87c61c2124fcec61d9ecc1504e09b3c104deee3ec116a9e2362bcd7ba0d9b48dc5f809cd164983e8930b86c7cc2d93439
+  languageName: node
+  linkType: hard
+
+"@xterm/xterm@npm:6.1.0-beta.337":
+  version: 6.1.0-beta.337
+  resolution: "@xterm/xterm@npm:6.1.0-beta.337"
+  checksum: 0a4332fed03c73da5db4521d2b9208f93a213ac458c949f83f68f8cff32267444a0a567f01668ddb97e9cf275baed889e7cb3fc17423f1d5cc5b717edb8cf877
   languageName: node
   linkType: hard
 
@@ -4871,13 +4900,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"base16@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "base16@npm:1.0.0"
-  checksum: 0cd449a2db0f0f957e4b6b57e33bc43c9e20d4f1dd744065db94b5da35e8e71fa4dc4bc7a901e59a84d5f8b6936e3c520e2471787f667fc155fb0f50d8540f5d
-  languageName: node
-  linkType: hard
-
 "base64-js@npm:^1.3.1":
   version: 1.5.1
   resolution: "base64-js@npm:1.5.1"
@@ -4892,12 +4914,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"baseline-browser-mapping@npm:^2.10.12":
-  version: 2.11.22
-  resolution: "baseline-browser-mapping@npm:2.11.22"
+"baseline-browser-mapping@npm:^2.11.37":
+  version: 2.11.39
+  resolution: "baseline-browser-mapping@npm:2.11.39"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: fcea838ca33592b1f60cf936a95006f9ff8da7a7fb13218f46b32d7b39669907aad06adf4b52d9a83e5daa56558a7004c14af138c0542bdeda1b68fff2085bb2
+  checksum: aa715cabe21cb9b47ded03521729ab01ec8fb85eae846efc70bb249d0bf60d83fa0647a756e633e78fa73e7e1709057ce44689d75e65091fb6245e900399a7e0
   languageName: node
   linkType: hard
 
@@ -4962,11 +4984,11 @@ __metadata:
   linkType: hard
 
 "brace-expansion@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "brace-expansion@npm:2.0.1"
+  version: 2.1.8
+  resolution: "brace-expansion@npm:2.1.8"
   dependencies:
     balanced-match: ^1.0.0
-  checksum: a61e7cd2e8a8505e9f0036b3b6108ba5e926b4b55089eeb5550cd04a471fe216c96d4fe7e4c7f995c728c554ae20ddfc4244cad10aef255e72b62930afd233d1
+  checksum: a197cc5ec3fc468e523c2a0710cea6959caa26a2cc9f94b692f7faf057ef1e9d1de58dfb99bff6c6bed18a24493a741f8d5da63210430384a26f0b73daf3c746
   languageName: node
   linkType: hard
 
@@ -5016,17 +5038,17 @@ __metadata:
   linkType: hard
 
 "browserslist@npm:^4.28.2":
-  version: 4.28.2
-  resolution: "browserslist@npm:4.28.2"
+  version: 4.29.6
+  resolution: "browserslist@npm:4.29.6"
   dependencies:
-    baseline-browser-mapping: ^2.10.12
-    caniuse-lite: ^1.0.30001782
-    electron-to-chromium: ^1.5.328
-    node-releases: ^2.0.36
-    update-browserslist-db: ^1.2.3
+    baseline-browser-mapping: ^2.11.37
+    caniuse-lite: ^1.0.30001826
+    electron-to-chromium: ^1.5.486
+    node-releases: ^2.0.64
+    update-browserslist-db: ^1.4.0
   bin:
     browserslist: cli.js
-  checksum: 702cdd3462b5eb6f8a9bb3bf7bdc6d6a4141ced6935bb44edb7f3d40edd66198775f2b4a9178682535391293e04e625ba2b5943546d692f42ea080323cecb25e
+  checksum: 4187eb07a9e6f2e95660e78e83a72189fbff61362f4b5da3dd2a35486625f0a05c7ac6af7ebc1ba0bad1cb92fb16eda5f6b6e5b018e6e2ca46730d703f77a628
   languageName: node
   linkType: hard
 
@@ -5149,10 +5171,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:^1.0.30001782":
-  version: 1.0.30001799
-  resolution: "caniuse-lite@npm:1.0.30001799"
-  checksum: f2bc124c605b449bf0da14c6261dd13c7c808de3cd918c93ceb35b1bca9b3e69c1ff6dd7cdb73f0ce2b5c13e59e87b3eae85424980cf0ae5c3bedc692697809b
+"caniuse-lite@npm:^1.0.30001826":
+  version: 1.0.30001828
+  resolution: "caniuse-lite@npm:1.0.30001828"
+  checksum: 2ef06e367ce2a1de6e40f1f63421ed7bae571f897addcb801433ff131d1507c9be634fa49498bdba912847f68d2e8cedbb6ce001d8e7b5653d3b6661cf2ed5ff
   languageName: node
   linkType: hard
 
@@ -5289,7 +5311,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"color-convert@npm:^1.9.0, color-convert@npm:^1.9.3":
+"color-convert@npm:^1.9.0":
   version: 1.9.3
   resolution: "color-convert@npm:1.9.3"
   dependencies:
@@ -5307,15 +5329,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"color-convert@npm:^3.0.1":
-  version: 3.1.0
-  resolution: "color-convert@npm:3.1.0"
-  dependencies:
-    color-name: ^2.0.0
-  checksum: 7fdcebff4b5c33596de4b7a14953fdadf17352b217821fa02c84dcb2f5b5da9ab179152e01a4d449027ba4aa02fc5ab587bcb2395a17dd0276be6e2d323b9353
-  languageName: node
-  linkType: hard
-
 "color-name@npm:1.1.3":
   version: 1.1.3
   resolution: "color-name@npm:1.1.3"
@@ -5323,56 +5336,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"color-name@npm:^1.0.0, color-name@npm:~1.1.4":
+"color-name@npm:~1.1.4":
   version: 1.1.4
   resolution: "color-name@npm:1.1.4"
   checksum: b0445859521eb4021cd0fb0cc1a75cecf67fceecae89b63f62b201cca8d345baf8b952c966862a9d9a2632987d4f6581f0ec8d957dfacece86f0a7919316f610
-  languageName: node
-  linkType: hard
-
-"color-name@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "color-name@npm:2.0.0"
-  checksum: 10a1addae41de2987d6b90dbd3cfade266c2e6f680ce21749911df4493b4fae07654862c6b5358bdd13e155461acb4eedaa5e0ba172bf13542cdcca10866cf2b
-  languageName: node
-  linkType: hard
-
-"color-string@npm:^1.6.0":
-  version: 1.9.1
-  resolution: "color-string@npm:1.9.1"
-  dependencies:
-    color-name: ^1.0.0
-    simple-swizzle: ^0.2.2
-  checksum: c13fe7cff7885f603f49105827d621ce87f4571d78ba28ef4a3f1a104304748f620615e6bf065ecd2145d0d9dad83a3553f52bb25ede7239d18e9f81622f1cc5
-  languageName: node
-  linkType: hard
-
-"color-string@npm:^2.0.0":
-  version: 2.0.1
-  resolution: "color-string@npm:2.0.1"
-  dependencies:
-    color-name: ^2.0.0
-  checksum: a5ab024f78f67c0d5c1c995943ff95dce193beaa981492f6a36c05a9939a9db519e2d821d91df15677a47107fe90e4b12fd345729d755c65b543924db05c3a3f
-  languageName: node
-  linkType: hard
-
-"color@npm:^3.2.1":
-  version: 3.2.1
-  resolution: "color@npm:3.2.1"
-  dependencies:
-    color-convert: ^1.9.3
-    color-string: ^1.6.0
-  checksum: f81220e8b774d35865c2561be921f5652117638dcda7ca4029262046e37fc2444ac7bbfdd110cf1fd9c074a4ee5eda8f85944ffbdda26186b602dd9bb05f6400
-  languageName: node
-  linkType: hard
-
-"color@npm:^5.0.0":
-  version: 5.0.0
-  resolution: "color@npm:5.0.0"
-  dependencies:
-    color-convert: ^3.0.1
-    color-string: ^2.0.0
-  checksum: 2985081f00d02dbeb544dc04b287011443d9fe97905cf917b5af9167513acbe1d0ea98fe0614ba7174033fedb2b874a4e35f146832d116da64193c7f4a549ec5
   languageName: node
   linkType: hard
 
@@ -5586,30 +5553,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"css-loader@npm:^6.7.1":
-  version: 6.11.0
-  resolution: "css-loader@npm:6.11.0"
-  dependencies:
-    icss-utils: ^5.1.0
-    postcss: ^8.4.33
-    postcss-modules-extract-imports: ^3.1.0
-    postcss-modules-local-by-default: ^4.0.5
-    postcss-modules-scope: ^3.2.0
-    postcss-modules-values: ^4.0.0
-    postcss-value-parser: ^4.2.0
-    semver: ^7.5.4
-  peerDependencies:
-    "@rspack/core": 0.x || 1.x
-    webpack: ^5.0.0
-  peerDependenciesMeta:
-    "@rspack/core":
-      optional: true
-    webpack:
-      optional: true
-  checksum: 5c8d35975a7121334905394e88e28f05df72f037dbed2fb8fec4be5f0b313ae73a13894ba791867d4a4190c35896da84a7fd0c54fb426db55d85ba5e714edbe3
-  languageName: node
-  linkType: hard
-
 "css-loader@npm:^7.1.4":
   version: 7.1.4
   resolution: "css-loader@npm:7.1.4"
@@ -5654,16 +5597,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cssesc@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "cssesc@npm:3.0.0"
-  bin:
-    cssesc: bin/cssesc
-  checksum: f8c4ababffbc5e2ddf2fa9957dda1ee4af6048e22aeda1869d0d00843223c1b13ad3f5d88b51caa46c994225eacb636b764eb807a8883e2fb6f99b4f4e8c48b2
-  languageName: node
-  linkType: hard
-
-"csstype@npm:3.0.10, csstype@npm:^3.0.10, csstype@npm:^3.0.2":
+"csstype@npm:3.0.10, csstype@npm:^3.0.2":
   version: 3.0.10
   resolution: "csstype@npm:3.0.10"
   checksum: 20a8fa324f2b33ddf94aa7507d1b6ab3daa6f3cc308888dc50126585d7952f2471de69b2dbe0635d1fdc31223fef8e070842691877e725caf456e2378685a631
@@ -6141,7 +6075,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:~4.3.2, debug@npm:~4.3.4":
+"debug@npm:~4.3.2":
   version: 4.3.7
   resolution: "debug@npm:4.3.7"
   dependencies:
@@ -6490,10 +6424,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron-to-chromium@npm:^1.5.328":
-  version: 1.5.373
-  resolution: "electron-to-chromium@npm:1.5.373"
-  checksum: 55abaf26072d0df2f8a8a784d4807571417f9e46f9269ecd0c40db32a8baf42655af42e2ea39854145c3c24e34fd08d05f8479b1b2fc336e9195416b3301cda2
+"electron-to-chromium@npm:^1.5.486":
+  version: 1.5.494
+  resolution: "electron-to-chromium@npm:1.5.494"
+  checksum: b922db224559c0e2564040c7be335815a58e99e894949b2c660c1c9772205fffce4d74b702eec7c0f9f455de9273cae26c7c00d5f1551d0e0bbcd3875609dc5e
   languageName: node
   linkType: hard
 
@@ -7109,14 +7043,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^13.0.3":
-  version: 13.0.6
-  resolution: "glob@npm:13.0.6"
+"glob@npm:^13.0.3, glob@npm:^13.0.6":
+  version: 13.0.7
+  resolution: "glob@npm:13.0.7"
   dependencies:
     minimatch: ^10.2.2
     minipass: ^7.1.3
     path-scurry: ^2.0.2
-  checksum: 1eb421c696c66af3c26e4845dbdd222d3b982ede17448456b49272722d872e9a91741b50e4e827370c57d17a39a69790061f45033523f085c076d8fcc0f69d2b
+  checksum: 5dde5b1f983d24e5079e68c805965e87e9380b328fda7a0e6619377379bf1faf0436450fbe218292111a1e4d185f2d4eea38e66214113f43382a88035d47731e
   languageName: node
   linkType: hard
 
@@ -7319,13 +7253,6 @@ __metadata:
   bin:
     he: bin/he
   checksum: 3d4d6babccccd79c5c5a3f929a68af33360d6445587d628087f39a965079d84f18ce9c3d3f917ee1e3978916fc833bb8b29377c3b403f919426f91bc6965e7a7
-  languageName: node
-  linkType: hard
-
-"highlight-words-core@npm:^1.2.0":
-  version: 1.2.2
-  resolution: "highlight-words-core@npm:1.2.2"
-  checksum: 737758a8a572c82919552b031df300016164b7d0db6a819d24bc6c7ca2279d3cd6d03497728930d6402423c7a3fc2f42c628a9b01b025c704a0b56a635377511
   languageName: node
   linkType: hard
 
@@ -7607,13 +7534,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"is-arrayish@npm:^0.3.1":
-  version: 0.3.2
-  resolution: "is-arrayish@npm:0.3.2"
-  checksum: 977e64f54d91c8f169b59afcd80ff19227e9f5c791fa28fa2e5bce355cbaf6c2c356711b734656e80c9dd4a854dd7efcf7894402f1031dfc5de5d620775b4d5f
-  languageName: node
-  linkType: hard
-
 "is-deflate@npm:^1.0.0":
   version: 1.0.0
   resolution: "is-deflate@npm:1.0.0"
@@ -7769,14 +7689,14 @@ __metadata:
   linkType: hard
 
 "js-yaml@npm:^3.10.0":
-  version: 3.14.1
-  resolution: "js-yaml@npm:3.14.1"
+  version: 3.15.2
+  resolution: "js-yaml@npm:3.15.2"
   dependencies:
     argparse: ^1.0.7
     esprima: ^4.0.0
   bin:
     js-yaml: bin/js-yaml.js
-  checksum: bef146085f472d44dee30ec34e5cf36bf89164f5d585435a3d3da89e52622dff0b188a580e4ad091c3341889e14cb88cac6e4deb16dc5b1e9623bb0601fc255c
+  checksum: 774d62285fa9aad3883603a7186c58619b582f0257ccf4d7b518dc2dc5c7f88f14b649c1149112b4494da832ba824c35a3e2fda776a12dbe02e99f7adc3a8a47
   languageName: node
   linkType: hard
 
@@ -8078,13 +7998,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash.curry@npm:^4.1.1":
-  version: 4.1.1
-  resolution: "lodash.curry@npm:4.1.1"
-  checksum: 9192b70fe7df4d1ff780c0260bee271afa9168c93fe4fa24bc861900240531b59781b5fdaadf4644fea8f4fbcd96f0700539ab294b579ffc1022c6c15dcc462a
-  languageName: node
-  linkType: hard
-
 "lodash.escape@npm:^4.0.1":
   version: 4.0.1
   resolution: "lodash.escape@npm:4.0.1"
@@ -8288,13 +8201,6 @@ __metadata:
   version: 0.3.0
   resolution: "media-typer@npm:0.3.0"
   checksum: af1b38516c28ec95d6b0826f6c8f276c58aec391f76be42aa07646b4e39d317723e869700933ca6995b056db4b09a78c92d5440dc23657e6764be5d28874bba1
-  languageName: node
-  linkType: hard
-
-"memoize-one@npm:^4.0.0":
-  version: 4.0.3
-  resolution: "memoize-one@npm:4.0.3"
-  checksum: addd18c046542f57440ba70bf8ebd48663d17626cade681f777522ef70900a87ec72c5041bed8ece4f6d40a2cb58803bae388b50a4b740d64f36bcda20c147b7
   languageName: node
   linkType: hard
 
@@ -8601,10 +8507,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-releases@npm:^2.0.36":
-  version: 2.0.47
-  resolution: "node-releases@npm:2.0.47"
-  checksum: 520070d74a79c8d1e38bb61863b4ca39c4b4c58176f9ecfbca022be33baf2454c1b4bea6e57d74cecac05e251108375a79af0c0297c98fd150cf8d5eaa51bee2
+"node-releases@npm:^2.0.64":
+  version: 2.0.65
+  resolution: "node-releases@npm:2.0.65"
+  checksum: 9367dc475873802de855468eaf3c5e0a4a0d32a2c0401249f38e80516099f94dfbe9c44081f2b6708c1a9d26166195001536b37300c6aae74e03077571ba61b5
   languageName: node
   linkType: hard
 
@@ -9011,12 +8917,11 @@ __metadata:
   linkType: hard
 
 "postcss-selector-parser@npm:^7.0.0":
-  version: 7.1.5
-  resolution: "postcss-selector-parser@npm:7.1.5"
+  version: 7.2.1
+  resolution: "postcss-selector-parser@npm:7.2.1"
   dependencies:
-    cssesc: ^3.0.0
     util-deprecate: ^1.0.2
-  checksum: 37aa9ade80d14a218bf63abb8b58709dc3dbf7605d99fa8ba43f3988712f31d1aa5928f1265d471d8a5ee3f2b08db6e70e637c1880ada411e80adb65af610cca
+  checksum: 96c6bc63202a833f8ba1735faffacafab6e3535b3d5278b54b641b33342f38841d237c4c19ebb1ef38d857034611a056fe1910709c39761d9095036d9405e0d3
   languageName: node
   linkType: hard
 
@@ -9027,7 +8932,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.4.33, postcss@npm:^8.4.40, postcss@npm:^8.5.27":
+"postcss@npm:^8.4.40, postcss@npm:^8.5.27":
   version: 8.5.32
   resolution: "postcss@npm:8.5.32"
   dependencies:
@@ -9085,7 +8990,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prop-types@npm:^15.5.8, prop-types@npm:^15.6.1, prop-types@npm:^15.8.1":
+"prop-types@npm:^15.6.1, prop-types@npm:^15.8.1":
   version: 15.8.1
   resolution: "prop-types@npm:15.8.1"
   dependencies:
@@ -9215,21 +9120,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-base16-styling@npm:^0.9.1":
-  version: 0.9.1
-  resolution: "react-base16-styling@npm:0.9.1"
-  dependencies:
-    "@babel/runtime": ^7.16.7
-    "@types/base16": ^1.0.2
-    "@types/lodash": ^4.14.178
-    base16: ^1.0.0
-    color: ^3.2.1
-    csstype: ^3.0.10
-    lodash.curry: ^4.1.1
-  checksum: 1e61e1158ee5250ad68860840368f9228685680df15385c0fc4d5c63dd0925f27f4f1d1762134de623fe005e75ef9543191aa648cde2c16d0153341d00ceeecb
-  languageName: node
-  linkType: hard
-
 "react-dom@npm:^18.2.0":
   version: 18.2.0
   resolution: "react-dom@npm:18.2.0"
@@ -9239,19 +9129,6 @@ __metadata:
   peerDependencies:
     react: ^18.2.0
   checksum: 7d323310bea3a91be2965f9468d552f201b1c27891e45ddc2d6b8f717680c95a75ae0bc1e3f5cf41472446a2589a75aed4483aee8169287909fcd59ad149e8cc
-  languageName: node
-  linkType: hard
-
-"react-highlight-words@npm:^0.20.0":
-  version: 0.20.0
-  resolution: "react-highlight-words@npm:0.20.0"
-  dependencies:
-    highlight-words-core: ^1.2.0
-    memoize-one: ^4.0.0
-    prop-types: ^15.5.8
-  peerDependencies:
-    react: ^0.14.0 || ^15.0.0 || ^16.0.0-0 || ^17.0.0-0 || ^18.0.0-0
-  checksum: 6794b6fe409ee81390e342ccdb951696e06354d8591b4cac050a6d64dbc77dfc7bb636fee0aabcfda841e57778aa5108fe351e7c1dc27b28abedd36aec8141e7
   languageName: node
   linkType: hard
 
@@ -9266,20 +9143,6 @@ __metadata:
   version: 18.2.0
   resolution: "react-is@npm:18.2.0"
   checksum: e72d0ba81b5922759e4aff17e0252bd29988f9642ed817f56b25a3e217e13eea8a7f2322af99a06edb779da12d5d636e9fda473d620df9a3da0df2a74141d53e
-  languageName: node
-  linkType: hard
-
-"react-json-tree@npm:^0.18.0":
-  version: 0.18.0
-  resolution: "react-json-tree@npm:0.18.0"
-  dependencies:
-    "@babel/runtime": ^7.20.6
-    "@types/lodash": ^4.14.191
-    react-base16-styling: ^0.9.1
-  peerDependencies:
-    "@types/react": ^16.8.0 || ^17.0.0 || ^18.0.0
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: e59244b1f7866a3fec7b5fe83d68833583568e9ae217c261b09077de196a51cc96642e8b1d6826d963aaf910a496e1cf432240ee142ce7efa965345915bb57ac
   languageName: node
   linkType: hard
 
@@ -9346,31 +9209,6 @@ __metadata:
   version: 0.2.0
   resolution: "real-require@npm:0.2.0"
   checksum: fa060f19f2f447adf678d1376928c76379dce5f72bd334da301685ca6cdcb7b11356813332cc243c88470796bc2e2b1e2917fc10df9143dd93c2ea608694971d
-  languageName: node
-  linkType: hard
-
-"regenerator-runtime@npm:^0.14.0":
-  version: 0.14.1
-  resolution: "regenerator-runtime@npm:0.14.1"
-  checksum: 9f57c93277b5585d3c83b0cf76be47b473ae8c6d9142a46ce8b0291a04bb2cf902059f0f8445dcabb3fb7378e5fe4bb4ea1e008876343d42e46d3b484534ce38
-  languageName: node
-  linkType: hard
-
-"regexp-match-indices@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "regexp-match-indices@npm:1.0.2"
-  dependencies:
-    regexp-tree: ^0.1.11
-  checksum: 8cc779f6cf8f404ead828d09970a7d4bd66bd78d43ab9eb2b5e65f2ef2ba1ed53536f5b5fa839fb90b350365fb44b6a851c7f16289afc3f37789c113ab2a7916
-  languageName: node
-  linkType: hard
-
-"regexp-tree@npm:^0.1.11":
-  version: 0.1.24
-  resolution: "regexp-tree@npm:0.1.24"
-  bin:
-    regexp-tree: bin/regexp-tree
-  checksum: 5807013289d9205288d665e0f8d8cff94843dfd55fdedd1833eb9d9bbd07188a37dfa02942ec5cdc671180037f715148fac1ba6f18fd6be4268e5a8feb49d340
   languageName: node
   linkType: hard
 
@@ -9764,15 +9602,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"simple-swizzle@npm:^0.2.2":
-  version: 0.2.2
-  resolution: "simple-swizzle@npm:0.2.2"
-  dependencies:
-    is-arrayish: ^0.3.1
-  checksum: a7f3f2ab5c76c4472d5c578df892e857323e452d9f392e1b5cf74b74db66e6294a1e1b8b390b519fa1b96b5b613f2a37db6cffef52c3f1f8f3c5ea64eb2d54c0
-  languageName: node
-  linkType: hard
-
 "sirv@npm:^2.0.3":
   version: 2.0.4
   resolution: "sirv@npm:2.0.4"
@@ -9792,12 +9621,12 @@ __metadata:
   linkType: hard
 
 "socket.io-adapter@npm:~2.5.2":
-  version: 2.5.5
-  resolution: "socket.io-adapter@npm:2.5.5"
+  version: 2.5.8
+  resolution: "socket.io-adapter@npm:2.5.8"
   dependencies:
-    debug: ~4.3.4
-    ws: ~8.17.1
-  checksum: fc52253c31d5fec24abc9bcd8d6557545fd1604387c64328def142e9a3d31c92ee8635839d668454fcdc0e7bb0442e8655623879e07b127df12756c28ef7632e
+    debug: ~4.4.1
+    ws: ~8.21.0
+  checksum: 1d03c73dc160a196115efe85b9e673a413b4a80fa9363d4c46069f036d49855d7047cd558d72b06ae63dac55e4f3ade149a0c927c37faa2a7edf3b508f2ed1f9
   languageName: node
   linkType: hard
 
@@ -10058,12 +9887,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"style-loader@npm:~3.3.1":
-  version: 3.3.4
-  resolution: "style-loader@npm:3.3.4"
+"style-loader@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "style-loader@npm:4.0.0"
   peerDependencies:
-    webpack: ^5.0.0
-  checksum: caac3f2fe2c3c89e49b7a2a9329e1cfa515ecf5f36b9c4885f9b218019fda207a9029939b2c35821dec177a264a007e7c391ccdd3ff7401881ce6287b9c8f38b
+    webpack: ^5.27.0
+  checksum: 0b751b4cc8394a2fe1df6194bb2f6dd68e859e36f22030994bb7b5220f24f9efb5705e78b2442226e6fa4c90f74b397529c7eb0a1d7326fb016e1e140e90151c
   languageName: node
   linkType: hard
 
@@ -10484,9 +10313,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"update-browserslist-db@npm:^1.2.3":
-  version: 1.2.3
-  resolution: "update-browserslist-db@npm:1.2.3"
+"update-browserslist-db@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "update-browserslist-db@npm:1.4.0"
   dependencies:
     escalade: ^3.2.0
     picocolors: ^1.1.1
@@ -10494,7 +10323,7 @@ __metadata:
     browserslist: ">= 4.21.0"
   bin:
     update-browserslist-db: cli.js
-  checksum: 6f209a97ae8eacdd3a1ef2eb365adf49d1e2a757e5b2dd4ac87dc8c99236cbe3e572d3e605a87dd7b538a11751b71d9f93edc47c7405262a293a493d155316cd
+  checksum: d6df4b9f400117f009b1101f7e0caef0527562941fcd59bf03011709cef43cd1f6454e89ef0cbf817a509127fcec9c53456caaf74225e62c9092f84f6fc5ebef
   languageName: node
   linkType: hard
 
@@ -10768,9 +10597,11 @@ __metadata:
   linkType: hard
 
 "vega-interpreter@npm:^1.0.4":
-  version: 1.0.5
-  resolution: "vega-interpreter@npm:1.0.5"
-  checksum: ed54bbeddc7942aa442ddf224b620fe68122ef4b93967376a03b6463feddf3da7a837e7b1e0a8d23fbf55898d3ac4a00a034f07acecb05b2d3e09621609dd19e
+  version: 1.2.1
+  resolution: "vega-interpreter@npm:1.2.1"
+  dependencies:
+    vega-util: ^1.17.4
+  checksum: 259762ee5710efa894778cad2ce7cae120a573c50ade0fd460d5240f06048d5786d0859f53e17d19e930737b9497f4cc2de49e8d5382e932d36c18a33edba526
   languageName: node
   linkType: hard
 
@@ -11347,8 +11178,8 @@ __metadata:
   linkType: hard
 
 "ws@npm:^7.3.1":
-  version: 7.5.10
-  resolution: "ws@npm:7.5.10"
+  version: 7.5.14
+  resolution: "ws@npm:7.5.14"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ^5.0.2
@@ -11357,7 +11188,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: f9bb062abf54cc8f02d94ca86dcd349c3945d63851f5d07a3a61c2fcb755b15a88e943a63cf580cbdb5b74436d67ef6b67f745b8f7c0814e411379138e1863cb
+  checksum: dea4a0baf6cf653e8d3a6055abe07a8d9e79bdc2f77cd7d5ada15630fd5f39ba0ac9069ade5306a891ac3a43dd7ffec8af152563fc0d05c1102374293540dd57
   languageName: node
   linkType: hard
 
@@ -11373,21 +11204,6 @@ __metadata:
     utf-8-validate:
       optional: true
   checksum: 8a28a457a997e0d63b5bc4d35344c342c68038c207013196468c35a80f7220397665739026217e836abc40ea7432483de3fee47a64abdedb4e3d0e3f332dc37b
-  languageName: node
-  linkType: hard
-
-"ws@npm:~8.17.1":
-  version: 8.17.1
-  resolution: "ws@npm:8.17.1"
-  peerDependencies:
-    bufferutil: ^4.0.1
-    utf-8-validate: ">=5.0.2"
-  peerDependenciesMeta:
-    bufferutil:
-      optional: true
-    utf-8-validate:
-      optional: true
-  checksum: 442badcce1f1178ec87a0b5372ae2e9771e07c4929a3180321901f226127f252441e8689d765aa5cfba5f50ac60dd830954afc5aeae81609aefa11d3ddf5cecf
   languageName: node
   linkType: hard
 
