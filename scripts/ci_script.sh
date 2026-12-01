@@ -47,13 +47,11 @@ fi
 
 if [[ $GROUP == js* ]]; then
 
-    if [[ $GROUP == js-shard ]]; then
-        # One of the JS_SHARDS parts of the packages that have tests, assigned
-        # on its own line so that a failure of the script stops the job
-        SHARD_PKGS=$(python scripts/ci_js_shard.py "${JS_SHARD}" "${JS_SHARDS}")
-        read -ra PKGS <<< "${SHARD_PKGS}"
+    if [[ $GROUP == js-packages ]]; then
+        # The packages of the job, which scripts/ci_js_matrix.py lists
+        read -ra PKGS <<< "${JS_PACKAGES:-}"
         if [[ ${#PKGS[@]} -eq 0 ]]; then
-            echo "::error title=JS tests::Shard ${JS_SHARD} of ${JS_SHARDS} has no package to test"
+            echo "::error title=JS tests::JS_PACKAGES lists no package to test"
             exit 1
         fi
     else
@@ -124,8 +122,8 @@ if [[ $GROUP == js* ]]; then
             RESULT=failed
             FAILED+=("${PKG}")
         fi
-        # The packages tested next in a shard load the build of this one
-        if [[ $GROUP != js-shard ]]; then
+        # The packages tested next in the same job load the build of this one
+        if [[ ${#PKGS[@]} -eq 1 ]]; then
             jlpm clean
         fi
         popd
