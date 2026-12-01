@@ -14,10 +14,9 @@ permissions:
 
 jobs:
   macostests:
-    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not run these tests for pushes or pull requests.
-    # See skipped-tests.yml.
-    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && github.event_name != 'pull_request') }}
+    # Repositories that set the CI_SAVE_RUNNER_TIME variable to true save runner time:
+    # they do not run these tests for pushes or pull requests. See skipped-tests.yml.
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: macOS
     strategy:
       matrix:
