@@ -312,7 +312,7 @@ describe('sanitizer', () => {
 
     it('should allow grid-template with named lines', () => {
       const div =
-        '<div style="grid-template:[row1-start] 25px [row1-end row2-start] 25px [row2-end]"></div>';
+        '<div style="grid-template:[row1-start] 25px [row1-end row2-start] 25px [row2-end] / auto 50px auto"></div>';
       expect(sanitizer.sanitize(div)).toBe(div);
     });
 
@@ -342,12 +342,12 @@ describe('sanitizer', () => {
     });
 
     it('should allow grid-row with named line and span syntax', () => {
-      const div = '<div style="grid-row:[header-top] / span 2"></div>';
+      const div = '<div style="grid-row:header-top / span 2"></div>';
       expect(sanitizer.sanitize(div)).toBe(div);
     });
 
     it('should allow grid-column with span and named line', () => {
-      const div = '<div style="grid-column:span 3 / [main-end]"></div>';
+      const div = '<div style="grid-column:span 3 / main-end"></div>';
       expect(sanitizer.sanitize(div)).toBe(div);
     });
 
@@ -358,7 +358,7 @@ describe('sanitizer', () => {
     });
 
     it('should allow grid-row-start with named line', () => {
-      const div = '<div style="grid-row-start:[content-top]"></div>';
+      const div = '<div style="grid-row-start:content-top"></div>';
       expect(sanitizer.sanitize(div)).toBe(div);
     });
 
@@ -427,6 +427,143 @@ describe('sanitizer', () => {
       const div =
         '<div style="grid-template:pression(alert("Access achieved"))"></div>';
       expect(sanitizer.sanitize(div)).toBe('<div></div>');
+    });
+
+    it('should strip CSS values that only partly match an allowed value', () => {
+      const styles = [
+        'position:var(--relative, fixed)',
+        'position:relative fixed',
+        'display:var(--x, block)',
+        'color:var(--x, red)',
+        'width:calc(100% - var(--x))',
+        'grid-template-columns:1fr var(--x)'
+      ];
+      for (const style of styles) {
+        const div = `<div style="${style}"></div>`;
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+      }
+    });
+
+    it('should allow CSS values made of several parts', () => {
+      const styles = [
+        'justify-content:flex-end',
+        'justify-content:safe center',
+        'display:inline flex',
+        'width:calc(100% - 20px)',
+        'overflow:hidden auto',
+        'background-size:10px 20px',
+        'background:center / cover no-repeat url(a.png)',
+        'background-image:linear-gradient(to top left, red, blue)',
+        'grid-area:header / main',
+        'grid-auto-columns:minmax(100px, 1fr)',
+        'grid-template-columns:repeat(auto-fill, minmax(100px, 1fr))',
+        "grid-template-areas:'a b' 'c d'",
+        'place-content:center start'
+      ];
+      for (const style of styles) {
+        const div = `<div style="${style}"></div>`;
+        expect(sanitizer.sanitize(div)).toBe(div);
+      }
+    });
+
+    it('should allow the grey spellings, lightgray and rebeccapurple', () => {
+      const colors = [
+        'darkgrey',
+        'darkslategrey',
+        'dimgrey',
+        'grey',
+        'lightgray',
+        'lightslategrey',
+        'rebeccapurple',
+        'slategrey'
+      ];
+      for (const color of colors) {
+        const div = `<div style="color:${color}"></div>`;
+        expect(sanitizer.sanitize(div)).toBe(div);
+      }
+    });
+
+    it('should reject long invalid grid values quickly', () => {
+      const props = [
+        'grid-template',
+        'grid-template-columns',
+        'grid-template-rows',
+        'grid-auto-columns',
+        'grid-auto-rows'
+      ];
+      for (const prop of props) {
+        const div = `<div style="${prop}:${'0 '.repeat(8)}!"></div>`;
+        const start = Date.now();
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+        expect(Date.now() - start).toBeLessThan(1000);
+      }
+    });
+
+    it('should reject long invalid flex values quickly', () => {
+      const div = `<div style="flex:${'0'.repeat(1200)}x"></div>`;
+      const start = Date.now();
+      expect(sanitizer.sanitize(div)).toBe('<div></div>');
+      expect(Date.now() - start).toBeLessThan(1000);
+    });
+
+    it('should reject long invalid font and url values quickly', () => {
+      const styles = [
+        `font:italic${' '.repeat(30000)}!`,
+        `font:1px${' '.repeat(80000)}!`,
+        `background:url(${' '.repeat(80000)}x y)`
+      ];
+      for (const style of styles) {
+        const div = `<div style="${style}"></div>`;
+        const start = Date.now();
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+        expect(Date.now() - start).toBeLessThan(1000);
+      }
+    });
+
+    it('should reject long invalid values with no-break spaces quickly', () => {
+      const styles = [
+        `grid-template-rows:[${'a&nbsp;'.repeat(22)}]!`,
+        `font:1px ${'a&nbsp;'.repeat(24)}!`,
+        `font-family:a${'&nbsp;'.repeat(28)}!`,
+        `grid-row:${'&nbsp;'.repeat(80000)}!`
+      ];
+      for (const style of styles) {
+        const div = `<div style="${style}"></div>`;
+        const start = Date.now();
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+        expect(Date.now() - start).toBeLessThan(1000);
+      }
+    });
+
+    it('should reject long invalid border and outline values quickly', () => {
+      const props = [
+        'border',
+        'border-top',
+        'border-right',
+        'border-bottom',
+        'border-left',
+        'outline'
+      ];
+      for (const prop of props) {
+        const div = `<div style="${prop}:#${'0'.repeat(40000)}!"></div>`;
+        const start = Date.now();
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+        expect(Date.now() - start).toBeLessThan(1000);
+      }
+    });
+
+    it('should reject long invalid image and gradient values quickly', () => {
+      const styles = [
+        `background-image:image(${' '.repeat(40000)})!`,
+        `background-image:linear-gradient(0deg,${' '.repeat(40000)}!)`,
+        `background-image:linear-gradient(to${' '.repeat(3000)}!)`
+      ];
+      for (const style of styles) {
+        const div = `<div style="${style}"></div>`;
+        const start = Date.now();
+        expect(sanitizer.sanitize(div)).toBe('<div></div>');
+        expect(Date.now() - start).toBeLessThan(1000);
+      }
     });
   });
 });
