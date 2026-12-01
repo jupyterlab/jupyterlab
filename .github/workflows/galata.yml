@@ -38,9 +38,9 @@ jobs:
   setup:
     name: List the integration test jobs
     # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
-    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
-    # runner time: it does not test pushes to main. See skipped-tests.yml.
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
+    # save runner time: they do not test pushes to main. See skipped-tests.yml.
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -59,7 +59,7 @@ jobs:
       - name: List the jobs
         id: matrix
         env:
-          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'main' || 'all') }}
         run: python scripts/ci_ui_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
 
   test:
@@ -70,7 +70,7 @@ jobs:
     env:
       YARN_ENABLE_GLOBAL_CACHE: '1'
       # More workers and fewer videos, see galata/playwright.config.js
-      CI_SAVE_RUNNER_TIME: ${{ vars.CI_SAVE_RUNNER_TIME == 'true' }}
+      CI_SAVE_RUNNER_TIME: ${{ (github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') }}
       # Report-only Trusted Types CSP on the server and the sink collector in the tests
       GALATA_TRUSTED_TYPES: ${{ matrix.project == 'jupyterlab' && '1' || '' }}
     permissions:
@@ -368,7 +368,7 @@ jobs:
   examples:
     name: Example Tests
     # A repository that saves runner time runs these tests only when asked to
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     env:
@@ -470,7 +470,7 @@ jobs:
 
   merge-reports:
     name: Merge Test Reports and Results
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') }}
     needs: [test, examples]
     runs-on: ubuntu-22.04
     permissions:
@@ -627,7 +627,7 @@ jobs:
 
   trusted-types-report:
     name: Trusted Types report
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') }}
     needs: [test]
     runs-on: ubuntu-24.04
     permissions:
