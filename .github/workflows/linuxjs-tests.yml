@@ -53,8 +53,15 @@ jobs:
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Skip pushes to main when saving runner time, see skipped-tests.yml
-    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        vars.CI_SAVE_RUNNER_TIME != 'true' ||
+        github.event_name != 'push' ||
+        contains(toJSON(github.event.commits), 'yarn.lock') ||
+        contains(toJSON(github.event.commits), 'pyproject.toml')
+      }}
     env:
       YARN_ENABLE_GLOBAL_CACHE: "1"
     steps:

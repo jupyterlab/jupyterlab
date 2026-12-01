@@ -38,8 +38,18 @@ jobs:
   setup:
     name: List the integration test jobs
     # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
-    # Skip pushes to main when saving runner time, see skipped-tests.yml
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') &&
+        (
+          vars.CI_SAVE_RUNNER_TIME != 'true' ||
+          github.event_name != 'push' ||
+          contains(toJSON(github.event.commits), 'yarn.lock') ||
+          contains(toJSON(github.event.commits), 'pyproject.toml')
+        )
+      }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -466,7 +476,7 @@ jobs:
 
   merge-reports:
     name: Merge Test Reports and Results
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
     needs: [test, examples]
     runs-on: ubuntu-22.04
     permissions:
@@ -623,7 +633,7 @@ jobs:
 
   trusted-types-report:
     name: Trusted Types report
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
     needs: [test]
     runs-on: ubuntu-24.04
     permissions:
