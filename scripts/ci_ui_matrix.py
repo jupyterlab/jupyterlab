@@ -12,25 +12,20 @@ class Suite:
     """A Playwright project and the jobs that run it."""
 
     project: str
-    # Name of the suite in the job name
-    suite: str
     shards: int
+    # Name of the suite in the job name, if not the project
+    suite: str | None = None
     browser: str = "chromium"
     optional_dependencies: str | None = None
 
 
 SUITES = [
-    Suite(project="jupyterlab", suite="jupyterlab", shards=6),
+    Suite(project="jupyterlab", shards=6),
     Suite(project="jupyterlab-firefox", suite="jupyterlab", shards=6, browser="firefox"),
-    Suite(project="galata", suite="galata", shards=2),
-    Suite(
-        project="documentation",
-        suite="documentation",
-        shards=2,
-        optional_dependencies="docs-screenshots",
-    ),
-    Suite(project="csp", suite="csp", shards=1),
-    Suite(project="memory-leak", suite="memory-leak", shards=2),
+    Suite(project="galata", shards=2),
+    Suite(project="documentation", shards=2, optional_dependencies="docs-screenshots"),
+    Suite(project="csp", shards=1),
+    Suite(project="memory-leak", shards=2),
 ]
 
 # A repository that saves runner time runs the main jobs for a pull request, and
@@ -55,7 +50,7 @@ def jobs(selection: str) -> list[dict[str, str | int]]:
             job: dict[str, str | int] = {
                 "browser": suite.browser,
                 "project": suite.project,
-                "suite": suite.suite,
+                "suite": suite.suite or suite.project,
                 "shard": shard,
                 "shards": suite.shards,
             }
