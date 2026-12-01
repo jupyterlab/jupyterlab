@@ -34,12 +34,6 @@ please assume that no one else is working on it (even if someone previously
 volunteered) and open a pull request with proposed implementation.
 If you are not certain about the implementation, using draft pull requests is encouraged.
 
-CI saves runner time in a private repository, and in a repository that sets the
-`CI_SAVE_RUNNER_TIME` repository variable to `true`: it does not test pushes to `main`,
-a draft pull request skips the Firefox UI tests and the macOS and Windows tests until it is
-marked as ready for review, and the UI tests use all CPU cores and record a video of a test
-only when it is retried.
-
 If you believe you've found a security vulnerability in JupyterLab or
 any Jupyter project, please report it as described in the
 [security policy](https://github.com/jupyterlab/jupyterlab/security/policy).
