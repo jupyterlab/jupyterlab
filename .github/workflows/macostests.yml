@@ -7,12 +7,17 @@ on:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   macostests:
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not run these tests for pushes or pull requests.
+    # See skipped-tests.yml.
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: macOS
     strategy:
       matrix:

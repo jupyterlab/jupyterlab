@@ -20,6 +20,14 @@ on:
         required: false
         default: 1
         type: number
+      jobs:
+        description: Integration test jobs to run
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - skipped
 
 permissions: {}
 
@@ -27,14 +35,42 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/pw-browsers
 
 jobs:
+  setup:
+    name: List the integration test jobs
+    # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not test pushes to main. See skipped-tests.yml.
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          sparse-checkout: scripts/ci_ui_matrix.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # A run started by hand lists the jobs it was asked for. Other runs list only the
+      # main jobs in a repository that saves runner time, see scripts/ci_ui_matrix.py.
+      - name: List the jobs
+        id: matrix
+        env:
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
+        run: python scripts/ci_ui_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
+
   test:
     name: Integration Tests (${{ matrix.browser }} - ${{ matrix.suite }} ${{ matrix.shard }}/${{ matrix.shards }})
-    # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab
-    if: ${{ github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab' }}
+    needs: setup
     timeout-minutes: 30
     runs-on: ubuntu-24.04
     env:
       YARN_ENABLE_GLOBAL_CACHE: '1'
+      # More workers and fewer videos, see galata/playwright.config.js
+      CI_SAVE_RUNNER_TIME: ${{ vars.CI_SAVE_RUNNER_TIME == 'true' }}
       # Report-only Trusted Types CSP on the server and the sink collector in the tests
       GALATA_TRUSTED_TYPES: ${{ matrix.project == 'jupyterlab' && '1' || '' }}
     permissions:
@@ -43,53 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
-        shard: [1, 2, 3, 4, 5, 6]
-        shards: [6]
-        include:
-          - browser: chromium
-            project: jupyterlab
-            suite: jupyterlab
-          - browser: firefox
-            project: jupyterlab-firefox
-            suite: jupyterlab
-          - browser: chromium
-            project: galata
-            suite: galata
-            shard: 1
-            shards: 2
-          - browser: chromium
-            project: galata
-            suite: galata
-            shard: 2
-            shards: 2
-          - browser: chromium
-            project: documentation
-            suite: documentation
-            shard: 1
-            shards: 2
-            optional_dependencies: 'docs-screenshots'
-          - browser: chromium
-            project: documentation
-            suite: documentation
-            shard: 2
-            shards: 2
-            optional_dependencies: 'docs-screenshots'
-          - browser: chromium
-            project: csp
-            suite: csp
-            shard: 1
-            shards: 1
-          - browser: chromium
-            project: memory-leak
-            suite: memory-leak
-            shard: 1
-            shards: 2
-          - browser: chromium
-            project: memory-leak
-            suite: memory-leak
-            shard: 2
-            shards: 2
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -377,7 +367,8 @@ jobs:
 
   examples:
     name: Example Tests
-    if: ${{ github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab' }}
+    # A repository that saves runner time runs these tests only when asked to
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     env:
@@ -479,7 +470,7 @@ jobs:
 
   merge-reports:
     name: Merge Test Reports and Results
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
     needs: [test, examples]
     runs-on: ubuntu-22.04
     permissions:
@@ -636,7 +627,7 @@ jobs:
 
   trusted-types-report:
     name: Trusted Types report
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
     needs: [test]
     runs-on: ubuntu-24.04
     permissions:

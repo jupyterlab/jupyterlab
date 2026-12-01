@@ -13,6 +13,7 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 3'
+  workflow_dispatch:
 
 permissions:
   security-events:
@@ -20,6 +21,9 @@ permissions:
 
 jobs:
   analyze:
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not test pushes to main. See skipped-tests.yml.
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     name: Analyze
     runs-on: ubuntu-latest
 

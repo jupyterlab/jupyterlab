@@ -34,6 +34,15 @@ please assume that no one else is working on it (even if someone previously
 volunteered) and open a pull request with proposed implementation.
 If you are not certain about the implementation, using draft pull requests is encouraged.
 
+CI saves runner time in a repository that sets the `CI_SAVE_RUNNER_TIME` repository variable
+to `true`. It then does not test pushes to `main`,
+runs the UI tests on all CPU cores, with a video of a test only when it is retried, and does
+not run these tests for a pull request: the UI tests in Firefox, the UI tests of Galata, of
+memory leaks, of the content security policy and of the examples, the release and packaging
+checks, the Linux tests on the oldest Python other than "Test Minimum Versions", and the
+macOS and Windows tests.
+To run the skipped tests for a branch, start the "Tests Skipped to Save Runner Time" workflow.
+
 If you believe you've found a security vulnerability in JupyterLab or
 any Jupyter project, please report it as described in the
 [security policy](https://github.com/jupyterlab/jupyterlab/security/policy).
