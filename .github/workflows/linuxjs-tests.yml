@@ -12,16 +12,37 @@ permissions:
   contents: read
 
 jobs:
+  setup:
+    name: List the JS test jobs
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          sparse-checkout: |
+            scripts/ci_js_matrix.py
+            packages/*/package.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # A job for each package. Each job spends about 35 s on setup, as long as the
+      # tests of most packages take, so a repository that saves runner time (private,
+      # or setting the CI_SAVE_RUNNER_TIME variable to true) tests them in 5 groups.
+      - name: List the jobs
+        id: jobs
+        env:
+          GROUPING: ${{ (github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'groups' || 'packages' }}
+        run: python scripts/ci_js_matrix.py "${GROUPING}" >> "${GITHUB_OUTPUT}"
+
   linuxjs:
-    name: JS (${{ matrix.shard }}/${{ matrix.shards }})
+    name: JS (${{ matrix.job.name }})
+    needs: setup
     strategy:
       matrix:
         python-version: ["3.15"]
-        # Each job spends about 45 s on setup before its tests, longer than
-        # the tests of most packages take, so that a job for each package
-        # would spend most of the runner time on setup.
-        shard: [1, 2, 3, 4, 5]
-        shards: [5]
+        job: ${{ fromJson(needs.setup.outputs.jobs) }}
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -40,14 +61,13 @@ jobs:
 
       - name: Install dependencies
         env:
-          GROUP: js-shard
+          GROUP: js-packages
         run: |
           bash ./scripts/ci_install.sh
 
       - name: Run tests
         env:
-          GROUP: js-shard
-          JS_SHARD: ${{ matrix.shard }}
-          JS_SHARDS: ${{ matrix.shards }}
+          GROUP: js-packages
+          JS_PACKAGES: ${{ matrix.job.packages }}
         run: |
           bash ./scripts/ci_script.sh
