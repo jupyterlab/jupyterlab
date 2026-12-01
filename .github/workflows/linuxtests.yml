@@ -8,53 +8,55 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      jobs:
-        description: Jobs to run
-        required: false
-        default: all
-        type: choice
-        options:
-          - all
-          - packaging
 
 permissions:
   contents: read
 
 jobs:
-  setup:
-    name: List the Linux jobs
+  linuxtests:
     # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
     # save runner time: they do not test pushes to main. See skipped-tests.yml.
     if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
-        with:
-          sparse-checkout: scripts/ci_linux_matrix.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      # A run started by hand lists the jobs it was asked for. Other runs leave out the
-      # release and packaging checks in a repository that saves runner time.
-      - name: List the jobs
-        id: matrix
-        env:
-          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'no-packaging' || 'all') }}
-        run: python scripts/ci_linux_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
-
-  linuxtests:
-    name: Linux (${{ matrix.group }}, ${{ matrix.python-version }})
-    needs: setup
+    name: Linux
     env:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw-browsers
       YARN_ENABLE_GLOBAL_CACHE: "1"
     strategy:
       matrix:
-        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+        group: [integrity, integrity2, integrity3, release_test, docs, usage, usage2, splice_source, python, interop, nonode, lint]
+        # This will be used by the base setup action
+        python-version: ["3.11", "3.15"]
+        include:
+          - group: release_test
+            upload-output: true
+            # This will be used by the base setup action
+            node-version: 26.x
+          - group: lint
+            cache-path: |
+              ./.eslintcache
+              ./.prettiercache
+              ./.stylelintcache
+        exclude:
+          - group: integrity
+            python-version: "3.11"
+          - group: integrity2
+            python-version: "3.11"
+          - group: integrity3
+            python-version: "3.11"
+          - group: release_test
+            python-version: "3.11"
+          - group: docs
+            python-version: "3.11"
+          - group: usage
+            python-version: "3.11"
+          - group: usage2
+            python-version: "3.11"
+          - group: nonode
+            python-version: "3.11"
+          - group: lint
+            python-version: "3.11"
+          - group: splice_source
+            python-version: "3.11"
       fail-fast: false
     timeout-minutes: 45
     runs-on: ubuntu-latest
@@ -115,7 +117,7 @@ jobs:
             ./build/${{ matrix.group }}_output
 
   test_minimum_versions:
-    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'packaging' }}
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Test Minimum Versions
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -138,8 +140,7 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
-    # A repository that saves runner time checks the source distribution only when asked to
-    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && github.event_name != 'pull_request') }}
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Make SDist
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -193,7 +194,7 @@ jobs:
           pytest -vv || pytest -vv --lf
 
   check_links:
-    if: ${{ (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'packaging' }}
+    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

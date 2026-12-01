@@ -27,7 +27,7 @@ on:
         type: choice
         options:
           - all
-          - skipped
+          - firefox
 
 permissions: {}
 
@@ -54,12 +54,12 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # A run started by hand lists the jobs it was asked for. Other runs list only the
-      # main jobs in a repository that saves runner time, see scripts/ci_ui_matrix.py.
+      # A run started by hand lists the jobs it was asked for. Other runs leave out the
+      # Firefox jobs in a repository that saves runner time.
       - name: List the jobs
         id: matrix
         env:
-          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'main' || 'all') }}
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'no-firefox' || 'all') }}
         run: python scripts/ci_ui_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
 
   test:
@@ -367,8 +367,7 @@ jobs:
 
   examples:
     name: Example Tests
-    # A repository that saves runner time runs these tests only when asked to
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'firefox' }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     env:
