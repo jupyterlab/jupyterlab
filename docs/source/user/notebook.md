@@ -224,7 +224,9 @@ jupyter labextension enable @jupyterlab/cell-toolbar-extension
 
 JavaScript and HTML in notebooks created on other machines are not trusted,
 which results in sanitization of HTML and interactive outputs not being
-displayed until the notebook is explicitly trusted.
+displayed until the notebook is explicitly trusted. Interactive outputs
+include Vega and Vega-Lite charts, such as Altair charts: an untrusted chart
+shows its static image or text instead.
 
 The trust status of the active notebook is indicated by a shield icon in the
 status bar; a checkmark ({{ trusted }}) in the shield indicates a trusted notebook while a
