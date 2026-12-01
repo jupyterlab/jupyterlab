@@ -125,6 +125,7 @@ export class HTMLViewer
       return;
     }
     if (value) {
+      this._trustedSource = this._renderedSource;
       this.content.sandbox = [...Private.common, ...Private.trusted];
     } else {
       this.content.sandbox = [...Private.common, ...Private.untrusted];
@@ -180,6 +181,15 @@ export class HTMLViewer
    */
   private async _renderModel(force = false): Promise<void> {
     const source = this.context.model.toString();
+    // Trust covers only the source the user saw when trusting the document;
+    // trust given before the first render (e.g. by default) covers any source.
+    if (
+      this.trusted &&
+      this._trustedSource !== null &&
+      this._trustedSource !== source
+    ) {
+      this.trusted = false;
+    }
     const path = this.context.path;
     const trusted = this.trusted;
     // Compare the inputs, so that showing the tab again does not parse
@@ -194,6 +204,7 @@ export class HTMLViewer
     ) {
       return;
     }
+    this._renderedSource = source;
     const data = await this._setupDocument(source);
     this._rendered = { source, path, trusted };
 
@@ -250,6 +261,8 @@ export class HTMLViewer
   protected translator: ITranslator;
   private _renderPending = false;
   private _rendered: Private.IRenderedDocument | null = null;
+  private _renderedSource: string | null = null;
+  private _trustedSource: string | null = null;
   private _parser = new DOMParser();
   private _monitor: ActivityMonitor<DocumentRegistry.IModel, void> | null =
     null;

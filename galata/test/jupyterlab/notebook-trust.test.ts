@@ -79,6 +79,29 @@ const commandLinkNotebook = {
   nbformat_minor: 5
 };
 
+const markdownCommandLinkNotebook = {
+  ...commandLinkNotebook,
+  cells: [
+    {
+      cell_type: 'markdown',
+      id: 'command-link-markdown-cell',
+      metadata: {},
+      source: [
+        `<button data-commandlinker-command="${COMMAND_ID}" type="button">${BUTTON_TEXT}</button>`
+      ]
+    },
+    {
+      cell_type: 'code',
+      execution_count: null,
+      id: 'empty-code-cell',
+      metadata: {},
+      // A code cell without outputs is signed by the server on save.
+      outputs: [],
+      source: []
+    }
+  ]
+};
+
 async function registerCommand(page: IJupyterLabPageFixture): Promise<void> {
   await page.evaluate(command => {
     const testWindow = window as Window & {
@@ -212,6 +235,51 @@ test.describe('Notebook Trust', () => {
 
     await expect.poll(() => commandRunCount(page)).toBe(1);
     await expect(page.locator(TRUSTED_SELECTOR)).toHaveCount(1);
+  });
+
+  test('asks before running a Markdown command link after the notebook got signed on save', async ({
+    page,
+    tmpPath
+  }) => {
+    const notebookContent = JSON.stringify({
+      ...markdownCommandLinkNotebook,
+      metadata: {
+        ...markdownCommandLinkNotebook.metadata,
+        // Keep the notebook unsigned when the test is rerun.
+        commandLinkTrustNonce: Date.now()
+      }
+    });
+    const notebookPath = `${tmpPath}/${commandLinkFileName}`;
+
+    await page.contents.uploadContent(notebookContent, 'text', notebookPath);
+    expect(await page.notebook.openByPath(notebookPath)).toBe(true);
+    await registerCommand(page);
+
+    const commandLink = page.getByRole('button', { name: BUTTON_TEXT });
+    const dialog = page.locator('.jp-Dialog');
+
+    await expect(page.locator(NOT_TRUSTED_SELECTOR)).toHaveCount(1);
+    await commandLink.click();
+    await expect(dialog.locator('.jp-Dialog-header')).toHaveText(
+      'Run Command?'
+    );
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    // Saving signs the notebook as none of its code cells has outputs; the
+    // code cells are then trusted on reopen although the user trusted nothing.
+    await page.notebook.save();
+    await page.notebook.close(false);
+    expect(await page.notebook.openByPath(notebookPath)).toBe(true);
+    await expect(page.locator(TRUSTED_SELECTOR)).toHaveCount(1);
+
+    await commandLink.click();
+    await expect(dialog.locator('.jp-Dialog-header')).toHaveText(
+      'Run Command?'
+    );
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(await commandRunCount(page)).toBe(0);
   });
 
   test('Pager payload renders as cell output by default', async ({ page }) => {
