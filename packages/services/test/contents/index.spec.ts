@@ -840,6 +840,23 @@ describe('drive', () => {
       const get = drive.get('/foo');
       await expect(get).rejects.toThrow(/Invalid response: 201/);
     });
+
+    it('should reject a path outside of the contents API', async () => {
+      const drive = new Drive();
+      handleRequest(drive, 200, DEFAULT_FILE);
+      for (const path of ['../../files/foo', '../contents2/foo', 'foo/../..']) {
+        await expect(drive.get(path)).rejects.toThrow(/contents requests/);
+      }
+    });
+
+    it('should accept an API endpoint with a trailing slash', async () => {
+      const drive = new Drive({ apiEndpoint: 'api/contents/' });
+      handleRequest(drive, 200, DEFAULT_FILE);
+      const model = await drive.get('/foo', { type: 'file' });
+      expect(model.path).toBe(DEFAULT_FILE.path);
+      const get = drive.get('../files/foo');
+      await expect(get).rejects.toThrow(/contents requests/);
+    });
   });
 
   describe('#getDownloadUrl()', () => {
@@ -868,6 +885,12 @@ describe('drive', () => {
       const drive = new Drive({ serverSettings: settings });
       const url = await drive.getDownloadUrl('fizz/../bar.txt');
       expect(url).toBe('http://foo/files/bar.txt');
+    });
+
+    it('should reject a path outside of the files endpoint', async () => {
+      const drive = new Drive({ serverSettings: settings });
+      const url = drive.getDownloadUrl('../api/contents/bar.txt');
+      await expect(url).rejects.toThrow(/contents requests/);
     });
   });
 
@@ -985,6 +1008,13 @@ describe('drive', () => {
       handleRequest(drive, 500, {});
       const del = drive.delete('/foo/');
       await expect(del).rejects.toThrow();
+    });
+
+    it('should reject a path outside of the contents API', async () => {
+      const drive = new Drive();
+      handleRequest(drive, 204, {});
+      const del = drive.delete('../sessions/foo');
+      await expect(del).rejects.toThrow(/contents requests/);
     });
   });
 
