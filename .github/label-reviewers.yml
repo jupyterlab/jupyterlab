@@ -1,0 +1,25 @@
+# GitHub usernames to request a review from when a pull request gets a label.
+# Each person needs access to the repository.
+# GITHUB_TOKEN cannot request a review from a team.
+# Labels from labeler.yml do not request reviews on a pull request with more than 10 pkg: labels.
+documentation:
+  - krassowski
+  - MUFFANUJ
+pkg:completer:
+  - krassowski
+pkg:documentsearch:
+  - itsmevichu
+pkg:filebrowser:
+  - MUFFANUJ
+pkg:lsp:
+  - krassowski
+pkg:metadataform:
+  - brichet
+pkg:shortcuts:
+  - brichet
+pkg:toc:
+  - itsmevichu
+tag:Accessibility:
+  - IsabelParedes
+tag:Security:
+  - Yann-P
