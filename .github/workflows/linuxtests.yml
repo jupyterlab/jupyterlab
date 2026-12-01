@@ -7,48 +7,56 @@ on:
     branches: [4.6.x]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: Jobs to run
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - skipped
 
 jobs:
+  setup:
+    name: List the Linux jobs
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        vars.CI_SAVE_RUNNER_TIME != 'true' ||
+        github.event_name != 'push' ||
+        contains(toJSON(github.event.commits), 'yarn.lock') ||
+        contains(toJSON(github.event.commits), 'pyproject.toml')
+      }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: scripts/ci_linux_matrix.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: List the jobs
+        id: matrix
+        env:
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
+        run: python scripts/ci_linux_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
+
   linuxtests:
-    name: Linux
+    name: Linux (${{ matrix.group }}, ${{ matrix.python-version }})
+    needs: setup
     env:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw-browsers
     strategy:
       matrix:
-        group: [integrity, integrity2, integrity3, release_test, docs, usage, usage2, splice_source, python, interop, nonode, lint]
-        # This will be used by the base setup action
-        python-version: ["3.10", "3.14"]
-        include:
-          - group: release_test
-            upload-output: true
-            # This will be used by the base setup action
-            node-version: 26.x
-          - group: lint
-            cache-path: |
-              ./.eslintcache
-              ./.prettiercache
-              ./.stylelintcache
-        exclude:
-          - group: integrity
-            python-version: "3.10"
-          - group: integrity2
-            python-version: "3.10"
-          - group: integrity3
-            python-version: "3.10"
-          - group: release_test
-            python-version: "3.10"
-          - group: docs
-            python-version: "3.10"
-          - group: usage
-            python-version: "3.10"
-          - group: usage2
-            python-version: "3.10"
-          - group: nonode
-            python-version: "3.10"
-          - group: lint
-            python-version: "3.10"
-          - group: splice_source
-            python-version: "3.10"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
       fail-fast: false
     timeout-minutes: 45
     runs-on: ubuntu-latest
@@ -108,6 +116,9 @@ jobs:
             ./build/${{ matrix.group }}_output
 
   test_minimum_versions:
+    # Skips the events that setup skips
+    needs: setup
+    if: ${{ inputs.jobs != 'skipped' }}
     name: Test Minimum Versions
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -128,6 +139,8 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
+    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: Make SDist
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -178,6 +191,9 @@ jobs:
           pytest -vv || pytest -vv --lf
 
   check_links:
+    # Skips the events that setup skips
+    needs: setup
+    if: ${{ inputs.jobs != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
