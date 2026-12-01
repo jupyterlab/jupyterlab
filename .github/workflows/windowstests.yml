@@ -7,9 +7,12 @@ on:
     branches: [4.6.x]
   release:
     types: [published]
+  workflow_dispatch:
 
 jobs:
   windowstests:
+    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: Windows
     strategy:
       matrix:

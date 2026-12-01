@@ -20,6 +20,14 @@ on:
         required: false
         default: 1
         type: number
+      jobs:
+        description: Integration test jobs to run
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - skipped
 
 permissions: {}
 
@@ -27,48 +35,63 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/pw-browsers
 
 jobs:
+  setup:
+    name: List the integration test jobs
+    # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') &&
+        (
+          vars.CI_SAVE_RUNNER_TIME != 'true' ||
+          github.event_name != 'push' ||
+          contains(toJSON(github.event.commits), 'yarn.lock') ||
+          contains(toJSON(github.event.commits), 'pyproject.toml')
+        )
+      }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read # list the files that the pull request changes
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      examples: ${{ steps.matrix.outputs.examples }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: scripts/ci_ui_matrix.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: List the files that the pull request changes
+        if: ${{ github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename' > changed-files.txt
+
+      - name: List the jobs
+        id: matrix
+        env:
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
+        run: python scripts/ci_ui_matrix.py "${JOBS}" changed-files.txt >> "${GITHUB_OUTPUT}"
+
   test:
     name: Integration Tests (${{ matrix.browser }} - ${{ matrix.suite }} ${{ matrix.shard }}/${{ matrix.shards }})
+    needs: setup
     timeout-minutes: 30
     runs-on: ubuntu-24.04
+    env:
+      CI_SAVE_RUNNER_TIME: ${{ vars.CI_SAVE_RUNNER_TIME == 'true' }}
     permissions:
       contents: read
       pull-requests: read
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
-        shard: [1, 2, 3, 4, 5, 6]
-        shards: [6]
-        include:
-          - browser: chromium
-            project: jupyterlab
-            suite: jupyterlab
-          - browser: firefox
-            project: jupyterlab-firefox
-            suite: jupyterlab
-          - browser: chromium
-            project: galata
-            suite: galata
-            shard: 1
-            shards: 2
-          - browser: chromium
-            project: galata
-            suite: galata
-            shard: 2
-            shards: 2
-          - browser: chromium
-            project: documentation
-            suite: documentation
-            shard: 1
-            shards: 2
-            optional_dependencies: 'docs-screenshots'
-          - browser: chromium
-            project: documentation
-            suite: documentation
-            shard: 2
-            shards: 2
-            optional_dependencies: 'docs-screenshots'
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -316,6 +339,8 @@ jobs:
 
   examples:
     name: Example Tests
+    needs: setup
+    if: ${{ needs.setup.outputs.examples == 'true' }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
@@ -401,7 +426,7 @@ jobs:
 
   merge-reports:
     name: Merge Test Reports and Results
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
     needs: [test, examples]
     runs-on: ubuntu-22.04
     permissions:
