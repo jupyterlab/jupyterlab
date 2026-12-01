@@ -42,18 +42,17 @@ export class InspectorPanel
     if (options.initialContent instanceof Widget) {
       this._content = options.initialContent;
     } else if (typeof options.initialContent === 'string') {
-      this._content = InspectorPanel._generateContentWidget(
-        `<p>${options.initialContent}</p>`
-      );
+      const text = document.createElement('p');
+      text.textContent = options.initialContent;
+      this._content = InspectorPanel._generateContentWidget(text);
     } else {
-      const placeholderHeadline = `<h3>${this._trans.__('No Documentation')}</h3>`;
-      const placeholderText = `<p>${this._trans.__(
+      const headline = document.createElement('h3');
+      headline.textContent = this._trans.__('No Documentation');
+      const text = document.createElement('p');
+      text.textContent = this._trans.__(
         'Move the cursor to a code fragment (e.g. function or object) to request information about it from the kernel attached to the editor.'
-      )}</p>`;
-
-      this._content = InspectorPanel._generateContentWidget(
-        `${placeholderHeadline}${placeholderText}`
       );
+      this._content = InspectorPanel._generateContentWidget(headline, text);
     }
 
     this.addClass(PANEL_CLASS);
@@ -140,11 +139,11 @@ export class InspectorPanel
   }
 
   /**
-   * Generate content widget from string
+   * Generate content widget from DOM nodes
    */
-  private static _generateContentWidget(message: string): Widget {
+  private static _generateContentWidget(...children: HTMLElement[]): Widget {
     const widget = new Widget();
-    widget.node.innerHTML = message;
+    widget.node.append(...children);
     widget.addClass(CONTENT_CLASS);
     widget.addClass(DEFAULT_CONTENT_CLASS);
 
@@ -159,6 +158,9 @@ export class InspectorPanel
 
 export namespace InspectorPanel {
   export interface IOptions {
+    /**
+     * The content shown before any inspection; a string is shown as plain text.
+     */
     initialContent?: Widget | string | undefined;
 
     /**
