@@ -53,8 +53,10 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      pull-requests: read # list the files that the pull request changes
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      examples: ${{ steps.matrix.outputs.examples }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -63,11 +65,18 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
+      - name: List the files that the pull request changes
+        if: ${{ github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename' > changed-files.txt
+
       - name: List the jobs
         id: matrix
         env:
           JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
-        run: python scripts/ci_ui_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
+        run: python scripts/ci_ui_matrix.py "${JOBS}" changed-files.txt >> "${GITHUB_OUTPUT}"
 
   test:
     name: Integration Tests (${{ matrix.browser }} - ${{ matrix.suite }} ${{ matrix.shard }}/${{ matrix.shards }})
@@ -373,8 +382,8 @@ jobs:
 
   examples:
     name: Example Tests
-    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
+    needs: setup
+    if: ${{ needs.setup.outputs.examples == 'true' }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     env:
