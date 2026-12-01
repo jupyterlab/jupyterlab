@@ -365,6 +365,8 @@ Mermaid support is bundled with JupyterLab and does not require installing an ad
 
 Mermaid diagrams are rendered automatically in Markdown cells in notebooks opened in JupyterLab. The diagram source remains visible when editing the Markdown cell.
 
+A diagram can set Mermaid options in an `%%{init: ...}%%` directive or in front matter, for example `theme` and `themeVariables`. JupyterLab ignores the `themeCSS`, `fontFamily` and `altFontFamily` options there, because Mermaid adds their values to the page as CSS. A `fontFamily` set anywhere in the options is ignored, including in `themeVariables`. A diagram is not drawn when a value in its options contains `{`, `}`, `"`, `'` or `\`; JupyterLab shows its source and the reason instead.
+
 (paste-code-cells-without-output)=
 
 ## Paste code cells without output
