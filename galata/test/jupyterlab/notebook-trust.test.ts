@@ -10,8 +10,8 @@ const COMMAND_ID = 'galata:notebook-command-link-trust';
 const BUTTON_TEXT = 'Run notebook linked command';
 const TRUSTED_SELECTOR = 'svg[data-icon="ui-components:trusted"]';
 const NOT_TRUSTED_SELECTOR = 'svg[data-icon="ui-components:not-trusted"]';
-const PAGER_SCRIPT_MARKER_CLASS = 'jp-pager-script-marker';
-const PAGER_FALLBACK_MARKER_CLASS = 'jp-pager-fallback-marker';
+const PAGER_SCRIPT_MARKER_CLASS = 'pager-script-marker';
+const PAGER_FALLBACK_MARKER_CLASS = 'pager-fallback-marker';
 
 type PagerWindow = Window & { __jpPagerScriptExecuted?: boolean };
 

@@ -39,6 +39,8 @@
 
 - Semantic commands added with `addSemanticCommand` now pass their arguments to the `isEnabled`, `isToggled` and `isVisible` callbacks of the commands they group, and act on the widget whose id the `widgetId` argument holds. With a `widgetId` argument, a semantic command is visible only when every command it groups is visible.
 
+- The HTML sanitizer removes class names that start with `jp-`, `lm-`, `cm-`, `toastify` or `xterm` from Markdown and from untrusted HTML, because the key bindings, context menus and styles of JupyterLab select elements by these names. It keeps the class names that JupyterLab writes for Mermaid diagrams, and `jp-toc-ignore`, `jp-sr-only`, `jp-RenderedHTMLCommon`, `jp-RenderedText` and `jp-OutputArea-output`. It also keeps `jp-chat-mention` of `@jupyter/chat`, and `jp-jai-error-details` and `jp-jai-error-traceback` of Jupyter AI. This exception is deprecated, so the sanitizer warns in the browser console when it keeps one of these names. Any other extension that writes a class name into Markdown or HTML before it is sanitized needs a name with another prefix.
+
 ### API updates
 
 - `@jupyterlab/mathjax-extension` now uses MathJax 4.1 through `@mathjax/src`
