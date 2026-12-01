@@ -14917,15 +14917,15 @@ __metadata:
   linkType: hard
 
 "terser@npm:^4.6.3":
-  version: 4.8.1
-  resolution: "terser@npm:4.8.1"
+  version: 4.8.2
+  resolution: "terser@npm:4.8.2"
   dependencies:
     commander: ^2.20.0
     source-map: ~0.6.1
     source-map-support: ~0.5.12
   bin:
     terser: bin/terser
-  checksum: b342819bf7e82283059aaa3f22bb74deb1862d07573ba5a8947882190ad525fd9b44a15074986be083fd379c58b9a879457a330b66dcdb77b485c44267f9a55a
+  checksum: e98c6e65c762562889b702b3cd04506cd35b745b9315019d3d3f31ac32851dd6755c4b3b64b3573a2975d3323f3e9678854e59ed100e941d2d32840b5e6bf2d4
   languageName: node
   linkType: hard
 
