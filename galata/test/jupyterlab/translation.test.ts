@@ -45,6 +45,7 @@ test('should reject an imported strings prefix that contains markup', async ({
     page.locator('.jp-ToolbarButtonComponent:has-text("Import")').click()
   ]);
   await fileChooser.setFiles(importFilePath);
+  await page.locator('.jp-SettingsImport-item').getByRole('checkbox').check();
   await page.locator('.jp-Button:has-text("Import")').click();
 
   const dialog = page.locator('.jp-Dialog-body');
