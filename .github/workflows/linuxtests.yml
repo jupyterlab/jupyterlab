@@ -24,8 +24,7 @@ permissions:
 jobs:
   setup:
     name: List the Linux jobs
-    # Repositories that set the CI_SAVE_RUNNER_TIME variable to true save runner time:
-    # they do not test pushes to main. See skipped-tests.yml.
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
     if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     runs-on: ubuntu-latest
     outputs:
@@ -38,8 +37,6 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # A run started by hand lists the jobs it was asked for. Other runs leave out the release
-      # and packaging checks and the oldest Python in a repository that saves runner time.
       - name: List the jobs
         id: matrix
         env:
@@ -138,7 +135,7 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
-    # A repository that saves runner time checks the source distribution only when asked to
+    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
     if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: Make SDist
     runs-on: ubuntu-latest

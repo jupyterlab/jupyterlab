@@ -53,8 +53,7 @@ jobs:
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Repositories that set the CI_SAVE_RUNNER_TIME variable to true save runner time:
-    # they do not test pushes to main. See skipped-tests.yml.
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
     if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     env:
       YARN_ENABLE_GLOBAL_CACHE: "1"

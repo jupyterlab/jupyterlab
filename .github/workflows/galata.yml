@@ -38,8 +38,7 @@ jobs:
   setup:
     name: List the integration test jobs
     # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
-    # Repositories that set the CI_SAVE_RUNNER_TIME variable to true save runner time:
-    # they do not test pushes to main. See skipped-tests.yml.
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
     if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push') }}
     runs-on: ubuntu-24.04
     permissions:
@@ -54,8 +53,6 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # A run started by hand lists the jobs it was asked for. Other runs list only the
-      # main jobs in a repository that saves runner time, see scripts/ci_ui_matrix.py.
       - name: List the jobs
         id: matrix
         env:
@@ -69,7 +66,6 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       YARN_ENABLE_GLOBAL_CACHE: '1'
-      # More workers and fewer videos, see galata/playwright.config.js
       CI_SAVE_RUNNER_TIME: ${{ vars.CI_SAVE_RUNNER_TIME == 'true' }}
       # Report-only Trusted Types CSP on the server and the sink collector in the tests
       GALATA_TRUSTED_TYPES: ${{ matrix.project == 'jupyterlab' && '1' || '' }}
@@ -367,7 +363,7 @@ jobs:
 
   examples:
     name: Example Tests
-    # A repository that saves runner time runs these tests only when asked to
+    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
     if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request')) }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
