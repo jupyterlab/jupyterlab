@@ -8,7 +8,7 @@ on: # zizmor: ignore[dangerous-triggers] required to post report from workflow_r
 jobs:
   update-preview-comment:
     name: Add report link to preview comment
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
     runs-on: ubuntu-22.04
     permissions:
       actions: read
