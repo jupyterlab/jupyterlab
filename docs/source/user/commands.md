@@ -26,6 +26,16 @@ The value of `data-commandLinker-command` must be a valid command identifier (se
 
 This allows you to embed buttons or other elements with custom commands in your Markdown documents.
 
+JupyterLab asks for confirmation before it runs a command from a document that is not trusted.
+
+In a notebook, JupyterLab asks for confirmation each time you click a button in a Markdown cell, until you trust the notebook. To trust it, choose **Trust** in the confirmation dialog or run the `Trust Notebook` command. After you close the notebook or reload it from disk, JupyterLab asks again.
+
+A notebook that you create in JupyterLab is trusted from the start. In a notebook shared for real-time collaboration, JupyterLab asks every time, because other people can edit the notebook at any time. The confirmation dialog in such a notebook has no **Trust** button.
+
+Cells that you paste or drag in from another notebook are trusted when the notebook that receives them is trusted. In that case, JupyterLab runs the commands of their buttons without confirmation, even when the cells come from a notebook that you do not trust.
+
+The {ref}`shield icon <notebook-trust>` in the status bar only shows whether the outputs of code cells are trusted.
+
 The command linker functionality can be disabled in the HTML Sanitizer settings if required given by security constraints.
 
 ## Command Palette

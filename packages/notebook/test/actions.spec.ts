@@ -2765,6 +2765,23 @@ describe('@jupyterlab/notebook', () => {
         expect(pastedCell.model.executionCount).toBeNull();
         expect(window.__clipboardTrustPoc).toBe(0);
       });
+
+      it('should not trust cells pasted from a system clipboard in a trusted notebook', async () => {
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        setExternalSystemClipboardData(JUPYTER_CELL_MIME, [
+          { cell_type: 'markdown', metadata: {}, source: 'markdown' }
+        ]);
+
+        await NotebookActions.pasteFromSystemClipboard(widget);
+        NotebookActions.moveDown(widget);
+
+        const pastedCell = widget.activeCell!;
+        expect(pastedCell).toBeInstanceOf(MarkdownCell);
+        expect(pastedCell.model.sharedModel.getSource()).toBe('markdown');
+        expect(pastedCell.model.trusted).toBe(false);
+      });
     });
 
     describe('#undo()', () => {
@@ -3638,6 +3655,89 @@ describe('@jupyterlab/notebook', () => {
         const promise = NotebookActions.trust(widget);
         await acceptDialog();
         await expect(promise).resolves.toEqual({ trusted: true });
+      });
+
+      it('should trust the cells created after the user trusted the notebook', async () => {
+        const model = widget.model!;
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        // Changing the type of a cell and moving it recreate its model
+        NotebookActions.insertBelow(widget);
+        NotebookActions.changeCellType(widget, 'markdown');
+        NotebookActions.moveUp(widget);
+        expect(Array.from(model.cells).every(cell => cell.trusted)).toBe(true);
+      });
+
+      it('should trust the cells created after reporting the notebook as already trusted', async () => {
+        const model = widget.model!;
+        for (const cell of model.cells) {
+          cell.trusted = true;
+        }
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        model.sharedModel.insertCell(0, { cell_type: 'markdown' });
+        expect(model.cells.get(0).trusted).toBe(true);
+      });
+
+      it('should not trust the cells restored in a notebook the user did not trust', () => {
+        const model = widget.model!;
+        for (const cell of model.cells) {
+          if (cell.type === 'code') {
+            cell.trusted = true;
+          }
+        }
+        widget.activeCellIndex = 1;
+        expect(widget.activeCell).toBeInstanceOf(MarkdownCell);
+        NotebookActions.deleteCells(widget);
+        NotebookActions.undo(widget);
+        expect(model.cells.get(1).type).toBe('markdown');
+        expect(model.cells.get(1).trusted).toBe(false);
+      });
+
+      describe('collaborative notebook', () => {
+        let model: NotebookModel;
+
+        beforeEach(() => {
+          model = new NotebookModel({ collaborationEnabled: true });
+          model.fromJSON(utils.DEFAULT_CONTENT);
+          widget.model = model;
+        });
+
+        it('should trust only the code cells', async () => {
+          const promise = NotebookActions.trust(widget);
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+          const cells = Array.from(model.cells);
+          expect(cells.some(cell => cell.type !== 'code')).toBe(true);
+          for (const cell of cells) {
+            expect(cell.trusted).toBe(cell.type === 'code');
+          }
+        });
+
+        it('should not trust the cells created after the user trusted the notebook', async () => {
+          const promise = NotebookActions.trust(widget);
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+          model.sharedModel.insertCell(0, { cell_type: 'markdown' });
+          expect(model.cells.get(0).trusted).toBe(false);
+        });
+
+        it('should be trusted if all code cells are trusted', async () => {
+          for (const cell of model.cells) {
+            if (cell.type === 'code') {
+              cell.trusted = true;
+            }
+          }
+          const promise = NotebookActions.trust(widget);
+          await waitForDialog();
+          expect(document.querySelector('.jp-Dialog-body')!.textContent).toBe(
+            'Notebook is already trusted'
+          );
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+        });
       });
     });
   });

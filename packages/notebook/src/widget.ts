@@ -836,21 +836,20 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
   }
 
   private _shouldTrustCell(): boolean {
-    // Note: this returns false in a notebook without trusted code cells;
-    // This is intended since only Code cells carry trust status on disk.
-    if (!this._notebookModel) {
+    // Only code cells carry trust status on disk, and it only vouches for
+    // their outputs (a code cell without outputs is trusted whoever wrote the
+    // notebook), so every cell must be trusted: the other cell types only get
+    // trusted, in memory, once the user trusts the notebook (see
+    // `NotebookActions.trust`).
+    if (!this._notebookModel || this._notebookModel.cells.length === 0) {
       return false;
     }
-    let hasCodeCell = false;
     for (const cell of this._notebookModel.cells) {
-      if (cell.type === 'code') {
-        hasCodeCell = true;
-        if (!cell.trusted) {
-          return false;
-        }
+      if (!cell.trusted) {
+        return false;
       }
     }
-    return hasCodeCell;
+    return true;
   }
 
   private _syncCellTrust(cell?: Cell): void {
