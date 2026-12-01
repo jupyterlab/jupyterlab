@@ -39,8 +39,7 @@ CI saves runner time in a private repository and in a repository that sets the
 runs the UI tests on all CPU cores, with a video of a test only when it is retried, and does
 not run these tests for a pull request: the UI tests in Firefox, the UI tests of Galata, of
 memory leaks, of the content security policy and of the examples, the release and packaging
-checks, the Linux tests on the oldest Python other than "Test Minimum Versions", and the
-macOS and Windows tests.
+checks, and the macOS and Windows tests.
 To run the skipped tests for a branch, start the "Tests Skipped to Save Runner Time" workflow.
 
 If you believe you've found a security vulnerability in JupyterLab or
