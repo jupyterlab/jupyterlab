@@ -4,16 +4,35 @@
 
 import json
 import sys
+from dataclasses import dataclass
 
-# browser, Playwright project, suite in the job name, shards, optional dependencies
+
+@dataclass(frozen=True, kw_only=True)
+class Suite:
+    """A Playwright project and the jobs that run it."""
+
+    project: str
+    # Name of the suite in the job name
+    suite: str
+    shards: int
+    browser: str = "chromium"
+    optional_dependencies: str | None = None
+
+
 SUITES = [
-    ("chromium", "jupyterlab", "jupyterlab", 6, None),
-    ("firefox", "jupyterlab-firefox", "jupyterlab", 6, None),
-    ("chromium", "galata", "galata", 2, None),
-    ("chromium", "documentation", "documentation", 2, "docs-screenshots"),
-    ("chromium", "csp", "csp", 1, None),
-    ("chromium", "memory-leak", "memory-leak", 2, None),
+    Suite(project="jupyterlab", suite="jupyterlab", shards=6),
+    Suite(project="jupyterlab-firefox", suite="jupyterlab", shards=6, browser="firefox"),
+    Suite(project="galata", suite="galata", shards=2),
+    Suite(
+        project="documentation",
+        suite="documentation",
+        shards=2,
+        optional_dependencies="docs-screenshots",
+    ),
+    Suite(project="csp", suite="csp", shards=1),
+    Suite(project="memory-leak", suite="memory-leak", shards=2),
 ]
+
 # A repository that saves runner time runs the main jobs for a pull request, and
 # the others only when asked to. Firefox repeats the tests of Chromium without
 # comparing snapshots, and the other projects rarely fail on their own.
@@ -29,19 +48,19 @@ def jobs(selection: str) -> list[dict[str, str | int]]:
     """Return the matrix entries of the selected jobs."""
     selected = SELECTIONS[selection]
     result: list[dict[str, str | int]] = []
-    for browser, project, suite, shards, optional_dependencies in SUITES:
-        if not selected(project):
+    for suite in SUITES:
+        if not selected(suite.project):
             continue
-        for shard in range(1, shards + 1):
+        for shard in range(1, suite.shards + 1):
             job: dict[str, str | int] = {
-                "browser": browser,
-                "project": project,
-                "suite": suite,
+                "browser": suite.browser,
+                "project": suite.project,
+                "suite": suite.suite,
                 "shard": shard,
-                "shards": shards,
+                "shards": suite.shards,
             }
-            if optional_dependencies:
-                job["optional_dependencies"] = optional_dependencies
+            if suite.optional_dependencies:
+                job["optional_dependencies"] = suite.optional_dependencies
             result.append(job)
     return result
 
