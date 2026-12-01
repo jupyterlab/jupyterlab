@@ -14,14 +14,12 @@ SUITES = [
     ("chromium", "csp", "csp", 1, None),
     ("chromium", "memory-leak", "memory-leak", 2, None),
 ]
-# A repository that saves runner time runs the main jobs for a pull request, and
-# the others only when asked to. Firefox repeats the tests of Chromium without
-# comparing snapshots, and the other projects rarely fail on their own.
-MAIN_PROJECTS = ["jupyterlab", "documentation"]
+# Firefox repeats the tests of Chromium without comparing snapshots, so a
+# repository that saves runner time runs its jobs only when asked to
 SELECTIONS = {
-    "all": lambda project: True,
-    "main": lambda project: project in MAIN_PROJECTS,
-    "skipped": lambda project: project not in MAIN_PROJECTS,
+    "all": lambda browser: True,
+    "no-firefox": lambda browser: browser != "firefox",
+    "firefox": lambda browser: browser == "firefox",
 }
 
 
@@ -30,7 +28,7 @@ def jobs(selection: str) -> list[dict[str, str | int]]:
     selected = SELECTIONS[selection]
     result: list[dict[str, str | int]] = []
     for browser, project, suite, shards, optional_dependencies in SUITES:
-        if not selected(project):
+        if not selected(browser):
             continue
         for shard in range(1, shards + 1):
             job: dict[str, str | int] = {
