@@ -7,6 +7,7 @@ on:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +19,15 @@ concurrency:
 jobs:
   setup:
     name: Setup test matrix
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        vars.CI_SAVE_RUNNER_TIME != 'true' ||
+        github.event_name != 'push' ||
+        contains(toJSON(github.event.commits), 'yarn.lock') ||
+        contains(toJSON(github.event.commits), 'pyproject.toml')
+      }}
     runs-on: ubuntu-latest
     outputs:
       group: ${{ steps.set-matrix.outputs.group }}
