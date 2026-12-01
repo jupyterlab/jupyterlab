@@ -14,10 +14,10 @@ permissions:
 
 jobs:
   windowstests:
-    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not run these tests for pushes or pull requests.
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not run these tests for pushes or pull requests.
     # See skipped-tests.yml.
-    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || (github.event_name != 'push' && github.event_name != 'pull_request') }}
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: Windows
     strategy:
       matrix:

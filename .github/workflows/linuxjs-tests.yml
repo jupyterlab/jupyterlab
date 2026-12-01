@@ -53,9 +53,9 @@ jobs:
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not test pushes to main. See skipped-tests.yml.
-    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not test pushes to main. See skipped-tests.yml.
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     env:
       YARN_ENABLE_GLOBAL_CACHE: "1"
     steps:

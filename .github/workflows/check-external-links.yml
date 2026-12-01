@@ -14,9 +14,9 @@ permissions:
 
 jobs:
   should_audit_external_links:
-    # Private repositories and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not test pushes to main. See skipped-tests.yml.
-    if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
+    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
+    # runner time: it does not test pushes to main. See skipped-tests.yml.
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     name: Check for external link changes
     runs-on: ubuntu-latest
     outputs:
