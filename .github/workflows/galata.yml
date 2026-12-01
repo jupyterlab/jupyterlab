@@ -20,14 +20,6 @@ on:
         required: false
         default: 1
         type: number
-      jobs:
-        description: Integration test jobs to run
-        required: false
-        default: all
-        type: choice
-        options:
-          - all
-          - firefox
 
 permissions: {}
 
@@ -39,7 +31,7 @@ jobs:
     name: List the integration test jobs
     # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
     # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not test pushes to main. See skipped-tests.yml.
+    # save runner time: they do not test pushes to main.
     if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') }}
     runs-on: ubuntu-24.04
     permissions:
@@ -54,13 +46,12 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      # A run started by hand lists the jobs it was asked for. Other runs leave out the
-      # Firefox jobs in a repository that saves runner time.
+      # A draft pull request skips the Firefox jobs in a repository that saves runner time
       - name: List the jobs
         id: matrix
         env:
-          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || ((github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'no-firefox' || 'all') }}
-        run: python scripts/ci_ui_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
+          SKIP_FIREFOX: ${{ (github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && github.event.pull_request.draft }}
+        run: python scripts/ci_ui_matrix.py "${SKIP_FIREFOX}" >> "${GITHUB_OUTPUT}"
 
   test:
     name: Integration Tests (${{ matrix.browser }} - ${{ matrix.suite }} ${{ matrix.shard }}/${{ matrix.shards }})
@@ -367,7 +358,7 @@ jobs:
 
   examples:
     name: Example Tests
-    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') && inputs.jobs != 'firefox' }}
+    if: ${{ (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') && (!(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push') }}
     timeout-minutes: 45
     runs-on: ubuntu-24.04
     env:

@@ -13,7 +13,6 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 3'
-  workflow_dispatch:
 
 permissions:
   security-events:
@@ -22,7 +21,7 @@ permissions:
 jobs:
   analyze:
     # Private repositories, and those that set the CI_SAVE_RUNNER_TIME variable to true,
-    # save runner time: they do not test pushes to main. See skipped-tests.yml.
+    # save runner time: they do not test pushes to main
     if: ${{ !(github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') || github.event_name != 'push' }}
     name: Analyze
     runs-on: ubuntu-latest
