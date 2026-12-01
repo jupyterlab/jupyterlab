@@ -34,15 +34,6 @@ please assume that no one else is working on it (even if someone previously
 volunteered) and open a pull request with proposed implementation.
 If you are not certain about the implementation, using draft pull requests is encouraged.
 
-CI saves runner time in a repository that sets the `CI_SAVE_RUNNER_TIME` repository variable
-to `true`. It then does not test pushes to `main`,
-runs the UI tests on all CPU cores, with a video of a test only when it is retried, and does
-not run these tests for a pull request: the UI tests in Firefox, the UI tests of Galata, of
-memory leaks, of the content security policy and of the examples, the release and packaging
-checks, the Linux tests on the oldest Python other than "Test Minimum Versions", and the
-macOS and Windows tests.
-To run the skipped tests for a branch, start the "Tests Skipped to Save Runner Time" workflow.
-
 If you believe you've found a security vulnerability in JupyterLab or
 any Jupyter project, please report it as described in the
 [security policy](https://github.com/jupyterlab/jupyterlab/security/policy).
@@ -806,6 +797,19 @@ Here are some good practices to follow when writing integration tests:
   such a change often requires many extensions to update their snapshots too, leading to significant cost downstream.
 - When testing the notebook UI without executing code, open the notebook without the kernel to preserve resources
   (starting hundreds of kernels slows down the test suite)
+
+## Saving testing action costs
+
+JupyterLab runs many, many tests in GitHub Actions. Fortunately, GitHub donates
+the cost of running these actions on public repos. In some cases, the cost of
+running the test actions on a fork may be prohibitive, for example on a private
+fork where donations of action costs is limited. If a JupyterLab GitHub
+repository fork has the `CI_SAVE_RUNNER_TIME` repository variable set to `true`,
+testing is drastically curtailed to save costs. For example, many tests are
+skipped on pull requests or pushes to the `main` branch, and some other tests
+are reconfigured to take less time. In this scenario, you can manually run the
+"Tests Skipped to Save Runner Time" workflow to run these skipped tests on a
+case-by-case basis.
 
 ## Contributing to the debugger front-end
 
