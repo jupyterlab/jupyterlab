@@ -111,6 +111,81 @@ describe('sanitizer', () => {
       expect(sanitizer.sanitize(pre)).toBe(pre);
     });
 
+    it('should drop JupyterLab, Lumino and CodeMirror class names', () => {
+      const div =
+        '<div class="jp-HoverBox foo lm-DockPanel-overlay cm-tooltip">bar</div>';
+      expect(sanitizer.sanitize(div)).toBe('<div class="foo">bar</div>');
+    });
+
+    it('should drop class names of the react-toastify and xterm.js styles', () => {
+      const div =
+        '<div class="Toastify__toast-container xterm foo xterm-message">bar</div>';
+      expect(sanitizer.sanitize(div)).toBe('<div class="foo">bar</div>');
+    });
+
+    it('should drop reserved class names whatever their case or encoding', () => {
+      const div =
+        '<div class="JP-HoverBox &#x6a;p-HoverBox foo\tLm-DockPanel-overlay\ntoastify">bar</div>';
+      expect(sanitizer.sanitize(div)).toBe('<div class="foo">bar</div>');
+    });
+
+    it('should drop the class attribute when only reserved class names are left', () => {
+      const div =
+        '<div class="jp-HoverBox lm-DockPanel-overlay" style="top:0;left:0;z-index:9999">bar</div>';
+      expect(sanitizer.sanitize(div)).toBe(
+        '<div style="top:0;left:0;z-index:9999">bar</div>'
+      );
+    });
+
+    it('should keep class names that only contain a reserved prefix', () => {
+      const div =
+        '<div class="my-jp-HoverBox language-python ansi-red-fg dataframe">bar</div>';
+      expect(sanitizer.sanitize(div)).toBe(div);
+    });
+
+    it('should keep the class names of Mermaid diagrams in Markdown', () => {
+      const figure =
+        '<div class="jp-RenderedMermaid jp-mod-mermaidTheme-dark"><figure><img src="data:image/svg+xml,%3Csvg%3E" /><pre><code class="mermaid">graph LR</code></pre><figcaption class="jp-sr-only">A diagram</figcaption></figure></div>';
+      const warning =
+        '<div class="jp-RenderedMermaid jp-mod-warning jp-mod-mermaidTheme-default"><details class="jp-RenderedMermaid-Details"><summary class="jp-RenderedMermaid-Summary"><pre><code class="mermaid">graph</code></pre></summary><pre>Error</pre></details></div>';
+      expect(sanitizer.sanitize(figure)).toBe(figure);
+      expect(sanitizer.sanitize(warning)).toBe(warning);
+    });
+
+    it('should keep the class name that hides a heading from the table of contents', () => {
+      const h2 = '<h2 class="jp-toc-ignore">bar</h2>';
+      expect(sanitizer.sanitize(h2)).toBe(h2);
+    });
+
+    it('should keep the class names that output HTML copied from JupyterLab uses for its look', () => {
+      const table =
+        '<div class="jp-RenderedHTMLCommon jp-OutputArea-output"><table><tr><td>1</td></tr></table></div>';
+      const text =
+        '<div class="jp-RenderedText"><pre><span class="ansi-red-fg">error</span></pre></div>';
+      expect(sanitizer.sanitize(table)).toBe(table);
+      expect(sanitizer.sanitize(text)).toBe(text);
+    });
+
+    it('should keep the class names of chat mentions and Jupyter AI errors', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const mention = '<span class="jp-chat-mention"> @alice </span>';
+      const error =
+        '<details class="jp-jai-error-details"><summary>Error details</summary><pre class="jp-jai-error-traceback">Traceback</pre></details>';
+      expect(sanitizer.sanitize(mention)).toBe(mention);
+      expect(sanitizer.sanitize(error)).toBe(error);
+      warn.mockRestore();
+    });
+
+    it('should warn once about each deprecated class name that it keeps', () => {
+      const sanitizer = new Sanitizer();
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      sanitizer.sanitize('<span class="jp-chat-mention"> @alice </span>');
+      sanitizer.sanitize('<span class="jp-chat-mention"> @bob </span>');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('"jp-chat-mention"');
+      warn.mockRestore();
+    });
+
     it('should strip script tags', () => {
       const script = '<script>alert("foo")</script>';
       expect(sanitizer.sanitize(script)).toBe('');

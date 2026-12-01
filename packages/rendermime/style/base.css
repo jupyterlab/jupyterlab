@@ -252,6 +252,15 @@
   padding-right: 20px;
 }
 
+/*
+ * Sanitized HTML keeps class names, so keep what page styles fix to the viewport inside it.
+ * Widgets only, because pages exported by nbconvert reuse these class names without sanitizing.
+ */
+.lm-Widget.jp-RenderedHTML:not(.jp-mod-trusted),
+.lm-Widget.jp-RenderedMarkdown:not(.jp-mod-trusted) {
+  contain: layout;
+}
+
 .jp-RenderedHTMLCommon em {
   font-style: italic;
 }

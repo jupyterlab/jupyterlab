@@ -564,6 +564,45 @@ class CssProp {
 }
 
 /**
+ * Matches class names outside the prefixes of JupyterLab, Lumino, CodeMirror,
+ * react-toastify and xterm.js, whose styles include ones that `allowedStyles`
+ * rejects, such as `position: fixed`. Case is ignored for quirks mode pages.
+ */
+const UNRESERVED_CLASS_NAME = /^(?!jp-|lm-|cm-|toastify|xterm)/i;
+
+/**
+ * Reserved class names that sanitized HTML may keep: JupyterLab adds them to
+ * Markdown before it is sanitized, users add them to hide a heading from the
+ * table of contents, or notebooks copy them with output HTML of JupyterLab.
+ * Their styles do not move content out of its cell.
+ */
+const ALLOWED_RESERVED_CLASS_NAMES = [
+  'jp-mod-mermaidTheme-dark',
+  'jp-mod-mermaidTheme-default',
+  'jp-mod-warning',
+  'jp-OutputArea-output',
+  'jp-RenderedHTMLCommon',
+  'jp-RenderedMermaid',
+  'jp-RenderedMermaid-Details',
+  'jp-RenderedMermaid-Summary',
+  'jp-RenderedText',
+  'jp-sr-only',
+  'jp-toc-ignore'
+];
+
+/**
+ * Reserved class names that extensions write into Markdown before it is
+ * sanitized: `@jupyter/chat` for mentions, and Jupyter AI personas for errors.
+ * They are kept with a warning, because this exception is deprecated. Their
+ * styles do not move content out of its cell.
+ */
+const DEPRECATED_RESERVED_CLASS_NAMES = [
+  'jp-chat-mention',
+  'jp-jai-error-details',
+  'jp-jai-error-traceback'
+];
+
+/**
  * A class to sanitize HTML strings.
  */
 export class Sanitizer implements IRenderMime.ISanitizer {
@@ -644,10 +683,28 @@ export class Sanitizer implements IRenderMime.ISanitizer {
     this._options = this._generateOptions();
   }
 
+  /**
+   * Warn once for each deprecated reserved class name in a class attribute.
+   */
+  private _warnDeprecatedClassNames(value: string): void {
+    for (const name of value.split(/\s+/)) {
+      if (
+        DEPRECATED_RESERVED_CLASS_NAMES.includes(name) &&
+        !this._warnedClassNames.has(name)
+      ) {
+        this._warnedClassNames.add(name);
+        console.warn(
+          `The HTML sanitizer kept the class name "${name}" because it is on an allowlist for extensions, which is deprecated. Use a class name that does not start with "jp-" instead.`
+        );
+      }
+    }
+  }
+
   private _autolink: boolean = true;
   private _allowNamedProperties: boolean = false;
   private _allowCommandLinker: boolean = true;
   private _customAllowedSchemes: string[] | undefined;
+  private _warnedClassNames = new Set<string>();
   private _options: sanitize.IOptions;
   private _generateOptions = (): sanitize.IOptions => {
     const schemesToAllow = Array.isArray(this._customAllowedSchemes)
@@ -1012,6 +1069,14 @@ export class Sanitizer implements IRenderMime.ISanitizer {
           'width'
         ]
       },
+      // Class names that HTML tags may have.
+      allowedClasses: {
+        '*': [
+          ...ALLOWED_RESERVED_CLASS_NAMES,
+          ...DEPRECATED_RESERVED_CLASS_NAMES,
+          UNRESERVED_CLASS_NAME
+        ]
+      },
       // Inline CSS styles that HTML tags may have (and their allowed values)
       allowedStyles: {
         // To simplify the data, all styles are allowed on all tags that allow the style attribute
@@ -1190,23 +1255,22 @@ export class Sanitizer implements IRenderMime.ISanitizer {
         a: sanitize.simpleTransform('a', { rel: 'nofollow' }),
         // Set the "disabled" attribute for <input> tags.
         input: sanitize.simpleTransform('input', { disabled: 'disabled' }),
-        // Replace "id" attribute by "data-jupyter-id" if "id" is not allowed.
-        ...(this._allowNamedProperties
-          ? {}
-          : {
-              '*': function (tagName: string, attribs: sanitize.Attributes) {
-                if (attribs.id !== undefined) {
-                  attribs['data-jupyter-id'] = attribs.id;
-                  delete attribs.id;
-                }
-                return {
-                  tagName,
-                  attribs: {
-                    ...attribs
-                  }
-                };
-              }
-            })
+        '*': (tagName: string, attribs: sanitize.Attributes) => {
+          // Replace "id" attribute by "data-jupyter-id" if "id" is not allowed.
+          if (!this._allowNamedProperties && attribs.id !== undefined) {
+            attribs['data-jupyter-id'] = attribs.id;
+            delete attribs.id;
+          }
+          if (attribs.class !== undefined) {
+            this._warnDeprecatedClassNames(attribs.class);
+          }
+          return {
+            tagName,
+            attribs: {
+              ...attribs
+            }
+          };
+        }
       },
       allowedSchemes: schemesToAllow,
       allowedSchemesByTag: {
