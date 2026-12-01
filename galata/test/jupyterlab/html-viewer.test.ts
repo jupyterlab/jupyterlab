@@ -138,6 +138,28 @@ test.describe('HTML Viewer', () => {
     ).toBeVisible();
     await expect(iframe).toHaveAttribute('src', firstUrl!);
   });
+
+  test('should resolve relative links against the path of the file', async ({
+    page,
+    tmpPath
+  }) => {
+    // URL-decoded, the name of the file is a path outside of its directory.
+    const name = '%2E%2E%2F%2E%2E%2Fapi%2Fstatus.html';
+    await page.contents.uploadContent(
+      '<a href="#">Next</a>',
+      'text',
+      `${tmpPath}/${encodeURIComponent(name)}`
+    );
+    await page.filebrowser.open(`${tmpPath}/${name}`);
+
+    const frame = page.locator('.jp-HTMLViewer iframe').last().contentFrame();
+    const link = frame.getByRole('link', { name: 'Next' });
+    expect(
+      await link.evaluate(
+        (node: HTMLAnchorElement) => new URL(node.href).pathname
+      )
+    ).toBe(`/files/${tmpPath}/${encodeURIComponent(name)}`);
+  });
 });
 
 test.describe('HTML Viewer Trust', () => {

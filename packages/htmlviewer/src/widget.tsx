@@ -3,7 +3,7 @@
 | Distributed under the terms of the Modified BSD License.
 |----------------------------------------------------------------------------*/
 
-import { ActivityMonitor } from '@jupyterlab/coreutils';
+import { ActivityMonitor, URLExt } from '@jupyterlab/coreutils';
 import type {
   DocumentRegistry,
   IDocumentWidget
@@ -237,7 +237,9 @@ export class HTMLViewer
       doc.head.insertBefore(base, doc.head.firstChild);
     }
     const path = this.context.path;
-    const baseUrl = await this.context.urlResolver.getDownloadUrl(path);
+    // The resolver takes a URL path, so escape the file path.
+    const urlPath = URLExt.encodeParts(path);
+    const baseUrl = await this.context.urlResolver.getDownloadUrl(urlPath);
 
     // Set the base href, plus a fake name for the url of this
     // document. The fake name doesn't really matter, as long
