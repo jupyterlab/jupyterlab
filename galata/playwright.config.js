@@ -12,7 +12,7 @@ var chromiumArgs = [
   '--disable-webgl'
 ];
 
-// Set by the UI Tests workflow in a repository that sets the variable of the same name
+// Set by the UI Tests workflow in private repositories, and in those that opt in
 var saveRunnerTime = process.env.CI_SAVE_RUNNER_TIME === 'true';
 
 module.exports = {
