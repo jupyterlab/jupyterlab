@@ -28,7 +28,7 @@ import {
   WidgetTracker
 } from '@jupyterlab/apputils';
 import { PageConfig, PathExt } from '@jupyterlab/coreutils';
-import { IDocumentManager } from '@jupyterlab/docmanager';
+import { IDocumentManager, isValidFileName } from '@jupyterlab/docmanager';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { getAvailableKernelFileTypes } from '@jupyterlab/docregistry';
 import {
@@ -1131,8 +1131,8 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
           return;
         }
 
-        let type = '';
-        let blob;
+        let blob: Blob;
+        let name = PathExt.basename(url);
 
         // fetch the file from the URL
         try {
@@ -1144,7 +1144,20 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
             );
           }
           blob = await req.blob();
-          type = req.headers.get('Content-Type') ?? '';
+          const disposition = req.headers.get('Content-Disposition');
+          if (disposition) {
+            const { parse } = await import('content-disposition');
+            const { filename } = parse(disposition).parameters;
+            if (
+              filename &&
+              isValidFileName(filename) &&
+              filename !== '.' &&
+              filename !== '..' &&
+              !/\p{Cc}/u.test(filename)
+            ) {
+              name = filename;
+            }
+          }
         } catch (reason) {
           return showErrorMessage(
             trans.__('Cannot fetch'),
@@ -1154,8 +1167,7 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
 
         // upload the content of the file to the server
         try {
-          const name = PathExt.basename(url);
-          const file = new File([blob], name, { type });
+          const file = new File([blob], name, { type: blob.type });
           const model = await browser.model.upload(file);
           return commands.execute('docmanager:open', {
             path: model.path
