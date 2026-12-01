@@ -10,6 +10,9 @@
 
 ### Behavior updates
 
+- `InspectorPanel` now shows a string `initialContent` as plain text, so HTML tags in it
+  appear literally. Pass a `Widget` as `initialContent` to show rich content.
+
 - Listing an extension package name in `disabledExtensions` now disables every plugin that
   package provides. Before, a plugin whose id did not start with the package name stayed
   enabled, so a package not following the plugin id convention could not be disabled as a
