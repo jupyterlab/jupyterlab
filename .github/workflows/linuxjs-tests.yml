@@ -28,12 +28,12 @@ jobs:
           persist-credentials: false
 
       # A job for each package. Each job spends about 35 s on setup, as long as the
-      # tests of most packages take, so a repository that saves runner time (private,
-      # or setting the CI_SAVE_RUNNER_TIME variable to true) tests them in 5 groups.
+      # tests of most packages take, so a repository that sets the CI_SAVE_RUNNER_TIME
+      # variable to true tests them in 5 groups instead.
       - name: List the jobs
         id: jobs
         env:
-          GROUPING: ${{ (github.event.repository.private || vars.CI_SAVE_RUNNER_TIME == 'true') && 'groups' || 'packages' }}
+          GROUPING: ${{ vars.CI_SAVE_RUNNER_TIME == 'true' && 'groups' || 'packages' }}
         run: python scripts/ci_js_matrix.py "${GROUPING}" >> "${GITHUB_OUTPUT}"
 
   linuxjs:
