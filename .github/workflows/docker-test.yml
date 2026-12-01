@@ -14,7 +14,11 @@ permissions:
 jobs:
   docker:
     name: Docker Dev Container
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]')) }}
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
+        (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]'))
+      }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
