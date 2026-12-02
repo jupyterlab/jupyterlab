@@ -238,4 +238,25 @@ test.describe('Notebooks from read-only files', () => {
 
     expect(await page.notebook.getCellTextOutput(5)).toEqual(['4']);
   });
+
+  test('Cells run in a read-only notebook after view-only mode is turned off', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
+
+    await setSetting(page, viewOnlySetting, false);
+    await page.activity.activateTab(readonlyNotebook);
+    await page.notebook.runCell(5, { wait: false });
+
+    const output = (await page.notebook.getCellOutputLocator(5))!.locator(
+      '.jp-OutputArea-output'
+    );
+    // The kernel starts on the first run.
+    await expect(output).toHaveText('4', { timeout: 30000 });
+  });
 });

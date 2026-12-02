@@ -2535,6 +2535,11 @@ function activateNotebookHandler(
     applyNotebookViewOnlyUI(widget, widget.viewOnly);
     widget.content.viewOnlyChanged.connect((_, viewOnly) => {
       applyNotebookViewOnlyUI(widget, viewOnly);
+      if (viewOnly) {
+        Private.preventKernelStart(widget.context.sessionContext);
+      } else {
+        Private.restoreKernelStart(widget.context.sessionContext);
+      }
       // Commands of other extensions can also depend on the view-only state.
       // Extensions notify their commands when the current widget changes, but
       // a notebook can become view-only while it stays current, so notify all
@@ -2546,11 +2551,7 @@ function activateNotebookHandler(
     void widget.context.ready.then(() => {
       if (widget.viewOnly) {
         const sessionContext = widget.context.sessionContext;
-        sessionContext.kernelPreference = {
-          ...sessionContext.kernelPreference,
-          shouldStart: false,
-          canStart: false
-        };
+        Private.preventKernelStart(sessionContext);
         // Safety net in case a kernel started already
         if (sessionContext.session?.kernel) {
           void sessionContext.shutdown();
@@ -6006,6 +6007,49 @@ namespace Private {
       return w?.viewOnly === true;
     }
     return tracker.currentWidget?.viewOnly === true;
+  }
+
+  /**
+   * The kernel start preferences that `preventKernelStart` replaced, by
+   * session context, which all views of a notebook share.
+   */
+  const kernelStartPreferences = new WeakMap<
+    ISessionContext,
+    Pick<ISessionContext.IKernelPreference, 'shouldStart' | 'canStart'>
+  >();
+
+  /**
+   * Stop the session of a view-only notebook from starting a kernel.
+   */
+  export function preventKernelStart(sessionContext: ISessionContext): void {
+    if (kernelStartPreferences.has(sessionContext)) {
+      return;
+    }
+    const preference = sessionContext.kernelPreference;
+    kernelStartPreferences.set(sessionContext, {
+      shouldStart: preference.shouldStart,
+      canStart: preference.canStart
+    });
+    sessionContext.kernelPreference = {
+      ...preference,
+      shouldStart: false,
+      canStart: false
+    };
+  }
+
+  /**
+   * Restore the kernel start preferences that `preventKernelStart` replaced.
+   */
+  export function restoreKernelStart(sessionContext: ISessionContext): void {
+    const preference = kernelStartPreferences.get(sessionContext);
+    if (!preference) {
+      return;
+    }
+    kernelStartPreferences.delete(sessionContext);
+    sessionContext.kernelPreference = {
+      ...sessionContext.kernelPreference,
+      ...preference
+    };
   }
 
   /**
