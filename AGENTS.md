@@ -110,7 +110,7 @@ For Lumino patterns (disposables, signals, commands, etc.), see `docs/source/dev
 ### Description
 
 - Write the title for users: it becomes the entry in the release notes. Do not use prefixes such as `feat:` or `fix:`
-- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue. "User-facing changes" always applies: say who benefits and how they notice it. When only a developer or a maintainer notices the change, rename the heading to "Developer-facing changes" or "Maintainer-facing changes"
+- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue. "User-facing changes" always applies: say who benefits and how they notice it. The person that benefits may be an end user, but it may also be a maintainer, developer, or a person deploying Jupyter for others.
 - Write for a human reader: short, plain, with no spurious details
 - Under "Code changes", write what the template comment asks for. Do not describe the diff change by change: the reviewer reads the code
 - Steps to reproduce a bug belong in the issue. Give them in the pull request only when the issue has none or they are hard to follow
