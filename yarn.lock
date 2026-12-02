@@ -3805,10 +3805,8 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
-    "@types/lodash.escape": ^4.0.6
     fs-extra: ^10.1.0
     jest: ^29.2.0
-    lodash.escape: ^4.0.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
@@ -6102,15 +6100,6 @@ __metadata:
   dependencies:
     "@types/node": "*"
   checksum: e009a2bfb50e90ca9b7c6e8f648f8464067271fd99116f881073fa6fa76dc8d0133181dd65e6614d5fb1220d671d67b0124aef7d97dc02d7e342ab143a47779d
-  languageName: node
-  linkType: hard
-
-"@types/lodash.escape@npm:^4.0.6":
-  version: 4.0.7
-  resolution: "@types/lodash.escape@npm:4.0.7"
-  dependencies:
-    "@types/lodash": "*"
-  checksum: 777c54bf2331f1433f302f58364ba68d5214896085d8b4bbeb4a1d330c0df22ed7352ea77b9a96149ef2fbc77f6146579e7f4e0f64485bac2c768e04e652bbf9
   languageName: node
   linkType: hard
 
@@ -12021,13 +12010,6 @@ __metadata:
   version: 4.18.1
   resolution: "lodash-es@npm:4.18.1"
   checksum: 578993943cfa779e784aeed96766484ec6ab15cd855e52c79631de6371ac49fadd6dd9f4719f8d1223ab2bcb0dfbece484f548191dd34d3dd8b39e1af712a343
-  languageName: node
-  linkType: hard
-
-"lodash.escape@npm:^4.0.1":
-  version: 4.0.1
-  resolution: "lodash.escape@npm:4.0.1"
-  checksum: fcb54f457497256964d619d5cccbd80a961916fca60df3fe0fa3e7f052715c2944c0ed5aefb4f9e047d127d44aa2d55555f3350cb42c6549e9e293fb30b41e7f
   languageName: node
   linkType: hard
 
