@@ -25,6 +25,8 @@ env:
 jobs:
   analyze:
     name: Analyze scheduled UI test runs
+    # Only jupyterlab/jupyterlab runs the scheduled UI tests this analyzes
+    if: ${{ github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read
