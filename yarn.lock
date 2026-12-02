@@ -5266,6 +5266,7 @@ __metadata:
   dependencies:
     "@jupyterlab/rendermime-interfaces": ^3.14.6
     "@jupyterlab/testutils": ^4.6.6
+    "@jupyterlab/translation": ^4.6.6
     "@lumino/coreutils": ^2.2.2
     "@lumino/widgets": ^2.8.0
     "@types/jest": ^29.2.0
