@@ -2609,6 +2609,8 @@ function activateNotebookHandler(
       showEditorForReadOnlyMarkdown: settings.get(
         'showEditorForReadOnlyMarkdown'
       ).composite as boolean,
+      openReadOnlyInViewOnlyMode: settings.get('openReadOnlyInViewOnlyMode')
+        .composite as boolean,
       disableDocumentWideUndoRedo: !settings.get('documentWideUndoRedo')
         .composite as boolean,
       renderingLayout: settings.get('renderingLayout').composite as
@@ -5989,7 +5991,7 @@ namespace Private {
   }
 
   /**
-   * Whether the notebook is view-only (declared read-only by the server).
+   * Whether the notebook is in view-only mode.
    * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
    * without it, the current notebook is checked.
    */

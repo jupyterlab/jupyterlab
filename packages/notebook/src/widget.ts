@@ -1516,6 +1516,12 @@ export namespace StaticNotebook {
     showEditorForReadOnlyMarkdown?: boolean;
 
     /**
+     * Whether to show the notebook in view-only mode when its model is
+     * read-only (default `true`).
+     */
+    openReadOnlyInViewOnlyMode?: boolean;
+
+    /**
      * Override the side-by-side left margin.
      */
     sideBySideLeftMarginOverride: string;
@@ -1562,6 +1568,7 @@ export namespace StaticNotebook {
     inputHistoryScope: 'global',
     maxNumberOutputs: 50,
     showEditorForReadOnlyMarkdown: false,
+    openReadOnlyInViewOnlyMode: true,
     disableDocumentWideUndoRedo: true,
     autoRenderMarkdownCells: false,
     renderingLayout: 'default',

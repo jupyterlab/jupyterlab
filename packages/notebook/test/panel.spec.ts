@@ -81,6 +81,43 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#viewOnly', () => {
+      it('should be true for a read-only model by default', () => {
+        const panel = utils.createNotebookPanel(context);
+        context.model.readOnly = true;
+        expect(panel.viewOnly).toBe(true);
+      });
+
+      it('should be false for a read-only model when `openReadOnlyInViewOnlyMode` is false', () => {
+        const panel = utils.createNotebookPanel(context);
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: false
+        };
+        context.model.readOnly = true;
+        expect(panel.viewOnly).toBe(false);
+      });
+
+      it('should follow `openReadOnlyInViewOnlyMode` set with `setConfig()`', () => {
+        const panel = utils.createNotebookPanel(context);
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: true
+        };
+        context.model.readOnly = true;
+        panel.setConfig({
+          editorConfig: panel.content.editorConfig,
+          notebookConfig: {
+            ...panel.content.notebookConfig,
+            openReadOnlyInViewOnlyMode: false
+          },
+          kernelShutdown: false,
+          autoStartDefault: false
+        });
+        expect(panel.viewOnly).toBe(false);
+      });
+    });
+
     describe('#_updateSpec()', () => {
       it('should preserve the previous display name when the spec is unavailable', async () => {
         const panel = utils.createNotebookPanel(context);

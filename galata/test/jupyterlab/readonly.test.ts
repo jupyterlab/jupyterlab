@@ -9,6 +9,7 @@ import * as path from 'path';
 
 const writableNotebook = 'notebook-writable.ipynb';
 const readonlyNotebook = 'notebook-readonly.ipynb';
+const viewOnlySetting = 'Open read-only notebooks in view-only mode';
 
 const ALWAYS_VISIBLE_ITEMS = ['copy'];
 const WRITABLE_ONLY_ITEMS = [
@@ -224,5 +225,17 @@ test.describe('Notebooks from read-only files', () => {
 
     await page.activity.activateTab('Settings');
     await expect(page.getByRole('checkbox', { name: title })).toBeChecked();
+  });
+
+  test('Cells run in a read-only notebook opened with view-only mode off', async ({
+    page,
+    tmpPath
+  }) => {
+    await setSetting(page, viewOnlySetting, false);
+
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    await page.notebook.runCell(5);
+
+    expect(await page.notebook.getCellTextOutput(5)).toEqual(['4']);
   });
 });
