@@ -6,7 +6,7 @@
 const path = require('path');
 const fs = require('fs-extra');
 const Handlebars = require('handlebars');
-// TODO: investigate using https://rspack.rs/plugins/rspack/html-rspack-plugin instead of html-webpack-plugin
+// Rspack's HtmlRspackPlugin rejects the Jinja text that partial.html puts in <head>
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const rspack = require('@rspack/core');
 const merge = require('webpack-merge').default;
@@ -250,6 +250,12 @@ const plugins = [
   new HtmlWebpackPlugin({
     chunksSortMode: 'none',
     template: path.join(__dirname, 'templates', 'template.html'),
+    templateParameters: {
+      partial: fs.readFileSync(
+        path.join(__dirname, 'templates', 'partial.html'),
+        'utf8'
+      )
+    },
     title: jlab.name || 'JupyterLab'
   }),
   // custom plugin for ignoring files during a `--watch` build
