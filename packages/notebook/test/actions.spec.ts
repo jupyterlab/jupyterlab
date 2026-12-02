@@ -19,10 +19,13 @@ import type {
   IMimeBundle
 } from '@jupyterlab/nbformat';
 import {
+  type INotebookCellExecutor,
   KernelError,
   Notebook,
   NotebookActions,
   NotebookModel,
+  runCell,
+  setCellExecutor,
   StaticNotebook
 } from '@jupyterlab/notebook';
 import type { Stdin } from '@jupyterlab/outputarea';
@@ -1770,6 +1773,30 @@ describe('@jupyterlab/notebook', () => {
       beforeEach(() => {
         // Make sure all cells have valid code.
         widget.widgets[2].model.sharedModel.setSource('a = 1');
+      });
+
+      it('should submit the selection in one call to a batch executor', async () => {
+        const batch = jest.fn().mockResolvedValue(true);
+        const individual = jest.fn().mockResolvedValue(true);
+        const executor: INotebookCellExecutor & { runCells?: typeof batch } = {
+          runCell: individual,
+          runCells: batch
+        };
+        setCellExecutor(executor);
+        try {
+          const cells = [widget.widgets[1], widget.widgets[2]];
+          await expect(
+            NotebookActions.runCells(widget, cells, sessionContext)
+          ).resolves.toBe(true);
+          expect(batch).toHaveBeenCalledTimes(1);
+          expect(batch).toHaveBeenCalledWith(
+            cells.map(cell => expect.objectContaining({ cell }))
+          );
+          expect(individual).not.toHaveBeenCalled();
+        } finally {
+          executor.runCells = undefined;
+          executor.runCell = runCell;
+        }
       });
 
       it('should change to command mode', async () => {
