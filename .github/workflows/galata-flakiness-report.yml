@@ -25,8 +25,15 @@ env:
 jobs:
   analyze:
     name: Analyze scheduled UI test runs
-    # Only jupyterlab/jupyterlab runs the scheduled UI tests this analyzes
-    if: ${{ github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab' }}
+    # Run in any of these cases, one per line:
+    # - every manual run
+    # - the scheduled runs only in jupyterlab/jupyterlab, the only repository
+    #   that runs the scheduled UI tests this analyzes
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab')
+      }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read

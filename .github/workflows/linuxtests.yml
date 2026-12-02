@@ -152,8 +152,16 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
-    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
-    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
+    # Run in any of these cases, one per line:
+    # - every release and manual run
+    # - pushes and pull requests, except when saving runner time. See skipped-tests.yml
+    if: >-
+      ${{
+        github.event_name == 'release' ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true')
+      }}
     name: Make SDist
     runs-on: ubuntu-latest
     timeout-minutes: 20

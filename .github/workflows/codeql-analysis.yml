@@ -25,8 +25,17 @@ concurrency:
 
 jobs:
   analyze:
-    # When saving runner time, run only when started by hand, see skipped-tests.yml
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.CI_SAVE_RUNNER_TIME != 'true' }}
+    # Run in any of these cases, one per line:
+    # - every manual run
+    # - pushes, pull requests and scheduled runs, except when saving runner time.
+    #   See skipped-tests.yml
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'schedule' && vars.CI_SAVE_RUNNER_TIME != 'true')
+      }}
     name: Analyze
     runs-on: ubuntu-latest
 
