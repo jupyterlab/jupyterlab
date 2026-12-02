@@ -37,18 +37,19 @@ env:
 jobs:
   setup:
     name: List the integration test jobs
-    # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
-    # When saving runner time, test a push to main only when it changes dependencies,
-    # so that pull requests find their caches on main. See skipped-tests.yml
+    # Run in any of these cases, one per line:
+    # - every pull request and manual run
+    # - the scheduled runs, which feed the flakiness report, only in jupyterlab/jupyterlab
+    # - every push to main, or, when saving runner time, only a push that changes
+    #   dependencies, so that pull requests find their caches on main. See skipped-tests.yml
     if: >-
       ${{
-        (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') &&
-        (
-          vars.CI_SAVE_RUNNER_TIME != 'true' ||
-          github.event_name != 'push' ||
-          contains(toJSON(github.event.commits), 'yarn.lock') ||
-          contains(toJSON(github.event.commits), 'pyproject.toml')
-        )
+        github.event_name == 'pull_request' ||
+        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'push' && contains(toJSON(github.event.commits), '"yarn.lock"')) ||
+        (github.event_name == 'push' && contains(toJSON(github.event.commits), '"pyproject.toml"'))
       }}
     runs-on: ubuntu-24.04
     permissions:
