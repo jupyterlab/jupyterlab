@@ -3,8 +3,6 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
-const RsdoctorRspackPlugin = require('@rsdoctor/rspack-plugin');
-
 const path = require('path');
 const fs = require('fs-extra');
 const Handlebars = require('handlebars');
@@ -12,8 +10,6 @@ const Handlebars = require('handlebars');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const rspack = require('@rspack/core');
 const merge = require('webpack-merge').default;
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const baseConfig = require('@jupyter/builder/lib/webpack.config.base');
 const { ModuleFederationPlugin } = rspack.container;
 
@@ -267,12 +263,17 @@ const plugins = [
     },
     name: 'CORE_FEDERATION',
     shared
-  }),
-  // Register the plugin only when RSDOCTOR is true, as the plugin increases build time
-  process.env.RSDOCTOR && new RsdoctorRspackPlugin.RsdoctorRspackPlugin({})
+  })
 ];
 
+if (process.env.RSDOCTOR) {
+  // Required only when used, because loading the plugin slows down every build
+  const { RsdoctorRspackPlugin } = require('@rsdoctor/rspack-plugin');
+  plugins.push(new RsdoctorRspackPlugin({}));
+}
+
 if (process.env.WEBPACK_BUNDLE_ANALYZER) {
+  const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
   // rspack 2.0: stats.toJson() without args no longer includes assets/modules/chunks.
   // webpack-bundle-analyzer calls it without args, so patch the stats object before it runs.
   plugins.push({
