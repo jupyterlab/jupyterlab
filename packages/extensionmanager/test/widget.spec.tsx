@@ -42,8 +42,10 @@ const INSTALLED: IEntry[] = [
 ];
 
 class TestModel extends ListModel {
+  customInstalled: IEntry[] = INSTALLED;
+
   protected async fetchInstalled(): Promise<IEntry[]> {
-    return INSTALLED;
+    return this.customInstalled;
   }
 }
 
@@ -157,6 +159,274 @@ describe('@jupyterlab/extensionmanager', () => {
       expect(linkWhenEmpty).toContain('q=no-such-extension');
       expect(resultsShownWhenFound).toBe(true);
       expect(linkWhenFound).toContain(`q=${found.name}`);
+    });
+
+    it.each([
+      ['pip', '>=2,<3', 'pip install "example-package>=2,<3"'],
+      [
+        'conda',
+        '>=2,<3',
+        'conda install -c conda-forge "example-package>=2,<3"'
+      ]
+    ])(
+      'should preserve %s companion version requirements',
+      async (manager, version, command) => {
+        model.customInstalled = [
+          {
+            ...INSTALLED[0],
+            companions: {
+              server: {
+                base: { name: 'example-package', version },
+                managers: [manager],
+                check: { status: 'missing', installedVersion: null }
+              }
+            }
+          }
+        ];
+        expect(await installedFor('')).toContain(command);
+        expect(panel.node.textContent).toContain('server environment');
+      }
+    );
+
+    it('should explain unverified server and empty kernel checks', async () => {
+      model.customInstalled = [
+        {
+          ...INSTALLED[0],
+          companions: {
+            server: {
+              base: { name: 'example-server' },
+              managers: [],
+              check: { status: 'unknown', installedVersion: null }
+            },
+            kernel: [
+              {
+                base: { name: 'example-kernel' },
+                managers: [],
+                kernel_spec: {},
+                checks: []
+              }
+            ]
+          }
+        }
+      ];
+      const content = await installedFor('');
+      expect(content).toContain('not verified');
+      expect(content).toContain('No matching kernels');
+    });
+
+    it.each([
+      [undefined, '>=3'],
+      ['>=5', '>=5']
+    ])(
+      'should display effective companion requirements for check %s',
+      async (requiredVersion, expectedVersion) => {
+        const declaration = {
+          base: { name: 'example-package', version: '>=1' },
+          overrides: { pip: { name: 'example-pip-package', version: '>=3' } },
+          managers: []
+        };
+        model.customInstalled = [
+          {
+            ...INSTALLED[0],
+            companions: {
+              server: {
+                ...declaration,
+                check: requiredVersion
+                  ? {
+                      status: 'incompatible',
+                      installedVersion: '2',
+                      requiredVersion
+                    }
+                  : undefined
+              },
+              kernel: [
+                {
+                  ...declaration,
+                  kernel_spec: {},
+                  checks: requiredVersion
+                    ? [
+                        {
+                          kernelName: 'python3',
+                          displayName: 'Python',
+                          language: 'python',
+                          status: 'incompatible',
+                          installedVersion: '2',
+                          requiredVersion
+                        }
+                      ]
+                    : []
+                }
+              ]
+            }
+          }
+        ];
+        const content = await installedFor('');
+        expect(content).toContain(
+          `Server companion${requiredVersion ? ' mismatch' : ''}: example-package (${expectedVersion})`
+        );
+        expect(content).toContain(
+          `Kernel companion: example-package (${expectedVersion})`
+        );
+      }
+    );
+
+    it.each(['~=8.0', '===8.0'])(
+      'should explain unavailable conda commands for %s',
+      async version => {
+        const declaration = {
+          base: { name: 'example-package', version: '>=1' },
+          overrides: { conda: { name: 'example-conda-package', version } },
+          managers: ['conda']
+        };
+        model.customInstalled = [
+          {
+            ...INSTALLED[0],
+            companions: {
+              server: {
+                ...declaration,
+                check: { status: 'missing', installedVersion: null }
+              },
+              kernel: [{ ...declaration, kernel_spec: {}, checks: [] }]
+            }
+          }
+        ];
+        const content = await installedFor('');
+        expect(content.match(/Conda command unavailable/g)).toHaveLength(2);
+        expect(content).toContain('install a compatible version manually');
+        expect(
+          panel.node.querySelector('.jp-extensionmanager-companion-command')
+        ).toBeNull();
+      }
+    );
+
+    it('should preserve conda-specific names and versions', async () => {
+      model.customInstalled = [
+        {
+          ...INSTALLED[0],
+          companions: {
+            server: {
+              base: { name: 'example-package', version: '>=1' },
+              overrides: {
+                conda: { name: 'example-conda-package', version: '>=8,<9' }
+              },
+              managers: ['conda'],
+              check: { status: 'missing', installedVersion: null }
+            }
+          }
+        }
+      ];
+      expect(await installedFor('')).toContain(
+        'conda install -c conda-forge "example-conda-package>=8,<9"'
+      );
+    });
+
+    it('should omit unsafe companion installation commands', async () => {
+      model.customInstalled = [
+        {
+          ...INSTALLED[0],
+          companions: {
+            server: {
+              base: {
+                name: 'example-package',
+                version: '$(touch /tmp/example)'
+              },
+              managers: ['pip'],
+              check: { status: 'missing', installedVersion: null }
+            }
+          }
+        }
+      ];
+      await installedFor('');
+      expect(
+        panel.node.querySelector('.jp-extensionmanager-companion-command')
+      ).toBeNull();
+    });
+
+    it('should display kernel and server companion warnings and install commands', async () => {
+      const companionModel = new TestModel(new ServiceManagerMock());
+      jest
+        .spyOn(companionModel, 'activeKernelNames', 'get')
+        .mockReturnValue(new Set(['python3']));
+      const companionEntry: IEntry = {
+        ...INSTALLED[0],
+        name: '@jupyter-widgets/jupyterlab-manager',
+        status: 'warning',
+        companion: 'kernel',
+        companions: {
+          kernel: [
+            {
+              kernel_spec: { language: '^python$' },
+              base: { name: 'ipywidgets', version: '>=8.0.0,<9.0.0' },
+              managers: ['pip', 'conda'],
+              checks: [
+                {
+                  kernelName: 'python3',
+                  displayName: 'Python 3 (ipykernel)',
+                  language: 'python',
+                  status: 'incompatible',
+                  installedVersion: '7.8.1',
+                  requiredVersion: '>=8.0.0,<9.0.0',
+                  message:
+                    'Installed version 7.8.1 does not satisfy >=8.0.0,<9.0.0'
+                },
+                {
+                  kernelName: 'clean-env',
+                  displayName: 'Clean Env',
+                  language: 'python',
+                  status: 'missing',
+                  installedVersion: null,
+                  requiredVersion: '>=8.0.0,<9.0.0'
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      jest
+        .spyOn(
+          companionModel as unknown as {
+            fetchInstalled: () => Promise<IEntry[]>;
+          },
+          'fetchInstalled'
+        )
+        .mockResolvedValue([companionEntry]);
+
+      const companionPanel = new ExtensionsPanel({
+        model: companionModel,
+        translator: nullTranslator
+      });
+      Widget.attach(companionPanel, document.body);
+      await companionModel.refreshInstalled();
+      const installed = companionPanel.node.querySelector(
+        '#jp-extensionmanager-installed'
+      )!;
+      for (
+        let i = 0;
+        i < 10 &&
+        !installed.querySelector('.jp-extensionmanager-entry-companions');
+        i++
+      ) {
+        await framePromise();
+      }
+
+      const content = installed.textContent ?? '';
+      const warningEntry = installed.querySelector(
+        '.jp-extensionmanager-entry-warning'
+      );
+      companionPanel.dispose();
+      companionModel.dispose();
+
+      expect(warningEntry).not.toBeNull();
+      expect(content).toContain('ipywidgets (>=8.0.0,<9.0.0)');
+      expect(content).toContain(
+        'Python 3 (ipykernel) (active): installed 7.8.1 (incompatible)'
+      );
+      expect(content).toContain('Clean Env: missing');
+      expect(content).toContain('pip install "ipywidgets>=8.0.0,<9.0.0"');
+      expect(content).toContain(
+        'conda install -c conda-forge "ipywidgets>=8.0.0,<9.0.0"'
+      );
     });
   });
 });
