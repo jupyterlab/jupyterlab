@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   should_audit_external_links:
-    # Skip pushes to main when saving runner time, see skipped-tests.yml
-    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
+    # When saving runner time, run only when started by hand, see skipped-tests.yml
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.CI_SAVE_RUNNER_TIME != 'true' }}
     name: Check for external link changes
     runs-on: ubuntu-latest
     outputs:
