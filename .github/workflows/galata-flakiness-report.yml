@@ -25,10 +25,6 @@ env:
 jobs:
   analyze:
     name: Analyze scheduled UI test runs
-    # Run in any of these cases, one per line:
-    # - every manual run
-    # - the scheduled runs only in jupyterlab/jupyterlab, the only repository
-    #   that runs the scheduled UI tests this analyzes
     if: >-
       ${{
         github.event_name == 'workflow_dispatch' ||

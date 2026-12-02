@@ -28,10 +28,6 @@ concurrency:
 jobs:
   setup:
     name: List the Linux jobs
-    # Run in any of these cases, one per line:
-    # - every pull request, release and manual run
-    # - every push to main, or, when saving runner time, only a push that changes
-    #   dependencies, so that pull requests find their caches on main. See skipped-tests.yml
     if: >-
       ${{
         github.event_name == 'pull_request' ||
@@ -152,9 +148,6 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
-    # Run in any of these cases, one per line:
-    # - every release and manual run
-    # - pushes and pull requests, except when saving runner time. See skipped-tests.yml
     if: >-
       ${{
         github.event_name == 'release' ||

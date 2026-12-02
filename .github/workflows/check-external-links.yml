@@ -14,10 +14,6 @@ permissions:
 
 jobs:
   should_audit_external_links:
-    # Run in any of these cases, one per line:
-    # - every manual run
-    # - pushes, pull requests and scheduled runs, except when saving runner time.
-    #   See skipped-tests.yml
     if: >-
       ${{
         github.event_name == 'workflow_dispatch' ||
