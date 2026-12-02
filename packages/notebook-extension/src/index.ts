@@ -3455,8 +3455,8 @@ function addCommands(
 
       return current.context.sessionContext.shutdown();
     },
-    isEnabled: args => isEnabled() && !Private.isViewOnly(tracker, args),
-    isVisible: args => !Private.isViewOnly(tracker, args),
+    isEnabled: args => isEnabled() && Private.canShutDownKernel(tracker, args),
+    isVisible: args => Private.canShutDownKernel(tracker, args),
     describedBy: {
       args: {
         type: 'object',
@@ -6007,6 +6007,25 @@ namespace Private {
       return w?.viewOnly === true;
     }
     return tracker.currentWidget?.viewOnly === true;
+  }
+
+  /**
+   * Whether Shut Down Kernel applies to the notebook.
+   * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
+   * without it, the current notebook is checked.
+   */
+  export function canShutDownKernel(
+    tracker: INotebookTracker,
+    args: ReadonlyPartialJSONObject
+  ): boolean {
+    const notebook = args[ToolbarRegistry.WIDGET_ID_ARG]
+      ? tracker.find(nb => nb.id === args[ToolbarRegistry.WIDGET_ID_ARG])
+      : tracker.currentWidget;
+    if (notebook?.viewOnly !== true) {
+      return true;
+    }
+    // A notebook keeps its kernel when it becomes view-only.
+    return !!notebook.sessionContext.session?.kernel;
   }
 
   /**

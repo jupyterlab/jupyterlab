@@ -259,4 +259,25 @@ test.describe('Notebooks from read-only files', () => {
     // The kernel starts on the first run.
     await expect(output).toHaveText('4', { timeout: 30000 });
   });
+
+  test('Shut Down Kernel stops the kernel of a notebook that enters view-only mode', async ({
+    page,
+    tmpPath
+  }) => {
+    await setSetting(page, viewOnlySetting, false);
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    await page.notebook.runCell(5);
+    await setSetting(page, viewOnlySetting, true);
+    await page.activity.activateTab(readonlyNotebook);
+
+    await page.menu.openLocator('Kernel');
+    const shutDown = page.locator('[data-command="kernelmenu:shutdown"]');
+    await expect(shutDown).toBeEnabled();
+    await shutDown.click();
+
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
+  });
 });
