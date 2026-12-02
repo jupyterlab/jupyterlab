@@ -806,8 +806,9 @@ running the test actions on a fork may be prohibitive, for example on a private
 fork where donations of action costs is limited. If a JupyterLab GitHub
 repository fork has the `CI_SAVE_RUNNER_TIME` repository variable set to `true`,
 testing is drastically curtailed to save costs. For example, many tests are
-skipped on pull requests or pushes to the `main` branch, and some other tests
-are reconfigured to take less time. In this scenario, you can manually run the
+skipped on pull requests or pushes to the `main` branch, the weekly CodeQL
+analysis and external link audit are skipped, and some other tests are
+reconfigured to take less time. In this scenario, you can manually run the
 "Tests Skipped to Save Runner Time" workflow to run these skipped tests on a
 case-by-case basis.
 
