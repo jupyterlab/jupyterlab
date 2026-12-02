@@ -280,6 +280,26 @@ To unlock the kernel, set "Notebook kernel" to "Unlocked" in Common Tools, or
 click the kernel name in the status bar, uncheck "Lock kernel choice" and click
 "Select".
 
+(read-only-notebooks)=
+
+## Read-only Notebooks
+
+When the file of a notebook is not writable, for example because of its file
+permissions, the notebook toolbar shows "notebook is read-only". You can edit
+and run the notebook, but you cannot save the changes to the same file. To keep
+them, use File → Save Notebook As… to save a copy.
+
+JupyterLab can open these notebooks in view-only mode instead. To use it, open
+the Settings Editor, choose Notebook in the left panel, and check "Open
+read-only notebooks in view-only mode". The setting also changes the notebooks
+that are already open. In view-only mode, you can read, search and copy the
+notebook, but you cannot edit or run it, and no kernel starts for it. To run
+the code, use File → Save Notebook As… to save a copy.
+
+Administrators can change the default for all users with the
+`openReadOnlyInViewOnlyMode` setting of `@jupyterlab/notebook-extension:tracker`
+in {ref}`overrides.json <overridesjson>`.
+
 (plotting)=
 
 ## Plotting and Visualization
