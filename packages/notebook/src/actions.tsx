@@ -2976,14 +2976,17 @@ namespace Private {
   ): IStoredCellExecution | null {
     const pending = pendingOutputExecutions.get(cell);
     if (pending && !cell.outputArea.future) {
-      pending.outputs = cell.model.outputs.toJSON();
-      pending.displayIdMap = cell.outputArea.displayIdMap;
-      pending.timing = cell.model.getMetadata('execution');
-      pending.wasRunning = cell.model.executionState === 'running';
-      // Outputs wait for the user only once the execution has ended.
-      pending.hadEnded = () => true;
-      pending.executionCount = cell.model.executionCount;
-      return pending;
+      const fresh: IStoredCellExecution = {
+        ...pending,
+        outputs: cell.model.outputs.toJSON(),
+        displayIdMap: cell.outputArea.displayIdMap,
+        timing: cell.model.getMetadata('execution'),
+        wasRunning: cell.model.executionState === 'running',
+        // Outputs wait for the user only once the execution has ended.
+        hadEnded: () => true,
+        executionCount: cell.model.executionCount
+      };
+      return fresh;
     }
     const future = cell.outputArea.detachFuture();
     if (!future) {
@@ -3186,7 +3189,9 @@ namespace Private {
       cell.disposed.disconnect(dismiss);
       model.stateChanged.disconnect(onStateChanged);
       Notification.manager.changed.disconnect(onNotificationChanged);
-      pendingOutputExecutions.delete(cell);
+      if (pendingOutputExecutions.get(cell) === storedExecution) {
+        pendingOutputExecutions.delete(cell);
+      }
       if (notificationId) {
         Notification.dismiss(notificationId);
       }
