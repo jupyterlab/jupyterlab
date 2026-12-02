@@ -7,7 +7,7 @@
   margin-left: 25px;
 }
 
-.jp-MenuBar-anonymousIcon span {
+.jp-MenuBar-anonymousIcon > span {
   width: 24px;
   text-align: center;
   fill: var(--jp-ui-font-color1);
@@ -27,7 +27,7 @@
   border-radius: 100%;
 }
 
-.jp-MenuBar-imageIcon img {
+.jp-MenuBar-imageIcon > img {
   width: 24px;
   border-radius: 100%;
   fill: var(--jp-ui-font-color1);

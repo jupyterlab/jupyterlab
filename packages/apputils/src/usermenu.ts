@@ -2,10 +2,12 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { User } from '@jupyterlab/services';
-import { userIcon } from '@jupyterlab/ui-components';
+import type { IRankedMenu } from '@jupyterlab/ui-components';
+import { RankedMenu, userIcon } from '@jupyterlab/ui-components';
 import type { VirtualElement } from '@lumino/virtualdom';
 import { h } from '@lumino/virtualdom';
-import { Menu, MenuBar } from '@lumino/widgets';
+import { MenuBar } from '@lumino/widgets';
+import type { IUserMenu } from './tokens';
 
 /**
  * Custom renderer for the user menu.
@@ -121,9 +123,9 @@ export class RendererUserMenu extends MenuBar.Renderer {
 }
 
 /**
- * Custom lumino Menu for the user menu.
+ * The menu opened from the user avatar.
  */
-export class UserMenu extends Menu {
+export class UserMenu extends RankedMenu implements IUserMenu {
   constructor(options: UserMenu.IOptions) {
     super(options);
   }
@@ -136,7 +138,7 @@ export namespace UserMenu {
   /**
    * User menu options interface
    */
-  export interface IOptions extends Menu.IOptions {
+  export interface IOptions extends IRankedMenu.IOptions {
     /**
      * Current user manager.
      */
