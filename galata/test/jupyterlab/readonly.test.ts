@@ -72,6 +72,15 @@ async function setSetting(
 }
 
 test.describe('test readonly status', () => {
+  test.use({
+    mockSettings: {
+      ...galata.DEFAULT_SETTINGS,
+      '@jupyterlab/notebook-extension:tracker': {
+        openReadOnlyInViewOnlyMode: true
+      }
+    }
+  });
+
   test('test readonly status', async ({ page }) => {
     await page.notebook.createNew('notebook.ipynb');
     await galata.Mock.makeNotebookReadonly(page);
@@ -122,6 +131,9 @@ test.describe('Notebook toolbar visibility with read-only and writable notebooks
     viewport: { width: 1920, height: 1080 },
     mockSettings: {
       ...galata.DEFAULT_SETTINGS,
+      '@jupyterlab/notebook-extension:tracker': {
+        openReadOnlyInViewOnlyMode: true
+      },
       '@jupyterlab/notebook-extension:panel': {
         toolbar: [
           {
@@ -215,6 +227,7 @@ test.describe('Notebooks from read-only files', () => {
     tmpPath
   }) => {
     const title = 'Automatically Start Preferred Kernel';
+    await setSetting(page, viewOnlySetting, true);
     await setSetting(page, title, true);
 
     await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
@@ -227,12 +240,10 @@ test.describe('Notebooks from read-only files', () => {
     await expect(page.getByRole('checkbox', { name: title })).toBeChecked();
   });
 
-  test('Cells run in a read-only notebook opened with view-only mode off', async ({
+  test('Cells run in a read-only notebook by default', async ({
     page,
     tmpPath
   }) => {
-    await setSetting(page, viewOnlySetting, false);
-
     await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
     await page.notebook.runCell(5);
 
@@ -243,6 +254,7 @@ test.describe('Notebooks from read-only files', () => {
     page,
     tmpPath
   }) => {
+    await setSetting(page, viewOnlySetting, true);
     await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
     const panel = await page.activity.getPanelLocator(readonlyNotebook);
     await expect(
@@ -264,7 +276,6 @@ test.describe('Notebooks from read-only files', () => {
     page,
     tmpPath
   }) => {
-    await setSetting(page, viewOnlySetting, false);
     await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
     await page.notebook.runCell(5);
     await setSetting(page, viewOnlySetting, true);

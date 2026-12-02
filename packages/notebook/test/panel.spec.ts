@@ -82,20 +82,20 @@ describe('@jupyterlab/notebook', () => {
     });
 
     describe('#viewOnly', () => {
-      it('should be true for a read-only model by default', () => {
+      it('should be false for a read-only model by default', () => {
         const panel = utils.createNotebookPanel(context);
         context.model.readOnly = true;
-        expect(panel.viewOnly).toBe(true);
+        expect(panel.viewOnly).toBe(false);
       });
 
-      it('should be false for a read-only model when `openReadOnlyInViewOnlyMode` is false', () => {
+      it('should be true for a read-only model when `openReadOnlyInViewOnlyMode` is true', () => {
         const panel = utils.createNotebookPanel(context);
         panel.content.notebookConfig = {
           ...panel.content.notebookConfig,
-          openReadOnlyInViewOnlyMode: false
+          openReadOnlyInViewOnlyMode: true
         };
         context.model.readOnly = true;
-        expect(panel.viewOnly).toBe(false);
+        expect(panel.viewOnly).toBe(true);
       });
 
       it('should follow `openReadOnlyInViewOnlyMode` set with `setConfig()`', () => {

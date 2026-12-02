@@ -1517,7 +1517,7 @@ export namespace StaticNotebook {
 
     /**
      * Whether to show the notebook in view-only mode when its model is
-     * read-only (default `true`).
+     * read-only.
      */
     openReadOnlyInViewOnlyMode?: boolean;
 
@@ -1568,7 +1568,7 @@ export namespace StaticNotebook {
     inputHistoryScope: 'global',
     maxNumberOutputs: 50,
     showEditorForReadOnlyMarkdown: false,
-    openReadOnlyInViewOnlyMode: true,
+    openReadOnlyInViewOnlyMode: false,
     disableDocumentWideUndoRedo: true,
     autoRenderMarkdownCells: false,
     renderingLayout: 'default',

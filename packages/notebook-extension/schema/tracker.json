@@ -841,7 +841,7 @@
       "title": "Open read-only notebooks in view-only mode",
       "description": "Whether notebooks from files that are not writable open in view-only mode, in which cells cannot be edited or run. Otherwise they can be edited and run, and the changes can be saved to a new file with Save As.",
       "type": "boolean",
-      "default": true
+      "default": false
     },
     "kernelStatus": {
       "title": "Kernel status icon configuration",

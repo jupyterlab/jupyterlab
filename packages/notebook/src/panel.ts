@@ -113,7 +113,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   private _updateViewOnly(): void {
     this.content.viewOnly =
       this.context.model.readOnly &&
-      this.content.notebookConfig.openReadOnlyInViewOnlyMode !== false;
+      this.content.notebookConfig.openReadOnlyInViewOnlyMode === true;
   }
 
   /**
