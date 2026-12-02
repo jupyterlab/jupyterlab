@@ -191,6 +191,14 @@ LANGUAGE_PACKS = (
 )
 
 
+def _is_installed(name: str) -> bool:
+    try:
+        distribution(name)
+    except PackageNotFoundError:
+        return False
+    return True
+
+
 def _python_distribution(install: dict | None) -> Distribution | None:
     """Get the installed Python package that an extension's install.json names."""
     if not install or install.get("packageManager") != "python":
@@ -330,6 +338,14 @@ class PyPIExtensionManager(ExtensionManager):
         if installed is None:
             return super()._get_installed_version(data)
         return self.get_semver_version(installed.version)
+
+    @override
+    async def _get_installed_latest_version(self, extension: ExtensionPackage) -> str | None:
+        name = self.get_normalized_name(extension)
+        # Anyone can register a name on PyPI that no installed package has.
+        if not _is_installed(name):
+            return None
+        return await self.get_latest_version(name)
 
     async def __throttleRequest(self, recursive: bool, fn: Callable, *args) -> Any:  # noqa
         """Throttle XMLRPC API request
