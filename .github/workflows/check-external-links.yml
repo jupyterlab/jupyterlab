@@ -1,13 +1,13 @@
 name: External Link Audit
 
 on:
+  pull_request:
   push:
     branches:
       - main
-  pull_request:
-  workflow_dispatch:
   schedule:
     - cron: '0 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,10 +16,10 @@ jobs:
   should_audit_external_links:
     if: >-
       ${{
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
         (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
-        (github.event_name == 'schedule' && vars.CI_SAVE_RUNNER_TIME != 'true')
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'schedule' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        github.event_name == 'workflow_dispatch'
       }}
     name: Check for external link changes
     runs-on: ubuntu-latest

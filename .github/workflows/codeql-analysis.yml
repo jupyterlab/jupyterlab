@@ -6,10 +6,10 @@
 name: "CodeQL"
 
 on:
-  push:
-    branches: [main]
   pull_request:
     # The branches below must be a subset of the branches above
+    branches: [main]
+  push:
     branches: [main]
   schedule:
     - cron: '0 8 * * 3'
@@ -27,10 +27,10 @@ jobs:
   analyze:
     if: >-
       ${{
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
         (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
-        (github.event_name == 'schedule' && vars.CI_SAVE_RUNNER_TIME != 'true')
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'schedule' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        github.event_name == 'workflow_dispatch'
       }}
     name: Analyze
     runs-on: ubuntu-latest

@@ -1,9 +1,9 @@
 name: Windows Tests
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   release:
     types: [published]
@@ -20,10 +20,10 @@ jobs:
   windowstests:
     if: >-
       ${{
-        github.event_name == 'release' ||
-        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
         (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
-        (github.event_name == 'pull_request' && vars.CI_SAVE_RUNNER_TIME != 'true')
+        github.event_name == 'release' ||
+        github.event_name == 'workflow_dispatch'
       }}
     name: Windows
     strategy:
