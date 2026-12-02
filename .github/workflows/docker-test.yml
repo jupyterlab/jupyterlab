@@ -36,4 +36,4 @@ jobs:
           bash ./docker/start.sh dev-detach
 
       - name: Wait for JupyterLab
-        run: npx wait-on@7.2.0 http-get://localhost:8888/lab -t 360000
+        run: timeout 360 bash -c 'until curl -sfL -o /dev/null http://localhost:8888/lab; do sleep 2; done'
