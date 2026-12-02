@@ -52,6 +52,24 @@ async function assertWritableToolbar(
   }
 }
 
+/**
+ * Set a checkbox in the Settings Editor and wait until the setting is saved.
+ */
+async function setSetting(
+  page: IJupyterLabPageFixture,
+  title: string,
+  checked: boolean
+): Promise<void> {
+  await page.evaluate(async query => {
+    await window.jupyterapp.commands.execute('settingeditor:open', { query });
+  }, title);
+  await page.getByRole('checkbox', { name: title }).setChecked(checked);
+  // The tab shows unsaved changes until the setting is saved.
+  const tab = page.activity.getTabLocator('Settings');
+  await expect(tab).toHaveClass(/jp-mod-dirty/);
+  await expect(tab).not.toHaveClass(/jp-mod-dirty/);
+}
+
 test.describe('test readonly status', () => {
   test('test readonly status', async ({ page }) => {
     await page.notebook.createNew('notebook.ipynb');
@@ -179,5 +197,32 @@ test.describe('Notebook toolbar visibility with read-only and writable notebooks
       await assertReadonlyToolbar(page);
       await assertWritableToolbar(page);
     }
+  });
+});
+
+test.describe('Notebooks from read-only files', () => {
+  test.beforeEach(async ({ page, tmpPath }) => {
+    await page.contents.uploadFile(
+      path.resolve(__dirname, './notebooks/simple_notebook.ipynb'),
+      `${tmpPath}/${readonlyNotebook}`
+    );
+    await galata.Mock.makeNotebookReadonly(page);
+  });
+
+  test('Opening a view-only notebook keeps "Automatically Start Preferred Kernel" on', async ({
+    page,
+    tmpPath
+  }) => {
+    const title = 'Automatically Start Preferred Kernel';
+    await setSetting(page, title, true);
+
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
+
+    await page.activity.activateTab('Settings');
+    await expect(page.getByRole('checkbox', { name: title })).toBeChecked();
   });
 });

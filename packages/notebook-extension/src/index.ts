@@ -2549,8 +2549,7 @@ function activateNotebookHandler(
         sessionContext.kernelPreference = {
           ...sessionContext.kernelPreference,
           shouldStart: false,
-          canStart: false,
-          autoStartDefault: false
+          canStart: false
         };
         // Safety net in case a kernel started already
         if (sessionContext.session?.kernel) {
