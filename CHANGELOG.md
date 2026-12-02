@@ -16,7 +16,7 @@ JupyterLab 4.7 requires Python 3.11 or newer, and supports Python 3.15.
 
 ### Notebook improvements
 
-Notebooks opened from files that are not writable are now shown in view-only mode. They can be read, searched and copied, but not edited or run, and no kernel starts for them. To run the code, use File → Save Notebook As… to save a copy.
+Notebooks opened from files that are not writable are now shown in view-only mode. They can be read, searched and copied, but not edited or run, and no kernel starts for them. To run the code, use File → Save Notebook As… to save a copy. To edit and run such notebooks in place, as in 4.6, disable "Open read-only notebooks in view-only mode" in Settings → Settings Editor → Notebook.
 
 <img alt="A notebook in view-only mode whose toolbar shows only the copy button, a disabled cell type selector, the read-only indicator and No Kernel"
 src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-view-only-notebook.png"
