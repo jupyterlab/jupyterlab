@@ -79,7 +79,7 @@ Object.keys(jlab.linkedPackages).forEach(function (name) {
   watched[name] = path.dirname(localPkgPath);
 });
 
-// Set up source-map-loader to look in watched lib dirs
+// Read the source maps of the watched lib dirs
 const sourceMapRes = Object.values(watched).reduce((res, name) => {
   res.push(new RegExp(name + '/lib'));
   return res;
@@ -342,8 +342,7 @@ module.exports = [
         {
           test: /\.js$/,
           include: sourceMapRes,
-          use: ['source-map-loader'],
-          enforce: 'pre'
+          extractSourceMap: true
         }
       ]
     },

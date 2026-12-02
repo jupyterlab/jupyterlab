@@ -219,7 +219,6 @@
     "license-webpack-plugin": "^4.0.2",
     "mini-svg-data-uri": "^1.4.4",
     "rimraf": "~5.0.5",
-    "source-map-loader": "~1.0.2",
     "style-loader": "^4.0.0",
     "webpack-bundle-analyzer": "^4.8.0",
     "webpack-merge": "^5.8.0",
