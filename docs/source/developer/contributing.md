@@ -811,6 +811,11 @@ are reconfigured to take less time. In this scenario, you can manually run the
 "Tests Skipped to Save Runner Time" workflow to run these skipped tests on a
 case-by-case basis.
 
+Whatever the value of this variable, the scheduled workflows that maintain the
+issues and test history of `jupyterlab/jupyterlab` (scheduled UI tests and their
+flakiness report, the scheduled Docker test, closing answered issues, and locking
+closed threads) run only in that repository, not in forks.
+
 ## Contributing to the debugger front-end
 
 To make changes to the debugger extension, a kernel with support for debugging is required.
