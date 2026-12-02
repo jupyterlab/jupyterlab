@@ -37,11 +37,6 @@ env:
 jobs:
   setup:
     name: List the integration test jobs
-    # Run in any of these cases, one per line:
-    # - every pull request and manual run
-    # - the scheduled runs, which feed the flakiness report, only in jupyterlab/jupyterlab
-    # - every push to main, or, when saving runner time, only a push that changes
-    #   dependencies, so that pull requests find their caches on main. See skipped-tests.yml
     if: >-
       ${{
         github.event_name == 'pull_request' ||
