@@ -7,7 +7,6 @@ import { URLExt } from '@jupyterlab/coreutils';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
-import escape from 'lodash.escape';
 import { LiveText, mergeNodes } from './livetext';
 import { removeMath, replaceMath } from './latex';
 import { cancelWhenAttached, whenAttached } from './utils';
@@ -2558,7 +2557,7 @@ namespace Private {
     const numbers = [];
     let start = 0;
 
-    str = escape(str);
+    str = nativeSanitize(str);
 
     str += '\x1b[m'; // Ensure markup for trailing text
     // tslint:disable-next-line
