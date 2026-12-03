@@ -302,6 +302,11 @@ before-build-python = [
     "jlpm before:build:python",
     "node buildutils/lib/local-repository stop",
 ]
+after-tag-release = [
+    # GitHub timed out (HTTP 500) on a push of the branch with one tag per package
+    # Drop this when jupyter_releaser pushes the tags in batches
+    "git tag --points-at HEAD --list '@jupyterlab/*' | xargs -r git tag -d",
+]
 after-publish-assets = [
     # Install is needed again because `before-bump-version` is skipped on restart of half-completed release runs
     "pip install jupyter-builder>=1.3.1",
