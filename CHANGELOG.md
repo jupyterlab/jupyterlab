@@ -785,6 +785,88 @@ To ease code migration to JupyterLab 4, developers should review the [migration 
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 4.6.7
+
+([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.6.6...12689ee4c863b8247f73a6ac4e773760a359965f))
+
+### Enhancements made
+
+- Add dialog when toggling Show All Kernel Activity on [#20326](https://github.com/jupyterlab/jupyterlab/pull/20326) ([@Carreau](https://github.com/Carreau))
+
+### Bugs fixed
+
+- Backport of security patches on 4.6.x branch [#20746](https://github.com/jupyterlab/jupyterlab/pull/20746) ([@krassowski](https://github.com/krassowski), [@Darshan808](https://github.com/Darshan808), [@MUFFANUJ](https://github.com/MUFFANUJ))
+- Fix active cell and insert position when pasting or duplicating cells [#20591](https://github.com/jupyterlab/jupyterlab/pull/20591) ([@14-himanshu](https://github.com/14-himanshu))
+- Trim newlines around math blocks to preserve LaTeX syntax highlighting [#20580](https://github.com/jupyterlab/jupyterlab/pull/20580) ([@14-himanshu](https://github.com/14-himanshu))
+- Fix matches not marked in cells that render after the search starts [#20530](https://github.com/jupyterlab/jupyterlab/pull/20530) ([@MinTien](https://github.com/MinTien))
+- Fix loss of edits made while a file is being saved (missing dirty indicator) [#20579](https://github.com/jupyterlab/jupyterlab/pull/20579) ([@Yagnik-Trivedi](https://github.com/Yagnik-Trivedi))
+- Fix Extension Manager acting on the npm name instead of the Python package [#20523](https://github.com/jupyterlab/jupyterlab/pull/20523) ([@krassowski](https://github.com/krassowski))
+- Fix unwanted completions from a collaborator's typing [#20519](https://github.com/jupyterlab/jupyterlab/pull/20519) ([@14-himanshu](https://github.com/14-himanshu))
+- Fix a cleared execution count coming back when a cell is moved [#20629](https://github.com/jupyterlab/jupyterlab/pull/20629) ([@r0c0y](https://github.com/r0c0y))
+- Fix a faulty completion provider disabling all completions [#20614](https://github.com/jupyterlab/jupyterlab/pull/20614) ([@r0c0y](https://github.com/r0c0y))
+- Fix unwanted edit mode of a Markdown cell when Replace changes another cell [#20587](https://github.com/jupyterlab/jupyterlab/pull/20587) ([@Yash990-bit](https://github.com/Yash990-bit))
+- Fix unwanted scrolling to the active cell when a dialog closes [#20627](https://github.com/jupyterlab/jupyterlab/pull/20627) ([@r0c0y](https://github.com/r0c0y))
+- Fix jump back from the end of a notebook in full windowing mode [#20529](https://github.com/jupyterlab/jupyterlab/pull/20529) ([@14-himanshu](https://github.com/14-himanshu))
+- Fix lost execution timing of moved/restored cells that were still running [#20546](https://github.com/jupyterlab/jupyterlab/pull/20546) ([@krassowski](https://github.com/krassowski))
+- Fix a cell disappearing after a type change in `full` windowing mode [#20584](https://github.com/jupyterlab/jupyterlab/pull/20584) ([@krassowski](https://github.com/krassowski))
+- Fix the file browser taking the focus back after a rename [#20582](https://github.com/jupyterlab/jupyterlab/pull/20582) ([@krassowski](https://github.com/krassowski))
+- Keep position on output resize in `full` windowing mode [#19253](https://github.com/jupyterlab/jupyterlab/pull/19253) ([@krassowski](https://github.com/krassowski))
+- Prevent overwriting directories and avoid duplicate save on Save As [#20481](https://github.com/jupyterlab/jupyterlab/pull/20481) ([@Yash990-bit](https://github.com/Yash990-bit))
+- Fix untranslated "Find..." in the JSON file viewer [#20542](https://github.com/jupyterlab/jupyterlab/pull/20542) ([@krassowski](https://github.com/krassowski))
+- Fix passing sanitizer options to the completer in consoles [#20535](https://github.com/jupyterlab/jupyterlab/pull/20535) ([@krassowski](https://github.com/krassowski))
+- Fix cell-ID navigation in restored background notebooks [#20433](https://github.com/jupyterlab/jupyterlab/pull/20433) ([@MUFFANUJ](https://github.com/MUFFANUJ))
+- Fix scrolling up skipping cells with long printed output or tracebacks [#18616](https://github.com/jupyterlab/jupyterlab/pull/18616) ([@boris324](https://github.com/boris324))
+- Fix scrolling for submenus [#20473](https://github.com/jupyterlab/jupyterlab/pull/20473) ([@jasongrout](https://github.com/jasongrout))
+- Check destination path for conflicts when uploading a folder to a subdirectory [#20425](https://github.com/jupyterlab/jupyterlab/pull/20425) ([@Yash990-bit](https://github.com/Yash990-bit))
+- Fix breakpoint lookup across multiple console cells [#20470](https://github.com/jupyterlab/jupyterlab/pull/20470) ([@14-himanshu](https://github.com/14-himanshu))
+- Stop JupyterLite deleting files dropped onto their folder's breadcrumb [#20424](https://github.com/jupyterlab/jupyterlab/pull/20424) ([@Yash990-bit](https://github.com/Yash990-bit))
+- Apply 'Show Filter Bar by Default' without reloading the page [#18894](https://github.com/jupyterlab/jupyterlab/pull/18894) ([@RRosio](https://github.com/RRosio))
+- Stop the current tab from changing a second after a reload [#20379](https://github.com/jupyterlab/jupyterlab/pull/20379) ([@MUFFANUJ](https://github.com/MUFFANUJ))
+- Keep the prompt position picked for a console when a console setting changes [#20458](https://github.com/jupyterlab/jupyterlab/pull/20458) ([@yummyPancake2607](https://github.com/yummyPancake2607))
+- Fix settings search matches by property key [#19467](https://github.com/jupyterlab/jupyterlab/pull/19467) ([@aryansk](https://github.com/aryansk))
+- Prevent error on rapid theme switches when loading screen is removed [#20427](https://github.com/jupyterlab/jupyterlab/pull/20427) ([@DebankurPaul](https://github.com/DebankurPaul))
+- Keep console scroll position and focus when a console setting changes [#20431](https://github.com/jupyterlab/jupyterlab/pull/20431) ([@KUMAR-AKASH-M](https://github.com/KUMAR-AKASH-M))
+- Fix HTML viewer reload when switching tabs [#19974](https://github.com/jupyterlab/jupyterlab/pull/19974) ([@1998LJ](https://github.com/1998LJ))
+- Use the terminal manager to reopen a terminal [#20439](https://github.com/jupyterlab/jupyterlab/pull/20439) ([@jtpio](https://github.com/jtpio))
+- Replace typed completion prefix correctly when cell text contains surrogate pairs [#20428](https://github.com/jupyterlab/jupyterlab/pull/20428) ([@DebankurPaul](https://github.com/DebankurPaul))
+- Fixes incorrect initial count of selected cells in Search and Replace filters [#19632](https://github.com/jupyterlab/jupyterlab/pull/19632) ([@RangeshPandianPT](https://github.com/RangeshPandianPT))
+
+### Maintenance and upkeep improvements
+
+- Stop running unlocked npm packages in CI [docker] and release jobs [#20736](https://github.com/jupyterlab/jupyterlab/pull/20736) ([@krassowski](https://github.com/krassowski))
+- Fix always-true condition in Docker Tests workflow [#20732](https://github.com/jupyterlab/jupyterlab/pull/20732) ([@jasongrout](https://github.com/jasongrout), [@claude](https://github.com/claude), [@krassowski](https://github.com/krassowski))
+- Cancel the CI runs of a pull request when it gets a new commit [#20715](https://github.com/jupyterlab/jupyterlab/pull/20715) ([@jasongrout](https://github.com/jasongrout))
+- Bump `maintainer-tools` actions to `v1.2.0` to speed up cache post steps [#20714](https://github.com/jupyterlab/jupyterlab/pull/20714) ([@krassowski](https://github.com/krassowski))
+- Make the Linux JS tests faster by building only the packages they load [#20704](https://github.com/jupyterlab/jupyterlab/pull/20704) ([@krassowski](https://github.com/krassowski))
+- Swap a few `innerHTML` / `insertAdjacentHTML` calls for plain DOM APIs [#20659](https://github.com/jupyterlab/jupyterlab/pull/20659) ([@Darshan808](https://github.com/Darshan808))
+- Fix flaky macOS python tests on CI [#20593](https://github.com/jupyterlab/jupyterlab/pull/20593) ([@krassowski](https://github.com/krassowski))
+- Make CI faster by switching some jobs to build with `skipLibCheck: true` [#20574](https://github.com/jupyterlab/jupyterlab/pull/20574) ([@krassowski](https://github.com/krassowski))
+- Speed up the ESLint pre-commit hook and cut its memory use [#20488](https://github.com/jupyterlab/jupyterlab/pull/20488) ([@krassowski](https://github.com/krassowski))
+- Use pre-installed enchant from the runner [#20461](https://github.com/jupyterlab/jupyterlab/pull/20461) ([@krassowski](https://github.com/krassowski))
+- Fix flaky UI tests caused by kernel port collisions [#20437](https://github.com/jupyterlab/jupyterlab/pull/20437) ([@krassowski](https://github.com/krassowski))
+
+### Documentation improvements
+
+- Create 'Save CI runner time' mode for CI tests [#20722](https://github.com/jupyterlab/jupyterlab/pull/20722) ([@jasongrout](https://github.com/jasongrout))
+- Fix typo in extension tutorial [#20452](https://github.com/jupyterlab/jupyterlab/pull/20452) ([@Paul2708](https://github.com/Paul2708), [@krassowski](https://github.com/krassowski))
+
+### Other merged PRs
+
+- Bump cross-spawn from 7.0.6 to 7.1.2 [#20719](https://github.com/jupyterlab/jupyterlab/pull/20719) ([@dependabot[bot]](https://github.com/apps/dependabot))
+- Bump vega-interpreter from 1.0.5 to 1.2.1 [#20649](https://github.com/jupyterlab/jupyterlab/pull/20649) ([@dependabot[bot]](https://github.com/apps/dependabot))
+- Bump dompurify from 3.4.16 to 3.4.17 [#20500](https://github.com/jupyterlab/jupyterlab/pull/20500) ([@dependabot[bot]](https://github.com/apps/dependabot))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-11-06&to=2026-12-03&type=c))
+
+@14-himanshu ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3A14-himanshu+updated%3A2026-11-06..2026-12-03&type=Issues)) | @1998LJ ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3A1998LJ+updated%3A2026-11-06..2026-12-03&type=Issues)) | @aryansk ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aaryansk+updated%3A2026-11-06..2026-12-03&type=Issues)) | @boris324 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aboris324+updated%3A2026-11-06..2026-12-03&type=Issues)) | @Carreau ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ACarreau+updated%3A2026-11-06..2026-12-03&type=Issues)) | @claude ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aclaude+updated%3A2026-11-06..2026-12-03&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-11-06..2026-12-03&type=Issues)) | @DebankurPaul ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADebankurPaul+updated%3A2026-11-06..2026-12-03&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajasongrout+updated%3A2026-11-06..2026-12-03&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-11-06..2026-12-03&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-11-06..2026-12-03&type=Issues)) | @KUMAR-AKASH-M ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AKUMAR-AKASH-M+updated%3A2026-11-06..2026-12-03&type=Issues)) | @MinTien ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMinTien+updated%3A2026-11-06..2026-12-03&type=Issues)) | @MUFFANUJ ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMUFFANUJ+updated%3A2026-11-06..2026-12-03&type=Issues)) | @Paul2708 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3APaul2708+updated%3A2026-11-06..2026-12-03&type=Issues)) | @r0c0y ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ar0c0y+updated%3A2026-11-06..2026-12-03&type=Issues)) | @RangeshPandianPT ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ARangeshPandianPT+updated%3A2026-11-06..2026-12-03&type=Issues)) | @RRosio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ARRosio+updated%3A2026-11-06..2026-12-03&type=Issues)) | @Yagnik-Trivedi ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYagnik-Trivedi+updated%3A2026-11-06..2026-12-03&type=Issues)) | @Yash990-bit ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYash990-bit+updated%3A2026-11-06..2026-12-03&type=Issues)) | @yummyPancake2607 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AyummyPancake2607+updated%3A2026-11-06..2026-12-03&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 4.6.6
 
 ([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.6.5...a5eab3ae655dd8cea81618efc936e110d3b22037))
@@ -830,8 +912,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-10-29&to=2026-11-06&type=c))
 
 @aeodice21 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aaeodice21+updated%3A2026-10-29..2026-11-06&type=Issues)) | @chrikrah ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Achrikrah+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-10-29..2026-11-06&type=Issues)) | @DebankurPaul ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADebankurPaul+updated%3A2026-10-29..2026-11-06&type=Issues)) | @dturaev ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Adturaev+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Eapp1e ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AEapp1e+updated%3A2026-10-29..2026-11-06&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-10-29..2026-11-06&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-10-29..2026-11-06&type=Issues)) | @KUMAR-AKASH-M ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AKUMAR-AKASH-M+updated%3A2026-10-29..2026-11-06&type=Issues)) | @lowgame ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Alowgame+updated%3A2026-10-29..2026-11-06&type=Issues)) | @MahathirMohammadShuvo ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMahathirMohammadShuvo+updated%3A2026-10-29..2026-11-06&type=Issues)) | @minwookshin ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aminwookshin+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Mrun25 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMrun25+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Parth-ui-commits ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AParth-ui-commits+updated%3A2026-10-29..2026-11-06&type=Issues)) | @r0c0y ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ar0c0y+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Yagnik-Trivedi ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYagnik-Trivedi+updated%3A2026-10-29..2026-11-06&type=Issues)) | @Yash990-bit ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYash990-bit+updated%3A2026-10-29..2026-11-06&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 4.6.5
 
