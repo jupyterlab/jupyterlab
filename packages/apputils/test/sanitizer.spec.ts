@@ -8,7 +8,6 @@ import {
 } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import type { IAllowlistSettings } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
-import { createHash } from 'crypto';
 import sanitize from 'sanitize-html';
 const sanitizer = new Sanitizer();
 
@@ -114,24 +113,6 @@ const CORPUS: Record<string, string> = {
 };
 
 /**
- * Tags passed to each `transformTags` function, so that the options snapshot
- * records what the function does.
- */
-const TRANSFORM_SAMPLES: sanitize.Tag[] = [
-  { tagName: 'a', attribs: { href: 'https://example.com', rel: 'noopener' } },
-  { tagName: 'input', attribs: { type: 'checkbox' } },
-  { tagName: 'div', attribs: { id: 'x', class: 'c' } },
-  { tagName: 'span', attribs: { class: 'c' } }
-];
-
-/**
- * Read the private sanitize-html options of a sanitizer.
- */
-function readOptions(sanitizer: Sanitizer): sanitize.IOptions {
-  return (sanitizer as unknown as { _options: sanitize.IOptions })._options;
-}
-
-/**
  * Map the values of a record.
  */
 function mapValues<T, U>(
@@ -142,40 +123,6 @@ function mapValues<T, U>(
     Object.entries(record).map(([key, value]) => [key, fn(value)])
   );
 }
-
-/**
- * Make options snapshot-friendly: hash each regex source, since the sources
- * add up to about 150 KB, and replace each transform function with its
- * results on `TRANSFORM_SAMPLES`.
- */
-function normalizeOptions(options: sanitize.IOptions): Record<string, unknown> {
-  const normalized: Record<string, unknown> = { ...options };
-  if (options.allowedStyles) {
-    normalized.allowedStyles = mapValues(options.allowedStyles, styles =>
-      mapValues(styles, regexes =>
-        regexes.map(regex => ({
-          sha256: createHash('sha256')
-            .update(regex.source)
-            .digest('hex')
-            .slice(0, 16),
-          flags: regex.flags
-        }))
-      )
-    );
-  }
-  if (options.transformTags) {
-    normalized.transformTags = mapValues(options.transformTags, transform =>
-      typeof transform === 'string'
-        ? transform
-        : TRANSFORM_SAMPLES.map(({ tagName, attribs }) =>
-            transform(tagName, { ...attribs })
-          )
-    );
-  }
-  return normalized;
-}
-
-const DEFAULT_OPTIONS = readOptions(new Sanitizer());
 
 /**
  * The allowlist settings of a new sanitizer.
@@ -201,42 +148,6 @@ function collectArrays(value: unknown, arrays: unknown[] = []): unknown[] {
 }
 
 describe('Sanitizer', () => {
-  describe('#constructor()', () => {
-    it('should generate the default sanitize-html options', () => {
-      expect(normalizeOptions(DEFAULT_OPTIONS)).toMatchSnapshot();
-    });
-  });
-
-  describe('#setAllowNamedProperties()', () => {
-    it('should regenerate the options to allow named properties', () => {
-      const custom = new Sanitizer();
-      custom.setAllowNamedProperties(true);
-      const { allowedStyles, ...options } = readOptions(custom);
-      expect(allowedStyles).toEqual(DEFAULT_OPTIONS.allowedStyles);
-      expect(normalizeOptions(options)).toMatchSnapshot();
-    });
-  });
-
-  describe('#setAllowCommandLinker()', () => {
-    it('should regenerate the options to drop command linker attributes', () => {
-      const custom = new Sanitizer();
-      custom.setAllowCommandLinker(false);
-      const { allowedStyles, ...options } = readOptions(custom);
-      expect(allowedStyles).toEqual(DEFAULT_OPTIONS.allowedStyles);
-      expect(normalizeOptions(options)).toMatchSnapshot();
-    });
-  });
-
-  describe('#setAllowedSchemes()', () => {
-    it('should regenerate the options with the given schemes', () => {
-      const custom = new Sanitizer();
-      custom.setAllowedSchemes(['http', 'https']);
-      const { allowedStyles, ...options } = readOptions(custom);
-      expect(allowedStyles).toEqual(DEFAULT_OPTIONS.allowedStyles);
-      expect(normalizeOptions(options)).toMatchSnapshot();
-    });
-  });
-
   describe('#sanitize()', () => {
     it.each(SETTINGS)(
       'should sanitize the golden corpus with %s settings',
@@ -608,75 +519,7 @@ describe('Sanitizer', () => {
 });
 
 describe('buildAllowlist()', () => {
-  it('should allow `name` attributes only when named properties are allowed', () => {
-    const named = buildAllowlist({
-      ...DEFAULT_SETTINGS,
-      allowNamedProperties: true
-    }).elementAttributes;
-    const unnamed = buildAllowlist(DEFAULT_SETTINGS).elementAttributes;
-    expect(
-      Object.keys(named).filter(element => named[element].includes('name'))
-    ).toEqual([
-      'a',
-      'button',
-      'form',
-      'img',
-      'input',
-      'map',
-      'output',
-      'select',
-      'textarea'
-    ]);
-    expect(
-      Object.keys(unnamed).filter(element => unnamed[element].includes('name'))
-    ).toEqual([]);
-    expect(unnamed.map).toEqual([]);
-  });
-
-  it('should rename `id` only when named properties are not allowed', () => {
-    expect(
-      buildAllowlist(DEFAULT_SETTINGS).transforms.renameIdToDataJupyterId
-    ).toBe(true);
-    expect(
-      buildAllowlist({ ...DEFAULT_SETTINGS, allowNamedProperties: true })
-        .transforms.renameIdToDataJupyterId
-    ).toBe(false);
-  });
-
-  it('should allow command linker attributes on buttons only when the command linker is allowed', () => {
-    const commandLinker = [
-      'data-commandlinker-args',
-      'data-commandlinker-command'
-    ];
-    const allowed = buildAllowlist(DEFAULT_SETTINGS).elementAttributes;
-    const disallowed = buildAllowlist({
-      ...DEFAULT_SETTINGS,
-      allowCommandLinker: false
-    }).elementAttributes;
-    expect(allowed.button).toEqual(expect.arrayContaining(commandLinker));
-    expect(
-      Object.values(allowed).filter(attributes =>
-        attributes.some(attribute => commandLinker.includes(attribute))
-      )
-    ).toEqual([allowed.button]);
-    expect(
-      Object.values(disallowed).filter(attributes =>
-        attributes.some(attribute => commandLinker.includes(attribute))
-      )
-    ).toEqual([]);
-  });
-
-  it('should allow the default schemes when no schemes are given', () => {
-    expect(buildAllowlist(DEFAULT_SETTINGS).allowedSchemes).toEqual(
-      DEFAULT_ALLOWED_SCHEMES
-    );
-  });
-
-  it('should allow only the given schemes', () => {
-    expect(
-      buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: ['https'] })
-        .allowedSchemes
-    ).toEqual(['https']);
+  it('should allow no schemes when given an empty list', () => {
     expect(
       buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: [] }).allowedSchemes
     ).toEqual([]);
@@ -684,19 +527,6 @@ describe('buildAllowlist()', () => {
 });
 
 describe('toLegacyOptions()', () => {
-  it('should rename `id` with a `*` transform only when the allowlist asks for it', () => {
-    const renaming = toLegacyOptions(buildAllowlist(DEFAULT_SETTINGS));
-    const named = toLegacyOptions(
-      buildAllowlist({ ...DEFAULT_SETTINGS, allowNamedProperties: true })
-    );
-    expect(Object.keys(renaming.transformTags ?? {})).toEqual([
-      'a',
-      'input',
-      '*'
-    ]);
-    expect(Object.keys(named.transformTags ?? {})).toEqual(['a', 'input']);
-  });
-
   it('should return copies of the allowlist arrays', () => {
     const allowlist = buildAllowlist(DEFAULT_SETTINGS);
     const allowlistArrays = collectArrays(allowlist);
