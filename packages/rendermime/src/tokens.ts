@@ -228,6 +228,19 @@ export interface IMarkdownParser extends IRenderMime.IMarkdownParser {
     source: string,
     mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
   ) => Promise<IMarkdownHeadingToken[]>;
+
+  /**
+   * Parse markdown and extract top-level block metadata.
+   *
+   * @param source - The markdown string to parse.
+   * @param mathParseOptions - How math is found in the source, as for the
+   *   typesetter that renders it; the default delimiters when omitted.
+   * @returns - A promise of block metadata.
+   */
+  getBlockTokens?: (
+    source: string,
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+  ) => Promise<IMarkdownBlockToken[]>;
 }
 
 /**
@@ -243,6 +256,27 @@ export interface IMarkdownHeadingToken {
    * Raw markdown text of the heading
    */
   raw: string;
+}
+
+/**
+ * Markdown top-level block metadata.
+ */
+export interface IMarkdownBlockToken {
+  /**
+   * Line number in source markdown (0-based)
+   */
+  line: number;
+
+  /**
+   * Raw markdown text of the block
+   */
+  raw: string;
+
+  /**
+   * Block type, using the marked lexer vocabulary (e.g. `heading`,
+   * `paragraph`, `code`, `list`, `table`, `html`, `space`)
+   */
+  type: string;
 }
 
 /**

@@ -17,6 +17,7 @@ import { LruCache } from '@jupyterlab/coreutils';
 import { IEditorLanguageRegistry } from '@jupyterlab/codemirror';
 import { IMarkdownParser, removeMath } from '@jupyterlab/rendermime';
 import type {
+  IMarkdownBlockToken,
   IMarkdownHeadingToken,
   IRenderMime
 } from '@jupyterlab/rendermime';
@@ -73,6 +74,12 @@ export function createMarkdownParser(
       mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
     ): Promise<IMarkdownHeadingToken[]> => {
       return Private.getHeadingTokens(content, options, mathParseOptions);
+    },
+    getBlockTokens: (
+      content: string,
+      mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+    ): Promise<IMarkdownBlockToken[]> => {
+      return Private.getBlockTokens(content, options, mathParseOptions);
     }
   };
 }
@@ -304,6 +311,34 @@ namespace Private {
     }
 
     return headings;
+  }
+
+  /**
+   * Extract top-level block metadata from markdown source.
+   */
+  export async function getBlockTokens(
+    content: string,
+    options?: IRenderOptions,
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+  ): Promise<IMarkdownBlockToken[]> {
+    if (!_marked) {
+      _marked = await initializeMarked(options);
+    }
+    const blocks = new Array<IMarkdownBlockToken>();
+    // Hide all math from the lexer, as `renderMarkdown` does, so that the
+    // blocks match the rendered elements.
+    const { text, math } = removeMath(content, mathParseOptions);
+    let currentLine = 0;
+    for (const token of _marked.lexer(text)) {
+      const raw = restoreMath(token.raw, math);
+      blocks.push({
+        type: token.type,
+        raw,
+        line: currentLine
+      });
+      currentLine += raw.split('\n').length - 1;
+    }
+    return blocks;
   }
 
   function containsHeadingTag(raw: string) {
