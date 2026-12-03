@@ -26,6 +26,26 @@ const LONG_LIVED_TYPES = [
   'KernelConnection'
 ];
 
+// React props that reach Trusted Types sinks. tsec checks the DOM APIs but
+// cannot see these props.
+const REACT_SINK_PROPS = [
+  {
+    selector: "JSXAttribute[name.name='srcDoc']",
+    message:
+      'srcdoc is a Trusted Types sink. Pass a TrustedHTML value or load the frame from a URL.'
+  },
+  {
+    selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+    message:
+      'dangerouslySetInnerHTML assigns innerHTML, a Trusted Types sink. Render React elements instead.'
+  },
+  {
+    selector: "Property[key.name='dangerouslySetInnerHTML']",
+    message:
+      'dangerouslySetInnerHTML assigns innerHTML, a Trusted Types sink. Render React elements instead.'
+  }
+];
+
 // Filter globals to remove any with leading/trailing whitespace
 const cleanGlobals = globalsObj => {
   const cleaned = {};
@@ -594,6 +614,20 @@ export default defineConfig([
       'playwright/no-networkidle': 'error',
       'playwright/prefer-to-have-count': 'error',
       'playwright/prefer-web-first-assertions': 'error'
+    }
+  },
+  {
+    files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx'],
+    ignores: [
+      '**/*.spec.ts',
+      '**/*.spec.tsx',
+      'packages/*/src/testutils.ts',
+      'packages/testing/src/**'
+    ],
+    rules: {
+      // galata/test/** sets its own no-restricted-syntax; the file globs must not overlap.
+      // Warn only until the existing Trusted Types sinks are fixed (#20531).
+      'no-restricted-syntax': ['warn', ...REACT_SINK_PROPS]
     }
   },
   {

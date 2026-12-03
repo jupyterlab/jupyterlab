@@ -357,10 +357,7 @@ export class MermaidManager implements IMermaidManager {
     const img = document.createElement('img');
 
     figure.appendChild(img);
-    img.setAttribute(
-      'src',
-      `data:image/svg+xml,${encodeURIComponent(info.svg)}`
-    );
+    img.src = `data:image/svg+xml,${encodeURIComponent(info.svg)}`;
 
     // add dimension information
     const { width } = info;
