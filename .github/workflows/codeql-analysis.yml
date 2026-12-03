@@ -13,13 +13,20 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 3'
+  workflow_dispatch:
 
 permissions:
   security-events:
     write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     name: Analyze
     runs-on: ubuntu-latest
 
