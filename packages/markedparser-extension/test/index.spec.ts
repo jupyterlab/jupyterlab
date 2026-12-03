@@ -48,5 +48,31 @@ describe('@jupyterlab/markedparser-extension', () => {
       expect(blocks[0].raw).toBe('# Title\n\n');
       expect(blocks[3].raw).toContain('| 1 | 2 |');
     });
+
+    it('keeps a math block as one block', async () => {
+      const parser = createMarkdownParser({} as IEditorLanguageRegistry);
+      const source = [
+        'Intro',
+        '',
+        '$$',
+        'a',
+        '---',
+        'b',
+        '$$',
+        '',
+        '# After',
+        ''
+      ].join('\n');
+
+      const tokens = await parser.getBlockTokens(source);
+
+      const blocks = tokens.filter(token => token.type !== 'space');
+      expect(blocks.map(token => [token.type, token.line])).toEqual([
+        ['paragraph', 0],
+        ['paragraph', 2],
+        ['heading', 8]
+      ]);
+      expect(blocks[1].raw).toBe('$$\na\n---\nb\n$$');
+    });
   });
 });
