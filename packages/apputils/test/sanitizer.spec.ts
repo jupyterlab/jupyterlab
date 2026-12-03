@@ -2,8 +2,14 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { Sanitizer } from '@jupyterlab/apputils';
+import {
+  buildAllowlist,
+  DEFAULT_ALLOWED_SCHEMES
+} from '@jupyterlab/apputils/lib/sanitizer/allowlist';
+import type { IAllowlistSettings } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
+import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
 import { createHash } from 'crypto';
-import type sanitize from 'sanitize-html';
+import sanitize from 'sanitize-html';
 const sanitizer = new Sanitizer();
 
 /**
@@ -170,6 +176,29 @@ function normalizeOptions(options: sanitize.IOptions): Record<string, unknown> {
 }
 
 const DEFAULT_OPTIONS = readOptions(new Sanitizer());
+
+/**
+ * The allowlist settings of a new sanitizer.
+ */
+const DEFAULT_SETTINGS: IAllowlistSettings = {
+  allowNamedProperties: false,
+  allowCommandLinker: true
+};
+
+/**
+ * Collect the arrays nested in a value, the value included.
+ */
+function collectArrays(value: unknown, arrays: unknown[] = []): unknown[] {
+  if (Array.isArray(value)) {
+    arrays.push(value);
+  }
+  if (typeof value === 'object' && value !== null) {
+    for (const nested of Object.values(value)) {
+      collectArrays(nested, arrays);
+    }
+  }
+  return arrays;
+}
 
 describe('Sanitizer', () => {
   describe('#constructor()', () => {
@@ -575,5 +604,112 @@ describe('Sanitizer', () => {
         '<div style="grid-template:pression(alert("Access achieved"))"></div>';
       expect(sanitizer.sanitize(div)).toBe('<div></div>');
     });
+  });
+});
+
+describe('buildAllowlist()', () => {
+  it('should allow `name` attributes only when named properties are allowed', () => {
+    const named = buildAllowlist({
+      ...DEFAULT_SETTINGS,
+      allowNamedProperties: true
+    }).elementAttributes;
+    const unnamed = buildAllowlist(DEFAULT_SETTINGS).elementAttributes;
+    expect(
+      Object.keys(named).filter(element => named[element].includes('name'))
+    ).toEqual([
+      'a',
+      'button',
+      'form',
+      'img',
+      'input',
+      'map',
+      'output',
+      'select',
+      'textarea'
+    ]);
+    expect(
+      Object.keys(unnamed).filter(element => unnamed[element].includes('name'))
+    ).toEqual([]);
+    expect(unnamed.map).toEqual([]);
+  });
+
+  it('should rename `id` only when named properties are not allowed', () => {
+    expect(
+      buildAllowlist(DEFAULT_SETTINGS).transforms.renameIdToDataJupyterId
+    ).toBe(true);
+    expect(
+      buildAllowlist({ ...DEFAULT_SETTINGS, allowNamedProperties: true })
+        .transforms.renameIdToDataJupyterId
+    ).toBe(false);
+  });
+
+  it('should allow command linker attributes on buttons only when the command linker is allowed', () => {
+    const commandLinker = [
+      'data-commandlinker-args',
+      'data-commandlinker-command'
+    ];
+    const allowed = buildAllowlist(DEFAULT_SETTINGS).elementAttributes;
+    const disallowed = buildAllowlist({
+      ...DEFAULT_SETTINGS,
+      allowCommandLinker: false
+    }).elementAttributes;
+    expect(allowed.button).toEqual(expect.arrayContaining(commandLinker));
+    expect(
+      Object.values(allowed).filter(attributes =>
+        attributes.some(attribute => commandLinker.includes(attribute))
+      )
+    ).toEqual([allowed.button]);
+    expect(
+      Object.values(disallowed).filter(attributes =>
+        attributes.some(attribute => commandLinker.includes(attribute))
+      )
+    ).toEqual([]);
+  });
+
+  it('should allow the default schemes when no schemes are given', () => {
+    expect(buildAllowlist(DEFAULT_SETTINGS).allowedSchemes).toEqual(
+      DEFAULT_ALLOWED_SCHEMES
+    );
+  });
+
+  it('should allow only the given schemes', () => {
+    expect(
+      buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: ['https'] })
+        .allowedSchemes
+    ).toEqual(['https']);
+    expect(
+      buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: [] }).allowedSchemes
+    ).toEqual([]);
+  });
+});
+
+describe('toLegacyOptions()', () => {
+  it('should rename `id` with a `*` transform only when the allowlist asks for it', () => {
+    const renaming = toLegacyOptions(buildAllowlist(DEFAULT_SETTINGS));
+    const named = toLegacyOptions(
+      buildAllowlist({ ...DEFAULT_SETTINGS, allowNamedProperties: true })
+    );
+    expect(Object.keys(renaming.transformTags ?? {})).toEqual([
+      'a',
+      'input',
+      '*'
+    ]);
+    expect(Object.keys(named.transformTags ?? {})).toEqual(['a', 'input']);
+  });
+
+  it('should return copies of the allowlist arrays', () => {
+    const allowlist = buildAllowlist(DEFAULT_SETTINGS);
+    const allowlistArrays = collectArrays(allowlist);
+    const optionArrays = collectArrays(toLegacyOptions(allowlist));
+    expect(optionArrays).toContainEqual(allowlist.elements);
+    expect(
+      optionArrays.filter(array => allowlistArrays.includes(array))
+    ).toEqual([]);
+  });
+});
+
+describe('DEFAULT_ALLOWED_SCHEMES', () => {
+  it('should equal the sanitize-html default schemes', () => {
+    expect(DEFAULT_ALLOWED_SCHEMES).toEqual(sanitize.defaults.allowedSchemes);
   });
 });
