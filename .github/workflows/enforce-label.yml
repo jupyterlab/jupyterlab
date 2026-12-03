@@ -1,12 +1,7 @@
 name: Enforce PR label
 
-#####
-# This workflow is triggered by pull_request_target event.
-# Never checkout the PR and run ANY local code on it.
-#####
-
-on: # zizmor: ignore[dangerous-triggers] safe label enforcement; no checkout or code execution
-  pull_request_target:
+on:
+  pull_request:
     types: [labeled, unlabeled, opened, edited, synchronize]
 jobs:
   enforce-label:
