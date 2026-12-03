@@ -68,6 +68,26 @@ describe('rendermime/outputmodel', () => {
       });
     });
 
+    describe('#trusted', () => {
+      it('should be false for a display update', () => {
+        const warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+          // no-op
+        });
+        const model = new OutputModel({
+          value: {
+            output_type: 'update_display_data',
+            data: { 'text/html': '<b>foo</b>' },
+            metadata: {}
+          },
+          trusted: true
+        });
+        expect(model.trusted).toBe(false);
+        expect(model.data['text/html']).toBe('<b>foo</b>');
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+      });
+    });
+
     describe('#toJSON()', () => {
       it('should yield the raw value', () => {
         const model = new OutputModel({ value: DEFAULT_EXECUTE });

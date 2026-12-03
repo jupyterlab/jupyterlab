@@ -9,7 +9,7 @@ import {
   RenderedMermaid
 } from '@jupyterlab/mermaid';
 
-import type { ParseOptions, RenderResult } from 'mermaid';
+import type { ParseOptions, ParseResult, RenderResult } from 'mermaid';
 
 export const GOOD_MERMAID = `
 flowchart LR
@@ -77,11 +77,11 @@ class MockMermaid {
   async parse(
     text: string,
     parseOptions?: ParseOptions | undefined
-  ): Promise<boolean | void> {
+  ): Promise<ParseResult> {
     if (text.includes(FAIL)) {
       throw new Error('Intentionally failed');
     }
-    return true;
+    return { diagramType: 'mock-diagram', config: {} };
   }
 }
 

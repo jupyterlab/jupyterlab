@@ -510,6 +510,12 @@ describe('rendermime/registry', () => {
           const path = await resolverPath.getDownloadUrl('http://foo');
           expect(path).toBe('http://foo');
         });
+
+        it('should keep an escaped parent path within the drive', async () => {
+          const expected = await contents.getDownloadUrl('foo');
+          const url = resolverPath.getDownloadUrl('..%2F..%2Ffoo');
+          await expect(url).resolves.toBe(expected);
+        });
       });
 
       describe('#resolvePath()', () => {

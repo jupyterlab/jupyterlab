@@ -132,10 +132,19 @@ function activate(
     widget.context.pathChanged.connect(() => {
       void tracker.save(widget);
     });
+    // Trust covers only the file the user reviewed.
+    widget.context.pathChanged.connect(() => {
+      widget.content.renderer.removeClass('jp-mod-trusted');
+      app.commandLinker.unmarkTrusted(widget.content.renderer.node);
+    });
     // Handle the settings of new widgets.
     updateWidget(widget.content);
-    // Set data-trust-command attribute
-    widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    // The renderer unmarks its node on each untrusted render, so trust given
+    // to that node never covers new content.
+    widget.content.renderer.node.setAttribute(
+      'data-trust-command',
+      CommandIDs.trust
+    );
     void tracker.add(widget);
   });
   docRegistry.addWidgetFactory(factory);
@@ -217,12 +226,12 @@ function activate(
       const widget =
         typeof trustBoundaryId === 'string'
           ? (tracker.find(
-              widget => widget.content.node.id === trustBoundaryId
+              widget => widget.content.renderer.node.id === trustBoundaryId
             ) ?? null)
           : tracker.currentWidget;
       if (widget && !widget.isDisposed) {
-        widget.content.node.classList.add('jp-mod-trusted');
-        app.commandLinker.markTrusted(widget.content.node);
+        widget.content.renderer.addClass('jp-mod-trusted');
+        app.commandLinker.markTrusted(widget.content.renderer.node);
         return { trusted: true };
       }
       return { trusted: false };

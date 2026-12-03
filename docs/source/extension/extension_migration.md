@@ -6,6 +6,15 @@
 
 # Extension Migration Guide
 
+## JupyterLab 4.6.6 to 4.6.7
+
+- `InspectorPanel` now shows a string `initialContent` as plain text, so HTML tags in it
+  appear literally. Pass a `Widget` as `initialContent` to show rich content.
+
+- The HTML sanitizer removes class names that start with `jp-`, `lm-`, `cm-`, `toastify` or `xterm` from Markdown and from untrusted HTML, because the key bindings, context menus and styles of JupyterLab select elements by these names. It keeps the class names that JupyterLab writes for Mermaid diagrams, and `jp-toc-ignore`, `jp-sr-only`, `jp-RenderedHTMLCommon`, `jp-RenderedText` and `jp-OutputArea-output`. It also keeps `jp-chat-mention` of `@jupyter/chat`, and `jp-jai-error-details` and `jp-jai-error-traceback` of Jupyter AI. This exception is deprecated, so the sanitizer warns in the browser console when it keeps one of these names. Any other extension that writes a class name into Markdown or HTML before it is sanitized needs a name with another prefix.
+
+- In the `style` attributes of Markdown and untrusted HTML, the HTML sanitizer keeps a CSS declaration only when its whole value is allowed. For example, it removes `color: var(--my-color, red)`, although it keeps `color: red`. Use a value without `var()`, or a class name that the extension's style sheet defines.
+
 ## JupyterLab 4.5 to 4.6
 
 ### Migrating to `jupyter-builder`

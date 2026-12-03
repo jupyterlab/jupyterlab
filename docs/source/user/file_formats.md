@@ -230,6 +230,13 @@ visualizations to be encoded as JSON data. For more information, see the
 documentation of Vega or Vega-Lite. JupyterLab supports rendering Vega
 5.x and Vega-Lite 3.x data in files and cell output.
 
+Vega runs the expressions in a specification as code and fetches the
+data URLs it names, so JupyterLab treats these charts as active content.
+In a notebook, a chart is rendered only for trusted outputs (see
+{ref}`notebook-trust`); an untrusted output shows its static image or
+text instead. A Vega or Vega-Lite file is rendered once you press the
+Render button.
+
 (open-vega)=
 
 Vega-Lite 1.x files, with a `.vl` or `.vl.json` file extension, can

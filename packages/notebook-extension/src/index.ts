@@ -2126,7 +2126,11 @@ function activateNotebookHandler(
     // If the notebook panel does not have an ID, assign it one.
     widget.id = widget.id || `notebook-${++id}`;
 
-    widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    // Trusting a collaborative notebook does not trust its Markdown and raw
+    // cells, so it cannot make the notebook node trusted.
+    if (!widget.context.model.collaborative) {
+      widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    }
 
     // Set up the title icon
     widget.title.icon = ft?.icon;

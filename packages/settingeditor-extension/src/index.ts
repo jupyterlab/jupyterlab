@@ -497,13 +497,16 @@ function activateJSON(
           // Validate the JSON structure
           if (
             typeof importedSettings !== 'object' ||
+            importedSettings === null ||
             Array.isArray(importedSettings)
           ) {
             throw new Error('Invalid settings file format');
           }
           const errorUploading: string[] = [];
-          const applySettings = async (settings: string[]) => {
-            const settingsEntries = Object.entries(importedSettings);
+          const applySettings = async (selected: string[]) => {
+            const settingsEntries = Object.entries(importedSettings).filter(
+              ([pluginId]) => selected.includes(pluginId)
+            );
             for (const [pluginId, pluginSettings] of settingsEntries) {
               if (
                 typeof pluginSettings === 'object' &&
@@ -560,9 +563,8 @@ function activateJSON(
             }
           };
 
-          const settingsKeys = Object.keys(importedSettings);
           const content = new ImportSettingsWidget({
-            importedSettings: settingsKeys,
+            importedSettings,
             handleImport: applySettings,
             translator: translator
           });

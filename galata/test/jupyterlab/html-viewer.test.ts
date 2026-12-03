@@ -139,6 +139,84 @@ test.describe('HTML Viewer', () => {
     ).toBeVisible();
     await expect(iframe).toHaveAttribute('src', firstUrl!);
   });
+
+  test('should resolve relative links against the path of the file', async ({
+    page,
+    tmpPath
+  }) => {
+    // URL-decoded, the name of the file is a path outside of its directory.
+    const name = '%2E%2E%2F%2E%2E%2Fapi%2Fstatus.html';
+    await page.contents.uploadContent(
+      '<a href="#">Next</a>',
+      'text',
+      `${tmpPath}/${encodeURIComponent(name)}`
+    );
+    await page.filebrowser.open(`${tmpPath}/${name}`);
+
+    const frame = page.locator('.jp-HTMLViewer iframe').last().contentFrame();
+    const link = frame.getByRole('link', { name: 'Next' });
+    expect(
+      await link.evaluate(
+        (node: HTMLAnchorElement) => new URL(node.href).pathname
+      )
+    ).toBe(`/files/${tmpPath}/${encodeURIComponent(name)}`);
+  });
+});
+
+test.describe('HTML Viewer Trust', () => {
+  const trustFileName = 'trust.html';
+
+  test.beforeEach(async ({ page, tmpPath }) => {
+    await page.contents.uploadContent(
+      '<p>Reviewed</p>',
+      'text',
+      `${tmpPath}/${trustFileName}`
+    );
+    await page.filebrowser.open(`${tmpPath}/${trustFileName}`);
+    await expect(
+      page.frameLocator('.jp-HTMLViewer iframe').getByText('Reviewed')
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Trust HTML' }).click();
+    await expect(page.locator('.jp-HTMLViewer iframe')).toHaveAttribute(
+      'sandbox',
+      /allow-scripts/
+    );
+  });
+
+  test('should keep trust when refreshing an unchanged file', async ({
+    page
+  }) => {
+    const iframe = page.locator('.jp-HTMLViewer iframe');
+    const src = await iframe.getAttribute('src');
+    await page.getByRole('button', { name: 'Rerender HTML Document' }).click();
+    await expect(iframe).not.toHaveAttribute('src', src ?? '');
+
+    await expect(iframe).toHaveAttribute('sandbox', /allow-scripts/);
+  });
+
+  test('should revoke trust when refresh loads a changed file', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.contents.uploadContent(
+      '<p>Replaced</p>',
+      'text',
+      `${tmpPath}/${trustFileName}`
+    );
+    await page.getByRole('button', { name: 'Rerender HTML Document' }).click();
+    await expect(
+      page.frameLocator('.jp-HTMLViewer iframe').getByText('Replaced')
+    ).toBeVisible();
+
+    await expect(page.locator('.jp-HTMLViewer iframe')).not.toHaveAttribute(
+      'sandbox',
+      /allow-scripts/
+    );
+    await expect(
+      page.getByRole('button', { name: 'Trust HTML', exact: true })
+    ).toBeVisible();
+  });
 });
 
 async function waitForFrame(

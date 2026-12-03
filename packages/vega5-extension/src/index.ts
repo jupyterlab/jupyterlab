@@ -9,6 +9,7 @@
  */
 
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
+import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
 import type * as VegaModuleType from 'vega-embed';
@@ -73,6 +74,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     super();
     this._mimeType = options.mimeType;
     this._resolver = options.resolver;
+    this._translator = options.translator ?? nullTranslator;
     this.addClass(VEGA_COMMON_CLASS);
     this.addClass(
       this._mimeType === VEGA_MIME_TYPE ? VEGA_CLASS : VEGALITE_CLASS
@@ -87,6 +89,18 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     if (spec === undefined) {
       return;
     }
+
+    // Vega compiles the expressions in a spec to JavaScript, and its data
+    // loader fetches URLs with the user's session, so an untrusted spec is
+    // only rendered once the user asks for it.
+    if (!model.trusted && !this._renderUntrusted) {
+      if (this._result) {
+        this._result.finalize();
+      }
+      this._renderPrompt(model);
+      return;
+    }
+
     const metadata = model.metadata[this._mimeType] as
       | {
           embed_options?: VegaModuleType.EmbedOptions;
@@ -163,15 +177,47 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     super.dispose();
   }
 
+  /**
+   * Show a button that renders an untrusted spec on request.
+   *
+   * The choice holds for later models given to this renderer, so that a Vega
+   * file keeps rendering while it is edited.
+   */
+  private _renderPrompt(model: IRenderMime.IMimeModel): void {
+    const trans = this._translator.load('jupyterlab');
+    const pre = document.createElement('pre');
+    pre.textContent = trans.__(
+      'This Vega chart is from an untrusted source. Rendering it can run code from the chart specification within your JupyterLab session.'
+    );
+    const button = document.createElement('button');
+    button.textContent = trans.__('Render');
+    button.onclick = () => {
+      button.disabled = true;
+      this._renderUntrusted = true;
+      this.renderModel(model).catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        const errorPre = document.createElement('pre');
+        errorPre.textContent = trans.__('Javascript Error: %1', message);
+        this.node.appendChild(errorPre);
+      });
+    };
+
+    this.node.textContent = '';
+    this.node.appendChild(pre);
+    this.node.appendChild(button);
+  }
+
   private _mimeType: string;
   private _resolver: IRenderMime.IResolver | null;
+  private _translator: IRenderMime.ITranslator;
+  private _renderUntrusted = false;
 }
 
 /**
  * A mime renderer factory for vega data.
  */
 export const rendererFactory: IRenderMime.IRendererFactory = {
-  safe: true,
+  safe: false,
   mimeTypes: [
     VEGA_MIME_TYPE,
     VEGALITE3_MIME_TYPE,
