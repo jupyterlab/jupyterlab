@@ -196,6 +196,14 @@ export interface INotebookCellExecutor {
    * @param options Cell execution options
    */
   runCell(options: INotebookCellExecutor.IRunCellOptions): Promise<boolean>;
+
+  /**
+   * Submit a group of cells from the same notebook in selection order.
+   * Resolves to whether the selection was successfully submitted or executed.
+   */
+  runCells?(
+    options: readonly INotebookCellExecutor.IRunCellOptions[]
+  ): Promise<boolean>;
 }
 
 /**
