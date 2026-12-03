@@ -3,6 +3,7 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { RenderedVega, VEGALITE5_MIME_TYPE } from '@jupyterlab/vega5-extension';
 import type { JSONObject } from '@lumino/coreutils';
 
@@ -19,7 +20,7 @@ export const SCALE_FACTOR_PROP: string[] = [
   'scaleFactor'
 ];
 
-export const VEGALITE5_RENDERER = new RenderedVega({
+export const VEGALITE5_RENDERER_OPTIONS: IRenderMime.IRendererOptions = {
   latexTypesetter: null,
   linkHandler: null,
   mimeType: VEGALITE5_MIME_TYPE,
@@ -27,7 +28,9 @@ export const VEGALITE5_RENDERER = new RenderedVega({
   sanitizer: {
     sanitize: (s: string) => s
   }
-});
+};
+
+export const VEGALITE5_RENDERER = new RenderedVega(VEGALITE5_RENDERER_OPTIONS);
 
 export const VEGALITE5_SPEC: JSONObject = {
   $schema: 'https://vega.github.io/schema/vega-lite/v5.json',

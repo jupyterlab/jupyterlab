@@ -224,7 +224,9 @@ jupyter labextension enable @jupyterlab/cell-toolbar-extension
 
 JavaScript and HTML in notebooks created on other machines are not trusted,
 which results in sanitization of HTML and interactive outputs not being
-displayed until the notebook is explicitly trusted.
+displayed until the notebook is explicitly trusted. Interactive outputs
+include Vega and Vega-Lite charts, such as Altair charts: an untrusted chart
+shows its static image or text instead.
 
 The trust status of the active notebook is indicated by a shield icon in the
 status bar; a checkmark ({{ trusted }}) in the shield indicates a trusted notebook while a
@@ -362,6 +364,8 @@ graph TD
 Mermaid support is bundled with JupyterLab and does not require installing an additional extension.
 
 Mermaid diagrams are rendered automatically in Markdown cells in notebooks opened in JupyterLab. The diagram source remains visible when editing the Markdown cell.
+
+A diagram can set Mermaid options in an `%%{init: ...}%%` directive or in front matter, for example `theme` and `themeVariables`. JupyterLab ignores the `themeCSS`, `fontFamily` and `altFontFamily` options there, because Mermaid adds their values to the page as CSS. A `fontFamily` set anywhere in the options is ignored, including in `themeVariables`. A diagram is not drawn when a value in its options contains `{`, `}`, `"`, `'` or `\`; JupyterLab shows its source and the reason instead.
 
 (paste-code-cells-without-output)=
 
