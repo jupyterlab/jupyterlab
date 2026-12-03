@@ -1,50 +1,82 @@
-"""List the jobs of the "Integration Tests" matrix of the UI Tests workflow."""
+"""List the jobs of the UI Tests workflow."""
 # Copyright (c) Jupyter Development Team.
 # Distributed under the terms of the Modified BSD License.
 
 import json
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
-# browser, Playwright project, suite in the job name, shards, optional dependencies
+
+@dataclass(frozen=True, kw_only=True)
+class Suite:
+    """A Playwright project and the jobs that run it."""
+
+    project: str
+    shards: int
+    # Name of the suite in the job name, if not the project
+    suite: str | None = None
+    browser: str = "chromium"
+    optional_dependencies: str | None = None
+    # A pull request that changes a file in these folders runs the suite with the main ones
+    folders: tuple[str, ...] = ()
+
+
 SUITES = [
-    ("chromium", "jupyterlab", "jupyterlab", 6, None),
-    ("firefox", "jupyterlab-firefox", "jupyterlab", 6, None),
-    ("chromium", "galata", "galata", 2, None),
-    ("chromium", "documentation", "documentation", 2, "docs-screenshots"),
-    ("chromium", "csp", "csp", 1, None),
-    ("chromium", "memory-leak", "memory-leak", 2, None),
+    Suite(project="jupyterlab", shards=6),
+    Suite(project="jupyterlab-firefox", suite="jupyterlab", shards=6, browser="firefox"),
+    Suite(project="galata", shards=2, folders=("galata/src/", "galata/test/galata/")),
+    Suite(project="documentation", shards=2, optional_dependencies="docs-screenshots"),
+    Suite(project="csp", shards=1, folders=("galata/test/csp/",)),
+    Suite(project="memory-leak", shards=2, folders=("galata/test/memory-leak/",)),
 ]
+# The folders of the Example Tests job
+EXAMPLES_FOLDERS = ("examples/",)
+
 # A repository that saves runner time runs the main jobs for a pull request, and
-# the others only when asked to. Firefox repeats the tests of Chromium without
-# comparing snapshots, and the other projects rarely fail on their own.
+# the others only when asked to or when the pull request changes them. Firefox
+# repeats the tests of Chromium without comparing snapshots, and the other
+# projects rarely fail on their own.
 MAIN_PROJECTS = ["jupyterlab", "documentation"]
-SELECTIONS = {
-    "all": lambda project: True,
-    "main": lambda project: project in MAIN_PROJECTS,
-    "skipped": lambda project: project not in MAIN_PROJECTS,
-}
 
 
-def jobs(selection: str) -> list[dict[str, str | int]]:
+def selected(
+    selection: str, project: str, folders: tuple[str, ...], changed_files: list[str]
+) -> bool:
+    """Return whether the selection runs the jobs of a project."""
+    if selection == "all":
+        return True
+    main = project in MAIN_PROJECTS or any(file.startswith(folders) for file in changed_files)
+    return main if selection == "main" else not main
+
+
+def jobs(selection: str, changed_files: list[str]) -> list[dict[str, str | int]]:
     """Return the matrix entries of the selected jobs."""
-    selected = SELECTIONS[selection]
     result: list[dict[str, str | int]] = []
-    for browser, project, suite, shards, optional_dependencies in SUITES:
-        if not selected(project):
+    for suite in SUITES:
+        if not selected(selection, suite.project, suite.folders, changed_files):
             continue
-        for shard in range(1, shards + 1):
+        for shard in range(1, suite.shards + 1):
             job: dict[str, str | int] = {
-                "browser": browser,
-                "project": project,
-                "suite": suite,
+                "browser": suite.browser,
+                "project": suite.project,
+                "suite": suite.suite or suite.project,
                 "shard": shard,
-                "shards": shards,
+                "shards": suite.shards,
             }
-            if optional_dependencies:
-                job["optional_dependencies"] = optional_dependencies
+            if suite.optional_dependencies:
+                job["optional_dependencies"] = suite.optional_dependencies
             result.append(job)
     return result
 
 
 if __name__ == "__main__":
-    sys.stdout.write(f"matrix={json.dumps(jobs(sys.argv[1]))}\n")
+    # The second argument lists the files that a pull request changes, if any
+    selection, changed_list = sys.argv[1:]
+    if selection not in ("all", "main", "skipped"):
+        sys.exit(f"Unknown selection: {selection}")
+    changed_path = Path(changed_list)
+    changed = changed_path.read_text().splitlines() if changed_path.exists() else []
+    examples = selected(selection, "examples", EXAMPLES_FOLDERS, changed)
+    sys.stdout.write(f"matrix={json.dumps(jobs(selection, changed))}\n")
+    sys.stdout.write(f"examples={json.dumps(examples)}\n")

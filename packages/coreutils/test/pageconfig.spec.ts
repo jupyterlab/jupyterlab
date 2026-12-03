@@ -2,6 +2,9 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { compareVersions, PageConfig } from '@jupyterlab/coreutils';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 
 describe('@jupyterlab/coreutils', () => {
   describe('PageConfig', () => {
@@ -17,6 +20,48 @@ describe('@jupyterlab/coreutils', () => {
 
       it('should return an empty string for an unknown option', () => {
         expect(PageConfig.getOption('bar')).toBe('');
+      });
+    });
+
+    describe('#getOption() without a page config element', () => {
+      const argv = process.argv;
+      let configPath: string;
+
+      beforeEach(() => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pageconfig-'));
+        configPath = path.join(dir, 'config.json');
+        fs.writeFileSync(configPath, JSON.stringify({ foo: 'from file' }));
+      });
+
+      afterEach(() => {
+        process.argv = argv;
+      });
+
+      // A fresh copy of the module, which has not read any config yet.
+      function getFreshOption(name: string): string {
+        let value = '';
+        jest.isolateModules(() => {
+          const fresh = require('@jupyterlab/coreutils');
+          value = fresh.PageConfig.getOption(name);
+        });
+        return value;
+      }
+
+      it('should read the file given as --jupyter-config-data=<path>', () => {
+        process.argv = [
+          ...argv.slice(0, 2),
+          `--jupyter-config-data=${configPath}`
+        ];
+        expect(getFreshOption('foo')).toBe('from file');
+      });
+
+      it('should read the file given as --jupyter-config-data <path>', () => {
+        process.argv = [
+          ...argv.slice(0, 2),
+          '--jupyter-config-data',
+          configPath
+        ];
+        expect(getFreshOption('foo')).toBe('from file');
       });
     });
 

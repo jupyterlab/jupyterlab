@@ -12,9 +12,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   setup:
     name: Setup test matrix
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        vars.CI_SAVE_RUNNER_TIME != 'true' ||
+        github.event_name != 'push' ||
+        contains(toJSON(github.event.commits), 'yarn.lock') ||
+        contains(toJSON(github.event.commits), 'pyproject.toml')
+      }}
     runs-on: ubuntu-latest
     outputs:
       group: ${{ steps.set-matrix.outputs.group }}
@@ -53,9 +66,6 @@ jobs:
       fail-fast: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # A repository that sets the CI_SAVE_RUNNER_TIME variable to true saves
-    # runner time: it does not test pushes to main. See skipped-tests.yml.
-    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     env:
       YARN_ENABLE_GLOBAL_CACHE: "1"
     steps:
