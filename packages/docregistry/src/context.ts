@@ -289,7 +289,7 @@ export class Context<
    * Save the document to a different path chosen by the user.
    *
    * @returns A promise that resolves to `true` if the save operation was initiated.
-   * Returns `false` if the user cancelled the operation.
+   * Returns `false` if the user cancelled the operation or chose an existing folder.
    *
    * Note:
    * - If the save operation proceeds but fails due to an error in the content manager,
@@ -317,12 +317,25 @@ export class Context<
     // Make sure the path does not exist.
     try {
       await this._manager.ready;
-      await this._manager.contents.get(newPath, {
+      const model = await this._manager.contents.get(newPath, {
         contentProviderId: this._contentProviderId,
         content: false
       });
+      if (model.type === 'directory') {
+        void showErrorMessage(
+          this._trans.__('Save As Error'),
+          new Error(
+            this._trans.__(
+              'Cannot overwrite directory "%1" with a file.',
+              newPath
+            )
+          )
+        );
+        return false;
+      }
       await this._maybeOverWrite(newPath);
-    } catch (err) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       if (!err.response || err.response.status !== 404) {
         // Dialog rejection (user cancelled)
         if (!err.response) {
@@ -582,7 +595,12 @@ export class Context<
     this._populatedPromise.resolve(void 0);
 
     // Add a checkpoint if none exists and the file is writable.
-    await this._maybeCheckpoint(false);
+    try {
+      await this._maybeCheckpoint(false);
+    } catch (reason) {
+      // A rename before the server copies the file makes the checkpoint fail.
+      console.warn(`Failed to create a checkpoint for ${this._path}`, reason);
+    }
     if (this.isDisposed) {
       return;
     }
@@ -629,6 +647,12 @@ export class Context<
   private async _save(): Promise<void> {
     this._saveState.emit('started');
     const options = this._createSaveOptions();
+    // Edits made while saving are not in `options`, so they are not saved.
+    let changed = false;
+    const onContentChanged = () => {
+      changed = true;
+    };
+    this._model.contentChanged.connect(onContentChanged);
 
     try {
       await this._manager.ready;
@@ -638,7 +662,9 @@ export class Context<
         return;
       }
 
-      this._model.dirty = false;
+      if (!changed) {
+        this._model.dirty = false;
+      }
       this._updateContentsModel(value);
 
       if (!this._isPopulated) {
@@ -650,22 +676,26 @@ export class Context<
     } catch (err) {
       // If the save has been canceled by the user, throw the error
       // so that whoever called save() can decide what to do.
-      const { name } = err;
-      if (name === 'ModalCancelError' || name === 'ModalDuplicateError') {
-        throw err;
+      if (err instanceof Error) {
+        const { name } = err;
+        if (name === 'ModalCancelError' || name === 'ModalDuplicateError') {
+          throw err;
+        }
       }
 
       // Otherwise show an error message and throw the error.
       const localPath = this._manager.contents.localPath(this._path);
       const file = PathExt.basename(localPath);
       void this._handleError(
-        err,
+        err as Error,
         this._trans.__('File Save Error for %1', file)
       );
 
       // Emit failure.
       this._saveState.emit('failed');
       throw err;
+    } finally {
+      this._model.contentChanged.disconnect(onContentChanged);
     }
   }
 
@@ -703,8 +733,7 @@ export class Context<
             model.fromJSON(contents.content);
           } else {
             let content = contents.content;
-            // Convert line endings if necessary, marking the file
-            // as dirty.
+            // Convert line endings if necessary.
             if (content.indexOf('\r\n') !== -1) {
               this._lineEnding = '\r\n';
               content = content.replace(/\r\n/g, '\n');
@@ -715,6 +744,8 @@ export class Context<
               this._lineEnding = null;
             }
             model.fromString(content);
+            // Saving restores the line endings, so the text matches the disk.
+            model.dirty = false;
           }
         }
 
@@ -730,7 +761,7 @@ export class Context<
         const localPath = this._manager.contents.localPath(this._path);
         const name = PathExt.basename(localPath);
         void this._handleError(
-          err,
+          err as Error,
           this._trans.__('File Load Error for %1', name)
         );
         throw err;
@@ -938,9 +969,7 @@ or load the version on disk (revert)?`,
       }
 
       if (result.button.accept) {
-        return this._manager.contents.delete(path).then(() => {
-          return this._finishSaveAs(path);
-        });
+        return this._manager.contents.delete(path);
       } else {
         return Promise.reject(new Error('Cancelled'));
       }
@@ -965,8 +994,9 @@ or load the version on disk (revert)?`,
       // throw the error so that whoever called save()
       // can decide what to do.
       if (
-        err.message === 'Cancel' ||
-        err.message === 'Modal is already displayed'
+        err instanceof Error &&
+        (err.message === 'Cancel' ||
+          err.message === 'Modal is already displayed')
       ) {
         throw err;
       }
@@ -975,7 +1005,7 @@ or load the version on disk (revert)?`,
       const localPath = this._manager.contents.localPath(this._path);
       const name = PathExt.basename(localPath);
       void this._handleError(
-        err,
+        err as Error,
         this._trans.__('File Save Error for %1', name)
       );
 

@@ -88,6 +88,8 @@ import { InputPlaceholder, OutputPlaceholder } from './placeholder';
 
 import { ResizeHandle } from './resizeHandle';
 
+import { scrollCellIntoView } from './utils';
+
 /**
  * The CSS class added to cell widgets.
  */
@@ -1148,6 +1150,9 @@ export class CodeCell extends Cell<ICodeCellModel> {
     output.addClass(CELL_OUTPUT_AREA_CLASS);
     output.toggleScrolling.connect(() => {
       this.outputsScrolled = !this.outputsScrolled;
+      if (this.outputsScrolled) {
+        scrollCellIntoView(this);
+      }
     });
     output.initialize.connect(() => {
       this.updatePromptOverlayIcon();
@@ -1375,7 +1380,8 @@ export class CodeCell extends Cell<ICodeCellModel> {
         } else if (mdType) {
           const mdHeading = await TableOfContentsUtils.Markdown.parseHeadings(
             m.data[mdType] as string,
-            this._rendermime.markdownParser
+            this._rendermime.markdownParser,
+            this._rendermime.latexTypesetter?.mathParseOptions
           );
 
           headings.push(
@@ -2270,11 +2276,17 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
    * This method caches the result after the first call to avoid redundant parsing.
    **/
   async getHeadings(): Promise<Cell.IHeading[]> {
-    if (!this._headingsCache) {
+    while (!this._headingsCache) {
+      const source = this.model.sharedModel.getSource();
       const headings = await TableOfContentsUtils.Markdown.parseHeadings(
-        this.model.sharedModel.getSource(),
-        this._rendermime.markdownParser
+        source,
+        this._rendermime.markdownParser,
+        this._rendermime.latexTypesetter?.mathParseOptions
       );
+      if (!this.isDisposed && source !== this.model.sharedModel.getSource()) {
+        // The source changed while it was parsed: parse it again.
+        continue;
+      }
       this._headingsCache = headings.map(h => {
         return { ...h, type: Cell.HeadingType.Markdown };
       });
@@ -2358,6 +2370,24 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
       .catch(reason => {
         console.error('Failed to render', reason);
       });
+  }
+
+  /**
+   * Wait until the current source of the cell has been rendered.
+   *
+   * #### Notes
+   * A placeholder cell is rendered once it is ready; like `ready`, this does
+   * not settle if the cell is disposed before that. Nothing is rendered while
+   * the cell shows its editor.
+   */
+  async waitForRendering(): Promise<void> {
+    await this.ready;
+    if (this.isDisposed || !this._rendered) {
+      return;
+    }
+    await this._handleRendered().catch(reason => {
+      console.error('Failed to render', reason);
+    });
   }
 
   /**
@@ -2595,8 +2625,6 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
       this.removeClass(EMPTY_MARKDOWN_PLACEHOLDER_CLASS);
       this.showEditor();
     } else {
-      // TODO: It would be nice for the cell to provide a way for
-      // its consumers to hook into when the rendering is done.
       await this._updateRenderedInput();
       if (this._rendered) {
         // The rendered flag may be updated in the mean time
@@ -2622,9 +2650,12 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
     if (text !== this._prevText) {
       const mimeModel = new MimeModel({ data: { 'text/markdown': text } });
       this._prevText = text;
-      return this._renderer.renderModel(mimeModel);
+      const rendering = this._renderer.renderModel(mimeModel);
+      // A failure is reported to the caller which started the rendering.
+      this._rendering = rendering.catch(() => undefined);
+      return rendering;
     }
-    return Promise.resolve();
+    return this._rendering;
   }
 
   /**
@@ -2655,7 +2686,8 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   private _rendermime: IRenderMimeRegistry;
   private _rendered = true;
   private _renderedChanged = new Signal<this, boolean>(this);
-  private _showEditorForReadOnlyMarkdown = true;
+  private _rendering: Promise<void> = Promise.resolve();
+  private _showEditorForReadOnlyMarkdown = false;
   private _cachedHeadingText = '';
   private _headingResolved: boolean = false;
   private _emptyPlaceholder: string;
@@ -2689,7 +2721,7 @@ export namespace MarkdownCell {
   /**
    * Default value for showEditorForReadOnlyMarkdown.
    */
-  export const defaultShowEditorForReadOnlyMarkdown = true;
+  export const defaultShowEditorForReadOnlyMarkdown = false;
 }
 
 /** ****************************************************************************

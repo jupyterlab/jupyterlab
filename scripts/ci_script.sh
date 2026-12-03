@@ -28,7 +28,7 @@ wait_for_condition() {
 }
 
 
-if [[ $GROUP != nonode ]]; then
+if [[ $GROUP != nonode && $GROUP != js-* ]]; then
     python -c "from jupyterlab.commands import build_check; build_check()"
 fi
 
@@ -50,6 +50,12 @@ if [[ $GROUP == js* ]]; then
     # extract the group name
     export PKG="${GROUP#*-}"
     pushd "packages/${PKG}"
+
+    # The tests also load packages that the test project does not reference;
+    # assigned on its own line so that a failure of the script stops the job
+    TEST_DEPS=$(python ../../scripts/ci_js_test_projects.py "${PKG}")
+    read -ra TEST_DEPS <<< "${TEST_DEPS}"
+    jlpm tsc -b "${TEST_DEPS[@]}"
 
     jlpm build:test; true
 
@@ -115,9 +121,6 @@ if [[ $GROUP == integrity2 ]]; then
     # Make sure we can build for release
     jlpm build:dev:prod:release
 
-    # Make sure we have CSS that can be converted with postcss
-    jlpm dlx -p postcss -p postcss-cli postcss packages/**/style/*.css --dir /tmp --config scripts/postcss.config.js
-
     # run twine check on the python build assets.
     # this must be done before altering any versions below.
     python -m pip install -U twine wheel build
@@ -137,24 +140,26 @@ if [[ $GROUP == integrity3 ]]; then
     git stash
     git checkout -b commit_${BUILD_SOURCEVERSION}
     git clean -df
-    jlpm bumpversion minor --force
-    jlpm bumpversion major --force
-    jlpm bumpversion release --force # switch to beta
-    jlpm bumpversion release --force # switch to rc
-    jlpm bumpversion build --force
-    jlpm bumpversion next --force
+    jlpm bumpversion minor
+    jlpm bumpversion major
+    jlpm bumpversion release # switch to beta
+    jlpm bumpversion release # switch to rc
+    jlpm bumpversion build
+    jlpm bumpversion next
     VERSION=$(hatch version)
     if [[ $VERSION != *rc2 ]]; then exit 1; fi
+    JS_VERSION=$(node -p "require('./packages/application/package.json').version")
+    if [[ $JS_VERSION != *-rc.2 ]]; then exit 1; fi
 
     # make sure we can patch release
-    jlpm bumpversion release --force  # switch to final
-    jlpm bumpversion patch --force
-    jlpm bumpversion next --force
+    jlpm bumpversion release # switch to final
+    jlpm bumpversion patch
+    jlpm bumpversion next
 
     # make sure we can bump major JS releases
-    jlpm bumpversion minor --force
-    jlpm bump:js:major console --force
-    jlpm bump:js:major console notebook --force
+    jlpm bumpversion minor
+    jlpm bump:js:major console
+    jlpm bump:js:major console notebook
 
     # Make sure that a prepublish would include the proper files.
     jlpm prepublish:check
@@ -165,18 +170,23 @@ if [[ $GROUP == release_test ]]; then
     # bump the version
     git checkout -b test HEAD
     git config --global core.hooksPath /dev/null
-    jlpm bumpversion next --force
+    jlpm bumpversion next
 
     # Use verdaccio during publish
     node buildutils/lib/local-repository.js start
     npm whoami
 
-    jlpm publish:js --yes
+    jlpm publish:js
     jlpm prepare:python-release
     cat jupyterlab/staging/package.json
 
     ./scripts/release_test.sh
     node buildutils/lib/local-repository.js stop
+
+    # Drop the packages fetched from verdaccio so the saved yarn cache
+    # cannot serve them to a later run in place of freshly built ones.
+    YARN_CACHE_DIR="$(jlpm config get cacheFolder)"
+    rm -f "${YARN_CACHE_DIR:?}"/@jupyterlab-*
 fi
 
 

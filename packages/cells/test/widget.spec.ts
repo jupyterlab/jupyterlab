@@ -22,13 +22,18 @@ import {
 import { NBTestUtils } from '@jupyterlab/cells/lib/testutils';
 import { CodeEditorWrapper } from '@jupyterlab/codeeditor';
 import { OutputArea, OutputPrompt } from '@jupyterlab/outputarea';
+import type { IMarkdownParser } from '@jupyterlab/rendermime';
 import { defaultRenderMime } from '@jupyterlab/rendermime/lib/testutils';
 import type { IExecuteReplyMsg } from '@jupyterlab/services/lib/kernel/messages';
 import {
   framePromise,
   JupyterServer,
-  signalToPromise
+  signalToPromise,
+  simulate,
+  sleep
 } from '@jupyterlab/testing';
+import { WindowedList, WindowedListModel } from '@jupyterlab/ui-components';
+import { PromiseDelegate } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
 import { MessageLoop } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
@@ -101,6 +106,55 @@ class LogMarkdownCell extends MarkdownCell {
     super.onUpdateRequest(msg);
     this.methods.push('onUpdateRequest');
   }
+}
+
+class SingleItemListModel extends WindowedListModel {
+  constructor(private _item: Widget) {
+    super({ count: 1, windowingActive: false });
+  }
+
+  estimateWidgetSize = (): number => 100;
+
+  widgetRenderer = (): Widget => this._item;
+}
+
+function createRect(top: number, height: number): DOMRect {
+  return {
+    x: 0,
+    y: top,
+    width: 0,
+    height,
+    top,
+    right: 0,
+    bottom: top + height,
+    left: 0,
+    toJSON: () => ({})
+  };
+}
+
+/**
+ * Attach a code cell to a windowed list and place the cell above its viewport.
+ */
+function attachCellAboveViewport(): { cell: CodeCell; list: WindowedList } {
+  const cell = new CodeCell({
+    contentFactory: NBTestUtils.createCodeCellFactory(),
+    model: new CodeCellModel(),
+    rendermime,
+    placeholder: false
+  });
+  cell.initializeState();
+  const list = new WindowedList({ model: new SingleItemListModel(cell) });
+  Widget.attach(list, document.body);
+  // The list renders its items on update requests.
+  MessageLoop.sendMessage(list, Widget.Msg.UpdateRequest);
+  jest
+    .spyOn(list.outerNode, 'getBoundingClientRect')
+    .mockReturnValue(createRect(0, 500));
+  jest
+    .spyOn(cell.node, 'getBoundingClientRect')
+    .mockReturnValue(createRect(-600, 100));
+  list.outerNode.scrollTop = 1000;
+  return { cell, list };
 }
 
 describe('cells/widget', () => {
@@ -623,6 +677,22 @@ describe('cells/widget', () => {
         widget.outputHidden = true;
         expect(widget.outputHidden).toEqual(true);
       });
+
+      it('should scroll the cell into view when the output collapser hides the output', async () => {
+        const { cell, list } = attachCellAboveViewport();
+        const collapser = () =>
+          cell.node.querySelector('.jp-OutputCollapser .jp-Collapser-child');
+        // React renders the collapser content after the cell is attached.
+        while (!collapser()) {
+          await sleep(10);
+        }
+
+        simulate(collapser()!, 'click');
+
+        expect(cell.outputHidden).toBe(true);
+        expect(list.outerNode.scrollTop).toBe(400);
+        list.dispose();
+      });
     });
 
     describe('#outputsScrolled', () => {
@@ -662,6 +732,19 @@ describe('cells/widget', () => {
         });
         widget.initializeState();
         expect(widget.outputsScrolled).toEqual(true);
+      });
+
+      it('should scroll the cell into view when the output prompt turns scrolling on', () => {
+        const { cell, list } = attachCellAboveViewport();
+
+        simulate(
+          cell.node.querySelector('.jp-OutputArea-promptOverlay')!,
+          'click'
+        );
+
+        expect(cell.outputsScrolled).toBe(true);
+        expect(list.outerNode.scrollTop).toBe(400);
+        list.dispose();
       });
     });
 
@@ -1160,6 +1243,141 @@ describe('cells/widget', () => {
         expect(widget.model.sharedModel.getSource()).toEqual(
           '\nTest\nString\n.\n'
         );
+      });
+    });
+
+    describe('#getHeadings()', () => {
+      it('should not cache headings parsed from an outdated source', async () => {
+        let release = () => {};
+        const released = new Promise<void>(resolve => (release = resolve));
+        const markdownParser: IMarkdownParser = {
+          render: async source => `<h1>${source.replace(/^# /, '')}</h1>`,
+          getHeadingTokens: async source => {
+            await released;
+            return source.startsWith('# ') ? [{ raw: source, line: 0 }] : [];
+          }
+        };
+        const widget = new MarkdownCell({
+          model: new MarkdownCellModel(),
+          rendermime: rendermime.clone({ markdownParser }),
+          contentFactory,
+          placeholder: false
+        });
+        widget.initializeState();
+        const parsing = widget.getHeadings();
+        widget.model.sharedModel.setSource('# Heading 1');
+        release();
+        await parsing;
+        const headings = await widget.getHeadings();
+        expect(headings.map(heading => heading.text)).toEqual(['Heading 1']);
+      });
+
+      it('should give the typesetter math options to the parser', async () => {
+        const calls: unknown[][] = [];
+        const markdownParser: IMarkdownParser = {
+          render: async source => source,
+          getHeadingTokens: async (...args: unknown[]) => {
+            calls.push(args);
+            return [];
+          }
+        };
+        const mathParseOptions = { dollarInlineMath: false };
+        const widget = new MarkdownCell({
+          model: new MarkdownCellModel(),
+          rendermime: rendermime.clone({
+            markdownParser,
+            latexTypesetter: { typeset: () => undefined, mathParseOptions }
+          }),
+          contentFactory,
+          placeholder: false
+        });
+        widget.initializeState();
+        widget.model.sharedModel.setSource('# Price');
+        await widget.getHeadings();
+        expect(calls[calls.length - 1]).toEqual(['# Price', mathParseOptions]);
+      });
+    });
+
+    describe('#waitForRendering()', () => {
+      const createCell = (render: (source: string) => Promise<string>) => {
+        const model = new MarkdownCellModel();
+        model.sharedModel.setSource('Rendered text');
+        const widget = new MarkdownCell({
+          model,
+          rendermime: rendermime.clone({ markdownParser: { render } }),
+          contentFactory,
+          placeholder: true
+        });
+        widget.initializeState();
+        Widget.attach(widget, document.body);
+        return widget;
+      };
+
+      const trackDone = (promise: Promise<void>) => {
+        const state = { isDone: false };
+        void promise.then(() => {
+          state.isDone = true;
+        });
+        return state;
+      };
+
+      it('should render a cell which was a placeholder', async () => {
+        const rendering = new PromiseDelegate<void>();
+        const render = jest.fn(async (source: string) => {
+          await rendering.promise;
+          return source;
+        });
+        const widget = createCell(render);
+
+        const waiting = widget.waitForRendering();
+        const state = trackDone(waiting);
+        await framePromise();
+        expect(render).toHaveBeenCalledTimes(1);
+        expect(state.isDone).toBe(false);
+
+        rendering.resolve();
+        await waiting;
+
+        const output = widget.node.querySelector('.jp-MarkdownOutput');
+        expect(output?.textContent).toContain('Rendered text');
+        widget.dispose();
+      });
+
+      it('should wait for a rendering already in progress', async () => {
+        const rendering = new PromiseDelegate<void>();
+        const render = jest.fn(async (source: string) => {
+          await rendering.promise;
+          return source;
+        });
+        const widget = createCell(render);
+        await widget.ready;
+        MessageLoop.sendMessage(widget, Widget.Msg.UpdateRequest);
+        expect(render).toHaveBeenCalledTimes(1);
+
+        const waiting = widget.waitForRendering();
+        const state = trackDone(waiting);
+        await framePromise();
+        expect(render).toHaveBeenCalledTimes(1);
+        expect(state.isDone).toBe(false);
+
+        rendering.resolve();
+        await waiting;
+        widget.dispose();
+      });
+
+      it('should not render while the editor is shown', async () => {
+        const render = jest.fn(async (source: string) => source);
+        const widget = createCell(render);
+        await widget.ready;
+        widget.rendered = false;
+        render.mockClear();
+        const showEditor = jest.spyOn(widget.inputArea!, 'showEditor');
+
+        await widget.waitForRendering();
+
+        expect(render).not.toHaveBeenCalled();
+        expect(showEditor).not.toHaveBeenCalled();
+        widget.dispose();
       });
     });
 

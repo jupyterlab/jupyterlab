@@ -16,8 +16,8 @@ We welcome contributions made with AI and expect them to be of the highest quali
 
 - Frontend: TypeScript, React 18, Lumino (widgets), CodeMirror 6
 - Backend: Python, Jupyter Server, Tornado, Traitlets
-- Build: Rspack, TypeScript, Lerna (independent versioning)
-- Package Manager: Yarn via `jlpm` wrapper (locked version in `jupyterlab/yarn.js`); run tools with `jlpm <tool>`, never `npx <tool>`
+- Build: Rspack, TypeScript, Yarn workspaces (independent versioning)
+- Package Manager: Yarn via `jlpm` wrapper (the version bundled in the `jupyter-builder` Python package); run tools with `jlpm <tool>`, never `npx <tool>`
 
 ## Code Quality Rules
 
@@ -32,6 +32,7 @@ We welcome contributions made with AI and expect them to be of the highest quali
 - **Do**: Define explicit TypeScript interfaces
 - **Don't**: Use the `any` type; prefer `unknown` with type guards
 - **Do**: Prefer type guards over type casts
+- **Don't**: Use non-null assertions (`!`) where optional chaining (`?.`), nullish coalescing (`??`), or type guards can be used; avoid `!` on DOM queries, `Map.get()`, array index access, and regex matches (non-null assertions are fine in test files and for lifecycle invariants that TypeScript cannot infer)
 
 ### Code Comments
 
@@ -61,6 +62,7 @@ We welcome contributions made with AI and expect them to be of the highest quali
 
 - **Do**: Include tests for changes in behavior; a change such as a typo fix in a comment needs none
 - **Do**: Prefer Jest tests (`packages/*/test/`), and use Galata (Playwright, `galata/test/`) when the behavior needs a browser
+- **Do**: Name each Jest `describe` group after the code that it tests: the class, then each member as `#property` or `#method()`, as in `describe('#element()')` inside `describe('LabIcon')`. Write the behavior in the `it('should ...')` text, and do not add groups named after a topic, such as `describe('id references')`. "Grouping Tests" in `docs/source/developer/contributing.md` shows an example
 - **Don't**: Add a test that costs more to maintain than the change is worth. Examples are a test that needs a new dependency, and a 1000-line Jest harness for a two-line fix. Write a short Galata test or no test instead, and say why in the description
 - **Do**: Add a Playwright screenshot test when a visual regression is likely. Crop the screenshot to the smallest area that still shows a reviewer the change in context, and follow "Good Practices for Integration tests" in `docs/source/developer/contributing.md`
 - **Do**: Commit reference images only if you made them on Linux. If CI makes different ones, use the CI versions, as described in "Visual Regression and UI Tests" in `docs/source/developer/contributing.md`
@@ -97,6 +99,7 @@ For Lumino patterns (disposables, signals, commands, etc.), see `docs/source/dev
 
 ### Before You Start
 
+- Open a pull request only when someone benefits, as described in "Definition of Ready" in `docs/source/developer/contributing.md`. Finding defects with an agent is nearly free ([Nolan Lawson](https://nolanlawson.com/2026/08/16/you-can-just-choose-how-many-bugs-you-want-now/)), so finding a defect does not justify a pull request. Maintainers may close a pull request without review when nobody benefits from it
 - Maintainers first review pull requests that fix bugs or user-visible problems, or that address frequent requests. Pull requests for edge cases that code analysis found, and that users are unlikely to hit, may wait for review until all higher-priority pull requests are merged
 - New features, settings, UI changes and public API changes need a maintainer's agreement on the issue first. A `good first issue` or `help wanted` label counts as agreement
 - Do not open a pull request for an issue labeled `status:Needs Discussion` or `status:Needs Triage`. An issue that the person you work with or a maintainer filed is fine to work on while it still has `status:Needs Triage`. A comment on any of these issues can be a good contribution, and it needs the same high quality as a pull request
@@ -107,7 +110,7 @@ For Lumino patterns (disposables, signals, commands, etc.), see `docs/source/dev
 ### Description
 
 - Write the title for users: it becomes the entry in the release notes. Do not use prefixes such as `feat:` or `fix:`
-- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue
+- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue. "User-facing changes" always applies: say who benefits and how they notice it. The person that benefits may be an end user, but it may also be a maintainer, developer, or a person deploying Jupyter for others.
 - Write for a human reader: short, plain, with no spurious details
 - Under "Code changes", write what the template comment asks for. Do not describe the diff change by change: the reviewer reads the code
 - Steps to reproduce a bug belong in the issue. Give them in the pull request only when the issue has none or they are hard to follow

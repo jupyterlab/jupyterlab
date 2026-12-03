@@ -27,11 +27,14 @@ import {
 } from '@jupyterlab/notebook';
 import type { Stdin } from '@jupyterlab/outputarea';
 import type { IRenderMimeRegistry } from '@jupyterlab/rendermime';
+import type { Kernel } from '@jupyterlab/services';
+import { KernelMessage } from '@jupyterlab/services';
 import type { IExecutionState, ISharedCodeCell } from '@jupyter/ydoc';
 import type { YNotebook } from '@jupyter/ydoc';
 import {
   acceptDialog,
   dismissDialog,
+  framePromise,
   JupyterServer,
   signalToPromise,
   sleep,
@@ -123,6 +126,106 @@ function waitForExecutionState(cell: CodeCell, state: IExecutionState) {
   });
 }
 
+function createResolvedFuture(
+  executionCount = 1,
+  metadata: JSONObject = {}
+): Kernel.IShellFuture<
+  KernelMessage.IExecuteRequestMsg,
+  KernelMessage.IExecuteReplyMsg
+> {
+  const done = Promise.resolve(
+    KernelMessage.createMessage<KernelMessage.IExecuteReplyMsg>({
+      channel: 'shell',
+      msgType: 'execute_reply',
+      session: UUID.uuid4(),
+      content: {
+        status: 'ok',
+        execution_count: executionCount,
+        user_expressions: {},
+        payload: []
+      }
+    })
+  );
+  return {
+    done,
+    msg: { metadata },
+    onIOPub: () => undefined,
+    onReply: () => undefined,
+    onStdin: () => undefined,
+    dispose: () => undefined
+  } as unknown as Kernel.IShellFuture<
+    KernelMessage.IExecuteRequestMsg,
+    KernelMessage.IExecuteReplyMsg
+  >;
+}
+
+function createPendingFuture(): {
+  future: Kernel.IShellFuture<
+    KernelMessage.IExecuteRequestMsg,
+    KernelMessage.IExecuteReplyMsg
+  >;
+  resolve: (executionCount?: number) => void;
+} {
+  let resolveDone: (msg: KernelMessage.IExecuteReplyMsg) => void = () => {
+    return;
+  };
+  const done = new Promise<KernelMessage.IExecuteReplyMsg>(resolve => {
+    resolveDone = resolve;
+  });
+  const future = {
+    done,
+    msg: { metadata: {} },
+    onIOPub: () => undefined,
+    onReply: () => undefined,
+    onStdin: () => undefined,
+    dispose: () => undefined
+  } as unknown as Kernel.IShellFuture<
+    KernelMessage.IExecuteRequestMsg,
+    KernelMessage.IExecuteReplyMsg
+  >;
+  return {
+    future,
+    resolve: (executionCount = 1) => {
+      resolveDone(
+        KernelMessage.createMessage<KernelMessage.IExecuteReplyMsg>({
+          channel: 'shell',
+          msgType: 'execute_reply',
+          session: UUID.uuid4(),
+          content: {
+            status: 'ok',
+            execution_count: executionCount,
+            user_expressions: {},
+            payload: []
+          }
+        })
+      );
+    }
+  };
+}
+
+function createStreamMessage(text: string): KernelMessage.IStreamMsg {
+  return KernelMessage.createMessage<KernelMessage.IStreamMsg>({
+    channel: 'iopub',
+    msgType: 'stream',
+    session: UUID.uuid4(),
+    content: {
+      name: 'stdout',
+      text
+    }
+  });
+}
+
+function createClearOutputMessage(wait = true): KernelMessage.IClearOutputMsg {
+  return KernelMessage.createMessage<KernelMessage.IClearOutputMsg>({
+    channel: 'iopub',
+    msgType: 'clear_output',
+    session: UUID.uuid4(),
+    content: {
+      wait
+    }
+  });
+}
+
 /**
  * Poll until the first stream output of a cell reaches at least `minLength`
  * characters, returning the stream text from the output model.
@@ -147,6 +250,33 @@ async function waitForStreamOutput(
     await sleep(100);
   }
   throw new Error('Timed out waiting for stream output');
+}
+
+/**
+ * The timing that ipykernel reports when `recordTiming` is on.
+ */
+const EXECUTION_TIMING_KEYS = [
+  'iopub.execute_input',
+  'iopub.status.busy',
+  'iopub.status.idle',
+  'shell.execute_reply',
+  'shell.execute_reply.started'
+];
+
+function getTiming(cell: CodeCell): JSONObject {
+  return (cell.model.getMetadata('execution') ?? {}) as JSONObject;
+}
+
+/**
+ * Wait up to 10 seconds for a timing key.
+ */
+async function waitForTiming(cell: CodeCell, key: string): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    if (getTiming(cell)[key]) {
+      return;
+    }
+    await sleep(100);
+  }
 }
 
 beforeAll(async () => {
@@ -198,7 +328,38 @@ describe('@jupyterlab/notebook', () => {
       widget.activeCellIndex = 0;
     });
 
+    function createDOMRect(height: number): DOMRect {
+      return {
+        x: 0,
+        y: 0,
+        width: 0,
+        height,
+        top: 0,
+        right: 0,
+        bottom: height,
+        left: 0,
+        toJSON: () => ''
+      } as DOMRect;
+    }
+
+    function mockViewportHeight(height: number) {
+      jest
+        .spyOn(widget.outerNode, 'clientHeight', 'get')
+        .mockReturnValue(height);
+    }
+
+    function mockCellHeight(cell: Cell, height: number) {
+      jest
+        .spyOn(cell.node, 'getBoundingClientRect')
+        .mockReturnValue(createDOMRect(height));
+    }
+
+    function mockScrollToItem() {
+      return jest.spyOn(widget, 'scrollToItem').mockResolvedValue(undefined);
+    }
+
     afterEach(() => {
+      jest.restoreAllMocks();
       widget.model?.dispose();
       widget.dispose();
       utils.clipboard.clear();
@@ -715,6 +876,17 @@ describe('@jupyterlab/notebook', () => {
         expect(widget.mode).toBe('command');
       });
 
+      it('should prefer scrolling to the start when the next active cell is taller than the viewport', () => {
+        widget.activeCellIndex = 1;
+        mockViewportHeight(200);
+        mockCellHeight(widget.widgets[2], 400);
+        const scrollSpy = mockScrollToItem();
+
+        NotebookActions.deleteCells(widget);
+
+        expect(scrollSpy).toHaveBeenCalledWith(1, 'auto', 0, 'start');
+      });
+
       it('should activate the cell after the last selected cell', () => {
         widget.activeCellIndex = 4;
         const prev = widget.widgets[2];
@@ -966,6 +1138,33 @@ describe('@jupyterlab/notebook', () => {
         // Selection should remain unchanged
         expect(widget.selectedCells.length).toBe(initialSelectedCount);
         expect(widget.isSelected(widget.widgets[3])).toBe(true);
+      });
+    });
+
+    describe('#setHeadingCollapse()', () => {
+      it('should not collapse a heading again after it was expanded', async () => {
+        widget.model!.fromJSON({
+          cells: [
+            { cell_type: 'markdown', source: '# Heading', metadata: {} },
+            { cell_type: 'markdown', source: 'Text', metadata: {} }
+          ],
+          metadata: {},
+          nbformat: 4,
+          nbformat_minor: 5
+        });
+        const [heading, child] = widget.widgets as MarkdownCell[];
+        jest
+          .spyOn(heading, 'headingInfo', 'get')
+          .mockReturnValue({ text: 'Heading', level: 1 });
+        // The child has no parsed headings yet, so the collapse is retried.
+        NotebookActions.setHeadingCollapse(heading, true, widget);
+        jest.spyOn(child, 'headingsResolved', 'get').mockReturnValue(true);
+        NotebookActions.setHeadingCollapse(heading, false, widget);
+
+        await framePromise();
+
+        expect(heading.headingCollapsed).toBe(false);
+        expect(child.isHidden).toBe(false);
       });
     });
 
@@ -1708,11 +1907,66 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#replaceSelection()', () => {
+      it.each(['<- ', '%>% '])(
+        'should replace the selection with %s in an editable cell',
+        text => {
+          const cell = widget.activeCell!;
+          cell.model.sharedModel.setSource('x');
+          cell.editor!.setSelection({
+            start: { line: 0, column: 0 },
+            end: { line: 0, column: 1 }
+          });
+
+          NotebookActions.replaceSelection(widget, text);
+
+          expect(cell.model.sharedModel.getSource()).toBe(text);
+        }
+      );
+
+      it.each(['<- ', '%>% '])(
+        'should not insert %s into a read-only cell',
+        text => {
+          const cell = widget.activeCell!;
+          cell.model.sharedModel.setSource('x');
+          cell.model.setMetadata('editable', false);
+          expect(cell.readOnly).toBe(true);
+
+          NotebookActions.replaceSelection(widget, text);
+
+          expect(cell.model.sharedModel.getSource()).toBe('x');
+        }
+      );
+
+      it('should respect a read-only view without editable metadata', () => {
+        const cell = widget.activeCell!;
+        cell.model.sharedModel.setSource('x');
+        cell.syncEditable = false;
+        cell.readOnly = true;
+        expect(cell.model.getMetadata('editable')).toBeUndefined();
+
+        NotebookActions.replaceSelection(widget, '<- ');
+
+        expect(cell.model.sharedModel.getSource()).toBe('x');
+      });
+    });
+
     describe('#selectAbove()', () => {
       it('should select the cell above the active cell', () => {
         widget.activeCellIndex = 1;
         NotebookActions.selectAbove(widget);
         expect(widget.activeCellIndex).toBe(0);
+      });
+
+      it('should prefer scrolling to the start when moving up into a cell taller than the viewport', () => {
+        widget.activeCellIndex = 2;
+        mockViewportHeight(200);
+        mockCellHeight(widget.widgets[1], 400);
+        const scrollSpy = mockScrollToItem();
+
+        NotebookActions.selectAbove(widget);
+
+        expect(scrollSpy).toHaveBeenCalledWith(1, 'auto', 0, 'start');
       });
 
       it('should be a no-op if there is no model', () => {
@@ -1750,6 +2004,26 @@ describe('@jupyterlab/notebook', () => {
       it('should select the cell below the active cell', () => {
         NotebookActions.selectBelow(widget);
         expect(widget.activeCellIndex).toBe(1);
+      });
+
+      it('should keep the auto alignment heuristic when moving down into a cell smaller than the viewport', () => {
+        mockViewportHeight(400);
+        mockCellHeight(widget.widgets[1], 200);
+        const scrollSpy = mockScrollToItem();
+
+        NotebookActions.selectBelow(widget);
+
+        expect(scrollSpy).toHaveBeenCalledWith(1, 'auto', 0, undefined);
+      });
+
+      it('should prefer scrolling to the start when moving down into a cell taller than the viewport', () => {
+        mockViewportHeight(200);
+        mockCellHeight(widget.widgets[1], 400);
+        const scrollSpy = mockScrollToItem();
+
+        NotebookActions.selectBelow(widget);
+
+        expect(scrollSpy).toHaveBeenCalledWith(1, 'auto', 0, 'start');
       });
 
       it('should be a no-op if there is no model', () => {
@@ -2017,6 +2291,54 @@ describe('@jupyterlab/notebook', () => {
         expect(cellAfterMove.model.executionCount).not.toBe(null);
       }, 20000);
 
+      it('should keep the prompt of a moved cell whose outputs were cleared', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+        expect(cell.model.executionCount).not.toBe(null);
+
+        NotebookActions.clearOutputs(widget);
+        expect(cell.model.executionCount).toBe(null);
+        NotebookActions.moveDown(widget);
+        // The reply of the request that ended before the move is in hand.
+        await sleep(10);
+
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        expect(cellAfterMove.model.executionCount).toBe(null);
+        expect(cellAfterMove.model.executionState).toBe('idle');
+      }, 20000);
+
+      it('should keep the prompt of a moved cell after all outputs were cleared', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+
+        NotebookActions.clearAllOutputs(widget);
+        widget.activeCellIndex = 0;
+        NotebookActions.moveDown(widget);
+        await sleep(10);
+
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        expect(cellAfterMove.model.executionCount).toBe(null);
+      }, 20000);
+
+      it('should show the count of a cell moved while it runs after its outputs were cleared', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const { future, resolve } = createPendingFuture();
+        cell.outputArea.future = future;
+        cell.model.executionState = 'running';
+
+        NotebookActions.clearOutputs(widget);
+        NotebookActions.moveDown(widget);
+        resolve(5);
+        await sleep(10);
+
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        expect(cellAfterMove.model.executionCount).toBe(5);
+      });
+
       it('should not lose outputs received after first move when moving a second time', async () => {
         const finalOutput = '0\n1\n2\n3\n4\n';
         const cell = widget.widgets[0] as CodeCell;
@@ -2113,6 +2435,163 @@ describe('@jupyterlab/notebook', () => {
         expect(cell.model.executionState).toBe('idle');
         expect(cell.model.executionCount).not.toBe(null);
       }, 20000);
+
+      it('should record the timing of a run on a cell moved while it runs', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        const inIdleState = waitForExecutionState(cellAfterMove, 'idle');
+        await Promise.all([inIdleState, executionCompleted]);
+
+        expect(Object.keys(getTiming(cellAfterMove)).sort()).toEqual(
+          EXECUTION_TIMING_KEYS
+        );
+      }, 20000);
+
+      it('should record the timing of a run that starts after its cell moved', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const first = widget.widgets[3] as CodeCell;
+        const queued = widget.widgets[4] as CodeCell;
+        first.model.sharedModel.setSource('import time\ntime.sleep(1)');
+        queued.model.sharedModel.setSource('1 + 1');
+        widget.activeCellIndex = 3;
+        widget.select(queued);
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(first, 'iopub.execute_input');
+        expect(getTiming(queued)['iopub.execute_input']).toBeUndefined();
+
+        widget.deselectAll();
+        widget.activeCellIndex = 4;
+        NotebookActions.moveDown(widget);
+        const queuedAfterMove = widget.widgets[5] as CodeCell;
+        const inIdleState = waitForExecutionState(queuedAfterMove, 'idle');
+        await Promise.all([inIdleState, executionCompleted]);
+
+        expect(Object.keys(getTiming(queuedAfterMove)).sort()).toEqual(
+          EXECUTION_TIMING_KEYS
+        );
+      }, 20000);
+
+      it('should keep a moved cell running when it is run again during its execution', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionStarted = waitForExecutionState(cell, 'running');
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await executionStarted;
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        widget.deselectAll();
+        widget.activeCellIndex = 1;
+        const secondExecutionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await executionCompleted;
+        await sleep(10);
+        const stateDuringSecondExecution = cellAfterMove.model.executionState;
+        await secondExecutionCompleted;
+
+        expect(stateDuringSecondExecution).toBe('running');
+      }, 20000);
+
+      it('should not record a failure when a moved cell is run again during its execution', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        widget.deselectAll();
+        widget.activeCellIndex = 1;
+        const secondExecutionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await Promise.all([executionCompleted, secondExecutionCompleted]);
+
+        expect(getTiming(cellAfterMove)['execution_failed']).toBeUndefined();
+      }, 20000);
+
+      it('should not restore the timing of a cleared cell when it moves', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+        NotebookActions.clearOutputs(widget);
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        await sleep(10);
+
+        expect(getTiming(cellAfterMove)).toEqual({});
+      }, 20000);
+
+      it('should keep the failure time of an execution stopped by a restart when the cell moves', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(30)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+        await ipySessionContext.session!.kernel!.restart();
+        await executionCompleted;
+        const failureTime = getTiming(cell)['execution_failed'];
+        expect(failureTime).toBeDefined();
+        await sleep(10);
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        await sleep(10);
+
+        expect(getTiming(cellAfterMove)['execution_failed']).toBe(failureTime);
+      }, 20000);
     });
 
     describe('#copy()', () => {
@@ -2147,6 +2626,23 @@ describe('@jupyterlab/notebook', () => {
           expect(
             ((cell as JSONObject).metadata as JSONObject).deletable
           ).toBeUndefined();
+        });
+      });
+
+      it('should preserve all cell metadata', () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        // Set deletable to false for every cell that will be copied.
+        widget.widgets
+          .filter(cell => widget.isSelectedOrActive(cell))
+          .forEach(cell => cell.model.setMetadata('deletable', false));
+        NotebookActions.copy(widget, { preserveMetadata: true });
+        const data = utils.clipboard.getData(JUPYTER_CELL_MIME) as JSONArray;
+        data.map(cell => {
+          expect((cell as JSONObject).metadata).toHaveProperty(
+            'deletable',
+            false
+          );
         });
       });
     });
@@ -2184,7 +2680,9 @@ describe('@jupyterlab/notebook', () => {
         const next = widget.widgets[1];
         widget.select(next);
         next.model.setMetadata('deletable', false);
-        await NotebookActions.copyToSystemClipboard(widget);
+        await NotebookActions.copyToSystemClipboard(widget, {
+          preserveMetadata: false
+        });
         const data = (await utils.systemClipboard.getData(
           JUPYTER_CELL_MIME
         )) as JSONArray;
@@ -2192,6 +2690,27 @@ describe('@jupyterlab/notebook', () => {
           expect(
             ((cell as JSONObject).metadata as JSONObject).deletable
           ).toBeUndefined();
+        });
+      });
+
+      it('should preserve all cell metadata', async () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        // Set deletable to false for every cell that will be copied.
+        widget.widgets
+          .filter(cell => widget.isSelectedOrActive(cell))
+          .forEach(cell => cell.model.setMetadata('deletable', false));
+        await NotebookActions.copyToSystemClipboard(widget, {
+          preserveMetadata: true
+        });
+        const data = (await utils.systemClipboard.getData(
+          JUPYTER_CELL_MIME
+        )) as JSONArray;
+        data.map(cell => {
+          expect((cell as JSONObject).metadata).toHaveProperty(
+            'deletable',
+            false
+          );
         });
       });
     });
@@ -2232,6 +2751,36 @@ describe('@jupyterlab/notebook', () => {
         await sleep();
         expect(widget.widgets.length).toBe(1);
         expect(widget.activeCell).toBeInstanceOf(CodeCell);
+      });
+
+      it('should delete metadata.deletable', () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        next.model.setMetadata('deletable', false);
+        NotebookActions.cut(widget, { preserveMetadata: false });
+        const data = utils.clipboard.getData(JUPYTER_CELL_MIME) as JSONArray;
+        data.map(cell => {
+          expect(
+            ((cell as JSONObject).metadata as JSONObject).deletable
+          ).toBeUndefined();
+        });
+      });
+
+      it('should preserve all cell metadata', () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        // Set deletable to false for every cell that will be cut.
+        widget.widgets
+          .filter(cell => widget.isSelectedOrActive(cell))
+          .forEach(cell => cell.model.setMetadata('deletable', false));
+        NotebookActions.cut(widget, { preserveMetadata: true });
+        const data = utils.clipboard.getData(JUPYTER_CELL_MIME) as JSONArray;
+        data.map(cell => {
+          expect((cell as JSONObject).metadata).toHaveProperty(
+            'deletable',
+            false
+          );
+        });
       });
     });
 
@@ -2274,6 +2823,90 @@ describe('@jupyterlab/notebook', () => {
         await sleep();
         expect(widget.widgets.length).toBe(1);
         expect(widget.activeCell).toBeInstanceOf(CodeCell);
+      });
+
+      it('should delete metadata.deletable', async () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        next.model.setMetadata('deletable', false);
+        await NotebookActions.cutToSystemClipboard(widget, {
+          preserveMetadata: false
+        });
+        const data = (await utils.systemClipboard.getData(
+          JUPYTER_CELL_MIME
+        )) as JSONArray;
+        data.map(cell => {
+          expect(
+            ((cell as JSONObject).metadata as JSONObject).deletable
+          ).toBeUndefined();
+        });
+      });
+
+      it('should preserve all cell metadata', async () => {
+        const next = widget.widgets[1];
+        widget.select(next);
+        // Set deletable to false for every cell that will be cut.
+        widget.widgets
+          .filter(cell => widget.isSelectedOrActive(cell))
+          .forEach(cell => cell.model.setMetadata('deletable', false));
+        await NotebookActions.cutToSystemClipboard(widget, {
+          preserveMetadata: true
+        });
+        const data = (await utils.systemClipboard.getData(
+          JUPYTER_CELL_MIME
+        )) as JSONArray;
+        data.map(cell => {
+          expect((cell as JSONObject).metadata).toHaveProperty(
+            'deletable',
+            false
+          );
+        });
+      });
+    });
+
+    describe('#duplicate()', () => {
+      it('should delete metadata.deletable', () => {
+        widget.activeCellIndex = 0;
+        widget.activeCell!.model.setMetadata('deletable', false);
+        NotebookActions.duplicate(widget, 'below', { preserveMetadata: false });
+        expect(
+          widget.activeCell!.model.getMetadata('deletable')
+        ).toBeUndefined();
+      });
+
+      it('should preserve all cell metadata', () => {
+        widget.activeCellIndex = 0;
+        widget.activeCell!.model.setMetadata('deletable', false);
+        NotebookActions.duplicate(widget, 'below', { preserveMetadata: true });
+        expect(widget.activeCell!.model.toJSON().metadata).toHaveProperty(
+          'deletable',
+          false
+        );
+      });
+
+      it('should activate the last added cell when duplicating above', () => {
+        widget.activeCellIndex = 1;
+        NotebookActions.duplicate(widget, 'above');
+        expect(widget.activeCellIndex).toBe(1);
+      });
+
+      it('should activate the last added cell when duplicating with mode replace', () => {
+        widget.activeCellIndex = 1;
+        widget.select(widget.widgets[2]);
+        NotebookActions.duplicate(widget, 'replace');
+        expect(widget.activeCellIndex).toBe(2);
+      });
+
+      it('should activate the copied heading when duplicating a collapsed heading', () => {
+        const heading = widget.widgets[1] as MarkdownCell;
+        heading.numberChildNodes = 2;
+        heading.headingCollapsed = true;
+        widget.widgets[2].setHidden(true);
+        widget.widgets[3].setHidden(true);
+        widget.activeCellIndex = 1;
+        NotebookActions.duplicate(widget, 'below');
+        // The heading and its 2 hidden children are inserted at index 4.
+        expect(widget.activeCellIndex).toBe(4);
       });
     });
 
@@ -2429,6 +3062,35 @@ describe('@jupyterlab/notebook', () => {
         expect(signals.length).toBe(1);
         expect(signals[0].cellCount).toBe(1);
         expect(signals[0].previousInteraction).toBeNull();
+      });
+
+      it('should activate the last added cell when pasting above', () => {
+        const source = widget.activeCell!.model.sharedModel.getSource();
+        NotebookActions.copy(widget);
+        widget.activeCellIndex = 1;
+        NotebookActions.paste(widget, 'above');
+        expect(widget.activeCellIndex).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(source);
+      });
+
+      it('should activate the last added cell when pasting with mode replace', () => {
+        const source = widget.activeCell!.model.sharedModel.getSource();
+        NotebookActions.copy(widget);
+        widget.activeCellIndex = 1;
+        widget.select(widget.widgets[2]);
+        NotebookActions.paste(widget, 'replace');
+        expect(widget.activeCellIndex).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(source);
+      });
+
+      it('should activate the last added cell when pasting below a collapsed heading', () => {
+        NotebookActions.copy(widget);
+        const heading = widget.widgets[1] as MarkdownCell;
+        heading.numberChildNodes = 2;
+        heading.headingCollapsed = true;
+        widget.activeCellIndex = 1;
+        NotebookActions.paste(widget, 'below');
+        expect(widget.activeCellIndex).toBe(4);
       });
     });
 
@@ -2628,6 +3290,46 @@ describe('@jupyterlab/notebook', () => {
     });
 
     describe('#undo()', () => {
+      it('should keep a prompt cleared after a move when the move is undone', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const cellId = cell.model.id;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+        widget.deselectAll();
+        widget.activeCellIndex = 0;
+
+        NotebookActions.moveDown(widget);
+        NotebookActions.clearOutputs(widget);
+        expect(widget.widgets[1].model.id).toBe(cellId);
+        expect((widget.widgets[1] as CodeCell).model.executionCount).toBe(null);
+        NotebookActions.undo(widget);
+        await sleep(10);
+
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        expect(cellAfterUndo.model.id).toBe(cellId);
+        expect(cellAfterUndo.model.executionCount).toBe(null);
+      }, 20000);
+
+      it('should keep a prompt cleared before a deletion when the deletion is undone', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const cellId = cell.model.id;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+        widget.deselectAll();
+        widget.activeCellIndex = 0;
+
+        NotebookActions.clearOutputs(widget);
+        NotebookActions.deleteCells(widget);
+        NotebookActions.undo(widget);
+        await sleep(10);
+
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        expect(cellAfterUndo.model.id).toBe(cellId);
+        expect(cellAfterUndo.model.executionCount).toBe(null);
+      }, 20000);
+
       it('should undo a cell action', () => {
         const count = widget.widgets.length;
         const next = widget.widgets[1];
@@ -2845,6 +3547,234 @@ describe('@jupyterlab/notebook', () => {
         expect(cellAfterUndo.model.executionCount).not.toBe(null);
       }, 20000);
 
+      it('should record execution timing on a cell deleted and restored while running', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+
+        NotebookActions.deleteCells(widget);
+        NotebookActions.undo(widget);
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        const inIdleState = waitForExecutionState(cellAfterUndo, 'idle');
+        await Promise.all([inIdleState, executionCompleted]);
+
+        expect(Object.keys(getTiming(cellAfterUndo)).sort()).toEqual(
+          EXECUTION_TIMING_KEYS
+        );
+      }, 20000);
+
+      it('should record execution timing on a cell deleted while running and restored after it finished', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+
+        NotebookActions.deleteCells(widget);
+        await executionCompleted;
+        NotebookActions.undo(widget);
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        await waitForTiming(cellAfterUndo, 'shell.execute_reply');
+
+        expect(Object.keys(getTiming(cellAfterUndo)).sort()).toEqual(
+          EXECUTION_TIMING_KEYS
+        );
+      }, 20000);
+
+      it('should keep execution timing on a cell moved while running and moved back after it finished', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cell, 'iopub.execute_input');
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        await executionCompleted;
+        await waitForTiming(cellAfterMove, 'shell.execute_reply');
+        NotebookActions.undo(widget);
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+
+        expect(Object.keys(getTiming(cellAfterUndo)).sort()).toEqual(
+          EXECUTION_TIMING_KEYS
+        );
+      }, 20000);
+
+      it('should keep only the timing of the latest execution when a move is undone', async () => {
+        widget.notebookConfig = {
+          ...widget.notebookConfig,
+          recordTiming: true
+        };
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.sharedModel.setSource('1 + 1');
+        await NotebookActions.run(widget, ipySessionContext);
+        cell.model.sharedModel.setSource('import time\ntime.sleep(1)');
+        (widget.model!.sharedModel as YNotebook).undoManager.stopCapturing();
+
+        NotebookActions.moveDown(widget);
+        const cellAfterMove = widget.widgets[1] as CodeCell;
+        await sleep(10);
+        widget.deselectAll();
+        widget.activeCellIndex = 1;
+        const executionCompleted = NotebookActions.run(
+          widget,
+          ipySessionContext
+        );
+        await waitForTiming(cellAfterMove, 'iopub.execute_input');
+        const timingBeforeUndo = getTiming(cellAfterMove);
+        NotebookActions.undo(widget);
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        const timingAfterUndo = getTiming(cellAfterUndo);
+        await executionCompleted;
+
+        expect(timingAfterUndo).toEqual(timingBeforeUndo);
+      }, 20000);
+
+      it('should keep the failure time when showing newer outputs of a restored cell', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.setMetadata('execution', {
+          'iopub.status.busy': '2026-01-01T00:00:00.000Z',
+          'iopub.execute_input': '2026-01-01T00:00:00.001Z'
+        });
+        cell.model.executionState = 'running';
+        const stoppedFuture = {
+          ...createResolvedFuture(1, { recordTiming: true }),
+          done: Promise.reject(new Error('Canceled future')),
+          isDisposed: true
+        };
+        cell.outputArea.reattachFuture(stoppedFuture);
+
+        NotebookActions.deleteCells(widget);
+        void stoppedFuture.onIOPub(createStreamMessage('after'));
+        await Promise.resolve();
+        const notificationInfo = jest
+          .spyOn(Notification, 'info')
+          .mockImplementation(() => '');
+        try {
+          NotebookActions.undo(widget);
+          const cellAfterUndo = widget.widgets[0] as CodeCell;
+          await sleep(10);
+          const failureTime = getTiming(cellAfterUndo)['execution_failed'];
+          expect(failureTime).toBeDefined();
+          await sleep(10);
+          notificationInfo.mock.calls[0][1]!.actions![0].callback(
+            new MouseEvent('click')
+          );
+          await sleep(10);
+
+          expect(getTiming(cellAfterUndo)['execution_failed']).toBe(
+            failureTime
+          );
+        } finally {
+          notificationInfo.mockRestore();
+        }
+      });
+
+      it('should record the failure time of an execution stopped while its cell was deleted', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        cell.model.setMetadata('execution', {
+          'iopub.status.busy': '2026-01-01T00:00:00.000Z',
+          'iopub.execute_input': '2026-01-01T00:00:00.001Z'
+        });
+        cell.model.executionState = 'running';
+        let stop: (reason: Error) => void = () => undefined;
+        const stoppedFuture = {
+          ...createResolvedFuture(1, { recordTiming: true }),
+          done: new Promise<never>((_, reject) => {
+            stop = reject;
+          }),
+          isDisposed: true
+        };
+        cell.outputArea.reattachFuture(stoppedFuture);
+
+        NotebookActions.deleteCells(widget);
+        stop(new Error('Canceled future'));
+        await sleep(0);
+        const stoppedAt = Date.now();
+        await sleep(10);
+        NotebookActions.undo(widget);
+        const cellAfterUndo = widget.widgets[0] as CodeCell;
+        await sleep(10);
+
+        const failureTime = getTiming(cellAfterUndo)['execution_failed'];
+        expect(Date.parse(failureTime as string)).toBeLessThanOrEqual(
+          stoppedAt
+        );
+      });
+
+      it.each(['type change', 'merge'])(
+        'should restore finished output without a notification after undoing a %s',
+        async action => {
+          const initialVisibleOutput = 'before\n';
+          const finalOutput = 'after\n';
+          const cell = widget.widgets[0] as CodeCell;
+          widget.activeCellIndex = 0;
+          cell.model.outputs.clear();
+          cell.model.outputs.add({
+            output_type: 'stream',
+            name: 'stdout',
+            text: initialVisibleOutput
+          });
+          const future = createResolvedFuture(1);
+          cell.outputArea.reattachFuture(future);
+          if (action === 'merge') {
+            NotebookActions.mergeCells(widget);
+          } else {
+            NotebookActions.changeCellType(widget, 'markdown');
+          }
+
+          // Simulate output that arrived while the cell widget was replaced.
+          void future.onIOPub(createClearOutputMessage());
+          void future.onIOPub(createStreamMessage(finalOutput));
+          await Promise.resolve();
+
+          const notificationInfo = jest
+            .spyOn(Notification, 'info')
+            .mockImplementation(() => '');
+          try {
+            NotebookActions.undo(widget);
+            expect(notificationInfo).not.toHaveBeenCalled();
+
+            const cellAfterUndo = widget.widgets[0] as CodeCell;
+            expect(cellAfterUndo).toBeInstanceOf(CodeCell);
+            expect(
+              cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]
+            ).toBe(finalOutput);
+          } finally {
+            notificationInfo.mockRestore();
+          }
+        }
+      );
+
       it('should preserve execution state and output after undoing a cell deletion', async () => {
         const finalOutput = '0\n1\n2\n3\n4\n';
         const cell = widget.widgets[0] as CodeCell;
@@ -2889,7 +3819,458 @@ describe('@jupyterlab/notebook', () => {
         expect(cellAfterUndo.model.executionCount).not.toBe(null);
       }, 20000);
 
-      it('should preserve execution state and output after undoing a move of a running cell', async () => {
+      it('should keep restored output and allow applying newer buffered output after undoing a cell deletion', async () => {
+        const initialVisibleOutput = 'before\n';
+        const finalOutput = 'after\n';
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        const cellId = cell.model.id;
+        cell.model.outputs.clear();
+        cell.model.outputs.add({
+          output_type: 'stream',
+          name: 'stdout',
+          text: initialVisibleOutput
+        });
+        const { future, resolve } = createPendingFuture();
+        cell.outputArea.reattachFuture(future);
+        // Running, as an execution that has output to come is.
+        cell.model.executionState = 'running';
+
+        NotebookActions.deleteCells(widget);
+        // Simulate output that arrived while the cell was deleted.
+        void future.onIOPub(createClearOutputMessage());
+        void future.onIOPub(createStreamMessage(finalOutput));
+        resolve(2);
+        await Promise.resolve();
+
+        const notificationInfo = jest
+          .spyOn(Notification, 'info')
+          .mockImplementation(() => '');
+        try {
+          NotebookActions.undo(widget);
+
+          const cellAfterUndo = widget.widgets.find(
+            w => w.model.id === cellId
+          ) as CodeCell;
+          expect(cellAfterUndo).toBeInstanceOf(CodeCell);
+
+          // Default view keeps the output as it was when the cell was deleted.
+          expect(cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+            initialVisibleOutput
+          );
+          expect(notificationInfo).toHaveBeenCalledTimes(1);
+
+          const showNewOutputsAction =
+            notificationInfo.mock.calls[0][1]?.actions?.[0];
+          expect(showNewOutputsAction?.label).toBe('Show new outputs');
+          showNewOutputsAction?.callback(new MouseEvent('click'));
+          await Promise.resolve();
+
+          expect(cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+            finalOutput
+          );
+          expect(cellAfterUndo.model.executionCount).toBe(2);
+        } finally {
+          notificationInfo.mockRestore();
+        }
+      });
+
+      it.each(['stream', 'display'])(
+        'should reconnect a finished deleted cell for later %s output',
+        async outputType => {
+          const cell = widget.widgets[0] as CodeCell;
+          const cellId = cell.model.id;
+          const future = createResolvedFuture();
+          cell.outputArea.future = future;
+          const displayMessage = (update: boolean) => {
+            const content = {
+              data: { 'text/plain': update ? 'after' : 'before' },
+              metadata: {},
+              transient: { display_id: 'restored-display' }
+            };
+            return update
+              ? KernelMessage.createMessage<KernelMessage.IUpdateDisplayDataMsg>(
+                  {
+                    channel: 'iopub',
+                    msgType: 'update_display_data',
+                    session: UUID.uuid4(),
+                    content
+                  }
+                )
+              : KernelMessage.createMessage<KernelMessage.IDisplayDataMsg>({
+                  channel: 'iopub',
+                  msgType: 'display_data',
+                  session: UUID.uuid4(),
+                  content
+                });
+          };
+          if (outputType === 'display') {
+            void future.onIOPub(displayMessage(false));
+          } else {
+            void future.onIOPub(createStreamMessage('before'));
+          }
+          NotebookActions.deleteCells(widget);
+          await future.done;
+          NotebookActions.undo(widget);
+
+          const restored = widget.widgets.find(
+            w => w.model.id === cellId
+          ) as CodeCell;
+          expect(restored.outputArea.future).toBe(future);
+          void future.onIOPub(
+            outputType === 'display'
+              ? displayMessage(true)
+              : createStreamMessage('after')
+          );
+          expect(
+            restored.model.outputs.get(0).data[
+              outputType === 'display' ? 'text/plain' : STDOUT_TYPE
+            ]
+          ).toBe(outputType === 'display' ? 'after' : 'beforeafter');
+        }
+      );
+
+      it.each(['redo', 'delete'])(
+        'should preserve pending finished output through another %s and undo',
+        async action => {
+          const cell = widget.widgets[0] as CodeCell;
+          const cellId = cell.model.id;
+          const future = createResolvedFuture();
+          cell.outputArea.future = future;
+          void future.onIOPub(createStreamMessage('before'));
+          NotebookActions.deleteCells(widget);
+          void future.onIOPub(createStreamMessage('after'));
+          await future.done;
+
+          const notificationInfo = jest
+            .spyOn(Notification, 'info')
+            .mockImplementation(() => '');
+          try {
+            NotebookActions.undo(widget);
+            const oldAction = notificationInfo.mock.calls[0][1]!.actions![0];
+            if (action === 'redo') {
+              NotebookActions.redo(widget);
+            } else {
+              widget.activeCellIndex = widget.widgets.findIndex(
+                w => w.model.id === cellId
+              );
+              NotebookActions.deleteCells(widget);
+            }
+            void future.onIOPub(createStreamMessage('later'));
+            NotebookActions.undo(widget);
+            expect(notificationInfo).toHaveBeenCalledTimes(2);
+            expect(() =>
+              oldAction.callback(new MouseEvent('click'))
+            ).not.toThrow();
+
+            const restored = widget.widgets.find(
+              w => w.model.id === cellId
+            ) as CodeCell;
+            expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+              'before'
+            );
+            notificationInfo.mock.calls[1][1]!.actions![0].callback(
+              new MouseEvent('click')
+            );
+            expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+              'beforeafterlater'
+            );
+          } finally {
+            notificationInfo.mockRestore();
+          }
+        }
+      );
+
+      it('should dismiss a pending output notification when its cell is disposed', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const future = createResolvedFuture();
+        cell.outputArea.future = future;
+        NotebookActions.deleteCells(widget);
+        void future.onIOPub(createStreamMessage('after'));
+        await future.done;
+        const notificationInfo = jest
+          .spyOn(Notification, 'info')
+          .mockImplementation(() => 'pending-output');
+        const notificationDismiss = jest
+          .spyOn(Notification, 'dismiss')
+          .mockImplementation(() => undefined);
+        try {
+          NotebookActions.undo(widget);
+          const action = notificationInfo.mock.calls[0][1]!.actions![0];
+          widget.dispose();
+          expect(notificationDismiss).toHaveBeenCalledWith('pending-output');
+          expect(() => action.callback(new MouseEvent('click'))).not.toThrow();
+        } finally {
+          notificationInfo.mockRestore();
+          notificationDismiss.mockRestore();
+        }
+      });
+
+      it('should dispose a pending output future when the restored cell is rerun', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const cellId = cell.model.id;
+        cell.model.sharedModel.setSource(
+          "from IPython.display import display\nimport time\nrerun_display = display('before', display_id=True)\ntime.sleep(1)\nrerun_display.update('after')"
+        );
+        const execution = NotebookActions.run(widget, ipySessionContext);
+        for (let i = 0; i < 100 && cell.model.outputs.length === 0; i++) {
+          await sleep(20);
+        }
+        expect(cell.model.outputs.get(0).data['text/plain']).toBe("'before'");
+        const future = cell.outputArea.future;
+        NotebookActions.deleteCells(widget);
+        await execution;
+        await future.done;
+        NotebookActions.undo(widget);
+        const restored = widget.widgets.find(
+          w => w.model.id === cellId
+        ) as CodeCell;
+        expect(restored.model.outputs.get(0).data['text/plain']).toBe(
+          "'before'"
+        );
+        const notification = Notification.manager.notifications.find(n =>
+          n.options.actions?.some(a => a.label === 'Show new outputs')
+        );
+        expect(notification).toBeDefined();
+        const originalHandler = future.onIOPub;
+        const oldHandler = jest.fn(originalHandler);
+        try {
+          restored.model.sharedModel.setSource("print('rerun')");
+          widget.activeCellIndex = widget.widgets.indexOf(restored);
+          await NotebookActions.run(widget, ipySessionContext);
+          expect(future.isDisposed).toBe(true);
+          expect(Notification.manager.notifications).not.toContain(
+            notification
+          );
+          notification!.options.actions![0].callback(new MouseEvent('click'));
+          expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+            'rerun\n'
+          );
+          future.onIOPub = oldHandler;
+          await ipySessionContext.session!.kernel!.requestExecute({
+            code: "rerun_display.update('later')"
+          }).done;
+          expect(oldHandler).not.toHaveBeenCalled();
+        } finally {
+          future.dispose();
+        }
+      });
+
+      it('should keep newer output available after the toast closes', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const cellId = cell.model.id;
+        const future = createResolvedFuture();
+        cell.outputArea.future = future;
+        void future.onIOPub(createStreamMessage('before'));
+        NotebookActions.deleteCells(widget);
+        void future.onIOPub(createStreamMessage('after'));
+        await future.done;
+        const notificationInfo = jest.spyOn(Notification, 'info');
+        jest.useFakeTimers();
+        try {
+          NotebookActions.undo(widget);
+          jest.advanceTimersByTime(60000);
+          const notification = Notification.manager.notifications.find(
+            n => n.id === notificationInfo.mock.results[0].value
+          );
+          expect(notification).toBeDefined();
+          notification!.options.actions![0].callback(new MouseEvent('click'));
+          const restored = widget.widgets.find(
+            w => w.model.id === cellId
+          ) as CodeCell;
+          expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+            'beforeafter'
+          );
+        } finally {
+          jest.useRealTimers();
+          notificationInfo.mockRestore();
+        }
+      });
+
+      it('should reconnect future output when the newer-output notification is closed', async () => {
+        const cell = widget.widgets[0] as CodeCell;
+        const cellId = cell.model.id;
+        const future = createResolvedFuture();
+        cell.outputArea.future = future;
+        void future.onIOPub(createStreamMessage('before'));
+        NotebookActions.deleteCells(widget);
+        void future.onIOPub(createStreamMessage('after'));
+        await future.done;
+        const notificationInfo = jest.spyOn(Notification, 'info');
+        try {
+          NotebookActions.undo(widget);
+          Notification.manager.dismiss(notificationInfo.mock.results[0].value);
+          const restored = widget.widgets.find(
+            w => w.model.id === cellId
+          ) as CodeCell;
+          expect(restored.outputArea.future).toBe(future);
+          void future.onIOPub(createStreamMessage('later'));
+          expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+            'beforelater'
+          );
+        } finally {
+          notificationInfo.mockRestore();
+        }
+      });
+
+      it.each([0, 1, 2, 3])(
+        'should preserve pending output through a move and %s undo/redo actions',
+        async historyActions => {
+          const cell = widget.widgets[0] as CodeCell;
+          const cellId = cell.model.id;
+          const future = createResolvedFuture();
+          cell.outputArea.future = future;
+          void future.onIOPub(createStreamMessage('before'));
+          NotebookActions.deleteCells(widget);
+          void future.onIOPub(createClearOutputMessage());
+          void future.onIOPub(createStreamMessage('after'));
+          await future.done;
+          const notificationInfo = jest
+            .spyOn(Notification, 'info')
+            .mockImplementation(() => '');
+          try {
+            NotebookActions.undo(widget);
+            const oldAction = notificationInfo.mock.calls[0][1]!.actions![0];
+            NotebookActions.moveCells(widget, 0, 2);
+            for (let i = 0; i < historyActions; i++) {
+              if (i % 2 === 0) {
+                NotebookActions.undo(widget);
+              } else {
+                NotebookActions.redo(widget);
+              }
+            }
+            const restored = widget.widgets.find(
+              w => w.model.id === cellId
+            ) as CodeCell;
+            oldAction.callback(new MouseEvent('click'));
+            expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+              'before'
+            );
+            expect(notificationInfo).toHaveBeenCalledTimes(historyActions + 2);
+            const calls = notificationInfo.mock.calls;
+            calls[calls.length - 1][1]!.actions![0].callback(
+              new MouseEvent('click')
+            );
+            expect(restored.model.outputs.get(0).data[STDOUT_TYPE]).toBe(
+              'after'
+            );
+            expect(restored.outputArea.future).toBe(future);
+          } finally {
+            notificationInfo.mockRestore();
+          }
+        }
+      );
+
+      it.each(['clear', 'remove'])(
+        'should update pending display targets when outputs change (%s)',
+        async action => {
+          const cell = widget.widgets[0] as CodeCell;
+          const cellId = cell.model.id;
+          const future = createResolvedFuture();
+          cell.outputArea.future = future;
+          for (const displayId of ['first', 'second']) {
+            void future.onIOPub(
+              KernelMessage.createMessage<KernelMessage.IDisplayDataMsg>({
+                channel: 'iopub',
+                msgType: 'display_data',
+                session: UUID.uuid4(),
+                content: {
+                  data: { 'text/plain': displayId },
+                  metadata: {},
+                  transient: { display_id: displayId }
+                }
+              })
+            );
+          }
+          NotebookActions.deleteCells(widget);
+          void future.onIOPub(createStreamMessage('after'));
+          await future.done;
+          const notificationInfo = jest.spyOn(Notification, 'info');
+          try {
+            NotebookActions.undo(widget);
+            const restored = widget.widgets.find(
+              w => w.model.id === cellId
+            ) as CodeCell;
+            if (action === 'clear') {
+              widget.activeCellIndex = widget.widgets.indexOf(restored);
+              NotebookActions.clearOutputs(widget);
+            } else {
+              restored.model.outputs.remove(0);
+            }
+            Notification.manager.dismiss(
+              notificationInfo.mock.results[0].value
+            );
+            for (const displayId of ['first', 'second']) {
+              void future.onIOPub(
+                KernelMessage.createMessage<KernelMessage.IUpdateDisplayDataMsg>(
+                  {
+                    channel: 'iopub',
+                    msgType: 'update_display_data',
+                    session: UUID.uuid4(),
+                    content: {
+                      data: { 'text/plain': `${displayId} updated` },
+                      metadata: {},
+                      transient: { display_id: displayId }
+                    }
+                  }
+                )
+              );
+            }
+            expect(restored.model.outputs.length).toBe(
+              action === 'clear' ? 0 : 1
+            );
+            expect(restored.model.outputs.get(0)?.data['text/plain']).toBe(
+              action === 'clear' ? undefined : 'second updated'
+            );
+          } finally {
+            notificationInfo.mockRestore();
+          }
+        }
+      );
+
+      it('should keep stream output contiguous across repeated deletion undo', async () => {
+        const initialVisibleOutput = '0\n1\n2\n3\n4\n5\n';
+        const firstBufferedOutput = '6\n7\n8\n9\n10\n';
+        const secondBufferedOutput = '11\n12\n13\n14\n15\n16\n';
+        const cell = widget.widgets[0] as CodeCell;
+        widget.activeCellIndex = 0;
+        const cellId = cell.model.id;
+        cell.model.outputs.clear();
+        cell.model.outputs.add({
+          output_type: 'stream',
+          name: 'stdout',
+          text: initialVisibleOutput
+        });
+        const { future, resolve } = createPendingFuture();
+        cell.outputArea.reattachFuture(future);
+
+        NotebookActions.deleteCells(widget);
+        void future.onIOPub(createStreamMessage(firstBufferedOutput));
+        NotebookActions.undo(widget);
+
+        let cellAfterUndo = widget.widgets.find(
+          w => w.model.id === cellId
+        ) as CodeCell;
+        expect(cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+          initialVisibleOutput + firstBufferedOutput
+        );
+
+        NotebookActions.redo(widget);
+        void future.onIOPub(createStreamMessage(secondBufferedOutput));
+        NotebookActions.undo(widget);
+
+        cellAfterUndo = widget.widgets.find(
+          w => w.model.id === cellId
+        ) as CodeCell;
+        expect(cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+          initialVisibleOutput + firstBufferedOutput + secondBufferedOutput
+        );
+
+        resolve(3);
+        await future.done;
+      });
+
+      it('should preserve execution state and output through move undo/redo of a running cell', async () => {
         const finalOutput = '0\n1\n2\n3\n4\n';
         const cell = widget.widgets[0] as CodeCell;
         widget.activeCellIndex = 0;
@@ -2936,14 +4317,22 @@ describe('@jupyterlab/notebook', () => {
         expect(cellAfterUndo.model.executionState).toBe('running');
         expect(cellAfterUndo.model.executionCount).toBe(null);
 
+        NotebookActions.redo(widget);
+        const cellAfterRedo = widget.widgets[1] as CodeCell;
+        expect(cellAfterRedo.model.id).toBe(cellId);
+        expect(cellAfterRedo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+          outputAfterMove
+        );
+        expect(cellAfterRedo.model.executionState).toBe('running');
+
         // Wait for execution to complete; the final output must be intact.
-        const inIdleState = waitForExecutionState(cellAfterUndo, 'idle');
+        const inIdleState = waitForExecutionState(cellAfterRedo, 'idle');
         await Promise.all([inIdleState, executionCompleted]);
-        expect(cellAfterUndo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
+        expect(cellAfterRedo.outputArea.model.get(0).data[STDOUT_TYPE]).toBe(
           finalOutput
         );
-        expect(cellAfterUndo.model.executionState).toBe('idle');
-        expect(cellAfterUndo.model.executionCount).not.toBe(null);
+        expect(cellAfterRedo.model.executionState).toBe('idle');
+        expect(cellAfterRedo.model.executionCount).not.toBe(null);
       }, 20000);
     });
 

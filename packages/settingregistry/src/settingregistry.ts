@@ -152,8 +152,9 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     plugin: ISettingRegistry.IPlugin,
     populate = true
   ): ISchemaValidator.IError[] | null {
-    const validate = this._validator.getSchema(plugin.id);
-    const compose = this._composer.getSchema(plugin.id);
+    const key = Private.schemaKey(plugin.id);
+    const validate = this._validator.getSchema(key);
+    const compose = this._composer.getSchema(key);
 
     // If the schemas do not exist, add them to the validator and continue.
     if (!validate || !compose) {
@@ -166,7 +167,7 @@ export class DefaultSchemaValidator implements ISchemaValidator {
         return [{ instancePath: 'type', keyword, schemaPath: '', message }];
       }
 
-      const errors = this._addSchema(plugin.id, plugin.schema);
+      const errors = this._addSchema(key, plugin.schema);
 
       return errors || this.validateData(plugin);
     }
@@ -187,15 +188,12 @@ export class DefaultSchemaValidator implements ISchemaValidator {
         ];
       }
 
-      const { column, description } = error;
-      const line = error.lineNumber;
-
       return [
         {
           instancePath: '',
           keyword: 'parse',
           schemaPath: '',
-          message: `${description} (line ${line} column ${column})`
+          message: String(error)
         }
       ];
     }
@@ -221,7 +219,7 @@ export class DefaultSchemaValidator implements ISchemaValidator {
   /**
    * Add a schema to the validator.
    *
-   * @param plugin - The plugin ID.
+   * @param key - The key of the schema.
    *
    * @param schema - The schema being added.
    *
@@ -229,10 +227,10 @@ export class DefaultSchemaValidator implements ISchemaValidator {
    * are no errors.
    *
    * #### Notes
-   * It is safe to call this function multiple times with the same plugin name.
+   * It is safe to call this function multiple times with the same key.
    */
   private _addSchema(
-    plugin: string,
+    key: string,
     schema: ISettingRegistry.ISchema
   ): ISchemaValidator.IError[] | null {
     const composer = this._composer;
@@ -250,12 +248,12 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     }
 
     // Remove if schema already exists.
-    composer.removeSchema(plugin);
-    validator.removeSchema(plugin);
+    composer.removeSchema(key);
+    validator.removeSchema(key);
 
     // Add schema to the validator and composer.
-    composer.addSchema(schema, plugin);
-    validator.addSchema(schema, plugin);
+    composer.addSchema(schema, key);
+    validator.addSchema(schema, key);
 
     return null;
   }
@@ -589,6 +587,10 @@ export class SettingRegistry implements ISettingRegistry {
     try {
       await this._validate(data);
     } catch (errors) {
+      // A schema can fail to register, which throws instead of returning errors.
+      if (!Array.isArray(errors)) {
+        throw errors;
+      }
       const output = [`Validating ${plugin} failed:`];
 
       (errors as ISchemaValidator.IError[]).forEach((error, index) => {
@@ -618,7 +620,7 @@ export class SettingRegistry implements ISettingRegistry {
           await this._load(await this._transform('fetch', plugin));
         } catch (errors) {
           /* Ignore silently if no transformers. */
-          if (errors[0]?.keyword !== 'unset') {
+          if (!Array.isArray(errors) || errors[0]?.keyword !== 'unset') {
             console.warn('Ignored setting registry preload errors.', errors);
           }
         }
@@ -1200,6 +1202,11 @@ export namespace SettingRegistry {
   /**
    * Reconcile default and user shortcuts and return the composite list.
    *
+   * Shortcuts are compared by their selectors upgraded to this version, so a
+   * shortcut stored with a selector of an earlier version still disables or
+   * replaces a default. Two enabled shortcuts of the same origin collide only
+   * if they are stored with the same selector.
+   *
    * @param defaults - The list of default shortcuts.
    *
    * @param user - The list of user shortcut overrides and additions.
@@ -1213,130 +1220,130 @@ export namespace SettingRegistry {
     const memo: {
       [keys: string]: {
         [selector: string]: {
-          shouldDisableDefaultShortcut: boolean;
-          enabledUserShortcut: ISettingRegistry.IShortcut | null;
-          enabledDefaultShortcut: ISettingRegistry.IShortcut | null;
+          // The disabling shortcuts, with their selectors as stored.
+          disabled: { command: string; selector: string }[];
+          // The enabled shortcuts, by their selectors as stored.
+          user: Map<string, ISettingRegistry.IShortcut>;
+          defaults: Map<string, ISettingRegistry.IShortcut>;
         };
       };
     } = {};
-
-    // If a user shortcut collides with another user shortcut warn and filter.
-    user = [
-      // Reorder so that disabled are first
-      ...user.filter(s => !!s.disabled),
-      ...user.filter(s => !s.disabled)
-    ].filter(shortcut => {
+    const lookup = (shortcut: ISettingRegistry.IShortcut) => {
       const keys =
         CommandRegistry.normalizeKeys(shortcut).join(RECORD_SEPARATOR);
       if (!keys) {
+        return null;
+      }
+      if (!(keys in memo)) {
+        memo[keys] = {};
+      }
+      if (!(shortcut.selector in memo[keys])) {
+        memo[keys][shortcut.selector] = {
+          disabled: [],
+          user: new Map(),
+          defaults: new Map()
+        };
+      }
+      return memo[keys][shortcut.selector];
+    };
+
+    // If a user shortcut collides with another user shortcut warn and filter.
+    const upgradedUser = Private.upgradeShortcuts(user);
+    const enabledUser = upgradedUser.filter((shortcut, index) => {
+      const entry = lookup(shortcut);
+      if (!entry) {
         console.warn(
           'Skipping this shortcut because there are no actionable keys on this platform',
           shortcut
         );
         return false;
       }
-      if (!(keys in memo)) {
-        memo[keys] = {};
+      const stored = user[index].selector;
+      if (shortcut.disabled) {
+        entry.disabled.push({ command: shortcut.command, selector: stored });
+        return false;
       }
-
-      const { disabled, selector } = shortcut;
-      if (!(selector in memo[keys])) {
-        memo[keys][selector] = {
-          enabledUserShortcut: disabled ? null : shortcut,
-          enabledDefaultShortcut: null,
-          shouldDisableDefaultShortcut: !!disabled
-        };
-        return !disabled;
-      }
-
-      if (memo[keys][selector].enabledUserShortcut === null) {
-        if (disabled) {
-          memo[keys][selector].shouldDisableDefaultShortcut = true;
-          return false;
-        } else {
-          memo[keys][selector].enabledUserShortcut = shortcut;
-          return true;
-        }
-      } else {
+      const collision = entry.user.get(stored);
+      if (collision) {
         console.warn(
           'Skipping',
           shortcut,
           'shortcut because it collides with another enabled shortcut:',
-          memo[keys][selector].enabledUserShortcut
+          collision
         );
         return false;
       }
+      entry.user.set(stored, shortcut);
+      return true;
     });
 
-    // If a default shortcut collides with another default, warn and filter,
-    // unless one of the shortcuts is a disabling shortcut (so look through
-    // disabled shortcuts first). If a shortcut has already been added by the
-    // user preferences, filter it out too (this includes shortcuts that are
-    // disabled by user preferences).
-    defaults = [
-      ...defaults.filter(s => !!s.disabled),
-      ...defaults.filter(s => !s.disabled)
-    ].filter(shortcut => {
-      const keys =
-        CommandRegistry.normalizeKeys(shortcut).join(RECORD_SEPARATOR);
+    // Disabling defaults (e.g. from `overrides.json`) apply to all the defaults.
+    const upgradedDefaults = Private.upgradeShortcuts(defaults);
+    upgradedDefaults.forEach((shortcut, index) => {
+      if (shortcut.disabled) {
+        lookup(shortcut)?.disabled.push({
+          command: shortcut.command,
+          selector: defaults[index].selector
+        });
+      }
+    });
 
-      if (!keys) {
+    // Filter out the defaults that are replaced by a user shortcut, that are
+    // disabled, or that collide with another default.
+    const enabledDefaults = upgradedDefaults.filter((shortcut, index) => {
+      if (shortcut.disabled) {
         return false;
       }
-      if (!(keys in memo)) {
-        memo[keys] = {};
+      const entry = lookup(shortcut);
+      if (!entry || entry.user.size > 0) {
+        return false;
       }
-      const { disabled, selector } = shortcut;
-
-      if (!(selector in memo[keys])) {
-        memo[keys][selector] = {
-          enabledUserShortcut: null, // we would have seen it already as we processed user shortcuts earlier
-          enabledDefaultShortcut: disabled ? null : shortcut,
-          shouldDisableDefaultShortcut: !!disabled
-        };
-        return !disabled;
+      const stored = defaults[index].selector;
+      // Defaults stored with different selectors can share the upgraded one,
+      // such as Shift B of jupyterlab-rise and of `notebook:insert-heading-below`,
+      // so a disabling shortcut stored with another selector needs the command.
+      const isDisabled = entry.disabled.some(
+        disabling =>
+          disabling.selector === stored ||
+          disabling.command === shortcut.command
+      );
+      if (isDisabled) {
+        return false;
       }
-
-      if (memo[keys][selector].enabledDefaultShortcut === null) {
-        if (disabled) {
-          memo[keys][selector].shouldDisableDefaultShortcut = true;
-          return false;
-        } else {
-          if (memo[keys][selector].shouldDisableDefaultShortcut) {
-            // Default shortcut was disabled - no warning
-            return false;
-          } else {
-            memo[keys][selector].enabledDefaultShortcut = shortcut;
-            return true;
-          }
-        }
-      } else {
-        if (memo[keys][selector].shouldDisableDefaultShortcut) {
-          // Default shortcut was disabled - no warning
-          return false;
-        } else {
-          // Default shortcut conflicts - emit warning
-          console.warn(
-            'Skipping',
-            shortcut,
-            'default shortcut because it collides with another enabled default shortcut:',
-            memo[keys][selector].enabledDefaultShortcut
-          );
-          return false;
-        }
+      const collision = entry.defaults.get(stored);
+      if (collision) {
+        console.warn(
+          'Skipping',
+          shortcut,
+          'default shortcut because it collides with another enabled default shortcut:',
+          collision
+        );
+        return false;
       }
+      entry.defaults.set(stored, shortcut);
+      return true;
     });
 
     // Return all the shortcuts that should be registered
-    return Private.upgradeShortcuts(
-      user
-        .concat(defaults)
-        .filter(shortcut => !shortcut.disabled)
+    return (
+      enabledUser
+        .concat(enabledDefaults)
         // Fix shortcuts comparison in rjsf Form to avoid polluting the user settings
         .map(shortcut => {
           return { args: {}, ...shortcut };
         })
     );
+  }
+
+  /**
+   * Upgrade the selectors of shortcuts stored for an earlier version.
+   *
+   * @returns Copies of the shortcuts, with the selectors of this version.
+   */
+  export function upgradeShortcuts<T extends { selector: string }>(
+    shortcuts: T[]
+  ): T[] {
+    return Private.upgradeShortcuts(shortcuts);
   }
 
   /**
@@ -1406,6 +1413,15 @@ export namespace Settings {
  * A namespace for private module data.
  */
 namespace Private {
+  /**
+   * Convert a plugin id into a key valid as a JSON schema id.
+   *
+   * A schema id must be a URI, so `my_extension:plugin` cannot be used as is.
+   */
+  export function schemaKey(plugin: string): string {
+    return `jupyterlab-plugin:${encodeURIComponent(plugin)}`;
+  }
+
   /**
    * The default indentation level, uses spaces instead of tabs.
    */
@@ -1604,20 +1620,12 @@ namespace Private {
       for (const item in result) {
         if (props.type === 'object') {
           // Use the values that are hard-coded in the default array over the defaults for each field.
-          const reified =
-            (reifyDefault(
-              props,
-              undefined,
-              definitions
-            ) as PartialJSONObject) ??
-            result[item] ??
-            {};
-          for (const prop in reified) {
-            if ((result[item] as PartialJSONObject)?.[prop]) {
-              reified[prop] = (result[item] as PartialJSONObject)[prop];
-            }
-          }
-          result[item] = reified;
+          const reified = reifyDefault(
+            props,
+            undefined,
+            definitions
+          ) as PartialJSONObject;
+          result[item] = { ...reified, ...(result[item] as PartialJSONObject) };
         }
       }
 
@@ -1635,9 +1643,9 @@ namespace Private {
   /**
    * Upgrade shortcuts to ensure no breaking changes between minor versions.
    */
-  export function upgradeShortcuts(
-    shortcuts: ISettingRegistry.IShortcut[]
-  ): ISettingRegistry.IShortcut[] {
+  export function upgradeShortcuts<T extends { selector: string }>(
+    shortcuts: T[]
+  ): T[] {
     const selectorDeprecationWarnings = new Set();
     const changes = [
       {
@@ -1673,11 +1681,12 @@ namespace Private {
     ];
     const upgraded = shortcuts.map(shortcut => {
       const oldSelector = shortcut.selector;
+      const shouldWarn = !selectorsAlreadyWarnedAbout.has(oldSelector);
       let newSelector = oldSelector;
       for (const change of changes) {
-        if (oldSelector.includes(change.old)) {
-          newSelector = oldSelector.replace(change.old, change.new);
-          if (!selectorsAlreadyWarnedAbout.has(oldSelector)) {
+        if (newSelector.includes(change.old)) {
+          newSelector = newSelector.replace(change.old, change.new);
+          if (shouldWarn) {
             selectorDeprecationWarnings.add(
               `"${change.old}" was replaced with "${change.new}" in ${change.versionDeprecated} (present in "${oldSelector}")`
             );
@@ -1685,8 +1694,7 @@ namespace Private {
           }
         }
       }
-      shortcut.selector = newSelector;
-      return shortcut;
+      return { ...shortcut, selector: newSelector };
     });
     if (selectorDeprecationWarnings.size > 0) {
       console.warn(

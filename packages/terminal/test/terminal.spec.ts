@@ -78,6 +78,37 @@ describe('terminal/index', () => {
       it('should create a terminal widget', () => {
         expect(widget).toBeInstanceOf(Terminal);
       });
+
+      it('should preserve a restored title until the terminal sets a new one', async () => {
+        const restoredSession = await manager.startNew();
+        const restored = new Terminal(restoredSession, {
+          autoFit: false,
+          initialTitle: 'Restored title'
+        });
+        try {
+          await restored.ready;
+          if (restoredSession.connectionStatus !== 'connected') {
+            await testEmission(restoredSession.connectionStatusChanged, {
+              find: (_, status) => status === 'connected'
+            });
+          }
+          expect(restored.title.label).toBe('Restored title');
+
+          const title = `Terminal ${restoredSession.name}`;
+          const changed = testEmission(restored.title.changed, {
+            find: sender => sender.label === title
+          });
+          restoredSession.send({
+            type: 'stdin',
+            content: [`printf '\\033]2;${title}\\007'\r`]
+          });
+          await changed;
+          expect(restored.title.label).toBe(title);
+        } finally {
+          restored.dispose();
+          await restoredSession.shutdown();
+        }
+      });
     });
 
     describe('#session', () => {
@@ -122,6 +153,63 @@ describe('terminal/index', () => {
       it('should be light if we change it', () => {
         widget.setOption('theme', 'light');
         expect(widget.getOption('theme')).toBe('light');
+      });
+    });
+
+    describe('#getXTermTheme()', () => {
+      let getContext: jest.SpyInstance | null = null;
+
+      afterEach(() => {
+        document.body.style.removeProperty('--jp-layout-color0');
+        // restoreAllMocks() would also reset the jest-canvas-mock implementation.
+        getContext?.mockRestore();
+        getContext = null;
+      });
+
+      it('should use the dark match color on a dark background', () => {
+        document.body.style.setProperty('--jp-layout-color0', '#111');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#F57F17');
+      });
+
+      it('should use the light match color on a light background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'white');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+
+      it('should use the light match color on an invalid background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'not-a-color');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+
+      it('should use the dark match color on a dark oklch() background', () => {
+        // Readbacks of Chromium 156, which keeps the syntax of `oklch()`.
+        const readBack: Record<string, string> = {
+          'oklch(0.2 0.02 260)': 'oklch(0.2 0.02 260)',
+          'color-mix(in srgb, oklch(0.2 0.02 260), oklch(0.2 0.02 260))':
+            'color(srgb 0.0655375 0.0872024 0.122366)'
+        };
+        let fillStyle = '#000000';
+        const context = {
+          get fillStyle() {
+            return fillStyle;
+          },
+          set fillStyle(value: string) {
+            // Browsers ignore a color that they do not accept.
+            if (value in readBack) {
+              fillStyle = readBack[value];
+            } else if (/^#[0-9a-f]{6}$/i.test(value)) {
+              fillStyle = value.toLowerCase();
+            }
+          }
+        };
+        getContext = jest
+          .spyOn(HTMLCanvasElement.prototype, 'getContext')
+          .mockReturnValue(context as unknown as RenderingContext);
+        document.body.style.setProperty(
+          '--jp-layout-color0',
+          'oklch(0.2 0.02 260)'
+        );
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#F57F17');
       });
     });
 

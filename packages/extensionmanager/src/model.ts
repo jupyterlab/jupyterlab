@@ -70,9 +70,9 @@ export interface IEntry {
   status: 'ok' | 'warning' | 'error' | 'deprecated' | null;
 
   /**
-   * The package type (prebuilt or source).
+   * The package type.
    */
-  pkg_type: 'prebuilt' | 'source';
+  pkg_type: 'prebuilt' | 'source' | 'language-pack';
 
   /**
    * The information about extension installation.
@@ -468,10 +468,20 @@ export class ListModel extends VDomModel {
       const extensions = await this.fetchInstalled(force);
       this._installed = extensions.sort(Private.installedComparator);
     } catch (reason) {
-      this.installedError = reason.toString();
+      this.installedError = String(reason);
     } finally {
       this._isLoadingInstalledExtensions = false;
       this.stateChanged.emit();
+    }
+  }
+
+  /**
+   * Refresh the installed list and any available search results.
+   */
+  async refresh(): Promise<void> {
+    await this.refreshInstalled(true);
+    if (this.canInstall && this.isDisclaimed) {
+      await this._debouncedSearch.invoke(true);
     }
   }
 
@@ -535,7 +545,7 @@ export class ListModel extends VDomModel {
         pkg => !installedNames.includes(pkg.name)
       );
     } catch (reason) {
-      this.searchError = reason.toString();
+      this.searchError = String(reason);
     } finally {
       this._isSearching = false;
       this.stateChanged.emit();
@@ -571,7 +581,10 @@ export class ListModel extends VDomModel {
   ): Promise<IActionReply> {
     const bodyJson: Record<string, string> = {
       cmd: action,
-      extension_name: entry.name
+      extension_name:
+        action === 'install' || action === 'uninstall'
+          ? Private.packageName(entry)
+          : entry.name
     };
 
     if (actionOptions.useVersion) {
@@ -689,7 +702,7 @@ export class ListModel extends VDomModel {
   private _installed: IEntry[];
   private _lastSearchResult: IEntry[];
   private _pendingActions: Promise<any>[] = [];
-  private _debouncedSearch: Debouncer<void, void>;
+  private _debouncedSearch: Debouncer<void, void, [force?: boolean]>;
 }
 
 /**
@@ -725,6 +738,21 @@ namespace Private {
     return a.name.localeCompare(b.name);
   }
 
+  /**
+   * Get the name of the Python package that installed an extension.
+   *
+   * #### Notes
+   * It can differ from the extension name: `jupyterlab-lsp` installs
+   * `@jupyter-lsp/jupyterlab-lsp`.
+   */
+  export function packageName(entry: IEntry): string {
+    const install = entry.install;
+    if (install?.packageManager === 'python' && install.packageName) {
+      return install.packageName;
+    }
+    return entry.name;
+  }
+
   const LINK_PARSER = /<([^>]+)>; rel="([^"]+)",?/g;
 
   /**
@@ -755,7 +783,9 @@ namespace Private {
         settings
       );
     } catch (error) {
-      throw new ServerConnection.NetworkError(error);
+      throw new ServerConnection.NetworkError(
+        error instanceof TypeError ? error : new TypeError(String(error))
+      );
     }
 
     let data: any = await response.text();
@@ -763,7 +793,7 @@ namespace Private {
     if (data.length > 0) {
       try {
         data = JSON.parse(data);
-      } catch (error) {
+      } catch {
         console.log('Not a JSON response body.', response);
       }
     }

@@ -613,8 +613,13 @@ export class NotebookHelper {
    *
    * @deprecated You should use locator instead {@link getCellLocator}
    */
-  async getCell(cellIndex: number): Promise<ElementHandle<Element> | null> {
-    return (await this.getCellLocator(cellIndex))?.elementHandle() ?? null;
+  async getCell(
+    cellIndex: number,
+    name?: string
+  ): Promise<ElementHandle<Element> | null> {
+    return (
+      (await this.getCellLocator(cellIndex, name))?.elementHandle() ?? null
+    );
   }
 
   /**
@@ -624,21 +629,19 @@ export class NotebookHelper {
    * @param name Notebook name
    * @returns Handle to the cell
    */
-  async getCellLocator(cellIndex: number): Promise<Locator | null> {
-    const notebook = await this.getNotebookInPanelLocator();
+  async getCellLocator(
+    cellIndex: number,
+    name?: string
+  ): Promise<Locator | null> {
+    const notebook = await this.getNotebookInPanelLocator(name);
     if (!notebook) {
       return null;
     }
 
     const cells = notebook.locator('.jp-Cell:visible');
-    let firstIndex = parseInt(
-      (await cells.first().getAttribute('data-windowed-list-index')) ?? '',
-      10
-    );
-    let lastIndex = parseInt(
-      (await cells.last().getAttribute('data-windowed-list-index')) ?? '',
-      10
-    );
+    // Right after opening, the notebook can show no cell yet
+    await cells.first().waitFor();
+    let [firstIndex, lastIndex] = await this._getShownCellRange(notebook);
     if (cellIndex < firstIndex) {
       // Scroll up
       const viewport = await notebook
@@ -649,15 +652,8 @@ export class NotebookHelper {
       do {
         await this.page.mouse.wheel(0, -100);
         await this.page.waitForTimeout(50);
-        firstIndex = parseInt(
-          (await cells.first().getAttribute('data-windowed-list-index')) ?? '',
-          10
-        );
+        [firstIndex, lastIndex] = await this._getShownCellRange(notebook);
       } while (cellIndex < firstIndex);
-      lastIndex = parseInt(
-        (await cells.last().getAttribute('data-windowed-list-index')) ?? '',
-        10
-      );
     } else if (cellIndex > lastIndex) {
       // Scroll down
       const viewport = await notebook
@@ -668,15 +664,8 @@ export class NotebookHelper {
       do {
         await this.page.mouse.wheel(0, 100);
         await this.page.waitForTimeout(50);
-        lastIndex = parseInt(
-          (await cells.last().getAttribute('data-windowed-list-index')) ?? '',
-          10
-        );
+        [firstIndex, lastIndex] = await this._getShownCellRange(notebook);
       } while (lastIndex < cellIndex);
-      firstIndex = parseInt(
-        (await cells.first().getAttribute('data-windowed-list-index')) ?? '',
-        10
-      );
     }
 
     if (firstIndex <= cellIndex && cellIndex <= lastIndex) {
@@ -686,6 +675,37 @@ export class NotebookHelper {
     } else {
       return null;
     }
+  }
+
+  /**
+   * Get the indices of the first and last cells shown in a notebook
+   *
+   * Cells that the notebook attaches for a single frame, such as the ones it
+   * renders on idle time, do not count.
+   *
+   * @param notebook Notebook locator
+   * @returns First and last indices, `NaN` if no cell is shown
+   */
+  private async _getShownCellRange(
+    notebook: Locator
+  ): Promise<[number, number]> {
+    return notebook.evaluate(
+      async (node: HTMLElement): Promise<[number, number]> => {
+        const getShownIndices = () =>
+          Array.from(node.querySelectorAll<HTMLElement>('.jp-Cell'))
+            .filter(cell => {
+              const { width, height } = cell.getBoundingClientRect();
+              return width > 0 && height > 0;
+            })
+            .map(cell => parseInt(cell.dataset.windowedListIndex ?? '', 10));
+        const before = new Set(getShownIndices());
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const indices = getShownIndices().filter(index => before.has(index));
+        return indices.length > 0
+          ? [Math.min(...indices), Math.max(...indices)]
+          : [NaN, NaN];
+      }
+    );
   }
 
   /**
@@ -1089,17 +1109,18 @@ export class NotebookHelper {
    */
   async clickCellGutter(
     cellIndex: number,
-    lineNumber: number
+    lineNumber: number,
+    name?: string
   ): Promise<boolean> {
     if (lineNumber < 1) {
       return false;
     }
 
-    if (!(await this.isCellGutterPresent(cellIndex))) {
+    if (!(await this.isCellGutterPresent(cellIndex, name))) {
       return false;
     }
 
-    const cell = await this.getCellLocator(cellIndex);
+    const cell = await this.getCellLocator(cellIndex, name);
     return this._clickOnGutter(cell!, lineNumber);
   }
 
@@ -1108,8 +1129,11 @@ export class NotebookHelper {
    *
    * @param cellIndex
    */
-  async isCellGutterPresent(cellIndex: number): Promise<boolean> {
-    const cell = await this.getCellLocator(cellIndex);
+  async isCellGutterPresent(
+    cellIndex: number,
+    name?: string
+  ): Promise<boolean> {
+    const cell = await this.getCellLocator(cellIndex, name);
     if (!cell) {
       return false;
     }
@@ -1121,8 +1145,10 @@ export class NotebookHelper {
    *
    * @param cellIndex
    */
-  waitForCellGutter(cellIndex: number): Promise<void> {
-    return Utils.waitForCondition(() => this.isCellGutterPresent(cellIndex));
+  waitForCellGutter(cellIndex: number, name?: string): Promise<void> {
+    return Utils.waitForCondition(() =>
+      this.isCellGutterPresent(cellIndex, name)
+    );
   }
 
   /**
@@ -1164,7 +1190,7 @@ export class NotebookHelper {
     if (!(panel && (await panel.count()))) {
       return false;
     }
-    return (await panel.locator('.cm-gutters')?.isVisible()) !== null;
+    return await panel.locator('.cm-gutters').isVisible();
   }
 
   /**

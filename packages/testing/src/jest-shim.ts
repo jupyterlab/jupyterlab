@@ -76,6 +76,16 @@ window.Element.prototype.scrollTo = (
   // no-op
 };
 
+/**
+ * Shim scrollIntoView because jsdom does not implement it, see:
+ * https://github.com/jsdom/jsdom/issues/1695
+ */
+window.Element.prototype.scrollIntoView = (
+  _arg?: boolean | ScrollIntoViewOptions
+) => {
+  // no-op
+};
+
 // https://github.com/jsdom/jsdom/issues/3368
 class ResizeObserverMock {
   constructor(_callback: ResizeObserverCallback) {
@@ -204,6 +214,18 @@ if (typeof CSS === 'undefined') {
 } else if (typeof CSS.escape === 'undefined') {
   (CSS as any).escape = (value: string) =>
     value.replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g, '\\$&');
+}
+
+// jsdom has no CSS.supports(): answer with what its style parser accepts.
+if (typeof CSS.supports === 'undefined') {
+  (CSS as any).supports = (property: string, value?: string) => {
+    if (value === undefined) {
+      return false;
+    }
+    const style = document.createElement('div').style;
+    style.setProperty(property, value);
+    return style.getPropertyValue(property) !== '';
+  };
 }
 
 if ((window as any).requestIdleCallback === undefined) {

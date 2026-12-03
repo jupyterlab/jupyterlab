@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { ReadonlyJSONObject, ReadonlyJSONValue } from '@lumino/coreutils';
-import mergeWith from 'lodash.mergewith';
+import { mergeJSON } from './merge';
 
 /**
  * Helper to wait for timeout.
@@ -50,7 +50,7 @@ export function expandDottedPaths(obj: ReadonlyJSONObject): ReadonlyJSONObject {
     const parsed = expandPath(key.split('.'), obj[key]);
     settings.push(parsed);
   }
-  return mergeWith({}, ...settings);
+  return mergeJSON({}, ...settings);
 }
 
 /**

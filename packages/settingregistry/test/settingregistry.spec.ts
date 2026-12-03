@@ -172,6 +172,26 @@ describe('@jupyterlab/settingregistry', () => {
         expect(plugin.data.user.bar).toBeUndefined();
         expect(plugin.data.composite.bar).toBe(schema.properties!.bar.default);
       });
+
+      it('should accept a plugin ID that is not a valid schema URI', () => {
+        const id = 'my_extension:plugin';
+        const validator = new DefaultSchemaValidator();
+        const schema: ISettingRegistry.ISchema = {
+          additionalProperties: false,
+          properties: {
+            bar: { type: 'string' }
+          },
+          type: 'object'
+        };
+        const composite = {} as JSONObject;
+        const user = {} as JSONObject;
+        const raw = '{ "bar": "baz" }';
+        const version = 'test';
+        const plugin = { id, data: { composite, user }, raw, schema, version };
+
+        expect(() => validator.validateData(plugin)).not.toThrow();
+        expect(plugin.data.composite.bar).toBe('baz');
+      });
     });
   });
 
@@ -450,6 +470,32 @@ describe('@jupyterlab/settingregistry', () => {
           failed = true;
         }
         expect(failed).toBe(true);
+      });
+
+      it('should load a plugin whose ID is not a valid schema URI', async () => {
+        const id = 'my_extension:plugin';
+
+        connector.schemas[id] = { type: 'object' };
+        await expect(
+          registry.load(id).then(settings => settings.id)
+        ).resolves.toBe(id);
+      });
+
+      it('should reject with the validator error if a schema fails to register', async () => {
+        const id = 'foo';
+        const failure = new Error('schema registration failed');
+        const failing = new SettingRegistry({
+          connector,
+          timeout,
+          validator: {
+            validateData: () => {
+              throw failure;
+            }
+          }
+        });
+
+        connector.schemas[id] = { type: 'object' };
+        await expect(failing.load(id)).rejects.toBe(failure);
       });
     });
 
@@ -809,6 +855,184 @@ describe('@jupyterlab/settingregistry', () => {
     });
   });
 
+  describe('reconcileShortcuts', () => {
+    const commandMode =
+      '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus';
+    const headingBelow: ISettingRegistry.IShortcut = {
+      command: 'notebook:insert-heading-below',
+      keys: ['Shift B'],
+      selector: commandMode
+    };
+    // As shipped by jupyterlab-rise, with a selector of JupyterLab 4.0.
+    const subslide: ISettingRegistry.IShortcut = {
+      command: 'RISE:set-slide-type',
+      args: { type: 'subslide' },
+      keys: ['Shift B'],
+      selector: '.jp-Notebook:focus'
+    };
+
+    it('should disable a default with a user shortcut stored with a selector of JupyterLab 4.0', () => {
+      const collapse = {
+        command: 'notebook:move-cursor-heading-above-or-collapse',
+        keys: ['ArrowLeft'],
+        selector: commandMode
+      };
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [collapse],
+        [
+          {
+            ...collapse,
+            selector: '.jp-Notebook:focus.jp-mod-commandMode',
+            disabled: true
+          }
+        ]
+      );
+      expect(reconciled).toEqual([]);
+    });
+
+    it('should upgrade a selector that contains another selector of JupyterLab 4.0', () => {
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [],
+        [
+          {
+            command: 'notebook:run-cell',
+            keys: ['Alt R'],
+            selector: '.jp-Notebook:focus.jp-mod-commandMode'
+          }
+        ]
+      );
+      expect(reconciled.map(shortcut => shortcut.selector)).toEqual([
+        commandMode
+      ]);
+    });
+
+    it('should replace a default with a user shortcut on the same keys and selector', () => {
+      const palette = {
+        command: 'apputils:activate-command-palette',
+        keys: ['Accel B'],
+        selector: 'body'
+      };
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [
+          {
+            command: 'application:toggle-left-area',
+            keys: ['Accel B'],
+            selector: 'body'
+          }
+        ],
+        [palette]
+      );
+      expect(reconciled).toEqual([{ ...palette, args: {} }]);
+    });
+
+    it('should replace a default with a user shortcut stored with a selector of JupyterLab 4.0', () => {
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [headingBelow],
+        [
+          {
+            command: 'notebook:insert-heading-above',
+            keys: ['Shift B'],
+            selector: '.jp-Notebook:focus'
+          }
+        ]
+      );
+      expect(reconciled.map(shortcut => shortcut.command)).toEqual([
+        'notebook:insert-heading-above'
+      ]);
+    });
+
+    it('should keep the defaults that share keys and selector only after the upgrade', () => {
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [headingBelow, subslide],
+        []
+      );
+      expect(reconciled.map(shortcut => shortcut.command)).toEqual([
+        'notebook:insert-heading-below',
+        'RISE:set-slide-type'
+      ]);
+    });
+
+    it('should keep the user shortcuts that share keys and selector only after the upgrade', () => {
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [],
+        [subslide, headingBelow]
+      );
+      expect(reconciled.map(shortcut => shortcut.command)).toEqual([
+        'RISE:set-slide-type',
+        'notebook:insert-heading-below'
+      ]);
+    });
+
+    it('should disable only the default of the same command when the selectors match only after the upgrade', () => {
+      expect(
+        SettingRegistry.reconcileShortcuts(
+          [headingBelow, subslide],
+          [{ ...subslide, disabled: true }]
+        ).map(shortcut => shortcut.command)
+      ).toEqual(['notebook:insert-heading-below']);
+      expect(
+        SettingRegistry.reconcileShortcuts(
+          [headingBelow, subslide],
+          [{ ...headingBelow, disabled: true }]
+        ).map(shortcut => shortcut.command)
+      ).toEqual(['RISE:set-slide-type']);
+    });
+
+    it('should disable a default of another command when the stored selectors match', () => {
+      const launcher = {
+        command: 'launcher:create',
+        keys: ['Accel Shift L'],
+        selector: 'body'
+      };
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [launcher],
+        [
+          {
+            ...launcher,
+            // JupyterLab 3 bound this command to these keys.
+            command: 'filebrowser:create-main-launcher',
+            disabled: true
+          }
+        ]
+      );
+      expect(reconciled).toEqual([]);
+    });
+
+    it('should keep a user shortcut that replaced a default with "Overwrite"', () => {
+      const heading = {
+        command: 'notebook:insert-heading-above',
+        keys: ['Shift B'],
+        selector: commandMode
+      };
+      const reconciled = SettingRegistry.reconcileShortcuts(
+        [headingBelow],
+        [{ ...headingBelow, disabled: true }, heading]
+      );
+      expect(reconciled).toEqual([{ ...heading, args: {} }]);
+    });
+  });
+
+  describe('upgradeShortcuts', () => {
+    it('should upgrade the selectors of JupyterLab 4.0', () => {
+      const shortcuts = [
+        { command: 'a', keys: ['A'], selector: '.jp-Notebook:focus' },
+        {
+          command: 'b',
+          keys: ['B'],
+          selector: '.jp-Notebook:focus.jp-mod-commandMode'
+        },
+        { command: 'c', keys: ['C'], selector: 'body' }
+      ];
+      const upgraded = SettingRegistry.upgradeShortcuts(shortcuts);
+      expect(upgraded.map(shortcut => shortcut.selector)).toEqual([
+        '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus',
+        '.jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus',
+        'body'
+      ]);
+      expect(shortcuts[0].selector).toEqual('.jp-Notebook:focus');
+    });
+  });
+
   describe('filterDisabledItems', () => {
     it('should remove disabled menu item', () => {
       const a: ISettingRegistry.IContextMenuItem[] = [
@@ -1157,6 +1381,80 @@ describe('@jupyterlab/settingregistry', () => {
         };
         settings = (await registry.load(id)) as Settings;
         expect(settings.default()).toStrictEqual(defaults);
+      });
+
+      it('should keep `disabled` and `preventDefault: false` on default shortcuts', async () => {
+        const id = 'omicron';
+        const shortcuts = [
+          // A shortcut disabled in `overrides.json`. The shortcut schema
+          // does not declare `disabled`.
+          {
+            command: 'notebook:change-cell-to-code',
+            keys: ['Y'],
+            selector: '.jp-Notebook',
+            disabled: true
+          },
+          {
+            command: 'inline-completer:next',
+            keys: ['Alt ]'],
+            selector: '.jp-mod-completer-enabled',
+            preventDefault: false
+          }
+        ];
+
+        connector.schemas[id] = {
+          type: 'object',
+          properties: {
+            shortcuts: {
+              type: 'array',
+              items: { $ref: '#/definitions/shortcut' },
+              default: shortcuts
+            }
+          },
+          definitions: {
+            shortcut: {
+              type: 'object',
+              properties: {
+                command: { type: 'string' },
+                keys: { type: 'array', items: { type: 'string' } },
+                selector: { type: 'string' },
+                preventDefault: { type: 'boolean' }
+              }
+            }
+          }
+        };
+        settings = (await registry.load(id)) as Settings;
+        expect(settings.default('shortcuts')).toEqual(shortcuts);
+      });
+
+      it('should keep a toolbar item `rank` of 0 over the schema default', async () => {
+        const id = 'omicron';
+        const toolbar = [
+          { name: 'run', command: 'console:run-forced', rank: 0 }
+        ];
+
+        connector.schemas[id] = {
+          type: 'object',
+          properties: {
+            toolbar: {
+              type: 'array',
+              items: { $ref: '#/definitions/toolbarItem' },
+              default: toolbar
+            }
+          },
+          definitions: {
+            toolbarItem: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                command: { type: 'string' },
+                rank: { type: 'number', default: 50 }
+              }
+            }
+          }
+        };
+        settings = (await registry.load(id)) as Settings;
+        expect(settings.default('toolbar')).toEqual(toolbar);
       });
     });
 

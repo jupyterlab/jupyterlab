@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { SessionContext } from '@jupyterlab/apputils';
+import { Sanitizer } from '@jupyterlab/apputils';
 import { createSessionContext } from '@jupyterlab/apputils/lib/testutils';
 import type {
   IOutputAreaModel,
@@ -20,6 +21,7 @@ import {
   DEFAULT_OUTPUTS,
   defaultRenderMime
 } from '@jupyterlab/rendermime/lib/testutils';
+import { UUID } from '@lumino/coreutils';
 import type { ReadonlyJSONObject } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
@@ -30,7 +32,92 @@ import { simulate } from 'simulate-event';
  */
 const rendermime = defaultRenderMime();
 
+/**
+ * A rendermime instance that writes text once the output is attached, as the
+ * application does.
+ */
+const incrementalRendermime = defaultRenderMime().clone({
+  sanitizer: new Sanitizer()
+});
+
 const CODE = 'print("hello")';
+
+function createResolvedFuture(): Kernel.IShellFuture<
+  KernelMessage.IExecuteRequestMsg,
+  KernelMessage.IExecuteReplyMsg
+> {
+  const done = Promise.resolve(
+    KernelMessage.createMessage<KernelMessage.IExecuteReplyMsg>({
+      channel: 'shell',
+      msgType: 'execute_reply',
+      session: UUID.uuid4(),
+      content: {
+        status: 'ok',
+        execution_count: 1,
+        user_expressions: {},
+        payload: []
+      }
+    })
+  );
+  return {
+    done,
+    onIOPub: () => undefined,
+    onReply: () => undefined,
+    onStdin: () => undefined,
+    dispose: () => undefined
+  } as unknown as Kernel.IShellFuture<
+    KernelMessage.IExecuteRequestMsg,
+    KernelMessage.IExecuteReplyMsg
+  >;
+}
+
+function createUpdateDisplayDataMessage(
+  data: Record<string, string>,
+  displayId: string
+): KernelMessage.IUpdateDisplayDataMsg {
+  return KernelMessage.createMessage<KernelMessage.IUpdateDisplayDataMsg>({
+    channel: 'iopub',
+    msgType: 'update_display_data',
+    session: UUID.uuid4(),
+    content: {
+      data,
+      metadata: {},
+      transient: { display_id: displayId }
+    }
+  });
+}
+
+function createDisplayDataMessage(
+  data: Record<string, string>,
+  displayId: string
+): KernelMessage.IDisplayDataMsg {
+  return KernelMessage.createMessage<KernelMessage.IDisplayDataMsg>({
+    channel: 'iopub',
+    msgType: 'display_data',
+    session: UUID.uuid4(),
+    content: {
+      data,
+      metadata: {},
+      transient: { display_id: displayId }
+    }
+  });
+}
+
+/**
+ * Attach an output area and wait for the frame of its isolated output to load.
+ */
+async function attachIsolated(widget: OutputArea): Promise<HTMLIFrameElement> {
+  Widget.attach(widget, document.body);
+  const iframe = widget.node.querySelector('iframe')!;
+  // jsdom fires the load event again on close(), which browsers do not.
+  jest
+    .spyOn(iframe.contentDocument!, 'close')
+    .mockImplementation(() => undefined);
+  await new Promise(resolve =>
+    iframe.addEventListener('load', resolve, { once: true })
+  );
+  return iframe;
+}
 
 class LogOutputArea extends OutputArea {
   methods: string[] = [];
@@ -84,6 +171,7 @@ describe('outputarea/widget', () => {
   afterEach(() => {
     model.dispose();
     widget.dispose();
+    jest.useRealTimers();
   });
 
   describe('OutputArea', () => {
@@ -417,6 +505,78 @@ describe('outputarea/widget', () => {
       });
     });
 
+    describe('#reattachFuture()', () => {
+      it('should keep display id targets when reattaching to the same output area', () => {
+        const displayId = 'display-id';
+        const initialData = { 'text/plain': 'before' };
+        const updatedData = { 'text/plain': 'after' };
+        const future = createResolvedFuture();
+
+        widget.future = future;
+        void future.onIOPub(createDisplayDataMessage(initialData, displayId));
+        const detachedFuture = widget.detachFuture();
+        expect(detachedFuture).not.toBeNull();
+        if (!detachedFuture) {
+          throw new Error('Expected a detached future.');
+        }
+        expect(detachedFuture).toBe(future);
+        widget.reattachFuture(detachedFuture);
+        void future.onIOPub(
+          createUpdateDisplayDataMessage(updatedData, displayId)
+        );
+
+        expect(model.get(0).data).toEqual(updatedData);
+        expect(model.toJSON()[0]).not.toHaveProperty('transient');
+      });
+
+      it('should use captured display id targets for restored JSON outputs', () => {
+        const displayId = 'display-id';
+        const initialData = { 'text/plain': 'before' };
+        const updatedData = { 'text/plain': 'after' };
+        const future = createResolvedFuture();
+
+        widget.future = future;
+        void future.onIOPub(createDisplayDataMessage(initialData, displayId));
+        const restoredOutputs = model.toJSON();
+        const displayIdMap = widget.displayIdMap;
+        const detachedFuture = widget.detachFuture();
+        expect(detachedFuture).not.toBeNull();
+        if (!detachedFuture) {
+          throw new Error('Expected a detached future.');
+        }
+        expect(detachedFuture).toBe(future);
+
+        widget.dispose();
+        model.dispose();
+        model = new OutputAreaModel({ trusted: true });
+        widget = new LogOutputArea({ rendermime, model });
+        model.fromJSON(restoredOutputs);
+
+        widget.reattachFuture(detachedFuture, displayIdMap);
+        void future.onIOPub(
+          createUpdateDisplayDataMessage(updatedData, displayId)
+        );
+
+        expect(model.get(0).data).toEqual(updatedData);
+      });
+    });
+
+    describe('#displayIdMap', () => {
+      it('should copy display id targets on get and set', () => {
+        const targets = [0];
+        const displayIdMap = new Map([['display-id', targets]]);
+        widget.displayIdMap = displayIdMap;
+        const captured = widget.displayIdMap;
+
+        targets.push(1);
+        displayIdMap.clear();
+        expect(widget.displayIdMap.get('display-id')).toEqual([0]);
+
+        widget.displayIdMap = new Map();
+        expect(captured.get('display-id')).toEqual([0]);
+      });
+    });
+
     it('should delegate page payloads to an optional page handler', () => {
       widget.dispose();
       model.dispose();
@@ -564,6 +724,70 @@ describe('outputarea/widget', () => {
           }
         });
         expect(widget.node.innerHTML).not.toContain('<iframe');
+      });
+
+      it('should show isolated text in its frame', async () => {
+        jest.useFakeTimers();
+        model.clear();
+        const area = new OutputArea({
+          rendermime: incrementalRendermime,
+          model
+        });
+        model.add({
+          output_type: 'display_data',
+          data: { 'text/plain': 'hello, world' },
+          metadata: { isolated: true }
+        });
+
+        const iframe = await attachIsolated(area);
+        jest.runAllTimers();
+
+        expect(iframe.contentDocument!.body?.textContent).toBe('hello, world');
+        area.dispose();
+      });
+
+      it('should show isolated stderr in its frame', async () => {
+        // A stderr stream has no metadata, so it cannot be isolated.
+        jest.useFakeTimers();
+        model.clear();
+        const area = new OutputArea({
+          rendermime: incrementalRendermime,
+          model
+        });
+        model.add({
+          output_type: 'display_data',
+          data: { 'application/vnd.jupyter.stderr': 'hello, world' },
+          metadata: { isolated: true }
+        });
+
+        const iframe = await attachIsolated(area);
+        jest.runAllTimers();
+
+        expect(iframe.contentDocument!.body?.textContent).toBe('hello, world');
+        area.dispose();
+      });
+
+      it('should show isolated text attached after more than 1,000 frames', async () => {
+        // Collapsed outputs are attached when they are expanded.
+        jest.useFakeTimers();
+        model.clear();
+        const area = new OutputArea({
+          rendermime: incrementalRendermime,
+          model
+        });
+        model.add({
+          output_type: 'display_data',
+          data: { 'text/plain': 'hello, world' },
+          metadata: { isolated: true }
+        });
+        // About 1,250 frames at ~16ms per fake-timer frame.
+        jest.advanceTimersByTime(20000);
+
+        const iframe = await attachIsolated(area);
+        jest.runAllTimers();
+
+        expect(iframe.contentDocument!.body?.textContent).toBe('hello, world');
+        area.dispose();
       });
     });
 
