@@ -75,8 +75,11 @@ export function createMarkdownParser(
     ): Promise<IMarkdownHeadingToken[]> => {
       return Private.getHeadingTokens(content, options, mathParseOptions);
     },
-    getBlockTokens: (content: string): Promise<IMarkdownBlockToken[]> => {
-      return Private.getBlockTokens(content, options);
+    getBlockTokens: (
+      content: string,
+      mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+    ): Promise<IMarkdownBlockToken[]> => {
+      return Private.getBlockTokens(content, options, mathParseOptions);
     }
   };
 }
@@ -315,20 +318,25 @@ namespace Private {
    */
   export async function getBlockTokens(
     content: string,
-    options?: IRenderOptions
+    options?: IRenderOptions,
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
   ): Promise<IMarkdownBlockToken[]> {
     if (!_marked) {
       _marked = await initializeMarked(options);
     }
     const blocks = new Array<IMarkdownBlockToken>();
+    // Hide all math from the lexer, as `renderMarkdown` does, so that the
+    // blocks match the rendered elements.
+    const { text, math } = removeMath(content, mathParseOptions);
     let currentLine = 0;
-    for (const token of _marked.lexer(content)) {
+    for (const token of _marked.lexer(text)) {
+      const raw = restoreMath(token.raw, math);
       blocks.push({
         type: token.type,
-        raw: token.raw,
+        raw,
         line: currentLine
       });
-      currentLine += token.raw.split('\n').length - 1;
+      currentLine += raw.split('\n').length - 1;
     }
     return blocks;
   }

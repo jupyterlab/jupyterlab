@@ -10,6 +10,7 @@ import type {
   IMarkdownParser,
   IRenderMimeRegistry
 } from '@jupyterlab/rendermime';
+import { RenderedCommon } from '@jupyterlab/rendermime';
 import type { IDisposable } from '@lumino/disposable';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
@@ -332,9 +333,14 @@ namespace Private {
       const generation = ++this._anchorsGeneration;
       // The registry exposes the base parser type, without `getBlockTokens`.
       const parser: IMarkdownParser | null = this._rendermime.markdownParser;
-      const { source, lineOffset } = this._previewWidget.content.renderedSource;
+      const { renderer, renderedSource } = this._previewWidget.content;
+      const { source, lineOffset } = renderedSource;
+      const mathParseOptions =
+        renderer instanceof RenderedCommon
+          ? renderer.latexTypesetter?.mathParseOptions
+          : undefined;
       const tokens = parser?.getBlockTokens
-        ? await parser.getBlockTokens(source).catch(error => {
+        ? await parser.getBlockTokens(source, mathParseOptions).catch(error => {
             console.error(
               'Failed to parse Markdown blocks for scroll sync',
               error

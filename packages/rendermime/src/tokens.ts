@@ -233,9 +233,14 @@ export interface IMarkdownParser extends IRenderMime.IMarkdownParser {
    * Parse markdown and extract top-level block metadata.
    *
    * @param source - The markdown string to parse.
+   * @param mathParseOptions - How math is found in the source, as for the
+   *   typesetter that renders it; the default delimiters when omitted.
    * @returns - A promise of block metadata.
    */
-  getBlockTokens?: (source: string) => Promise<IMarkdownBlockToken[]>;
+  getBlockTokens?: (
+    source: string,
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+  ) => Promise<IMarkdownBlockToken[]>;
 }
 
 /**
