@@ -1504,7 +1504,6 @@ __metadata:
     style-loader: ^4.0.0
     webpack-bundle-analyzer: ^4.8.0
     webpack-merge: ^5.8.0
-    yarn-berry-deduplicate: 6.1.3
   languageName: unknown
   linkType: soft
 
@@ -3825,7 +3824,6 @@ __metadata:
     typedoc: ~0.27.4
     typedoc-plugin-mdn-links: ^4.0.4
     typescript-eslint: ^8.0.0
-    yarn-berry-deduplicate: 6.1.3
   languageName: unknown
   linkType: soft
 
@@ -6727,7 +6725,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@yarnpkg/core@npm:^4.4.1, @yarnpkg/core@npm:~4.9.3":
+"@yarnpkg/core@npm:~4.9.3":
   version: 4.9.3
   resolution: "@yarnpkg/core@npm:4.9.3"
   dependencies:
@@ -6783,7 +6781,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@yarnpkg/parsers@npm:^3.0.0, @yarnpkg/parsers@npm:^3.0.3, @yarnpkg/parsers@npm:^3.1.0":
+"@yarnpkg/parsers@npm:^3.0.0, @yarnpkg/parsers@npm:^3.1.0":
   version: 3.1.0
   resolution: "@yarnpkg/parsers@npm:3.1.0"
   dependencies:
@@ -14886,7 +14884,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.3, tslib@npm:^2.4.0, tslib@npm:^2.4.1, tslib@npm:^2.5.0, tslib@npm:~2.5.0":
+"tslib@npm:^2.0.3, tslib@npm:^2.4.0, tslib@npm:^2.5.0, tslib@npm:~2.5.0":
   version: 2.5.0
   resolution: "tslib@npm:2.5.0"
   checksum: ae3ed5f9ce29932d049908ebfdf21b3a003a85653a9a140d614da6b767a93ef94f460e52c3d787f0e4f383546981713f165037dc2274df212ea9f8a4541004e1
@@ -16164,21 +16162,6 @@ __metadata:
     y18n: ^5.0.5
     yargs-parser: ^21.1.1
   checksum: 47da1b0d854fa16d45a3ded57b716b013b2179022352a5f7467409da5a04a1eef5b3b3d97a2dfc13e8bbe5f2ffc0afe3bc6a4a72f8254e60f5a4bd7947138643
-  languageName: node
-  linkType: hard
-
-"yarn-berry-deduplicate@npm:6.1.3":
-  version: 6.1.3
-  resolution: "yarn-berry-deduplicate@npm:6.1.3"
-  dependencies:
-    "@yarnpkg/core": ^4.4.1
-    "@yarnpkg/parsers": ^3.0.3
-    commander: ^9.4.1
-    semver: ^7.3.8
-    tslib: ^2.4.1
-  bin:
-    yarn-berry-deduplicate: dist/cli.js
-  checksum: 8f5afa2d51c38629ca01b5c650fdf5bbc43caa8035d4e74cacd607e47596afa0baab1b787c7111997e37ff12991097502ee4371d61f0a4aa94c21b88e53c812f
   languageName: node
   linkType: hard
 
