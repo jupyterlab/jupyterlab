@@ -7,7 +7,6 @@
 
 import * as path from 'path';
 import * as utils from './utils';
-import packageJson from 'package-json';
 
 import { program as commander } from 'commander';
 import semver from 'semver';
@@ -82,7 +81,7 @@ async function getIndividualVersion(pkg: string, specifier: string) {
     }
 
     // Look up the actual version corresponding to the tag
-    const { version } = await packageJson(pkg, { version: match[2] });
+    const version = await utils.getDistTagVersion(pkg, match[2]);
     specifier = `${match[1] ?? ''}${version}`;
     if (semver.validRange(specifier) === null) {
       throw Error(

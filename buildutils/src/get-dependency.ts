@@ -7,7 +7,6 @@
 
 import * as path from 'path';
 import * as utils from './utils';
-import packageJson from 'package-json';
 
 let allDeps: string[] = [];
 let allDevDeps: string[] = [];
@@ -70,8 +69,7 @@ export async function getDependency(name: string): Promise<string> {
       return versions[a] > versions[b] ? a : b;
     });
   } else {
-    const releaseData = await packageJson(name);
-    version = '~' + releaseData.version;
+    version = '~' + (await utils.getDistTagVersion(name, 'latest'));
   }
 
   return Promise.resolve(version);

@@ -5,7 +5,6 @@
 import { program as commander } from 'commander';
 import * as path from 'path';
 import * as os from 'os';
-import packageJson from 'package-json';
 import { handlePackage } from './update-dist-tag';
 import * as utils from './utils';
 
@@ -56,7 +55,7 @@ async function waitForRegistry(pkgPath: string): Promise<void> {
     return;
   }
   for (let attempt = 0; attempt < 20; attempt++) {
-    const npmData = await packageJson(data.name, { allVersions: true });
+    const npmData = await utils.getRegistryDocument(data.name);
     if (data.version in npmData.versions) {
       return;
     }

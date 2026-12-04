@@ -6,7 +6,6 @@
 
 import * as path from 'path';
 import * as utils from './utils';
-import packageJson from 'package-json';
 import { program as commander } from 'commander';
 import semver from 'semver';
 
@@ -51,7 +50,7 @@ export async function handlePackage(packagePath: string): Promise<string[]> {
 
   const pkg = data.name;
 
-  const npmData = await packageJson(pkg, { allVersions: true });
+  const npmData = await utils.getRegistryDocument(pkg);
   const ignoredVersions = IGNORED_VERSIONS[pkg] || [];
   const versions = Object.keys(npmData.versions)
     .filter(v => !ignoredVersions.includes(v))

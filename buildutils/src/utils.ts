@@ -317,6 +317,50 @@ export function run(
     .trim();
 }
 
+let registryUrl: string | undefined;
+
+/**
+ * Get the registry document of an npm package, with all its versions and
+ * dist-tags.
+ *
+ * #### Notes
+ * The registry comes from the npm configuration, so the scripts read from
+ * the local registry while `local-repository` runs.
+ */
+export async function getRegistryDocument(name: string): Promise<any> {
+  if (registryUrl === undefined) {
+    registryUrl = run('npm config get registry', { stdio: 'pipe' }, true);
+  }
+  const url = new URL(
+    encodeURIComponent(name).replace(/^%40/, '@'),
+    registryUrl.endsWith('/') ? registryUrl : `${registryUrl}/`
+  );
+  const response = await fetch(url, {
+    headers: {
+      accept:
+        'application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*'
+    }
+  });
+  if (!response.ok) {
+    throw new Error(`${url} returned ${response.status}`);
+  }
+  return response.json();
+}
+
+/**
+ * Get the version that a dist-tag of an npm package points to.
+ */
+export async function getDistTagVersion(
+  name: string,
+  tag: string
+): Promise<string> {
+  const version = (await getRegistryDocument(name))['dist-tags'][tag];
+  if (!version) {
+    throw new Error(`${name} has no dist-tag ${tag}`);
+  }
+  return version;
+}
+
 /**
  * Get a graph that has all of the package data for the local packages and their
  * first order dependencies.
