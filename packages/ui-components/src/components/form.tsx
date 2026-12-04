@@ -156,6 +156,7 @@ export const MoveButton = (
   } else {
     return (
       <button
+        type="button"
         className="jp-mod-styled jp-mod-reject jp-ArrayOperationsButton"
         onClick={props.item.onReorderClick(props.item.index, moveTo)}
         disabled={disabled()}
@@ -192,6 +193,7 @@ export const DropButton = (
   } else {
     return (
       <button
+        type="button"
         className="jp-mod-styled jp-mod-warn jp-ArrayOperationsButton"
         onClick={props.item.onDropIndexClick(props.item.index)}
       >
@@ -222,6 +224,7 @@ export const AddButton = (
 
   return (
     <button
+      type="button"
       className="jp-mod-styled jp-mod-accept jp-ArrayOperationsButton"
       onClick={props.onAddClick}
       title={trans.__('Add item')}
@@ -572,6 +575,7 @@ const CustomTemplateFactory = (options: FormComponent.ILabCustomizerProps) =>
             </div>
             {isAdditional && (
               <button
+                type="button"
                 className="jp-FormGroup-contentItem jp-mod-styled jp-mod-warn jp-FormGroup-removeButton"
                 onClick={onDropPropertyClick(label)}
               >
