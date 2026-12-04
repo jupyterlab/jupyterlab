@@ -4,7 +4,6 @@
 | Distributed under the terms of the Modified BSD License.
 |----------------------------------------------------------------------------*/
 
-import { structUtils } from '@yarnpkg/core';
 import { parseSyml, stringifySyml } from '@yarnpkg/parsers';
 import { program } from 'commander';
 import fs from 'fs';
@@ -99,11 +98,10 @@ function upgradeSelectedPackages(
           const origPkg = pkgs[origDescriptor];
           if (
             pkg.split(',').every(desc => {
-              const parsedDesc = structUtils.parseDescriptor(desc.trim());
-              const range = structUtils.parseRange(parsedDesc.range);
+              const { range } = parseDescriptor(desc.trim());
               return (
-                !semver.validRange(range.selector) ||
-                semver.satisfies(origPkg.version, range.selector)
+                !semver.validRange(range) ||
+                semver.satisfies(origPkg.version, range)
               );
             })
           ) {
@@ -138,10 +136,19 @@ function upgradeSelectedPackages(
 }
 
 function extractNameFromDescriptor(name: string): string {
-  const descriptor = structUtils.parseDescriptor(name.split(',')[0].trim());
-  return descriptor.scope
-    ? `@${descriptor.scope}/${descriptor.name}`
-    : descriptor.name;
+  return parseDescriptor(name.split(',')[0].trim()).name;
+}
+
+/**
+ * Split a lockfile descriptor into the package name and the range,
+ * for example `@lumino/widgets@npm:^2.0.0` into `@lumino/widgets` and `^2.0.0`.
+ */
+function parseDescriptor(descriptor: string): { name: string; range: string } {
+  // Start after the first character, which is `@` for a scoped package.
+  const separator = descriptor.indexOf('@', 1);
+  const name = descriptor.slice(0, separator);
+  const range = descriptor.slice(separator + 1).replace(/^npm:/, '');
+  return { name, range };
 }
 
 function loadPackages(lockFile: string): Record<string, YarnEntry> {
