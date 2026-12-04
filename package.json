@@ -63,7 +63,7 @@
     "clean:utils": "cd buildutils && npm run clean",
     "create:package": "node buildutils/lib/create-package.js",
     "create:test": "node buildutils/lib/create-test-package.js",
-    "deduplicate": "jlpm dedupe",
+    "deduplicate": "node scripts/ensure-buildutils.js && node buildutils/lib/deduplicate.js",
     "docs": "typedoc --options typedoc.js && python scripts/ensure_typedoc_links.py",
     "docs:init": "cd packages/ui-components && npm run docs:init",
     "eslint": "eslint --cache --fix .",
