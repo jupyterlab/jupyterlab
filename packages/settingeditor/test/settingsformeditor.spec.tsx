@@ -22,12 +22,23 @@ class RecordingConnector extends TestConnector {
 }
 
 function createChangeEvent(
-  formData: ReadonlyPartialJSONObject
+  formData: ReadonlyPartialJSONObject,
+  errors: IChangeEvent['errors'] = []
 ): IChangeEvent<ReadonlyPartialJSONObject> {
   return {
-    errors: [],
+    errors,
     formData
   } as unknown as IChangeEvent<ReadonlyPartialJSONObject>;
+}
+
+/**
+ * Advance fake timers, letting promises settle in between.
+ */
+function advanceTimersAsync(ms: number): Promise<void> {
+  // `@types/jest` 29.4 lacks this Jest 29.5 method.
+  return (
+    jest as unknown as { advanceTimersByTimeAsync(ms: number): Promise<void> }
+  ).advanceTimersByTimeAsync(ms);
 }
 
 async function flushPromises(): Promise<void> {
@@ -40,6 +51,7 @@ describe('@jupyterlab/settingeditor', () => {
     let connector: TestConnector;
     let registry: SettingRegistry;
     let settings: Settings | null;
+    let toolbarForm: renderer.ReactTestRenderer | null = null;
 
     beforeAll(() => {
       connector = new TestConnector();
@@ -50,6 +62,9 @@ describe('@jupyterlab/settingeditor', () => {
     });
 
     afterEach(async () => {
+      toolbarForm?.unmount();
+      toolbarForm = null;
+      jest.useRealTimers();
       if (settings) {
         settings.dispose();
         settings = null;
@@ -224,6 +239,188 @@ describe('@jupyterlab/settingeditor', () => {
         await raceConnector.clear();
         jest.useRealTimers();
       }
+    });
+
+    /**
+     * Render a form for toolbar items that the registry sorts by rank, as the
+     * toolbar transform in `@jupyterlab/apputils` does.
+     */
+    async function renderSortedToolbar() {
+      jest.useFakeTimers();
+      const id = 'alpha';
+      connector.schemas[id] = {
+        type: 'object',
+        'jupyter.lab.transform': true,
+        properties: {
+          toolbar: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                rank: { type: 'number', minimum: 0 }
+              }
+            },
+            default: [
+              { name: 'itemA', rank: 10 },
+              { name: 'itemB', rank: 20 }
+            ]
+          }
+        }
+      };
+      registry.transform(id, {
+        compose: plugin => {
+          const items = plugin.data.composite
+            .toolbar as ISettingRegistry.IToolbarItem[];
+          plugin.data.composite.toolbar = [...items].sort(
+            (a, b) => (a.rank ?? 0) - (b.rank ?? 0)
+          );
+          return plugin;
+        }
+      });
+      settings = (await registry.load(id)) as Settings;
+      const save = jest.spyOn(settings, 'save');
+      const component = renderer.create(
+        <SettingsFormEditor
+          filteredValues={{ kind: 'all' }}
+          hasError={() => void 0}
+          onSelect={() => void 0}
+          renderers={{}}
+          settings={settings}
+          translator={nullTranslator}
+          updateDirtyState={() => void 0}
+        />
+      );
+      toolbarForm = component;
+      const wrapper = component.root.findByProps({
+        className: 'jp-SettingsFormWrapper'
+      });
+      const node = document.createElement('div');
+      const editedInput = node.appendChild(document.createElement('input'));
+      editedInput.id = `jp-SettingsEditor-${id}_toolbar_1_rank`;
+      const form = () => component.root.findByType(FormComponent);
+
+      return {
+        save,
+        focus: () => act(() => wrapper.props.onFocus()),
+        blur: (relatedTarget: Node | null) =>
+          act(() =>
+            wrapper.props.onBlur({ currentTarget: node, relatedTarget })
+          ),
+        edit: (
+          toolbar: ISettingRegistry.IToolbarItem[],
+          errors: IChangeEvent['errors'] = []
+        ) =>
+          act(() =>
+            form().props.onChange(createChangeEvent({ toolbar }, errors))
+          ),
+        pressEnter: (isComposing = false) =>
+          act(async () => {
+            wrapper.props.onKeyDown({
+              key: 'Enter',
+              keyCode: isComposing ? 229 : 13,
+              nativeEvent: { isComposing },
+              target: editedInput
+            });
+            await advanceTimersAsync(0);
+          }),
+        names: () =>
+          (
+            form().props.formData.toolbar as ISettingRegistry.IToolbarItem[]
+          ).map(item => item.name),
+        editedInput
+      };
+    }
+
+    it('should not reorder array items until focus leaves the form', async () => {
+      const { save, focus, blur, edit, names, editedInput } =
+        await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await act(() => advanceTimersAsync(500));
+
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(names()).toEqual(['itemA', 'itemB']);
+
+      await blur(editedInput);
+      expect(names()).toEqual(['itemA', 'itemB']);
+
+      await blur(null);
+      expect(names()).toEqual(['itemB', 'itemA']);
+    });
+
+    it('should save and reorder array items on Enter, keeping focus on the edited item', async () => {
+      const { save, focus, edit, pressEnter, names } =
+        await renderSortedToolbar();
+      const movedInput = document.body.appendChild(
+        document.createElement('input')
+      );
+      movedInput.id = 'jp-SettingsEditor-alpha_toolbar_0_rank';
+      try {
+        await focus();
+        await edit([
+          { name: 'itemA', rank: 10 },
+          { name: 'itemB', rank: 5 }
+        ]);
+        await pressEnter();
+
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(names()).toEqual(['itemB', 'itemA']);
+
+        await act(() => advanceTimersAsync(500));
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).toBe(movedInput);
+      } finally {
+        movedInput.remove();
+      }
+    });
+
+    it('should not reorder array items edited again after Enter', async () => {
+      const { focus, edit, pressEnter, names } = await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 30 }
+      ]);
+      await pressEnter();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await act(() => advanceTimersAsync(500));
+
+      expect(names()).toEqual(['itemA', 'itemB']);
+    });
+
+    it('should ignore Enter during IME composition', async () => {
+      const { save, focus, edit, pressEnter } = await renderSortedToolbar();
+      await focus();
+      await edit([
+        { name: 'itemA', rank: 10 },
+        { name: 'itemB', rank: 5 }
+      ]);
+      await pressEnter(true);
+
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it('should not save on Enter when the form has errors', async () => {
+      const { save, focus, edit, pressEnter } = await renderSortedToolbar();
+      await focus();
+      await edit(
+        [
+          { name: 'itemA', rank: 10 },
+          { name: 'itemB', rank: -5 }
+        ],
+        [{ stack: 'must be >= 0' }]
+      );
+      await pressEnter();
+      await act(() => advanceTimersAsync(500));
+
+      expect(save).not.toHaveBeenCalled();
     });
 
     describe('#reset()', () => {
