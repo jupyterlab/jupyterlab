@@ -45,7 +45,6 @@
     "@rspack/cli": "^2.0.2",
     "@rspack/core": "^2.0.2",
     "css-loader": "^6.7.1",
-    "null-loader": "^4.0.0",
     "rimraf": "~5.0.5"
   },
   "publishConfig": {
