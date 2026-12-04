@@ -8,15 +8,22 @@ import type { IAllowlist } from './allowlist';
  * Convert an allowlist to sanitize-html options.
  *
  * The options hold copies of the allowlist arrays, so that sanitize-html never
- * gets the shared ones.
+ * gets the shared ones. `onDeprecatedClassName` gets each deprecated class name
+ * of an element as it is sanitized.
  */
-export function toLegacyOptions(allowlist: IAllowlist): sanitize.IOptions {
+export function toLegacyOptions(
+  allowlist: IAllowlist,
+  onDeprecatedClassName: (name: string) => void = () => undefined
+): sanitize.IOptions {
   const { transforms } = allowlist;
   return {
     allowedTags: [...allowlist.elements],
     allowedAttributes: {
       '*': [...allowlist.globalAttributes],
       ...Private.copyValues(allowlist.elementAttributes)
+    },
+    allowedClasses: {
+      '*': [...allowlist.classNames]
     },
     allowedStyles: {
       '*': Private.copyValues(allowlist.cssProperties)
@@ -28,23 +35,26 @@ export function toLegacyOptions(allowlist: IAllowlist): sanitize.IOptions {
       ...(transforms.disableInputs
         ? { input: sanitize.simpleTransform('input', { disabled: 'disabled' }) }
         : {}),
-      // Replace "id" attribute by "data-jupyter-id" if "id" is not allowed.
-      ...(transforms.renameIdToDataJupyterId
-        ? {
-            '*': function (tagName: string, attribs: sanitize.Attributes) {
-              if (attribs.id !== undefined) {
-                attribs['data-jupyter-id'] = attribs.id;
-                delete attribs.id;
-              }
-              return {
-                tagName,
-                attribs: {
-                  ...attribs
-                }
-              };
+      '*': (tagName: string, attribs: sanitize.Attributes) => {
+        // Replace "id" attribute by "data-jupyter-id" if "id" is not allowed.
+        if (transforms.renameIdToDataJupyterId && attribs.id !== undefined) {
+          attribs['data-jupyter-id'] = attribs.id;
+          delete attribs.id;
+        }
+        if (attribs.class !== undefined) {
+          for (const name of attribs.class.split(/\s+/)) {
+            if (allowlist.deprecatedClassNames.includes(name)) {
+              onDeprecatedClassName(name);
             }
           }
-        : {})
+        }
+        return {
+          tagName,
+          attribs: {
+            ...attribs
+          }
+        };
+      }
     },
     allowedSchemes: [...allowlist.allowedSchemes],
     allowedSchemesByTag: Private.mapValues(

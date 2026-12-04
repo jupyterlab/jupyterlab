@@ -108,11 +108,24 @@ export class Sanitizer implements IRenderMime.ISanitizer {
     this._options = this._generateOptions();
   }
 
+  /**
+   * Warn once for each deprecated class name that the sanitizer keeps.
+   */
+  private _warnDeprecatedClassName(name: string): void {
+    if (!this._warnedClassNames.has(name)) {
+      this._warnedClassNames.add(name);
+      console.warn(
+        `The HTML sanitizer kept the class name "${name}" because it is on an allowlist for extensions, which is deprecated. Use a class name that does not start with "jp-" instead.`
+      );
+    }
+  }
+
   private _autolink: boolean = true;
   private _incrementalAutolink: boolean = true;
   private _allowNamedProperties: boolean = false;
   private _allowCommandLinker: boolean = true;
   private _customAllowedSchemes: string[] | undefined;
+  private _warnedClassNames = new Set<string>();
   private _options: sanitize.IOptions;
   private _generateOptions = (): sanitize.IOptions =>
     toLegacyOptions(
@@ -120,6 +133,7 @@ export class Sanitizer implements IRenderMime.ISanitizer {
         allowedSchemes: this._customAllowedSchemes,
         allowNamedProperties: this._allowNamedProperties,
         allowCommandLinker: this._allowCommandLinker
-      })
+      }),
+      name => this._warnDeprecatedClassName(name)
     );
 }

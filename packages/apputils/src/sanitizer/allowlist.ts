@@ -56,6 +56,17 @@ export interface IAllowlist {
   readonly elementAttributes: Readonly<Record<string, readonly string[]>>;
 
   /**
+   * The class names allowed in `class` attributes, as names or as patterns
+   * that a name must match.
+   */
+  readonly classNames: readonly (string | RegExp)[];
+
+  /**
+   * The allowed class names that are deprecated, to warn about when kept.
+   */
+  readonly deprecatedClassNames: readonly string[];
+
+  /**
    * The CSS properties allowed in `style` attributes, each with the patterns
    * that its value must match.
    */
@@ -342,6 +353,8 @@ export function buildAllowlist(settings: IAllowlistSettings): IAllowlist {
         'width'
       ]
     },
+    classNames: CLASS_NAMES,
+    deprecatedClassNames: DEPRECATED_RESERVED_CLASS_NAMES,
     cssProperties: CSS_PROPERTIES,
     allowedSchemes,
     extraSchemesByElement: {
@@ -488,6 +501,54 @@ const GLOBAL_ATTRIBUTES: readonly string[] = [
   'style',
   'title',
   'translate'
+];
+
+/**
+ * Matches class names outside the prefixes of JupyterLab, Lumino, CodeMirror,
+ * react-toastify and xterm.js, whose styles include ones that `cssProperties`
+ * rejects, such as `position: fixed`. Case is ignored for quirks mode pages.
+ */
+const UNRESERVED_CLASS_NAME = /^(?!jp-|lm-|cm-|toastify|xterm)/i;
+
+/**
+ * Reserved class names that sanitized HTML may keep: JupyterLab adds them to
+ * Markdown before it is sanitized, users add them to hide a heading from the
+ * table of contents, or notebooks copy them with output HTML of JupyterLab.
+ * Their styles do not move content out of its cell.
+ */
+const ALLOWED_RESERVED_CLASS_NAMES: readonly string[] = [
+  'jp-mod-mermaidTheme-dark',
+  'jp-mod-mermaidTheme-default',
+  'jp-mod-warning',
+  'jp-OutputArea-output',
+  'jp-RenderedHTMLCommon',
+  'jp-RenderedMermaid',
+  'jp-RenderedMermaid-Details',
+  'jp-RenderedMermaid-Summary',
+  'jp-RenderedText',
+  'jp-sr-only',
+  'jp-toc-ignore'
+];
+
+/**
+ * Reserved class names that extensions write into Markdown before it is
+ * sanitized: `@jupyter/chat` for mentions, and Jupyter AI personas for errors.
+ * They are kept with a warning, because this exception is deprecated. Their
+ * styles do not move content out of its cell.
+ */
+const DEPRECATED_RESERVED_CLASS_NAMES: readonly string[] = [
+  'jp-chat-mention',
+  'jp-jai-error-details',
+  'jp-jai-error-traceback'
+];
+
+/**
+ * The class names allowed on every element.
+ */
+const CLASS_NAMES: readonly (string | RegExp)[] = [
+  ...ALLOWED_RESERVED_CLASS_NAMES,
+  ...DEPRECATED_RESERVED_CLASS_NAMES,
+  UNRESERVED_CLASS_NAME
 ];
 
 /**
