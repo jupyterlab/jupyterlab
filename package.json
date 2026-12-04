@@ -103,6 +103,7 @@
     "@rspack/cli": "2.0.2",
     "@rspack/core": "2.0.2",
     "@types/react": "^18.0.26",
+    "fsevents/node-gyp": "link:./buildutils/empty-node-gyp",
     "lodash": "^4.18.1",
     "lodash-es": "^4.18.1",
     "marked": "^17.0.6",
