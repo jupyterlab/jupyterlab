@@ -301,13 +301,11 @@ export class RecentsCommandPalette extends CommandPalette {
       return super.search(query);
     }
 
-    const pinned = recents.map(
-      (item): CommandPalette.IItemResult => ({
-        type: 'item',
-        item,
-        indices: null
-      })
-    );
+    const pinned = recents.map((item): CommandPalette.IItemResult => ({
+      type: 'item',
+      item,
+      indices: null
+    }));
     const others = this.items.filter(
       item => !recents.some(recent => Private.isSameCommand(recent, item))
     );

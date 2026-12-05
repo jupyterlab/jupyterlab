@@ -27,7 +27,7 @@ OLDEST_PYTHON_GROUPS = ["python", "interop"]
 # The base setup action reads `node-version`
 EXTRA = {
     "release_test": {"upload-output": True, "node-version": "26.x"},
-    "lint": {"cache-path": "./.eslintcache\n./.prettiercache\n./.stylelintcache\n"},
+    "lint": {"cache-path": "./.eslintcache\n./.stylelintcache\n"},
 }
 # A repository that saves runner time runs these jobs only when asked to. The
 # groups check how JupyterLab is built, packaged and released. "Test Minimum
