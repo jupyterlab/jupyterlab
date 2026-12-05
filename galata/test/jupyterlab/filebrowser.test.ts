@@ -4,6 +4,28 @@
 import { expect, test } from '@jupyterlab/galata';
 import { changeCodeFontSize, getFileListFontSize } from './utils';
 
+test('Open from URL uses the notebook filename from the response', async ({
+  page
+}) => {
+  await page.route('**/download/123', route =>
+    route.fulfill({
+      headers: {
+        'Content-Disposition': 'attachment; filename="My lesson.ipynb"'
+      },
+      json: { cells: [], metadata: {}, nbformat: 4, nbformat_minor: 5 }
+    })
+  );
+
+  await page.evaluate(async () => {
+    await window.jupyterapp.commands.execute('filebrowser:open-url', {
+      url: '/download/123'
+    });
+  });
+
+  await expect(page.activity.getTabLocator('My lesson.ipynb')).toBeVisible();
+  await expect(page.locator('.jp-NotebookPanel:visible')).toBeVisible();
+});
+
 test('Drag file from nested directory to parent via breadcrumb', async ({
   page,
   tmpPath
