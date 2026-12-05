@@ -157,7 +157,10 @@ export abstract class WindowedListModel implements WindowedList.IModel {
    * The overlap threshold used to decide whether to scroll down to an item
    * below the viewport (smart mode). If the item overlap with the viewport
    * is greater or equal this threshold the item is considered sufficiently
-   * visible and will not be scrolled to. The value is the number of pixels
+   * visible and will not be scrolled to. The same threshold applies to an
+   * item taller than the viewport that crosses the top edge of the viewport:
+   * if the part of it shown below the top edge is greater or equal this
+   * threshold, it is not scrolled to. The value is the number of pixels
    * in overlap if greater than one, or otherwise a fraction of item height.
    * By default the item is scrolled to if not full visible in the viewport.
    */
