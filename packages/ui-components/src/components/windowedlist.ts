@@ -343,7 +343,8 @@ export abstract class WindowedListModel implements WindowedList.IModel {
    *
    * An item is considered significantly visible if:
    *  - it overlaps with the viewport by the amount specified by `scrollDownThreshold` when below the viewport
-   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport.
+   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport,
+   *    or, for an item taller than the viewport, it overlaps with the viewport by the amount specified by `scrollDownThreshold`.
    *
    * @param index Item index
    * @param align Where to align the item in the viewport
@@ -415,11 +416,15 @@ export abstract class WindowedListModel implements WindowedList.IModel {
 
       const visiblePartBottom = bottomEdge - itemTop;
       const hiddenPartTop = topEdge - itemTop;
+      const visiblePartTop = itemBottom - topEdge;
 
       if (
         isFullyWithinViewport ||
         (crossingBottomEdge && visiblePartBottom >= scrollDownThreshold) ||
-        (crossingTopEdge && hiddenPartTop < scrollUpThreshold)
+        (crossingTopEdge &&
+          (hiddenPartTop < scrollUpThreshold ||
+            (itemMetadata.size > size &&
+              visiblePartTop >= scrollDownThreshold)))
       ) {
         return currentOffset;
       } else if (edgeLessThanOneViewportAway) {
