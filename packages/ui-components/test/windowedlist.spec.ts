@@ -396,9 +396,12 @@ describe('@jupyterlab/ui-components', () => {
       });
     });
     describe('#getOffsetForIndexAndAlignment()', () => {
+      const SCROLL_DOWN_THRESHOLD = 28;
+      const SCROLL_UP_THRESHOLD = 11;
+      const MODEL_HEIGHT = 800;
       class ThresholdTestModel extends TestModel {
-        readonly scrollDownThreshold = 28;
-        readonly scrollUpThreshold = 11;
+        readonly scrollDownThreshold = SCROLL_DOWN_THRESHOLD;
+        readonly scrollUpThreshold = SCROLL_UP_THRESHOLD;
       }
 
       const getOffset = (
@@ -408,24 +411,31 @@ describe('@jupyterlab/ui-components', () => {
         const model = new ThresholdTestModel({
           itemsList: new ObservableList({ values: ['a'] })
         });
-        model.height = 800;
+        model.height = MODEL_HEIGHT;
         return model.getOffsetForIndexAndAlignment(0, 'smart', 0, {
           totalSize: 4000,
           itemMetadata: item,
           currentOffset
         });
       };
-
-      it('should not scroll to an item taller than the viewport when its bottom is significantly visible', () => {
-        expect(getOffset({ offset: 100, size: 2000 }, 1400)).toBe(1400);
-      });
-
-      it('should scroll to an item taller than the viewport when only a sliver of its bottom is visible', () => {
-        expect(getOffset({ offset: 100, size: 2000 }, 2090)).not.toBe(2090);
-      });
-
       it('should scroll to the top of an item that fits in the viewport when its top is hidden', () => {
         expect(getOffset({ offset: 100, size: 500 }, 300)).toBe(100);
+      });
+
+      it('should not scroll to an item taller than the viewport when exactly the threshold of its bottom is visible', () => {
+        expect(
+          getOffset({ offset: 100, size: 2000 }, 2100 - SCROLL_DOWN_THRESHOLD)
+        ).toBe(2100 - SCROLL_DOWN_THRESHOLD);
+      });
+
+      it('should scroll to an item taller than the viewport when less than the threshold of its bottom is visible', () => {
+        // More than one viewport away, so scroll using `top-center` behavior
+        expect(
+          getOffset(
+            { offset: 100, size: 2000 },
+            2100 - SCROLL_DOWN_THRESHOLD + 1
+          )
+        ).toBe(100 - MODEL_HEIGHT / 2);
       });
     });
   });
