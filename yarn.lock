@@ -4591,13 +4591,13 @@ __metadata:
   linkType: hard
 
 "@lezer/python@npm:^1.1.4":
-  version: 1.1.20
-  resolution: "@lezer/python@npm:1.1.20"
+  version: 1.1.19
+  resolution: "@lezer/python@npm:1.1.19"
   dependencies:
     "@lezer/common": ^1.2.0
     "@lezer/highlight": ^1.0.0
     "@lezer/lr": ^1.0.0
-  checksum: b9f36c0bb9e364664e0758a22d8259a83df81c589654e4fd7af4aecd5927db6c9de11c84e23d183cc52a813983a6d7c2776b65317e72dfbc6196118f65ec22a6
+  checksum: b0f378b9e87c6683e7cb8945bad4983d4f787ce475816d2e09cccb4af152c91a43040afa02d4724e95a1d8146e9db9c9e36e2caf91d660814b5fccf5062bbd3b
   languageName: node
   linkType: hard
 
