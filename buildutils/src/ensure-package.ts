@@ -8,7 +8,6 @@ import * as fs from 'fs-extra';
 import * as glob from 'glob';
 import * as minimatch from 'minimatch';
 import * as path from 'path';
-import * as prettier from 'prettier';
 import * as ts from 'typescript';
 import { getDependency } from './get-dependency';
 import * as utils from './utils';
@@ -884,6 +883,24 @@ export interface IEnsurePackageOptions {
 }
 
 /**
+ * Format file contents with oxfmt, using the repository's formatting options.
+ */
+async function formatFile(fpath: string, contents: string): Promise<string> {
+  // oxfmt is an ES module, which this CommonJS build can only load dynamically.
+  const { format } = await import('oxfmt');
+  const { code, errors } = await format(fpath, contents, {
+    singleQuote: true,
+    trailingComma: 'none',
+    arrowParens: 'avoid',
+    printWidth: 80
+  });
+  if (errors.length > 0) {
+    throw new Error(`Failed to format ${fpath}: ${errors[0].message}`);
+  }
+  return code;
+}
+
+/**
  * Ensure that contents of a file match a supplied string. If they do match,
  * do nothing and return an empty array. If they don't match, overwrite the
  * file and return an array with an update message.
@@ -894,8 +911,8 @@ export interface IEnsurePackageOptions {
  * @param contents The desired file contents.
  *
  * @param prettify default = true. If true, format the contents with
- * `prettier` before comparing/writing. Set to false only if you already
- * know your code won't be modified later by the `prettier` git commit hook.
+ * `oxfmt` before comparing/writing. Set to false only if you already
+ * know your code won't be modified later by the `oxfmt` git commit hook.
  *
  * @returns a string array with 0 or 1 messages.
  */
@@ -914,10 +931,8 @@ async function ensureFile(
     return messages;
   }
 
-  // (maybe) run the newly generated contents through prettier before comparing
-  let formatted = prettify
-    ? await prettier.format(contents, { filepath: fpath, singleQuote: true })
-    : contents;
+  // (maybe) run the newly generated contents through oxfmt before comparing
+  let formatted = prettify ? await formatFile(fpath, contents) : contents;
 
   const prev = fs.readFileSync(fpath, { encoding: 'utf8' });
   if (prev.indexOf('\r') !== -1) {
