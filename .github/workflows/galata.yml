@@ -363,6 +363,7 @@ jobs:
             core/galata/test-results
             core/galata/test-results-replay
           if-no-files-found: ignore # expected when no tests fail
+          retention-days: ${{ job.status == 'failure' && 30 || 14 }}
 
       - name: Upload test report blob
         if: ${{ !cancelled() }}
@@ -473,6 +474,7 @@ jobs:
           name: galata-test-assets-chromium-examples-1
           path: core/galata/test-results
           if-no-files-found: ignore # expected when no tests fail
+          retention-days: ${{ job.status == 'failure' && 30 || 14 }}
 
       - name: Upload test report blob
         if: ${{ !cancelled() }}
@@ -574,6 +576,7 @@ jobs:
         with:
           name: visual-regression-report
           path: playwright-report
+          retention-days: 14
 
       - name: Inline the report
         uses: jupyterlab/maintainer-tools/.github/actions/inline-playwright-report@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
@@ -587,6 +590,7 @@ jobs:
           archive: false
           name: visual-regression-report-standalone
           path: playwright-report/output.html
+          retention-days: 30
 
       - name: Add report link to job summary
         env:
@@ -628,6 +632,8 @@ jobs:
           name: galata-test-assets-merged
           pattern: galata-test-assets-*
           delete-merged: true
+          # After a failure, long enough for galata-update-v2 to update the snapshots.
+          retention-days: ${{ contains(needs.*.result, 'failure') && 30 || 14 }}
 
       - name: Merge blobs and delete individual shards
         if: ${{ !cancelled() }}
