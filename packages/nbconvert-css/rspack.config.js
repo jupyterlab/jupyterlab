@@ -6,6 +6,8 @@
 const path = require('path');
 const rspack = require('@rspack/core');
 
+const emptyLoader = path.resolve(__dirname, 'empty-loader.js');
+
 module.exports = {
   entry: './raw.js',
   output: {
@@ -26,26 +28,25 @@ module.exports = {
         test: /\.svg(\?v=\d+\.\d+\.\d+)?$/,
         type: 'asset/inline'
       },
-      /* Use null-loader to drop resources that are not used in the CSS */
       {
         test: /\.(jpg|png|gif)$/,
-        use: 'null-loader'
+        use: emptyLoader
       },
       {
         test: /\.woff2(\?v=\d+\.\d+\.\d+)?$/,
-        use: 'null-loader'
+        use: emptyLoader
       },
       {
         test: /\.woff(\?v=\d+\.\d+\.\d+)?$/,
-        use: 'null-loader'
+        use: emptyLoader
       },
       {
         test: /\.ttf(\?v=\d+\.\d+\.\d+)?$/,
-        use: 'null-loader'
+        use: emptyLoader
       },
       {
         test: /\.eot(\?v=\d+\.\d+\.\d+)?$/,
-        use: 'null-loader'
+        use: emptyLoader
       }
     ]
   }

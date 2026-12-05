@@ -210,33 +210,19 @@ def get_app_dir() -> str:
 
 
 def dedupe_yarn(path: str, logger: logging.Logger | None = None) -> None:
-    """`yarn-deduplicate` with the `fewer` strategy to minimize total
-    packages installed in a given staging directory
+    """Deduplicate the packages installed in a given staging directory
+    with `yarn dedupe`.
 
-    This means a extension (or dependency) _could_ cause a downgrade of an
-    version expected at publication time, but core should aggressively set
-    pins above, for example, known-bad versions
+    Its `highest` strategy moves each dependency range to the highest
+    version that the lockfile already has, so it never downgrades a package.
     """
-    # A devDependency of the project, so its lockfile pins the version.
     had_dupes = (
-        ProgressProcess(
-            [
-                "node",
-                YARN_PATH,
-                "run",
-                "yarn-berry-deduplicate",
-                "-s",
-                "fewerHighest",
-                "--fail",
-            ],
-            cwd=path,
-            logger=logger,
-        ).wait()
+        ProgressProcess(["node", YARN_PATH, "dedupe", "--check"], cwd=path, logger=logger).wait()
         != 0
     )
 
     if had_dupes:
-        yarn_proc = ProgressProcess(["node", YARN_PATH], cwd=path, logger=logger)
+        yarn_proc = ProgressProcess(["node", YARN_PATH, "dedupe"], cwd=path, logger=logger)
         yarn_proc.wait()
 
 
