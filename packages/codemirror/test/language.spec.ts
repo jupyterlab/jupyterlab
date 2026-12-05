@@ -78,6 +78,16 @@ describe('@jupyterlab/codemirror', () => {
         const code = 'def f(*args: tuple[int]) -> int:\n    return 1\n';
         expect(await countPythonErrors(code)).toBe(0);
       });
+
+      it('should load a Python spec that parses a with statement on a parenthesized expression', async () => {
+        const code = [
+          "with (Path('a') / 'b.txt').open() as f:",
+          '    data = f.read()',
+          'print(data)',
+          ''
+        ].join('\n');
+        expect(await countPythonErrors(code)).toBe(0);
+      });
     });
 
     describe('#highlight', () => {
