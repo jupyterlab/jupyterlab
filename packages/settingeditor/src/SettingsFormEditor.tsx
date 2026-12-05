@@ -14,6 +14,7 @@ import { Button } from '@jupyterlab/ui-components';
 import type {
   PartialJSONObject,
   ReadonlyJSONObject,
+  ReadonlyJSONValue,
   ReadonlyPartialJSONObject
 } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
@@ -138,6 +139,8 @@ export class SettingsFormEditor extends React.Component<
     this._setFilteredSchema(prevProps.filteredValues);
 
     if (prevProps.settings !== this.props.settings) {
+      this._needsSyncOnBlur = false;
+      this._hasErrors = false;
       prevProps.settings.changed.disconnect(this._syncFormDataWithSettings);
       this.props.settings.changed.connect(this._syncFormDataWithSettings);
       this._formData = this.props.settings.composite as ReadonlyJSONObject;
@@ -162,15 +165,36 @@ export class SettingsFormEditor extends React.Component<
    * Handler for edits made in the form editor.
    */
   handleChange(): void {
-    this._handleChange(this._formData, this._changeId);
+    void this._handleChange(this._formData, this._changeId);
+  }
+
+  /**
+   * Show the saved settings in the form, or wait until focus leaves the form:
+   * the registry may re-sort arrays (e.g. toolbar items by rank), which would
+   * move the item being edited.
+   */
+  private _applyOrDeferSettingsUpdate(
+    defer = this._isFocused,
+    callback?: () => void
+  ): void {
+    this._needsSyncOnBlur = defer;
+    if (!defer) {
+      this._formData = this.props.settings.composite as ReadonlyJSONObject;
+    }
+    this.setState(
+      (prevState, props) => ({
+        isModified: props.settings.isModified
+      }),
+      callback
+    );
   }
 
   private _handleChange = (
     formData: ReadonlyJSONObject,
     changeId: number
-  ): void => {
+  ): Promise<void> => {
     if (changeId !== this._changeId) {
-      return;
+      return Promise.resolve();
     }
 
     // Prevent unnecessary save when opening settings that haven't been modified.
@@ -180,18 +204,18 @@ export class SettingsFormEditor extends React.Component<
     ) {
       this._lastSettledChangeId = changeId;
       this.props.updateDirtyState(false);
-      return;
+      return Promise.resolve();
     }
-    this.props.settings
+
+    return this.props.settings
       .save(JSON.stringify(formData, undefined, JSON_INDENTATION))
       .then(() => {
         if (changeId !== this._changeId) {
           return;
         }
         this._lastSettledChangeId = changeId;
-        this._formData = this.props.settings.composite as ReadonlyJSONObject;
         this.props.updateDirtyState(false);
-        this.setState({ isModified: this.props.settings.isModified });
+        this._applyOrDeferSettingsUpdate();
       })
       .catch((reason: string) => {
         if (changeId !== this._changeId) {
@@ -228,11 +252,13 @@ export class SettingsFormEditor extends React.Component<
       return;
     }
 
+    this._hasErrors = false;
     this._changeId++;
     this._lastSettledChangeId = this._changeId;
     for (const field in this.props.settings.user) {
       await this.props.settings.remove(field);
     }
+    this._needsSyncOnBlur = false;
     this._formData = this.props.settings.composite as ReadonlyJSONObject;
     this.setState({ isModified: false });
   };
@@ -241,17 +267,19 @@ export class SettingsFormEditor extends React.Component<
     if (this._changeId !== this._lastSettledChangeId) {
       return;
     }
-    this._formData = this.props.settings.composite as ReadonlyJSONObject;
-    this.setState((prevState, props) => ({
-      isModified: props.settings.isModified
-    }));
+    this._applyOrDeferSettingsUpdate();
   };
 
   render(): JSX.Element {
     const trans = this.props.translator.load('jupyterlab');
 
     return (
-      <>
+      <div
+        className="jp-SettingsFormWrapper"
+        onFocus={this._onFocus}
+        onBlur={this._onBlur}
+        onKeyDown={this._onKeyDown}
+      >
         <div className="jp-SettingsHeader">
           <h2
             className="jp-SettingsHeader-title"
@@ -286,12 +314,78 @@ export class SettingsFormEditor extends React.Component<
           }}
           buttonStyle="icons"
         />
-      </>
+      </div>
     );
   }
 
+  private _onFocus = (): void => {
+    this._isFocused = true;
+  };
+
+  private _onBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
+    const target = event.relatedTarget;
+    if (target instanceof Node && event.currentTarget.contains(target)) {
+      return;
+    }
+    this._isFocused = false;
+    if (this._needsSyncOnBlur) {
+      this._applyOrDeferSettingsUpdate();
+    }
+  };
+
+  /**
+   * Save the edit on Enter and show the re-sorted settings, moving focus to
+   * the edited array item at its new position.
+   */
+  private _onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    const input = event.target;
+    if (
+      event.key !== 'Enter' ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      !(input instanceof HTMLInputElement) ||
+      this._hasErrors
+    ) {
+      return;
+    }
+
+    const changeId = this._changeId;
+    let saved = Promise.resolve();
+    if (changeId !== this._lastSettledChangeId) {
+      void this._debouncer.stop();
+      saved = this._handleChange(this._formData, changeId);
+    }
+    void saved.then(() => {
+      // Nothing was saved, or the user has edited again since.
+      if (!this._needsSyncOnBlur || changeId !== this._changeId) {
+        return;
+      }
+      const { settings } = this.props;
+      const movedId = Private.findMovedInputId(
+        input.id,
+        `jp-SettingsEditor-${settings.id}`,
+        this._formData,
+        settings.composite as ReadonlyJSONObject
+      );
+      this._applyOrDeferSettingsUpdate(false, () => {
+        if (!movedId) {
+          return;
+        }
+        // The form renders its new data after this update is committed.
+        requestAnimationFrame(() => {
+          const moved = document.getElementById(movedId);
+          if (moved instanceof HTMLInputElement) {
+            moved.focus();
+            moved.select();
+          }
+        });
+      });
+    });
+  };
+
   private _onChange = (e: IChangeEvent<ReadonlyPartialJSONObject>): void => {
-    this.props.hasError(e.errors.length !== 0);
+    this._hasErrors = e.errors.length !== 0;
+    this.props.hasError(this._hasErrors);
 
     // Create a deep copy of the current form data to work with
     const updatedFormData = JSONExt.deepCopy(
@@ -314,7 +408,7 @@ export class SettingsFormEditor extends React.Component<
     this._formData = updatedFormData as ReadonlyJSONObject;
     const changeId = ++this._changeId;
 
-    if (e.errors.length === 0) {
+    if (!this._hasErrors) {
       this.props.updateDirtyState(true);
       void this._debouncer.invoke(this._formData, changeId);
     }
@@ -413,7 +507,10 @@ export class SettingsFormEditor extends React.Component<
   private _changeId = 0;
   private _debouncer: Debouncer<void, unknown, [ReadonlyJSONObject, number]>;
   private _formData: ReadonlyJSONObject;
+  private _hasErrors = false;
+  private _isFocused = false;
   private _lastSettledChangeId = 0;
+  private _needsSyncOnBlur = false;
 }
 
 namespace Private {
@@ -428,5 +525,55 @@ namespace Private {
       return null;
     }
     return [...new Set(match.matches.map(property => property.path[0]))];
+  }
+
+  /**
+   * Get the id of the input showing the same field of an array item after the
+   * array is re-sorted, or `null` if the item did not move.
+   */
+  export function findMovedInputId(
+    inputId: string,
+    idPrefix: string,
+    oldData: ReadonlyJSONObject,
+    newData: ReadonlyJSONObject
+  ): string | null {
+    for (const [key, oldItems] of Object.entries(oldData)) {
+      const newItems = newData[key];
+      const arrayPrefix = `${idPrefix}_${key}_`;
+      if (
+        !JSONExt.isArray(oldItems) ||
+        !JSONExt.isArray(newItems) ||
+        !inputId.startsWith(arrayPrefix)
+      ) {
+        continue;
+      }
+      const match = /^(\d+)_(.+)$/.exec(inputId.slice(arrayPrefix.length));
+      if (!match || Number(match[1]) >= oldItems.length) {
+        continue;
+      }
+      const oldIndex = Number(match[1]);
+      const newIndex = newItems.findIndex(item =>
+        isSameItem(oldItems[oldIndex], item)
+      );
+      return newIndex === -1 || newIndex === oldIndex
+        ? null
+        : `${arrayPrefix}${newIndex}_${match[2]}`;
+    }
+    return null;
+  }
+
+  /**
+   * Whether two array items are the same item, compared by `name` or `id`
+   * when both have one, since an edit may change any other field.
+   */
+  function isSameItem(a: ReadonlyJSONValue, b: ReadonlyJSONValue): boolean {
+    if (JSONExt.isObject(a) && JSONExt.isObject(b)) {
+      for (const key of ['name', 'id']) {
+        if (a[key] !== undefined && b[key] !== undefined) {
+          return a[key] === b[key];
+        }
+      }
+    }
+    return JSONExt.deepEqual(a, b);
   }
 }
