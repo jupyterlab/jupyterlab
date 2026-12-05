@@ -22,11 +22,11 @@
         "charliermarsh.ruff",
         "dbaeumer.vscode-eslint",
         "eamodio.gitlens",
-        "esbenp.prettier-vscode",
         "github.vscode-github-actions",
         "github.vscode-pull-request-github",
         "meganrogge.template-string-converter",
         "ms-python.python",
+        "oxc.oxc-vscode",
         "streetsidesoftware.code-spell-checker"
       ],
       "settings": {
@@ -39,11 +39,11 @@
           "editor.tabSize": 2
         },
         "[typescript]": {
-          "editor.defaultFormatter": "esbenp.prettier-vscode",
+          "editor.defaultFormatter": "oxc.oxc-vscode",
           "editor.tabSize": 2
         },
         "[typescriptreact]": {
-          "editor.defaultFormatter": "esbenp.prettier-vscode",
+          "editor.defaultFormatter": "oxc.oxc-vscode",
           "editor.tabSize": 2
         },
         "[python]": {
