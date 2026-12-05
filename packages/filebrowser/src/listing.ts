@@ -2019,16 +2019,12 @@ export class DirListing extends Widget {
 
           // Make sure the ctrl+space key stroke was on a valid, focussed target.
           const node = this._items[this._focusIndex];
-          if (
-            !(
-              // Event must have occurred within a node whose item can be toggled.
-              (
-                node.contains(event.target as HTMLElement) &&
-                // That node must also contain the currently focussed element.
-                node.contains(document.activeElement)
-              )
-            )
-          ) {
+          if (!(
+            // Event must have occurred within a node whose item can be toggled.
+            node.contains(event.target as HTMLElement) &&
+            // That node must also contain the currently focussed element.
+            node.contains(document.activeElement)
+          )) {
             return;
           }
 

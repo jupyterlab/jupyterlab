@@ -128,7 +128,7 @@ Try these helpers in a browser playground:
 1. Click **Load Interactive Example**.
 2. In the playground editor toolbar (or command palette), run `Load Current File As Extension`.
 3. Use the **UI Helpers Playground** panel buttons to preview dialogs, notifications, and file dialogs.
-   :::
+:::
 
 ```{raw} html
 <script type="text/plain" id="jp-plugin-playground-source-ui-helpers">
