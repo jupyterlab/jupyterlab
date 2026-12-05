@@ -474,6 +474,91 @@ export class DocumentManager implements IDocumentManager {
   }
 
   /**
+   * Load a fresh context and replace the views of the original context.
+   */
+  async replaceDocument(
+    widget: Widget,
+    options?: DocumentRegistry.IOpenOptions
+  ): Promise<IDocumentWidget> {
+    const widgets = this._widgetManager;
+    const original = widgets.contextForWidget(widget);
+    const widgetFactory = widgets.factoryForWidget(widget);
+    const factory =
+      original instanceof Context
+        ? this.registry.getModelFactory(original.factoryName)
+        : undefined;
+    if (
+      this.isDisposed ||
+      widget.isDisposed ||
+      !(original instanceof Context) ||
+      !widgetFactory ||
+      !factory
+    ) {
+      throw new Error('Only a managed document widget can be replaced.');
+    }
+    if (this._replacements.has(original)) {
+      throw new Error('This document is already being replaced.');
+    }
+
+    this._replacements.add(original);
+    const path = original.path;
+    const replacements = new Map<Widget, IDocumentWidget>();
+    let context: Private.IContext | undefined;
+    try {
+      context = this._createContext(
+        path,
+        factory,
+        original.sessionContext.kernelPreference,
+        widgetFactory.contentProviderId,
+        false
+      );
+      await this._when;
+      await context.initialize(false);
+      if (this.isDisposed || widget.isDisposed || original.path !== path) {
+        throw new Error(
+          'The original document changed while its replacement was loading.'
+        );
+      }
+      for (const source of widgets.widgetsForContext(original)) {
+        const sourceFactory = widgets.factoryForWidget(source);
+        if (sourceFactory) {
+          replacements.set(
+            source,
+            widgets.createWidget(sourceFactory, context)
+          );
+        }
+      }
+      const replacement = replacements.get(widget);
+      if (!replacement) {
+        throw new Error('The original document widget is no longer available.');
+      }
+
+      this._contexts.push(context);
+      for (const [source, target] of replacements) {
+        this._opener.open(target, {
+          type: widgets.factoryForWidget(source)?.name,
+          mode: 'tab-after',
+          ref: source.id,
+          activate: source === widget,
+          ...(source === widget ? options : undefined)
+        });
+      }
+      for (const source of widgets.widgetsForContext(original)) {
+        source.dispose();
+      }
+      return replacement;
+    } catch (error) {
+      for (const replacement of replacements.values()) {
+        replacement.dispose();
+      }
+      context?.dispose();
+      throw error;
+    } finally {
+      this._replacements.delete(original);
+    }
+  }
+
+  /**
    * Open a file and return the widget used to view it.
    * Reveals an already existing editor.
    *
@@ -591,7 +676,8 @@ export class DocumentManager implements IDocumentManager {
     path: string,
     factory: DocumentRegistry.ModelFactory,
     kernelPreference?: ISessionContext.IKernelPreference,
-    contentProviderId?: string
+    contentProviderId?: string,
+    register = true
   ): Private.IContext {
     // TODO: Make it impossible to open two different contexts for the same
     // path. Or at least prompt the closing of all widgets associated with the
@@ -634,7 +720,9 @@ export class DocumentManager implements IDocumentManager {
       }
     });
     context.disposed.connect(this._onContextDisposed, this);
-    this._contexts.push(context);
+    if (register) {
+      this._contexts.push(context);
+    }
     return context;
   }
 
@@ -763,6 +851,7 @@ export class DocumentManager implements IDocumentManager {
   protected translator: ITranslator;
   private _activateRequested = new Signal<this, string>(this);
   private _contexts: Private.IContext[] = [];
+  private _replacements = new WeakSet<Private.IContext>();
   private _opener: IDocumentWidgetOpener;
   private _widgetManager: DocumentWidgetManager;
   private _isDisposed = false;
