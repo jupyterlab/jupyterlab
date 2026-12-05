@@ -8,3 +8,5 @@ b57ec962a7b8cda65bb89a72223f195564f8387a
 1bcbf90f26bc9141681965a094c75985b758a2c9
 # Ruff recommends to drop percent string format https://github.com/jupyterlab/jupyterlab/pull/16270
 d86e3cd521b345abf3c6548585d12d63a4226d55
+# Reformat with oxfmt
+017f0009ced38c6a3ea5e0ba2dd6fc32e8ca9811
