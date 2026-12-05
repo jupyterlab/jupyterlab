@@ -71,8 +71,8 @@ With modern build backends (e.g. [hatchling](https://hatch.pypa.io/)), compiled 
 ```toml
 [tool.hatch.build.targets.wheel]
 include = [
-    "jupyterlab_some_package/**/*.json",
-    "jupyterlab_some_package/**/*.mo",
+  "jupyterlab_some_package/**/*.json",
+  "jupyterlab_some_package/**/*.mo"
 ]
 ```
 

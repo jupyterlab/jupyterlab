@@ -67,7 +67,7 @@ _You can help!_ The proposal of classifiers to a packages's `setup.py`,
   website, e.g. GitHub or GitLab,
 - easy for maintainers to review and merge, and
 - can have a positive impact on the discoverability of the package
-  :::
+:::
 
 ## Managing Extensions Using the Extension Manager
 

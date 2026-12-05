@@ -2563,9 +2563,9 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
     if (!this.placeholder && !this.isDisposed) {
       this.inputArea!.showEditor();
       // if this is going to be a heading, place the cursor accordingly
-      let numHashAtStart = (this.model.sharedModel
-        .getSource()
-        .match(/^#+/g) || [''])[0].length;
+      let numHashAtStart = (
+        this.model.sharedModel.getSource().match(/^#+/g) || ['']
+      )[0].length;
       if (numHashAtStart > 0) {
         this.inputArea!.editor.setCursorPosition(
           {

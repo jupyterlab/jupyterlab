@@ -151,7 +151,7 @@ Try this section in a browser playground:
 1. Click **Load Interactive Example**.
 2. In the playground editor toolbar (or command palette), run `Load Current File As Extension`.
 3. A notification appears; click **Open Command Palette**, then run `Extension Points Demo Command` from category `Common Extension Points`.
-   :::
+:::
 
 ```{raw} html
 <script type="text/plain" id="jp-plugin-playground-source-extension-points">
