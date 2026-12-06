@@ -437,6 +437,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cfworker/json-schema@npm:^4.1.8":
+  version: 4.1.8
+  resolution: "@cfworker/json-schema@npm:4.1.8"
+  checksum: 1d7bc35628dcdfdfe4dc465971786407d0e7f7bc9ca143fe8cf2ac38465971fd5f3f5e93771a7086d9cf790a385894cee602f8065c76d7e9e011f649aca91834
+  languageName: node
+  linkType: hard
+
 "@chevrotain/types@npm:~11.1.2":
   version: 11.1.2
   resolution: "@chevrotain/types@npm:11.1.2"
@@ -3981,6 +3988,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/settingregistry@workspace:packages/settingregistry"
   dependencies:
+    "@cfworker/json-schema": ^4.1.8
     "@jupyterlab/coreutils": ^6.7.0-rc.0
     "@jupyterlab/nbformat": ^4.7.0-rc.0
     "@jupyterlab/statedb": ^4.7.0-rc.0
@@ -3992,7 +4000,6 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@rjsf/utils": ^5.13.4
     "@types/jest": ^29.2.0
-    ajv: ^8.12.0
     jest: ^29.2.0
     json5: ^2.2.3
     rimraf: ~5.0.5
