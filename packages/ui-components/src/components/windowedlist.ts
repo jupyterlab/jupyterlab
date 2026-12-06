@@ -180,6 +180,11 @@ export abstract class WindowedListModel implements WindowedList.IModel {
   paddingTop: number = 0;
 
   /**
+   * Trailing padding below the list items inside the scroll container.
+   */
+  paddingBottom: number = 0;
+
+  /**
    * List widget height
    */
   get height(): number {
@@ -419,27 +424,28 @@ export abstract class WindowedListModel implements WindowedList.IModel {
         ? itemMetadata.size * this.scrollUpThreshold
         : this.scrollUpThreshold;
 
+    const viewportPadding = this._windowingActive ? this.paddingTop : 0;
+    const trailingPadding = this._windowingActive ? this.paddingBottom : 0;
+
     // When pre-computed values are not available (we are in windowing mode),
     // `getEstimatedTotalSize` is called after ItemMetadata is computed
     // to ensure it reflects actual measurements instead of just estimates.
     const estimatedTotalSize = precomputed
       ? precomputed.totalSize
-      : this.getEstimatedTotalSize();
+      : this.getEstimatedTotalSize() + viewportPadding + trailingPadding;
 
-    const topOffset = Math.max(
-      0,
-      Math.min(estimatedTotalSize - size, itemMetadata.offset)
-    );
+    const itemStart = itemMetadata.offset + viewportPadding;
+    const maxOffset = Math.max(0, estimatedTotalSize - size);
+    const topOffset = Math.max(0, Math.min(maxOffset, itemStart));
     const bottomOffset = Math.max(
       0,
-      itemMetadata.offset - size + itemMetadata.size
+      Math.min(maxOffset, itemStart + itemMetadata.size - size)
     );
     // Current offset (+/- padding) is the top edge of the viewport.
     const currentOffset = precomputed
       ? precomputed.currentOffset
       : this._scrollOffset;
 
-    const viewportPadding = this._windowingActive ? this.paddingTop : 0;
     const itemTop = itemMetadata.offset;
     const itemBottom = itemMetadata.offset + itemMetadata.size;
     const bottomEdge = currentOffset - viewportPadding + size;
@@ -498,10 +504,19 @@ export abstract class WindowedListModel implements WindowedList.IModel {
     switch (align) {
       case 'start':
         // Align item top to the top edge.
-        return Math.max(0, topOffset - boundedMargin * size) + viewportPadding;
+        return Math.max(
+          0,
+          Math.min(maxOffset, itemStart - boundedMargin * size)
+        );
       case 'end':
         // Align item bottom to the bottom edge.
-        return bottomOffset + boundedMargin * size + viewportPadding;
+        return Math.max(
+          0,
+          Math.min(
+            maxOffset,
+            itemStart + itemMetadata.size - size + boundedMargin * size
+          )
+        );
       case 'center':
         // Align item centre to the middle of the viewport
         return bottomOffset + (topOffset - bottomOffset) / 2;
@@ -1254,6 +1269,14 @@ export class WindowedList<
 
       return delegate.promise;
     }
+    const extraTrailing =
+      this._outerElement.scrollHeight > this._outerElement.clientHeight
+        ? Math.max(
+            0,
+            this._outerElement.scrollHeight - this._innerElement.offsetHeight
+          )
+        : 0;
+    this.viewModel.paddingBottom = this._viewportPaddingBottom + extraTrailing;
     this.scrollTo(
       this.viewModel.getOffsetForIndexAndAlignment(
         Math.max(0, Math.min(index, this.viewModel.widgetCount - 1)),
@@ -1390,6 +1413,7 @@ export class WindowedList<
     this.viewModel.paddingTop = parseFloat(viewportStyle.paddingTop);
     this._viewportPaddingTop = this.viewModel.paddingTop;
     this._viewportPaddingBottom = parseFloat(viewportStyle.paddingBottom);
+    this.viewModel.paddingBottom = this._viewportPaddingBottom;
     this._scrollbarElement.addEventListener('pointerdown', this);
     this._outerElement.addEventListener('scrollend', this);
   }
@@ -2499,6 +2523,11 @@ export namespace WindowedList {
      * Top padding of the the outer window node.
      */
     paddingTop?: number;
+
+    /**
+     * Trailing padding below the list items inside the scroll container.
+     */
+    paddingBottom?: number;
 
     /**
      * Items list to be rendered

@@ -856,3 +856,86 @@ test('should navigate to a search hit in a out-of-viewport cell', async ({
     page.locator('.jp-Cell[data-windowed-list-index="18"]')
   ).toContainText('Final');
 });
+
+test('should align items with start and end in full windowing mode', async ({
+  page,
+  tmpPath
+}) => {
+  await page.notebook.openByPath(`${tmpPath}/${fileName}`);
+  const notebookLocator = (await page.notebook.getNotebookInPanelLocator())!;
+
+  const lastIndex = await page.evaluate(() => {
+    const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
+    return panel.content.widgets.length - 1;
+  });
+
+  await page.evaluate(async idx => {
+    const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
+    await panel.content.scrollToItem(idx, 'start', 0);
+  }, lastIndex);
+  await page
+    .locator(`.jp-Cell[data-windowed-list-index="${lastIndex}"]`)
+    .waitFor();
+
+  await expect(async () => {
+    const { cellTop, outerTop } = await notebookLocator.evaluate(
+      (node, idx) => {
+        const outer = node.querySelector('.jp-WindowedPanel-outer')!;
+        const cell = node.querySelector(
+          `.jp-Cell[data-windowed-list-index="${idx}"]`
+        )!;
+        return {
+          cellTop: cell.getBoundingClientRect().top,
+          outerTop: outer.getBoundingClientRect().top
+        };
+      },
+      lastIndex
+    );
+    expect(Math.abs(cellTop - outerTop)).toBeLessThanOrEqual(2);
+  }).toPass();
+
+  await page.evaluate(async idx => {
+    const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
+    await panel.content.scrollToItem(idx, 'start');
+  }, lastIndex);
+
+  await expect(async () => {
+    const { cellTop, cellBottom, outerTop, outerBottom } =
+      await notebookLocator.evaluate((node, idx) => {
+        const outer = node.querySelector('.jp-WindowedPanel-outer')!;
+        const cell = node.querySelector(
+          `.jp-Cell[data-windowed-list-index="${idx}"]`
+        )!;
+        const outerRect = outer.getBoundingClientRect();
+        const cellRect = cell.getBoundingClientRect();
+        return {
+          cellTop: cellRect.top,
+          cellBottom: cellRect.bottom,
+          outerTop: outerRect.top,
+          outerBottom: outerRect.bottom
+        };
+      }, lastIndex);
+    expect(cellTop).toBeGreaterThan(outerTop);
+    expect(cellBottom).toBeLessThanOrEqual(outerBottom + 1);
+  }).toPass();
+
+  await page.evaluate(async () => {
+    const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
+    await panel.content.scrollToItem(0, 'end');
+  });
+  await page.locator('.jp-Cell[data-windowed-list-index="0"]').waitFor();
+
+  await expect(async () => {
+    const { cellTop, outerTop } = await notebookLocator.evaluate(node => {
+      const outer = node.querySelector('.jp-WindowedPanel-outer')!;
+      const cell = node.querySelector(
+        '.jp-Cell[data-windowed-list-index="0"]'
+      )!;
+      return {
+        cellTop: cell.getBoundingClientRect().top,
+        outerTop: outer.getBoundingClientRect().top
+      };
+    });
+    expect(cellTop).toBeGreaterThanOrEqual(outerTop);
+  }).toPass();
+});
