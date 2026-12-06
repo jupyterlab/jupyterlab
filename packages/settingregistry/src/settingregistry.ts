@@ -2,6 +2,8 @@
 // Distributed under the terms of the Modified BSD License.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import type { OutputUnit } from '@cfworker/json-schema';
+import { Validator } from '@cfworker/json-schema';
 import type { IDataConnector } from '@jupyterlab/statedb';
 import { CommandRegistry } from '@lumino/commands';
 import type {
@@ -19,9 +21,9 @@ import type { IDisposable } from '@lumino/disposable';
 import { DisposableDelegate } from '@lumino/disposable';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
-import type { Options as AjvOptions } from 'ajv';
-import Ajv from 'ajv';
 import * as json5 from 'json5';
+// Copied from Ajv 8.20.0 (`ajv/dist/refs/json-schema-draft-07.json`).
+import DRAFT_07_SCHEMA from './json-schema-draft-07.json';
 import SCHEMA from './plugin-schema.json';
 import type { ISettingRegistry } from './tokens';
 
@@ -29,18 +31,6 @@ import type { ISettingRegistry } from './tokens';
  * An alias for the JSON deep copy function.
  */
 const copy = JSONExt.deepCopy;
-
-/** Default arguments for Ajv instances.
- *
- * https://ajv.js.org/options.html
- */
-const AJV_DEFAULT_OPTIONS: Partial<AjvOptions> = {
-  /**
-   * @todo the implications of enabling strict mode are beyond the scope of
-   *       the initial PR
-   */
-  strict: false
-};
 
 /**
  * The ASCII record separator character.
@@ -129,14 +119,6 @@ export namespace ISchemaValidator {
  */
 export class DefaultSchemaValidator implements ISchemaValidator {
   /**
-   * Instantiate a schema validator.
-   */
-  constructor() {
-    this._composer.addSchema(SCHEMA, 'jupyterlab-plugin-schema');
-    this._validator.addSchema(SCHEMA, 'jupyterlab-plugin-schema');
-  }
-
-  /**
    * Validate a plugin's schema and user data; populate the `composite` data.
    *
    * @param plugin - The plugin being validated. Its `composite` data will be
@@ -152,12 +134,10 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     plugin: ISettingRegistry.IPlugin,
     populate = true
   ): ISchemaValidator.IError[] | null {
-    const key = Private.schemaKey(plugin.id);
-    const validate = this._validator.getSchema(key);
-    const compose = this._composer.getSchema(key);
+    const compiled = this._schemas.get(plugin.id);
 
-    // If the schemas do not exist, add them to the validator and continue.
-    if (!validate || !compose) {
+    // If the schema does not exist, add it to the validator and continue.
+    if (!compiled) {
       if (plugin.schema.type !== 'object') {
         const keyword = 'schema';
         const message =
@@ -167,7 +147,7 @@ export class DefaultSchemaValidator implements ISchemaValidator {
         return [{ instancePath: 'type', keyword, schemaPath: '', message }];
       }
 
-      const errors = this._addSchema(key, plugin.schema);
+      const errors = this._addSchema(plugin.id, plugin.schema);
 
       return errors || this.validateData(plugin);
     }
@@ -198,15 +178,19 @@ export class DefaultSchemaValidator implements ISchemaValidator {
       ];
     }
 
-    if (!validate(user)) {
-      return validate.errors as ISchemaValidator.IError[];
+    const { schema, validator } = compiled;
+    const result = validator.validate(user);
+    if (!result.valid) {
+      return Private.toErrors(result.errors);
     }
 
     // Copy the user data before merging defaults into composite map.
     const composite = copy(user);
+    Private.applyDefaults(schema, composite, schema);
 
-    if (!compose(composite)) {
-      return compose.errors as ISchemaValidator.IError[];
+    const composed = validator.validate(composite);
+    if (!composed.valid) {
+      return Private.toErrors(composed.errors);
     }
 
     if (populate) {
@@ -233,36 +217,30 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     key: string,
     schema: ISettingRegistry.ISchema
   ): ISchemaValidator.IError[] | null {
-    const composer = this._composer;
-    const validator = this._validator;
-    const validate = validator.getSchema('jupyterlab-plugin-schema')!;
-
     // Validate against the main schema.
-    if (!(validate!(schema) as boolean)) {
-      return validate!.errors as ISchemaValidator.IError[];
+    const main = this._pluginSchema.validator.validate(schema);
+    if (!main.valid) {
+      return Private.toErrors(main.errors);
     }
 
     // Validate against the JSON schema meta-schema.
-    if (!(validator.validateSchema(schema) as boolean)) {
-      return validator.errors as ISchemaValidator.IError[];
+    const meta = this._metaSchema.validator.validate(schema);
+    if (!meta.valid) {
+      return Private.toErrors(meta.errors);
     }
 
     // Remove if schema already exists.
-    composer.removeSchema(key);
-    validator.removeSchema(key);
+    this._schemas.delete(key);
 
-    // Add schema to the validator and composer.
-    composer.addSchema(schema, key);
-    validator.addSchema(schema, key);
+    // Add schema to the validator.
+    this._schemas.set(key, Private.compile(schema));
 
     return null;
   }
 
-  private _composer: Ajv = new Ajv({
-    useDefaults: true,
-    ...AJV_DEFAULT_OPTIONS
-  });
-  private _validator: Ajv = new Ajv({ ...AJV_DEFAULT_OPTIONS });
+  private _pluginSchema = Private.compile(SCHEMA);
+  private _metaSchema = Private.compile(DRAFT_07_SCHEMA);
+  private _schemas = new Map<string, Private.ICompiledSchema>();
 }
 
 /**
@@ -1414,12 +1392,251 @@ export namespace Settings {
  */
 namespace Private {
   /**
-   * Convert a plugin id into a key valid as a JSON schema id.
-   *
-   * A schema id must be a URI, so `my_extension:plugin` cannot be used as is.
+   * A schema and the validator built from it.
    */
-  export function schemaKey(plugin: string): string {
-    return `jupyterlab-plugin:${encodeURIComponent(plugin)}`;
+  export interface ICompiledSchema {
+    /**
+     * The copy of the schema that the validator uses.
+     */
+    schema: PartialJSONObject;
+
+    /**
+     * The draft-07 validator for the schema.
+     */
+    validator: Validator;
+  }
+
+  /**
+   * Keywords whose value is a schema or an array of schemas.
+   */
+  const SCHEMA_KEYWORDS = new Set([
+    'additionalItems',
+    'additionalProperties',
+    'allOf',
+    'anyOf',
+    'contains',
+    'else',
+    'if',
+    'items',
+    'not',
+    'oneOf',
+    'prefixItems',
+    'propertyNames',
+    'then',
+    'unevaluatedItems',
+    'unevaluatedProperties'
+  ]);
+
+  /**
+   * Keywords whose value maps names to schemas.
+   */
+  const SCHEMA_MAP_KEYWORDS = new Set([
+    '$defs',
+    'definitions',
+    'dependencies',
+    'dependentSchemas',
+    'patternProperties',
+    'properties'
+  ]);
+
+  /**
+   * Keywords whose errors only say that a subschema failed; the subschema's
+   * own errors follow them.
+   */
+  const WRAPPER_KEYWORDS = new Set([
+    '$recursiveRef',
+    '$ref',
+    'additionalItems',
+    'additionalProperties',
+    'allOf',
+    'items',
+    'patternProperties',
+    'prefixItems',
+    'properties',
+    'unevaluatedItems',
+    'unevaluatedProperties'
+  ]);
+
+  /**
+   * Build a validator that reports every error, from a copy of the schema.
+   */
+  export function compile(schema: PartialJSONObject): ICompiledSchema {
+    // The validator adds properties to the schema it is given.
+    const copied = copy(schema);
+    removeFormat(copied);
+    return { schema: copied, validator: new Validator(copied, '7', false) };
+  }
+
+  /**
+   * Remove `format` keywords from a schema in place, so that formats are not
+   * checked. A property named `format` is kept.
+   */
+  function removeFormat(schema: PartialJSONValue | undefined): void {
+    if (!isObject(schema)) {
+      return;
+    }
+    delete schema.format;
+    for (const [keyword, value] of Object.entries(schema)) {
+      if (SCHEMA_KEYWORDS.has(keyword)) {
+        (Array.isArray(value) ? value : [value]).forEach(removeFormat);
+      } else if (SCHEMA_MAP_KEYWORDS.has(keyword) && isObject(value)) {
+        Object.values(value).forEach(removeFormat);
+      }
+    }
+  }
+
+  /**
+   * Fill the values missing from `data` with the defaults of `schema`, like
+   * Ajv's `useDefaults` option: defaults in `anyOf`, `oneOf`, `not`, `if`,
+   * `then`, `else` and `dependencies` are not used.
+   */
+  export function applyDefaults(
+    schema: PartialJSONValue | undefined,
+    data: PartialJSONValue | undefined,
+    root: PartialJSONObject
+  ): void {
+    if (!isObject(schema)) {
+      return;
+    }
+    if (typeof schema.$ref === 'string') {
+      applyDefaults(resolveRef(root, schema.$ref), data, root);
+    }
+    if (Array.isArray(schema.allOf)) {
+      for (const subschema of schema.allOf) {
+        applyDefaults(subschema, data, root);
+      }
+    }
+    if (isObject(data)) {
+      const properties = isObject(schema.properties) ? schema.properties : {};
+      for (const [key, subschema] of Object.entries(properties)) {
+        if (
+          data[key] === undefined &&
+          isObject(subschema) &&
+          subschema.default !== undefined
+        ) {
+          data[key] = copy(subschema.default);
+        }
+      }
+      const patterns = isObject(schema.patternProperties)
+        ? Object.entries(schema.patternProperties)
+        : [];
+      for (const [key, value] of Object.entries(data)) {
+        const matches = patterns.filter(([pattern]) =>
+          new RegExp(pattern, 'u').test(key)
+        );
+        if (Object.prototype.hasOwnProperty.call(properties, key)) {
+          applyDefaults(properties[key], value, root);
+        } else if (matches.length === 0) {
+          applyDefaults(schema.additionalProperties, value, root);
+        }
+        for (const [, subschema] of matches) {
+          applyDefaults(subschema, value, root);
+        }
+      }
+    } else if (Array.isArray(data)) {
+      const { additionalItems, items } = schema;
+      if (Array.isArray(items)) {
+        items.forEach((subschema, index) => {
+          if (
+            data[index] === undefined &&
+            isObject(subschema) &&
+            subschema.default !== undefined
+          ) {
+            data[index] = copy(subschema.default);
+          }
+        });
+        data.forEach((item, index) => {
+          const subschema =
+            index < items.length ? items[index] : additionalItems;
+          applyDefaults(subschema, item, root);
+        });
+      } else {
+        data.forEach(item => applyDefaults(items, item, root));
+      }
+    }
+  }
+
+  /**
+   * Convert validator output into setting registry errors.
+   *
+   * Units that only wrap a subschema's errors are dropped. An unknown property
+   * is reported on its parent, with its name in `params.additionalProperty`.
+   */
+  export function toErrors(units: OutputUnit[]): ISchemaValidator.IError[] {
+    const errors: ISchemaValidator.IError[] = [];
+    for (let i = 0; i < units.length; i++) {
+      const unit = units[i];
+      const next: OutputUnit | undefined = units[i + 1];
+      const prefix = `${unit.instanceLocation}/`;
+      if (
+        unit.keyword === 'additionalProperties' &&
+        next?.keyword === 'false' &&
+        next.instanceLocation.startsWith(prefix)
+      ) {
+        const property = decodeToken(
+          next.instanceLocation.slice(prefix.length)
+        );
+        errors.push({
+          ...toError(unit),
+          params: { additionalProperty: property }
+        });
+        i++;
+      } else if (!WRAPPER_KEYWORDS.has(unit.keyword)) {
+        errors.push(toError(unit));
+      }
+    }
+    return errors;
+  }
+
+  /**
+   * Convert one unit of validator output into a setting registry error.
+   */
+  function toError(unit: OutputUnit): ISchemaValidator.IError {
+    return {
+      instancePath: decodeURIComponent(unit.instanceLocation.replace(/^#/, '')),
+      keyword: unit.keyword,
+      message: unit.error,
+      schemaPath: unit.keywordLocation
+    };
+  }
+
+  /**
+   * Decode one token of a JSON pointer in a URI fragment.
+   */
+  function decodeToken(token: string): string {
+    return decodeURIComponent(token).replace(/~1/g, '/').replace(/~0/g, '~');
+  }
+
+  /**
+   * Resolve a `$ref` to a location in the same schema, such as
+   * `#/definitions/item`.
+   */
+  function resolveRef(
+    root: PartialJSONObject,
+    ref: string
+  ): PartialJSONValue | undefined {
+    if (ref !== '#' && !ref.startsWith('#/')) {
+      return undefined;
+    }
+    let node: PartialJSONValue | undefined = root;
+    for (const token of ref.split('/').slice(1)) {
+      const key = decodeToken(token);
+      node = Array.isArray(node)
+        ? node[Number(key)]
+        : isObject(node)
+          ? node[key]
+          : undefined;
+    }
+    return node;
+  }
+
+  /**
+   * Whether a JSON value is an object, and not an array or `null`.
+   */
+  function isObject(
+    value: PartialJSONValue | undefined
+  ): value is PartialJSONObject {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
   }
 
   /**
