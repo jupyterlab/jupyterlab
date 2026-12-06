@@ -228,6 +228,41 @@ test.describe('change font-size', () => {
     }).toPass();
   });
 
+  test('should Increase Code Font Size with a .9em override', async ({
+    page
+  }) => {
+    await page.evaluate(async () => {
+      const settingRegistry = await window.galata.getPlugin(
+        '@jupyterlab/apputils-extension:settings'
+      );
+      const settings = await settingRegistry!.load(
+        '@jupyterlab/apputils-extension:themes'
+      );
+      await settings.set('overrides', {
+        'code-font-size': '.9em'
+      });
+    });
+    await createNewCodeCell(page);
+    await changeCodeFontSize(page, 'Increase Code Font Size');
+
+    // A plain length such as `.9em` is incremented as text, so the
+    // override stays in em instead of being resolved to pixels.
+    await expect(async () => {
+      const override = await page.evaluate(async () => {
+        const settingRegistry = await window.galata.getPlugin(
+          '@jupyterlab/apputils-extension:settings'
+        );
+        const settings = await settingRegistry!.load(
+          '@jupyterlab/apputils-extension:themes'
+        );
+        return (settings.user['overrides'] as Record<string, string>)[
+          'code-font-size'
+        ];
+      });
+      expect(override).toEqual('1em');
+    }).toPass();
+  });
+
   test('should Increase Content Font Size', async ({ page }) => {
     const markdownFile = await createMarkdownFile(page);
     await inputMarkdownFile(page, markdownFile);
