@@ -312,10 +312,6 @@ export class MetadataFormWidget
     }
     content.addClass('jp-MetadataForm-content');
     layout.widget = content;
-    // A form created before the validator loaded renders when the validator
-    // arrives, unless the form is disposed. A replaced form would then render
-    // into its detached node and move shared field widgets, such as the active
-    // cell tool, out of the form on screen.
     if (previous && previous !== this._placeholder && previous !== content) {
       previous.dispose();
     }

@@ -9,13 +9,11 @@
 
 import { ReactWidget } from '@jupyterlab/apputils';
 import type { NotebookTools } from '@jupyterlab/notebook';
-import { FormComponent } from '@jupyterlab/ui-components';
+import { FormComponent, formValidator } from '@jupyterlab/ui-components';
 import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
-import { PromiseDelegate } from '@lumino/coreutils';
 import type { IChangeEvent } from '@rjsf/core';
 import { getDefaultRegistry } from '@rjsf/core';
 import type { Field, FieldProps, RJSFSchema } from '@rjsf/utils';
-import type validatorAjv8 from '@rjsf/validator-ajv8';
 import React from 'react';
 
 import type { MetadataForm } from './token';
@@ -41,13 +39,6 @@ export class FormWidget extends ReactWidget {
     // construction time so a stale form can be recognized later.
     const cell = props.metadataFormWidget.notebookTools?.activeCell;
     this._sourceModel = cell ? new WeakRef(cell.model) : null;
-    if (Private.getValidator() === null) {
-      void Private.ensureValidator().then(() => {
-        if (!this.isDisposed) {
-          this.update();
-        }
-      });
-    }
   }
 
   /**
@@ -55,10 +46,6 @@ export class FormWidget extends ReactWidget {
    * @returns - The rendered form
    */
   render(): JSX.Element | null {
-    const validator = Private.getValidator();
-    if (validator === null) {
-      return null;
-    }
     const updateMetadata = (
       formData: ReadonlyPartialJSONObject,
       reload?: boolean
@@ -83,7 +70,7 @@ export class FormWidget extends ReactWidget {
     };
     return (
       <FormComponent
-        validator={validator}
+        validator={formValidator}
         schema={this._props.properties as RJSFSchema}
         formData={this._props.formData}
         formContext={formContext}
@@ -118,32 +105,6 @@ export class FormWidget extends ReactWidget {
  * A namespace for private data.
  */
 namespace Private {
-  let validatorLoaded: PromiseDelegate<typeof validatorAjv8> | null = null;
-
-  /**
-   * The validator once it has loaded, for the synchronous render path.
-   */
-  let validator: typeof validatorAjv8 | null = null;
-
-  /**
-   * Lazily load the validator when the first form is created.
-   */
-  export async function ensureValidator(): Promise<typeof validatorAjv8> {
-    if (validatorLoaded == null) {
-      validatorLoaded = new PromiseDelegate();
-      validator = (await import('@rjsf/validator-ajv8')).default;
-      validatorLoaded.resolve(validator);
-    }
-    return validatorLoaded.promise;
-  }
-
-  /**
-   * Get the validator, or null before it has loaded.
-   */
-  export function getValidator(): typeof validatorAjv8 | null {
-    return validator;
-  }
-
   /**
    * Create the SchemaField and the NullField of the form.
    *
