@@ -458,6 +458,22 @@ describe('@jupyterlab/ui-components', () => {
         expect(model.getOffsetForIndexAndAlignment(0, 'end', 0)).toBe(0);
         expect(model.getOffsetForIndexAndAlignment(0, 'end', 0.25)).toBe(0);
       });
+
+      it('should allow aligning bottom items to start when trailing paddingBottom is present', () => {
+        const model = new TestModel({
+          itemsList: new ObservableList({
+            values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+          })
+        });
+        model.windowingActive = true;
+        model.height = 500;
+        model.paddingTop = 10;
+        model.paddingBottom = 410;
+
+        // Item 9 starts at 900 + paddingTop (10) = 910; paddingBottom provides
+        // enough scroll range (total 1420, maxOffset 920) to align its top at 910.
+        expect(model.getOffsetForIndexAndAlignment(9, 'start', 0)).toBe(910);
+      });
     });
   });
 
