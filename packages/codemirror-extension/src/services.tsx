@@ -29,11 +29,12 @@ import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
 import {
   FormComponent,
+  formValidator,
   IFormRendererRegistry
 } from '@jupyterlab/ui-components';
 import type { ReadonlyJSONValue } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
-import type { FieldProps, ValidatorType } from '@rjsf/utils';
+import type { FieldProps } from '@rjsf/utils';
 import React from 'react';
 
 /**
@@ -57,27 +58,10 @@ function DefaultConfigField(
   props: IDefaultConfigFieldProps
 ): JSX.Element | null {
   const { extensionRegistry, translator } = props;
-  const [validator, setValidator] = React.useState<ValidatorType | null>(null);
   const properties = React.useMemo(
     () => extensionRegistry.settingsSchema,
     [extensionRegistry]
   ) as any;
-
-  React.useEffect(() => {
-    let mounted = true;
-    void import('@rjsf/validator-ajv8').then(module => {
-      if (mounted) {
-        setValidator(() => module.default);
-      }
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  if (!validator) {
-    return null;
-  }
 
   let defaultFormData: Record<string, any>;
   if (props.name in props.formContext.defaultFormData) {
@@ -112,7 +96,7 @@ function DefaultConfigField(
           properties,
           additionalProperties: false
         }}
-        validator={validator}
+        validator={formValidator}
         formData={{ ...defaultFormData, ...props.formData }}
         formContext={{ defaultFormData }}
         liveValidate
