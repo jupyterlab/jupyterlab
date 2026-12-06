@@ -506,6 +506,42 @@ describe('@jupyterlab/rendermime', () => {
       expect(raf).not.toHaveBeenCalled();
     });
 
+    it('should render plain text without setting innerHTML', async () => {
+      const setInnerHTML = jest.spyOn(Element.prototype, 'innerHTML', 'set');
+      const source = '<b>bold</b> &amp; www.example.com';
+
+      void renderText({ host, sanitizer: new Sanitizer(), source });
+      jest.runAllTimers();
+
+      expect(setInnerHTML).not.toHaveBeenCalled();
+      expect(host.textContent).toBe(source);
+      expect(host.querySelector('b')).toBeNull();
+      expect(host.querySelector('a')?.textContent).toBe('www.example.com');
+    });
+
+    it('should render plain text without setting innerHTML when incremental auto-linking is disabled', async () => {
+      const sanitizer = new Sanitizer();
+      sanitizer.setIncrementalAutolink(false);
+      const setInnerHTML = jest.spyOn(Element.prototype, 'innerHTML', 'set');
+      const source = '<b>bold</b> &amp; www.example.com';
+
+      void renderText({ host, sanitizer, source });
+
+      expect(setInnerHTML).not.toHaveBeenCalled();
+      expect(host.textContent).toBe(source);
+      expect(host.querySelector('b')).toBeNull();
+      expect(host.querySelector('a')?.textContent).toBe('www.example.com');
+    });
+
+    it('should turn CR and CRLF into LF and drop NUL in plain text', async () => {
+      const source = 'a\r\nb\rc\0d';
+
+      void renderText({ host, sanitizer: new Sanitizer(), source });
+      jest.runAllTimers();
+
+      expect(host.textContent).toBe('a\nb\ncd');
+    });
+
     it('does not crash when a frame boundary falls right after a URL', async () => {
       // Regression test for the auto-link cache: each rendering frame requires
       // a usable cache from the previous frame. When a frame ends right after a
