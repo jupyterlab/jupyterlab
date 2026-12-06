@@ -92,6 +92,28 @@ if [[ $GROUP == integrity ]]; then
     # Run a browser check in dev mode
     jlpm build
     python -m jupyterlab.browser_check --dev-mode
+
+    # Dependencies added out of order need a single integrity run, which
+    # writes the tsconfig references in order and formatted as prettier
+    # formats them (#15664).
+    node -e "
+      const fs = require('fs');
+      const file = 'packages/help-extension/package.json';
+      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const [first] = Object.keys(data.dependencies);
+      const version = data.dependencies[first];
+      delete data.dependencies[first];
+      data.dependencies[first] = version;
+      data.devDependencies['@jupyterlab/statedb'] =
+        '^' + require('./packages/statedb/package.json').version;
+      fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\\n');
+    "
+    jlpm integrity
+    git diff > /tmp/integrity-first-run.diff
+    jlpm integrity
+    git diff | diff /tmp/integrity-first-run.diff -
+    node_modules/.bin/prettier --check packages/help-extension/*.json
+    git checkout -- .
 fi
 
 
