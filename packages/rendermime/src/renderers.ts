@@ -752,6 +752,27 @@ function nativeSanitize(source: string): string {
 const ansiPrefix = '\x1b';
 
 /**
+ * Create a `<pre>` element showing a text source, with ANSI escape codes
+ * turned into styled spans.
+ */
+function createTextPre(
+  source: string,
+  sanitizer: IRenderMime.ISanitizer
+): HTMLPreElement {
+  const pre = document.createElement('pre');
+  if (source.includes(ansiPrefix)) {
+    pre.innerHTML = sanitizer.sanitize(Private.ansiSpan(source), {
+      allowedTags: ['span']
+    });
+  } else {
+    // Match the ANSI path, where the HTML parser turns CR and CRLF into LF
+    // and drops NUL characters.
+    pre.textContent = source.replace(/\r\n?/g, '\n').replace(/\0/g, '');
+  }
+  return pre;
+}
+
+/**
  * Minimum number of characters an incremental auto-linking step advances by;
  * each step extends to the first safe break point (see `autoLinkBreak` and
  * `autoLinkPathBreak`) at or after this offset. Advancing by a sizable stride rather than a single word
@@ -1078,19 +1099,7 @@ function renderTextual(
     Private.clearFallbackWatchdog(host);
 
     if (fullPreTextContent === null) {
-      const hasAnsiPrefix = source.includes(ansiPrefix);
-
-      // Create the HTML content:
-      // If no ANSI codes are present use a fast path for escaping.
-      const content = hasAnsiPrefix
-        ? sanitizer.sanitize(Private.ansiSpan(source), {
-            allowedTags: ['span']
-          })
-        : nativeSanitize(source);
-
-      // Set the sanitized content for the host node.
-      pre = document.createElement('pre');
-      pre.innerHTML = content;
+      pre = createTextPre(source, sanitizer);
 
       const maybePreTextContent = pre.textContent;
 
@@ -1258,18 +1267,7 @@ function renderTextualSync(
 ): void {
   const { host, sanitizer, source } = options;
 
-  const hasAnsiPrefix = source.includes(ansiPrefix);
-
-  // Create the HTML content:
-  // If no ANSI codes are present use a fast path for escaping.
-  const content = hasAnsiPrefix
-    ? sanitizer.sanitize(Private.ansiSpan(source), {
-        allowedTags: ['span']
-      })
-    : nativeSanitize(source);
-
-  const pre = document.createElement('pre');
-  pre.innerHTML = content;
+  const pre = createTextPre(source, sanitizer);
 
   const preTextContent = pre.textContent;
   const shouldAutoLink = sanitizer.getAutolink?.() ?? true;
