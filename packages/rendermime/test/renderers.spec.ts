@@ -542,6 +542,31 @@ describe('@jupyterlab/rendermime', () => {
       expect(host.textContent).toBe('a\nb\ncd');
     });
 
+    it('should render ANSI colored text without setting innerHTML', async () => {
+      const setInnerHTML = jest.spyOn(Element.prototype, 'innerHTML', 'set');
+      const source = '<b>bold</b> \x1b[31mred www.example.com\x1b[0m';
+
+      void renderText({ host, sanitizer: new Sanitizer(), source });
+      jest.runAllTimers();
+
+      expect(setInnerHTML).not.toHaveBeenCalled();
+      expect(host.textContent).toBe('<b>bold</b> red www.example.com');
+      expect(host.querySelector('b')).toBeNull();
+      expect(host.querySelector('a span.ansi-red-fg')?.textContent).toBe(
+        'www.example.com'
+      );
+    });
+
+    it('should turn CR and CRLF into LF and drop NUL in ANSI colored text', async () => {
+      const source = 'a\r\x1b[K\nb\x1b[31mc\r\nd\0e\x1b[0m\rf';
+
+      void renderText({ host, sanitizer: new Sanitizer(), source });
+      jest.runAllTimers();
+
+      expect(host.textContent).toBe('a\nbc\nde\nf');
+      expect(host.querySelector('span.ansi-red-fg')?.textContent).toBe('c\nde');
+    });
+
     it('does not crash when a frame boundary falls right after a URL', async () => {
       // Regression test for the auto-link cache: each rendering frame requires
       // a usable cache from the previous frame. When a frame ends right after a
