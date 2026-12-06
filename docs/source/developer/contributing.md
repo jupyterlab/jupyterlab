@@ -1079,6 +1079,22 @@ Command names appear in menus, in the Command Palette, and in toolbar buttons
 - Commands should use verbs in the imperative case. Do not use articles with nouns.
   For example, write "Clear Cell", not "Clear the Cell" or "Clearing Cell".
 
+#### Command Labels and Captions
+
+New commands should include both a `label` and a `caption`, even when the command is
+initially intended for only one location.
+
+- Write a `label` in Title Case, without articles, and keep it as short as possible.
+  For example, use "Interrupt Kernel" or "Run Cells".
+- Write a `caption` in sentence case. Unlike a label, it can include articles and
+  other identifying words and may be longer. For example, use "Interrupt the kernel"
+  or "Run the selected cells". Include useful quantitative details when available,
+  such as "Run 3 selected cells".
+- Both fields can be static strings or functions that return a string. Use a function
+  when the caption depends on command arguments or the current selection.
+- Toolbar button titles should stay short. A caption function can inspect
+  `args.toolbar` and return a shorter caption for toolbar use.
+
 #### Element Names
 
 - The generic content area of a tabbed UI is a _panel_. Refer to a panel
