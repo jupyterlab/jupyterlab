@@ -381,7 +381,18 @@ export class ThemeManager implements IThemeManager {
    */
   private _incrFontSize(key: string, add: boolean = true): Promise<void> {
     // get the numeric and unit parts of the current font size
-    const parts = (this.getCSS(key) ?? '13px').split(/([a-z]+)/i);
+    let value = this.getCSS(key) ?? '13px';
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)[a-z]*$/i.test(value)) {
+      // The override can be a calc() expression, which cannot be
+      // incremented as text. getComputedStyle() does not resolve calc()
+      // on custom properties, so resolve it through a temporary element.
+      const tempNode = document.createElement('div');
+      tempNode.style.fontSize = `var(--jp-${key})`;
+      document.body.appendChild(tempNode);
+      value = window.getComputedStyle(tempNode).fontSize || '13px';
+      document.body.removeChild(tempNode);
+    }
+    const parts = value.split(/([a-z]+)/i);
 
     // determine the increment
     const incr = (add ? 1 : -1) * (parts[1] === 'em' ? 0.1 : 1);
