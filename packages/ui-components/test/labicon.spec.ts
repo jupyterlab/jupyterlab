@@ -90,6 +90,19 @@ describe('@jupyterlab/ui-components', () => {
         expect(ref).toHaveBeenLastCalledWith(host.querySelector('svg'));
       });
 
+      it('should keep the svg children when the callback ref changes', () => {
+        act(() =>
+          root.render(React.createElement(fooIcon.react, { ref: () => {} }))
+        );
+        const rect = host.querySelector('rect');
+        const ref = jest.fn();
+
+        act(() => root.render(React.createElement(fooIcon.react, { ref })));
+
+        expect(host.querySelector('rect')).toBe(rect);
+        expect(ref).toHaveBeenLastCalledWith(host.querySelector('svg'));
+      });
+
       it('should replace the svg children when svgstr changes', () => {
         const icon = new LabIcon({
           name: 'test-ui-components:replaced',
