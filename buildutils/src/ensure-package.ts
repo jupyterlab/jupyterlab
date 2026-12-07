@@ -883,17 +883,17 @@ export interface IEnsurePackageOptions {
 }
 
 /**
- * Format file contents with oxfmt, using the repository's formatting options.
+ * Format file contents with oxfmt, using the repository's .oxfmtrc.jsonc.
  */
 async function formatFile(fpath: string, contents: string): Promise<string> {
   // oxfmt is an ES module, which this CommonJS build can only load dynamically.
   const { format } = await import('oxfmt');
-  const { code, errors } = await format(fpath, contents, {
-    singleQuote: true,
-    trailingComma: 'none',
-    arrowParens: 'avoid',
-    printWidth: 80
-  });
+  const configPath = path.join(__dirname, '..', '..', '.oxfmtrc.jsonc');
+  const { config, error } = ts.readConfigFile(configPath, ts.sys.readFile);
+  if (error) {
+    throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+  }
+  const { code, errors } = await format(fpath, contents, config);
   if (errors.length > 0) {
     throw new Error(`Failed to format ${fpath}: ${errors[0].message}`);
   }
