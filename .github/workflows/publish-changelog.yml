@@ -29,7 +29,7 @@ jobs:
 
       - name: Publish changelog
         id: publish-changelog
-        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@5c607487b0b2e92907dc1a7eed0ac97aa0a9c482 # v1.12.1
+        uses: jupyter-server/jupyter_releaser/.github/actions/publish-changelog@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: ${{ github.event.inputs.branch }}
