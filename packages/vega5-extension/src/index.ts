@@ -11,6 +11,7 @@ import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
+import type * as D3DsvModuleType from 'd3-dsv';
 import type * as VegaModuleType from 'vega-embed';
 import type * as VegaInterpreterModuleType from 'vega-interpreter';
 
@@ -306,8 +307,9 @@ namespace Private {
 
     vegaReady = Promise.all([
       import('vega-embed'),
-      import('vega-interpreter')
-    ]).then(([vega, { expressionInterpreter }]) => {
+      import('vega-interpreter'),
+      import('d3-dsv')
+    ]).then(([vega, { expressionInterpreter }, { dsvFormat }]) => {
       // vega-interpreter has no `hypot`, and reads `datetime(x)` as a year
       // while Vega-Lite writes temporal values as `datetime("2019-12-01")`.
       // The registrations also replace the generated-code versions, in other
@@ -318,9 +320,66 @@ namespace Private {
         'datetime',
         (...args: unknown[]): Date => Reflect.construct(Date, args)
       );
+      registerDelimitedReaders(vega.vega, dsvFormat);
       return { vega, expressionInterpreter };
     });
 
     return vegaReady;
+  }
+
+  /**
+   * The format options of a Vega `csv`, `tsv` or `dsv` data source.
+   */
+  interface IDelimitedFormat {
+    delimiter: string;
+    header?: string[];
+  }
+
+  /**
+   * Replace Vega's `csv`, `tsv` and `dsv` readers, whose d3-dsv `parse` makes
+   * a function with the `Function` constructor for each header row. Module
+   * federation shares Vega with other extensions, so they get these readers
+   * too; the readers return exactly what d3-dsv's `parse` returns.
+   */
+  function registerDelimitedReaders(
+    vega: typeof VegaModuleType.vega,
+    dsvFormat: typeof D3DsvModuleType.dsvFormat
+  ): void {
+    // vega-typings does not declare `formats`.
+    if (!('formats' in vega) || typeof vega.formats !== 'function') {
+      return;
+    }
+    const read = (data: unknown, format: IDelimitedFormat) => {
+      let text = String(data);
+      if (format.header) {
+        text =
+          format.header.map(vega.stringValue).join(format.delimiter) +
+          '\n' +
+          text;
+      }
+      const [columns = [], ...rows] = dsvFormat(format.delimiter).parseRows(
+        text
+      );
+      const objects = rows.map(row => {
+        const object: Record<string, string> = {};
+        columns.forEach((column, i) => {
+          object[column] = row[i] || '';
+        });
+        return object;
+      });
+      return Object.assign(objects, { columns });
+    };
+    const reader = (delimiter?: string) =>
+      Object.assign(
+        (data: unknown, format: IDelimitedFormat) =>
+          read(
+            data,
+            delimiter === undefined ? format : { ...format, delimiter }
+          ),
+        { responseType: 'text' }
+      );
+    vega.formats('csv', reader(','));
+    vega.formats('tsv', reader('\t'));
+    vega.formats('dsv', reader());
   }
 }

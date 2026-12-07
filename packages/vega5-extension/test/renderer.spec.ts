@@ -14,7 +14,8 @@ import {
 } from '@jupyterlab/vega5-extension';
 import type { JSONObject } from '@lumino/coreutils';
 import { PromiseDelegate } from '@lumino/coreutils';
-import { codegenExpression, parseExpression } from 'vega';
+import { dsvFormat } from 'd3-dsv';
+import * as vega from 'vega';
 import {
   DEFAULT_SIZE,
   getPNGSize,
@@ -29,10 +30,46 @@ import {
  * Evaluate a Vega expression with the code that Vega generates for it.
  */
 function evaluateGeneratedCode(expression: string): unknown {
-  const { code } = codegenExpression({ globalvar: 'global' })(
-    parseExpression(expression)
+  const { code } = vega.codegenExpression({ globalvar: 'global' })(
+    vega.parseExpression(expression)
   );
   return Function(`return ${code};`)();
+}
+
+/**
+ * Get the reader that Vega uses for a data format type.
+ */
+function getVegaReader(
+  type: string
+): (data: string, format: object) => unknown {
+  // vega-typings does not declare `formats`.
+  const formats: unknown = Reflect.get(vega, 'formats');
+  if (typeof formats !== 'function') {
+    throw new Error('vega.formats is missing');
+  }
+  return formats(type);
+}
+
+/**
+ * Render a Vega spec with the given data sources.
+ */
+async function renderVegaData(data: JSONObject[]): Promise<RenderedVega> {
+  const renderer = new RenderedVega({
+    ...VEGALITE5_RENDERER_OPTIONS,
+    mimeType: VEGA_MIME_TYPE
+  });
+  await renderer.renderModel(
+    new MimeModel({
+      data: {
+        [VEGA_MIME_TYPE]: {
+          $schema: 'https://vega.github.io/schema/vega/v5.json',
+          data
+        }
+      },
+      trusted: true
+    })
+  );
+  return renderer;
 }
 
 describe('@jupyterlab/vega5-extension', () => {
@@ -315,6 +352,89 @@ describe('@jupyterlab/vega5-extension', () => {
         ]);
         renderer.dispose();
       });
+
+      it('should read CSV and TSV data without the Function constructor', async () => {
+        let renderer: RenderedVega | undefined;
+        const bodies = await recordFunctionCalls(async () => {
+          renderer = await renderVegaData([
+            {
+              name: 'csv',
+              values: 'a,b\nA,1\nB,2',
+              format: { type: 'csv', parse: 'auto' }
+            },
+            {
+              name: 'tsv',
+              values: 'a\tb\nA\t1\nB\t2',
+              format: { type: 'tsv', parse: 'auto' }
+            }
+          ]);
+        });
+
+        expect(bodies).toEqual([]);
+        const view = renderer!['_result'].view;
+        const expected = [
+          { a: 'A', b: 1 },
+          { a: 'B', b: 2 }
+        ];
+        expect(view.data('csv')).toMatchObject(expected);
+        expect(view.data('tsv')).toMatchObject(expected);
+        renderer!.dispose();
+      });
+
+      it('should read data with format.header and format.parse', async () => {
+        const renderer = await renderVegaData([
+          {
+            name: 'csv',
+            values: 'A,1\nB,2',
+            format: { type: 'csv', header: ['a', 'b'], parse: { b: 'number' } }
+          },
+          {
+            name: 'dsv',
+            values: 'A|1\nB|2',
+            format: {
+              type: 'dsv',
+              delimiter: '|',
+              header: ['a', 'b'],
+              parse: { b: 'number' }
+            }
+          }
+        ]);
+
+        const view = renderer['_result'].view;
+        const expected = [
+          { a: 'A', b: 1 },
+          { a: 'B', b: 2 }
+        ];
+        expect(view.data('csv')).toMatchObject(expected);
+        expect(view.data('dsv')).toMatchObject(expected);
+        renderer.dispose();
+      });
+
+      it.each([
+        ['csv', ',', 'a,b\nA,1\nB,2'],
+        ['csv', ',', 'a,b\r\nA,"x, ""y"""\r\n'],
+        ['csv', ',', 'a,b,c\nA\nB,2,3,4\n\n'],
+        ['csv', ',', 'a,a,__proto__,1\nw,x,y,z'],
+        ['csv', ',', ''],
+        ['tsv', '\t', 'a\tb\nA\t1'],
+        ['dsv', '|', 'a|b\nA|1']
+      ])(
+        'should read %s %j as d3-dsv parse does',
+        async (type, delimiter, text) => {
+          // Rendering loads Vega, which registers the readers.
+          (await renderVegaData([])).dispose();
+          const expected = dsvFormat(delimiter).parse(text);
+
+          let actual: unknown;
+          const bodies = await recordFunctionCalls(async () => {
+            actual = getVegaReader(type)(text, { delimiter });
+          });
+
+          expect(bodies).toEqual([]);
+          expect(actual).toStrictEqual(expected);
+          expect(actual).toHaveProperty('columns', expected.columns);
+        }
+      );
     });
   });
 });
