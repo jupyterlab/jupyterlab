@@ -486,14 +486,24 @@ export class LabIcon implements LabIcon.ILabIcon, VirtualElement.IRenderer {
         });
 
         // fill the svg with clones of the parsed children instead of setting
-        // innerHTML; a callback ref also refills a remounted svg node
+        // innerHTML; a callback ref also refills a remounted svg node, and
+        // `filled` skips the refill when only the forwarded ref changed
         const source = this.svgElement;
+        const filled = React.useRef<{
+          svg: SVGSVGElement | null;
+          source: HTMLElement | null;
+        }>({ svg: null, source: null });
         const svgRef = React.useCallback(
           (svg: SVGSVGElement | null) => {
-            if (svg && source) {
+            if (
+              svg &&
+              source &&
+              (filled.current.svg !== svg || filled.current.source !== source)
+            ) {
               svg.replaceChildren(
                 ...Array.from(source.childNodes, node => node.cloneNode(true))
               );
+              filled.current = { svg, source };
             }
             if (typeof ref === 'function') {
               ref(svg);
