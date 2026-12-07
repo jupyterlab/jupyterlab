@@ -12,6 +12,7 @@ import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
 import type * as VegaModuleType from 'vega-embed';
+import type * as VegaInterpreterModuleType from 'vega-interpreter';
 
 /**
  * The CSS class to add to the Vega and Vega-Lite widget.
@@ -89,9 +90,8 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       return;
     }
 
-    // Vega compiles the expressions in a spec to JavaScript, and its data
-    // loader fetches URLs with the user's session, so an untrusted spec is
-    // only rendered once the user asks for it.
+    // Vega's data loader fetches URLs with the user's session, so an
+    // untrusted spec is only rendered once the user asks for it.
     if (!model.trusted && !this._renderUntrusted) {
       if (this._result) {
         this._result.finalize();
@@ -117,8 +117,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     const mode: VegaModuleType.Mode =
       this._mimeType === VEGA_MIME_TYPE ? 'vega' : 'vega-lite';
 
-    const vega =
-      Private.vega != null ? Private.vega : await Private.ensureVega();
+    const { vega, expressionInterpreter } = await Private.ensureVega();
 
     const el = document.createElement('div');
 
@@ -151,6 +150,10 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       defaultStyle: true,
       ...embedOptions,
       mode,
+      // Evaluate expressions without the `Function` constructor, which a
+      // Trusted Types policy blocks.
+      ast: true,
+      expr: expressionInterpreter,
       loader: { ...loader, sanitize }
     });
 
@@ -281,24 +284,42 @@ export default extension;
  */
 namespace Private {
   /**
-   * A cached reference to the vega library.
+   * The lazy-loaded Vega libraries.
    */
-  export let vega: typeof VegaModuleType;
+  export interface IVega {
+    vega: typeof VegaModuleType;
+    expressionInterpreter: typeof VegaInterpreterModuleType.expressionInterpreter;
+  }
 
   /**
    * A Promise for the initial load of vega.
    */
-  export let vegaReady: Promise<typeof VegaModuleType>;
+  export let vegaReady: Promise<IVega>;
 
   /**
-   * Lazy-load and cache the vega-embed library
+   * Lazy-load and cache vega-embed and vega-interpreter.
    */
-  export function ensureVega(): Promise<typeof VegaModuleType> {
+  export function ensureVega(): Promise<IVega> {
     if (vegaReady) {
       return vegaReady;
     }
 
-    vegaReady = import('vega-embed');
+    vegaReady = Promise.all([
+      import('vega-embed'),
+      import('vega-interpreter')
+    ]).then(([vega, { expressionInterpreter }]) => {
+      // vega-interpreter has no `hypot`, and reads `datetime(x)` as a year
+      // while Vega-Lite writes temporal values as `datetime("2019-12-01")`.
+      // The registrations also replace the generated-code versions, in other
+      // extensions too, since module federation shares Vega with them; both
+      // return exactly what generated code returns.
+      vega.vega.expressionFunction('hypot', Math.hypot);
+      vega.vega.expressionFunction(
+        'datetime',
+        (...args: unknown[]): Date => Reflect.construct(Date, args)
+      );
+      return { vega, expressionInterpreter };
+    });
 
     return vegaReady;
   }
