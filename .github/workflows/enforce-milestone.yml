@@ -10,13 +10,19 @@ permissions: {}
 jobs:
   enforce-milestone:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
     steps:
       - name: Check that the pull request has a milestone
         env:
-          MILESTONE: ${{ github.event.pull_request.milestone.title }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if [[ -z "${MILESTONE}" ]]; then
+          # Fetch the milestone when run start instead of using `github.event.pull_request.milestone.title`
+          # because the milestone could have been added between the creation and approval
+          milestone=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.milestone.title // empty')
+          if [[ -z "${milestone}" ]]; then
             echo "::error title=Missing milestone::A maintainer needs to set the milestone of this pull request to the release that will include it."
             exit 1
           fi
-          echo "Milestone: ${MILESTONE}"
+          echo "Milestone: ${milestone}"
