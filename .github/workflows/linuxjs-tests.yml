@@ -72,7 +72,7 @@ jobs:
           persist-credentials: false
 
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           python_package_manager: "uv pip"
 
