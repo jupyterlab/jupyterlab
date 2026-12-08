@@ -300,3 +300,31 @@ environments. The location can be modified using the
 
 These files can be imported and exported to create default "profiles", using
 the {ref}`workspace command line tool <workspaces-cli>`.
+
+(authorization)=
+
+## Authorization
+
+JupyterLab checks the
+[authorizer](https://jupyter-server.readthedocs.io/en/stable/operators/security.html#authentication-and-authorization)
+configured in Jupyter Server for these resources and actions, so that a custom
+authorizer can restrict what each user may do:
+
+| Resource                   | Actions                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `jupyterlab:settings`      | `read` to load the settings; `write` to save a setting                                                            |
+| `jupyterlab:workspaces`    | `read` to list or load workspaces; `write` to save or delete one                                                  |
+| `jupyterlab:translations`  | `read` to list the language packs and load translations                                                           |
+| `jupyterlab:licenses`      | `read` to show the licenses of the bundled packages                                                               |
+| `jupyterlab:listings`      | `read` to get the extension blocklist and allowlist                                                               |
+| `jupyterlab:announcements` | `read` to get the news and to check for updates                                                                   |
+| `jupyterlab:extensions`    | `read` to list extensions; `write` to install, uninstall, enable or disable one; `execute` as well to install one |
+| `jupyterlab:plugins`       | `read` to list plugin locks; `write` to enable or disable a plugin                                                |
+| `jupyterlab:build`         | `read` to get the build status; `write` to start or cancel a build                                                |
+
+JupyterLab shows a blank page to a user without `read` on `jupyterlab:settings`.
+A user without one of the other resources can still use JupyterLab, but the
+requests that need that resource fail: for example, without `write` on
+`jupyterlab:workspaces`, JupyterLab does not save the layout.
+
+The default authorizer allows every request.
