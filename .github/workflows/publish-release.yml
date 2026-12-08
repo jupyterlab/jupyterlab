@@ -19,7 +19,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         id: app-token
@@ -30,7 +30,7 @@ jobs:
 
       - name: Populate Release
         id: populate-release
-        uses: jupyter-server/jupyter_releaser/.github/actions/populate-release@5c607487b0b2e92907dc1a7eed0ac97aa0a9c482 # v1.12.1
+        uses: jupyter-server/jupyter_releaser/.github/actions/populate-release@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: ${{ github.event.inputs.branch }}
@@ -41,7 +41,7 @@ jobs:
         id: finalize-release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        uses: jupyter-server/jupyter_releaser/.github/actions/finalize-release@5c607487b0b2e92907dc1a7eed0ac97aa0a9c482 # v1.12.1
+        uses: jupyter-server/jupyter_releaser/.github/actions/finalize-release@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ steps.app-token.outputs.token }}
           release_url: ${{ steps.populate-release.outputs.release_url }}
