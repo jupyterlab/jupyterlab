@@ -1418,6 +1418,10 @@
         "insertMode": {
           "type": "string",
           "description": "The tab insert mode"
+        },
+        "restoreId": {
+          "type": "string",
+          "description": "The id that names the console in the restored state, with its path"
         }
       }
     }
