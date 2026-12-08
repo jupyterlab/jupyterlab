@@ -371,19 +371,32 @@ async function activateConsole(
     namespace: 'console'
   });
 
+  // The restoration ids of the consoles that share their path with another
+  // console (for example several consoles of one notebook): the path alone
+  // can't name them in the restored state.
+  const restoreIds = new WeakMap<ConsolePanel, string>();
+  // The consoles that are being created and are not in the tracker yet.
+  const pending = new Set<ConsolePanel>();
+
   // Handle state restoration.
   if (restorer) {
     void restorer.restore(tracker, {
       command: CommandIDs.create,
       args: widget => {
         const { path, name, kernelPreference } = widget.console.sessionContext;
+        const restoreId = restoreIds.get(widget);
         return {
           path,
           name,
-          kernelPreference: { ...kernelPreference }
+          kernelPreference: { ...kernelPreference },
+          ...(restoreId ? { restoreId } : {})
         };
       },
-      name: widget => widget.console.sessionContext.path ?? UUID.uuid4(),
+      name: widget => {
+        const path = widget.console.sessionContext.path ?? UUID.uuid4();
+        const restoreId = restoreIds.get(widget);
+        return restoreId ? `${path}:${restoreId}` : path;
+      },
       when: manager.ready
     });
   }
@@ -465,6 +478,15 @@ async function activateConsole(
      * Whether to create a subshell or main shell for this console
      */
     subshell?: boolean;
+
+    /**
+     * The id that names the console in the restored state, with its path.
+     *
+     * #### Notes
+     * When none is given, a console gets a new id if another console named by
+     * its path alone has the same path.
+     */
+    restoreId?: string;
   }
 
   /**
@@ -490,21 +512,41 @@ async function activateConsole(
       ...panel.title.dataset
     };
 
-    if (toolbarFactory) {
-      setToolbar(panel, toolbarFactory);
+    // Several consoles can share a path, so a console gets an id to tell it
+    // apart in the restored state when another console is named by the same
+    // path. The first console of a path keeps the name it had before ids.
+    const path = panel.sessionContext.path;
+    const isNamedByPath = (other: ConsolePanel) =>
+      !restoreIds.has(other) && other.sessionContext.path === path;
+    const restoreId =
+      options.restoreId ??
+      (tracker.find(isNamedByPath) || [...pending].some(isNamedByPath)
+        ? UUID.uuid4()
+        : null);
+    if (restoreId) {
+      restoreIds.set(panel, restoreId);
     }
+    pending.add(panel);
+    try {
+      if (toolbarFactory) {
+        setToolbar(panel, toolbarFactory);
+      }
 
-    const interactionMode: string = (
-      await settingRegistry.get(
-        '@jupyterlab/console-extension:tracker',
-        'interactionMode'
-      )
-    ).composite as string;
-    panel.console.node.dataset.jpInteractionMode = interactionMode;
+      const interactionMode: string = (
+        await settingRegistry.get(
+          '@jupyterlab/console-extension:tracker',
+          'interactionMode'
+        )
+      ).composite as string;
+      panel.console.node.dataset.jpInteractionMode = interactionMode;
 
-    // Add the console panel to the tracker. We want the panel to show up before
-    // any kernel selection dialog, so we do not await panel.session.ready;
-    await tracker.add(panel);
+      // Add the console panel to the tracker. We want the panel to show up
+      // before any kernel selection dialog, so we do not await
+      // panel.session.ready;
+      await tracker.add(panel);
+    } finally {
+      pending.delete(panel);
+    }
     panel.sessionContext.propertyChanged.connect(() => {
       void tracker.save(panel);
     });
@@ -826,6 +868,12 @@ async function activateConsole(
           insertMode: {
             type: 'string',
             description: trans.__('The tab insert mode')
+          },
+          restoreId: {
+            type: 'string',
+            description: trans.__(
+              'The id that names the console in the restored state, with its path'
+            )
           }
         }
       }
