@@ -45,9 +45,7 @@ export class DebuggerService implements IDebugger, IDisposable {
     this._specsManager = options.specsManager ?? null;
     this._model = new Debugger.Model({
       displayRegistry: options.displayRegistry,
-      getSource: async () => {
-        return { content: '', mimeType: '', path: '' };
-      },
+      getSource: this.getSource.bind(this),
       mimeTypeService: options.mimeTypeService || null
     });
     this._debuggerSources = options.debuggerSources ?? null;

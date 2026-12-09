@@ -272,7 +272,7 @@ export class NotebookToCModel extends TableOfContentsModel<
                   cellRef: cell,
                   collapsed: false,
                   isRunning: RunningStatus.Idle
-                } as INotebookHeading;
+                };
               })
             );
           }
@@ -290,7 +290,7 @@ export class NotebookToCModel extends TableOfContentsModel<
               cellRef: cell,
               collapsed: false,
               isRunning: RunningStatus.Idle
-            } as INotebookHeading;
+            };
           });
           // If there are multiple headings, only collapse the highest heading (i.e. minimal level)
           // consistent with the cell.headingInfo
@@ -624,7 +624,7 @@ export class NotebookToCFactory extends TableOfContentsFactory<
   protected _createNew(
     widget: NotebookPanel,
     configuration?: TableOfContents.IConfig
-  ): NotebookToCModel {
+  ): TableOfContentsModel<INotebookHeading, NotebookPanel> {
     const model = new NotebookToCModel(
       widget,
       this.parser,
@@ -827,22 +827,19 @@ export class NotebookToCFactory extends TableOfContentsFactory<
         }
       }
     };
-    const onCellCollapsed = (_: unknown, cell: Cell<ICellModel>) => {
-      if (
-        model.configuration.syncCollapseState &&
-        cell instanceof MarkdownCell
-      ) {
+    const onCellCollapsed = (_: unknown, cell: Cell) => {
+      if (model.configuration.syncCollapseState) {
         const h = model.getCellHeadings(cell)[0];
         if (h) {
           model.toggleCollapse({
             heading: h,
-            collapsed: cell.headingCollapsed
+            collapsed: (cell as MarkdownCell).headingCollapsed
           });
         }
       }
     };
 
-    const onCellInViewportChanged = (_: unknown, cell: Cell<ICellModel>) => {
+    const onCellInViewportChanged = (_: unknown, cell: Cell) => {
       if (cell.inViewport) {
         findHeadingElement(cell)?.catch(console.warn);
       } else {

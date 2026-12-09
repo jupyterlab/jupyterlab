@@ -964,7 +964,7 @@ export class PluginList extends ReactWidget {
   protected translator: ITranslator;
   private _changed = new Signal<this, void>(this);
   private _editorRegistry: IFormRendererRegistry | null;
-  private _errors!: { [id: string]: boolean };
+  private _errors: { [id: string]: boolean };
   private _filter!: SettingsEditor.PluginSearchFilter;
   private _tags: string[] | null = null;
   private _listFilter:

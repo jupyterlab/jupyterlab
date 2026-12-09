@@ -523,15 +523,14 @@ const state: JupyterFrontEndPlugin<IStateDB> = {
           }
         }
       },
-      execute: async (args: any) => {
+      execute: async args => {
         // Since the command can be executed an arbitrary number of times, make
         // sure it is safe to call multiple times.
         if (resolved) {
           return;
         }
 
-        const location = args as IRouter.ILocation;
-        const { hash, path, search } = location;
+        const { hash, path, search } = args as IRouter.ILocation;
         const query = URLExt.queryStringToObject(search || '');
         const clone =
           typeof query['clone'] === 'string'
@@ -603,8 +602,8 @@ const state: JupyterFrontEndPlugin<IStateDB> = {
           }
         }
       },
-      execute: async (args: any) => {
-        const { reload } = args as { reload: boolean };
+      execute: async args => {
+        const reload = args.reload as boolean;
         await db.clear();
         await save.invoke();
         if (reload) {
@@ -636,9 +635,8 @@ const state: JupyterFrontEndPlugin<IStateDB> = {
           }
         }
       },
-      execute: (args: any) => {
-        const location = args as IRouter.ILocation;
-        const { hash, path, search } = location;
+      execute: args => {
+        const { hash, path, search } = args as IRouter.ILocation;
         const query = URLExt.queryStringToObject(search || '');
         const reset = 'reset' in query;
         const clone = 'clone' in query;

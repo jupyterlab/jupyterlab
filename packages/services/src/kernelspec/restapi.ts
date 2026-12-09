@@ -57,7 +57,7 @@ export class KernelSpecAPIClient implements IKernelSpecAPIClient {
   /**
    * The server settings for the client.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Fetch all of the kernel specs.

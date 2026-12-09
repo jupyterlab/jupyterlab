@@ -214,7 +214,7 @@ export class MarkdownViewer extends Widget {
       } else {
         this._rendered.emit();
       }
-    } catch (reason: unknown) {
+    } catch (reason) {
       // Dispose the document if rendering fails.
       requestAnimationFrame(() => {
         this.dispose();

@@ -76,7 +76,7 @@ export function Table<T>(props: Table.IOptions<T>) {
     column => column.id === sortState.sortKey
   )[0];
 
-  if (sortedColumn && sortedColumn.sort) {
+  if (sortedColumn) {
     const sorter = sortedColumn.sort.bind(sortedColumn);
     rows = props.rows.sort(
       (a, b) => (sorter(a.data, b.data) ?? 0) * sortState.sortDirection

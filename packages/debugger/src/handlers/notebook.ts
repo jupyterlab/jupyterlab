@@ -86,7 +86,7 @@ export class NotebookHandler implements IDisposable {
   /**
    * Whether the handler is disposed.
    */
-  isDisposed = false;
+  isDisposed!: boolean;
 
   /**
    * Dispose the handler.
@@ -117,7 +117,7 @@ export class NotebookHandler implements IDisposable {
     cells?: INotebookModel['cells'],
     changes?: IObservableList.IChangedArgs<ICellModel>
   ): void {
-    this._notebookPanel.content.widgets.forEach((cell: Cell) =>
+    this._notebookPanel.content.widgets.forEach(cell =>
       this._addEditorHandler(cell)
     );
 

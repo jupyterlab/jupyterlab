@@ -1220,7 +1220,7 @@ function addCommands(
             if (!widget?.isDisposed) {
               await context!.createCheckpoint();
             }
-          } catch (err: unknown) {
+          } catch (err) {
             // If the save was canceled by user-action, do nothing.
             if (err instanceof Error && err.name === 'ModalCancelError') {
               return;

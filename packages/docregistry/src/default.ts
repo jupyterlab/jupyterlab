@@ -2,8 +2,8 @@
 // Distributed under the terms of the Modified BSD License.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { MainAreaWidget, setToolbar } from '@jupyterlab/apputils';
 import type { ToolbarRegistry } from '@jupyterlab/apputils';
+import { MainAreaWidget, setToolbar } from '@jupyterlab/apputils';
 import { CodeEditor } from '@jupyterlab/codeeditor';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import { PathExt } from '@jupyterlab/coreutils';
@@ -560,11 +560,9 @@ export class DocumentWidget<
 {
   constructor(options: DocumentWidget.IOptions<T, U>) {
     // Include the context ready promise in the widget reveal promise
-    const opts = options as MainAreaWidget.IOptions<T> &
-      DocumentWidget.IOptions<T, U>;
-    opts.reveal = Promise.all([opts.reveal, options.context.ready]);
-    super(opts);
-    this._trans = (opts.translator ?? nullTranslator).load('jupyterlab');
+    options.reveal = Promise.all([options.reveal, options.context.ready]);
+    super(options);
+    this._trans = (options.translator ?? nullTranslator).load('jupyterlab');
     this.context = options.context;
 
     // Handle context path changes

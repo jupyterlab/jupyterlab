@@ -1757,12 +1757,12 @@ export class CodeCell extends Cell<ICodeCellModel> {
   }
 
   private _headingsCache: Cell.IHeading[] | null = null;
-  private _rendermime!: IRenderMimeRegistry;
+  private _rendermime: IRenderMimeRegistry;
   private _outputHidden = false;
   private _outputsScrolled!: boolean;
   private _outputWrapper: Widget | null = null;
   private _outputPlaceholder: OutputPlaceholder | null = null;
-  private _output!: OutputArea;
+  private _output: OutputArea;
   private _syncScrolled: boolean | undefined = undefined;
   private _lastOnCaretMovedHandler!: () => void;
   private _lastTarget: HTMLElement | null = null;
@@ -2088,7 +2088,7 @@ export abstract class AttachmentsCell<
         if (model.type === 'file') {
           const URI = this._generateURI(model.name);
           this.updateCellSourceWithAttachment(model.name, URI);
-          void withContent().then((fullModel: any) => {
+          void withContent().then(fullModel => {
             this.model.attachments.set(URI, {
               [fullModel.mimetype]: fullModel.content
             });
@@ -2676,13 +2676,13 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   }
 
   private _headingsCache: Cell.IHeading[] | null = null;
-  private _headingCollapsed!: boolean;
+  private _headingCollapsed: boolean;
   private _headingCollapsedChanged = new Signal<MarkdownCell, boolean>(this);
-  private _monitor!: ActivityMonitor<ICellModel, void>;
+  private _monitor: ActivityMonitor<ICellModel, void>;
   private _numberChildNodes!: number;
   private _prevText = '';
-  private _renderer!: IRenderMime.IRenderer;
-  private _rendermime!: IRenderMimeRegistry;
+  private _renderer: IRenderMime.IRenderer;
+  private _rendermime: IRenderMimeRegistry;
   private _rendered = true;
   private _renderedChanged = new Signal<this, boolean>(this);
   private _rendering: Promise<void> = Promise.resolve();

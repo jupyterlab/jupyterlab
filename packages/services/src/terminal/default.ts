@@ -61,7 +61,7 @@ export class TerminalConnection implements Terminal.ITerminalConnection {
   /**
    * The server settings for the session.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Test whether the session is disposed.

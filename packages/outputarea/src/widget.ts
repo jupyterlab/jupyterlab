@@ -1469,7 +1469,7 @@ export class Stdin extends Widget implements IStdin {
   private _password: boolean;
   private _promise = new PromiseDelegate<void>();
   private _trans: TranslationBundle;
-  private _value!: string;
+  private _value: string;
   private _valueCache!: string;
   private _resolved: boolean = false;
 }

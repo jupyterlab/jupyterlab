@@ -285,7 +285,7 @@ export class NotebookTools extends Widget implements INotebookTools {
 
   translator: ITranslator;
   private _tools: Array<NotebookTools.IToolPanel>;
-  private _tracker!: INotebookTracker;
+  private _tracker: INotebookTracker;
   private _prevActiveCell!: ICellModel | null;
   private _prevActiveNotebookModel!: INotebookModel | null;
 }
@@ -553,8 +553,8 @@ export namespace NotebookTools {
     }
 
     private _editor!: JSONEditor;
-    private _editorLabel!: string;
-    private _editorFactory!: CodeEditor.Factory;
+    private _editorLabel: string;
+    private _editorFactory: CodeEditor.Factory;
   }
 
   /**

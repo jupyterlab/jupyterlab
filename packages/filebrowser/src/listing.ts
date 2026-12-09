@@ -2637,10 +2637,10 @@ export class DirListing extends Widget {
   private async _delete(paths: string[]): Promise<void> {
     await Promise.all(
       paths.map(path =>
-        this._model.manager.deleteFile(path).catch((err: unknown) => {
+        this._model.manager.deleteFile(path).catch(err => {
           void showErrorMessage(
             this._trans._p('showErrorMessage', 'Delete Failed'),
-            err as string | Dialog.IError
+            err
           );
         })
       )

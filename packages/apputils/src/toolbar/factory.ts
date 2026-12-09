@@ -448,8 +448,7 @@ export function setToolbar(
               name => item.name === name
             );
             if (existingIndex >= 0) {
-              (Array.from(toolbar_.children())[existingIndex] as any).parent =
-                null;
+              Array.from(toolbar_.children())[existingIndex].parent = null;
             }
 
             toolbar_.insertItem(
@@ -460,7 +459,7 @@ export function setToolbar(
           });
           break;
         case 'clear':
-          Array.from(toolbar_.children()).forEach((child: any) => {
+          Array.from(toolbar_.children()).forEach(child => {
             child.parent = null;
           });
           break;

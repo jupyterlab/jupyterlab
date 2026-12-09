@@ -717,7 +717,7 @@ export class ContentsManager implements Contents.IManager {
   /**
    * The server settings associated with the manager.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * A signal emitted when a file operation takes place.
@@ -1247,7 +1247,7 @@ export class Drive implements Contents.IDrive {
   /**
    * The server settings of the drive.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Test whether the manager has been disposed.

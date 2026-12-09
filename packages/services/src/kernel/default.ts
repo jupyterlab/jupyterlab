@@ -76,7 +76,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
   /**
    * The server settings for the kernel.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Handle comm messages
@@ -405,14 +405,11 @@ export class KernelConnection implements Kernel.IKernelConnection {
     REPLY extends KernelMessage.IShellControlMessage,
     T extends KernelMessage.IMessage
   >(
-    ctor: new (...params: any[]) => any,
+    ctor: new (...params: any[]) => KernelFutureHandler<REQUEST, REPLY>,
     msg: T,
     expectReply = false,
     disposeOnDone = true
-  ): Kernel.IFuture<
-    KernelMessage.IShellControlMessage,
-    KernelMessage.IShellControlMessage
-  > {
+  ): Kernel.IFuture<REQUEST, REPLY> {
     this._sendMessage(msg);
     this._anyMessage.emit({ msg, direction: 'send' });
 
@@ -447,10 +444,6 @@ export class KernelConnection implements Kernel.IKernelConnection {
       disposeOnDone,
       this
     );
-    const typedFuture = future as unknown as Kernel.IFuture<
-      KernelMessage.IShellControlMessage,
-      KernelMessage.IShellControlMessage
-    >;
     this._futures.set(
       msg.header.msg_id,
       future as unknown as KernelFutureHandler<
@@ -458,7 +451,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
         KernelMessage.IShellControlMessage
       >
     );
-    return typedFuture;
+    return future;
   }
 
   /**
@@ -1503,12 +1496,11 @@ export class KernelConnection implements Kernel.IKernelConnection {
         // Handle network errors, as well as cases where we are on a
         // JupyterHub and the server is not running. JupyterHub returns a
         // 503 (<2.0) or 424 (>2.0) in that case.
-        const isNetworkError = err instanceof ServerConnection.NetworkError;
-        const hasResponse =
-          typeof err === 'object' && err !== null && 'response' in err;
-        const status = hasResponse ? (err as any).response?.status : undefined;
-
-        if (isNetworkError || status === 503 || status === 424) {
+        if (
+          err instanceof ServerConnection.NetworkError ||
+          err.response?.status === 503 ||
+          err.response?.status === 424
+        ) {
           const timeout = Private.getRandomIntInclusive(10, 30) * 1e3;
           setTimeout(getKernelModel, timeout, evt);
         } else {

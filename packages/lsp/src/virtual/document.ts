@@ -965,20 +965,20 @@ export class VirtualDocument implements IDisposable {
   /**
    * Virtual lines keep all the lines present in the document AND extracted to the foreign document.
    */
-  protected virtualLines!: Map<number, IVirtualLine>;
-  protected sourceLines!: Map<number, ISourceLine>;
+  protected virtualLines: Map<number, IVirtualLine>;
+  protected sourceLines: Map<number, ISourceLine>;
   protected lineBlocks!: Array<string>;
 
-  protected unusedStandaloneDocuments!: DefaultMap<
+  protected unusedStandaloneDocuments: DefaultMap<
     language,
     Array<VirtualDocument>
   >;
 
   private _isDisposed = false;
-  private _remainingLifetime!: number;
-  private _editorToSourceLine!: Map<Document.IEditor, number>;
+  private _remainingLifetime: number;
+  private _editorToSourceLine: Map<Document.IEditor, number>;
   private _editorToSourceLineNew!: Map<Document.IEditor, number>;
-  private _foreignCodeExtractors!: ILSPCodeExtractorsManager;
+  private _foreignCodeExtractors: ILSPCodeExtractorsManager;
   private previousValue!: string;
   private static instancesCount = 0;
   private readonly options: VirtualDocument.IOptions;

@@ -28,7 +28,6 @@ import {
   WidgetTracker
 } from '@jupyterlab/apputils';
 import { PageConfig, PathExt } from '@jupyterlab/coreutils';
-import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
 import { IDocumentManager } from '@jupyterlab/docmanager';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { getAvailableKernelFileTypes } from '@jupyterlab/docregistry';
@@ -73,7 +72,10 @@ import {
 } from '@jupyterlab/ui-components';
 import { find, map } from '@lumino/algorithm';
 import { CommandRegistry } from '@lumino/commands';
-import type { ReadonlyPartialJSONValue } from '@lumino/coreutils';
+import type {
+  ReadonlyPartialJSONObject,
+  ReadonlyPartialJSONValue
+} from '@lumino/coreutils';
 import type { AccordionPanel, ContextMenu } from '@lumino/widgets';
 
 /**
@@ -1161,7 +1163,7 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
           return commands.execute('docmanager:open', {
             path: model.path
           });
-        } catch (error: unknown) {
+        } catch (error) {
           return showErrorMessage(
             trans._p('showErrorMessage', 'Upload Error'),
             error instanceof Error ? error : String(error)

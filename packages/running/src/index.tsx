@@ -415,7 +415,7 @@ class FilterWidget extends ReactWidget implements IFilterProvider {
 }
 
 class ListWidget extends ReactWidget {
-  private _mode: 'tree' | 'list' = 'list';
+  private _mode!: 'tree' | 'list';
 
   constructor(
     private _options: {

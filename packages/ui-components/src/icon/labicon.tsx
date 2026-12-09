@@ -457,7 +457,7 @@ export class LabIcon implements LabIcon.ILabIcon, VirtualElement.IRenderer {
 
   protected _initReact(displayName: string) {
     const component = React.forwardRef(
-      (props: LabIcon.IProps = {}, ref: LabIcon.IReactRef) => {
+      (props: LabIcon.IProps = {}, ref: React.ForwardedRef<SVGElement>) => {
         const {
           className,
           container,
@@ -752,7 +752,7 @@ export namespace LabIcon {
   /**
    * The type of the svg node ref that can be passed into icon React components
    */
-  export type IReactRef = React.ForwardedRef<SVGElement>;
+  export type IReactRef = React.RefObject<SVGElement>;
 
   /**
    * The properties that can be passed into the React component stored in
@@ -809,7 +809,7 @@ namespace Private {
         tag = 'div',
         ...styleProps
       }: LabIcon.IProps,
-      ref: LabIcon.IReactRef
+      ref: React.ForwardedRef<SVGElement>
     ) => {
       // make it so that tag can be used as a jsx component
       const Tag = tag ?? 'div';

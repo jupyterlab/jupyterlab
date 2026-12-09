@@ -66,7 +66,7 @@ export class ConfigSectionManager implements ConfigSection.IManager {
   /**
    * The server settings used to make API requests.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 }
 
 /**
@@ -142,7 +142,7 @@ class DefaultConfigSection implements IConfigSection {
   /**
    * The server settings for the section.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Get the data for this section.

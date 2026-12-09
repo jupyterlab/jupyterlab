@@ -142,7 +142,7 @@ export class TerminalAPIClient implements ITerminalAPIClient {
   /**
    * The server settings for the client.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Whether terminals are available.

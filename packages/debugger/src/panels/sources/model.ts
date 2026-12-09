@@ -20,7 +20,6 @@ export class SourcesModel implements IDebugger.Model.ISources {
   constructor(options: SourcesModel.IOptions) {
     this._currentSource = null;
     this._currentFrame = null;
-    this.currentFrameChanged = options.currentFrameChanged;
 
     this._displayRegistry =
       options.displayRegistry ?? new DebuggerDisplayRegistry();
@@ -64,7 +63,7 @@ export class SourcesModel implements IDebugger.Model.ISources {
    *
    * @deprecated since 4.6.0, will be removed in 5.0.
    */
-  readonly currentFrameChanged: ISignal<
+  readonly currentFrameChanged!: ISignal<
     IDebugger.Model.ICallstack,
     IDebugger.IStackFrame | null
   >;

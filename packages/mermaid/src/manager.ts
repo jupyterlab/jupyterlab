@@ -39,7 +39,7 @@ const THEME_CLASS_PREFIX = 'jp-mod-mermaidTheme-';
  * A mermaid diagram manager with cache.
  */
 export class MermaidManager implements IMermaidManager {
-  protected _diagrams!: LruCache<string, HTMLElement>;
+  protected _diagrams: LruCache<string, HTMLElement>;
   protected _themes: IThemeManager | null;
 
   constructor(options: MermaidManager.IOptions = {}) {
@@ -48,9 +48,9 @@ export class MermaidManager implements IMermaidManager {
     this._themes = options.themes ?? null;
 
     // handle reacting to themes
-    if (this._themes) {
-      Private.initThemes(this._themes);
-      this._themes.themeChanged.connect(this.initialize, this);
+    if (options.themes) {
+      Private.initThemes(options.themes || null);
+      options.themes.themeChanged.connect(this.initialize, this);
     }
   }
 

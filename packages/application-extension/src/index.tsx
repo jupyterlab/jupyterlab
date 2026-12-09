@@ -1506,7 +1506,7 @@ const contextMenuPlugin: JupyterFrontEndPlugin<void> = {
   ): void => {
     const trans = translator.load('jupyterlab');
 
-    function createMenu(options: ISettingRegistry.IMenu): RankedMenu {
+    function createMenu(options: MenuFactory.IMenuOptions): RankedMenu {
       const menu = new RankedMenu({ ...options, commands: app.commands });
       if (options.label) {
         // The label comes from the `jupyter.lab.menus` key of a settings
@@ -1738,7 +1738,7 @@ const tree: JupyterFrontEndPlugin<JupyterFrontEnd.ITreeResolver> = {
             }
           }
         },
-        execute: async (args: any) => {
+        execute: async args => {
           if (set.isDisposed) {
             return;
           }
@@ -2227,7 +2227,7 @@ namespace Private {
     contextMenu: ContextMenuSvg,
     commands: CommandRegistry,
     registry: ISettingRegistry,
-    menuFactory: (options: ISettingRegistry.IMenu) => RankedMenu,
+    menuFactory: (options: MenuFactory.IMenuOptions) => RankedMenu,
     translator: ITranslator
   ): Promise<void> {
     const trans = translator.load('jupyterlab');
@@ -2340,7 +2340,7 @@ namespace Private {
           ...item
         },
         contextMenu,
-        menuFactory as any
+        menuFactory
       );
     });
 
@@ -2383,7 +2383,7 @@ namespace Private {
                   ...item
                 },
                 contextMenu,
-                menuFactory as any
+                menuFactory
               );
             });
           }

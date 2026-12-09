@@ -177,28 +177,25 @@ export namespace FileUploadStatus {
       browse: FileBrowserModel,
       uploads: IChangedArgs<IUploadModel | null>
     ) => {
-      if (uploads.name === 'start' && uploads.newValue) {
+      const { name, oldValue, newValue } = uploads;
+      if (name === 'start' && newValue) {
         this._items.push({
-          path: uploads.newValue.path,
-          progress: uploads.newValue.progress * 100,
+          path: newValue.path,
+          progress: newValue.progress * 100,
           complete: false
         });
-      } else if (
-        uploads.name === 'update' &&
-        uploads.oldValue &&
-        uploads.newValue
-      ) {
+      } else if (name === 'update' && oldValue && newValue) {
         const idx = ArrayExt.findFirstIndex(
           this._items,
-          val => val.path === uploads.oldValue!.path
+          val => val.path === oldValue.path
         );
         if (idx !== -1) {
-          this._items[idx].progress = uploads.newValue.progress * 100;
+          this._items[idx].progress = newValue.progress * 100;
         }
-      } else if (uploads.name === 'finish' && uploads.oldValue) {
+      } else if (name === 'finish' && oldValue) {
         const finishedItem = ArrayExt.findFirstValue(
           this._items,
-          val => val.path === uploads.oldValue!.path
+          val => val.path === oldValue.path
         );
 
         if (finishedItem) {
@@ -208,10 +205,10 @@ export namespace FileUploadStatus {
             this.stateChanged.emit(void 0);
           }, UPLOAD_COMPLETE_MESSAGE_MILLIS);
         }
-      } else if (uploads.name === 'failure' && uploads.newValue) {
+      } else if (name === 'failure' && newValue) {
         ArrayExt.removeFirstWhere(
           this._items,
-          val => val.path === uploads.newValue!.path
+          val => val.path === newValue.path
         );
       } else return;
 

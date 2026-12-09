@@ -836,9 +836,7 @@ export class CodeCellModel extends CellModel implements ICodeCellModel {
           break;
         }
         case 'set': {
-          const newValues = event.newValues.map((output: any) =>
-            output.toJSON()
-          );
+          const newValues = event.newValues.map(output => output.toJSON());
           codeCell.updateOutputs(
             event.oldIndex,
             event.oldIndex + newValues.length,

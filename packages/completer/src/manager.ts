@@ -440,9 +440,9 @@ export class CompletionProviderManager implements ICompletionProviderManager {
    */
   private _autoCompletion!: boolean;
 
-  private _activeProvidersChanged!: Signal<ICompletionProviderManager, void>;
-  private _selected!: Signal<ICompletionProviderManager, ICompleterSelection>;
-  private _inlineCompleterFactory!: IInlineCompleterFactory | null;
+  private _activeProvidersChanged: Signal<ICompletionProviderManager, void>;
+  private _selected: Signal<ICompletionProviderManager, ICompleterSelection>;
+  private _inlineCompleterFactory: IInlineCompleterFactory | null;
   private _inlineCompleterSettings = InlineCompleter.defaultSettings;
   private _suppressIfInlineCompleterActive!: boolean;
 }

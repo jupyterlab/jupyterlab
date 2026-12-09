@@ -138,12 +138,12 @@ window.DataTransfer = DataTransferMock;
 class ClipboardEventMock extends Event implements ClipboardEvent {
   constructor(type: string, eventInitDict?: ClipboardEventInit) {
     super(type);
-    this.clipboardData = (eventInitDict as any)?.clipboardData || null;
+    this.clipboardData = eventInitDict?.clipboardData ?? null;
   }
   clipboardData: DataTransfer | null;
 }
 
-window.ClipboardEvent = ClipboardEventMock as any;
+window.ClipboardEvent = ClipboardEventMock;
 
 (window as any).document.elementFromPoint = (left: number, top: number) =>
   document.body;

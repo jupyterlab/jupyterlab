@@ -44,7 +44,7 @@ const customThemeConfig = Facet.define<CustomTheme, CustomTheme>({
         fontSize: (a, b) => a ?? b,
         lineHeight: (a, b) => a ?? b
       }
-    ) as CustomTheme;
+    );
   }
 });
 

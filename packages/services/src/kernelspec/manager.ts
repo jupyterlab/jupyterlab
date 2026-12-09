@@ -61,7 +61,7 @@ export class KernelSpecManager
   /**
    * The server settings for the manager.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings!: ServerConnection.ISettings;
 
   /**
    * Test whether the manager is ready.

@@ -5,7 +5,6 @@
 
 import React from 'react';
 import type { FieldProps } from '@rjsf/utils';
-import type { ICellModel } from '@jupyterlab/cells';
 import type { INotebookTracker } from '@jupyterlab/notebook';
 import { addIcon, checkIcon, LabIcon } from '@jupyterlab/ui-components';
 import { reduce } from '@lumino/algorithm';
@@ -76,7 +75,7 @@ export class CellTagField {
     }
     const allTags = reduce(
       cells,
-      (allTags: string[], cell: ICellModel) => {
+      (allTags: string[], cell) => {
         const tags: string[] = (cell.getMetadata('tags') as string[]) ?? [];
         return [...allTags, ...tags];
       },

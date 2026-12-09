@@ -72,7 +72,7 @@ class LogConsoleOutputPrompt extends Widget implements IOutputPrompt {
   /**
    * The execution count for the prompt.
    */
-  executionCount: nbformat.ExecutionCount = null;
+  executionCount!: nbformat.ExecutionCount;
 
   private _timestamp!: Date;
   private _level!: FullLogLevel;

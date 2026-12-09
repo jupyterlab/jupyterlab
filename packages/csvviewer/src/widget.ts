@@ -368,7 +368,7 @@ export class GridSearchService {
     this._currentMatchIndex = null;
   }
 
-  private _grid!: DataGridModule.DataGrid;
+  private _grid: DataGridModule.DataGrid;
   private _model: DataGridModule.DataModel | null = null;
   private _headerRows = 0;
   private _query: RegExp | null;

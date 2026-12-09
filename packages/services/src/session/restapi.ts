@@ -165,7 +165,7 @@ export class SessionAPIClient implements ISessionAPIClient {
   /**
    * The server settings used by the client.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * List the running sessions.

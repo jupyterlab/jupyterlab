@@ -809,7 +809,7 @@ namespace Private {
     /**
      * A function to handle a close event when the CloseButton is clicked
      */
-    close: (e?: React.MouseEvent<HTMLElement, MouseEvent>) => void;
+    close: (e: React.MouseEvent<HTMLElement, MouseEvent>) => void;
     /**
      * The LabIcon component to be used as the close icon
      */
@@ -838,9 +838,7 @@ namespace Private {
     const trans = translator.load('jupyterlab');
     return (
       <CloseButton
-        close={(e?) => {
-          if (e) props.closeToast(e);
-        }}
+        close={props.closeToast}
         closeIcon={closeIcon.react}
         title={trans.__('Hide notification')}
       />

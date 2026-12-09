@@ -21,7 +21,6 @@ import {
   showErrorMessage,
   WidgetTracker
 } from '@jupyterlab/apputils';
-import type { CodeEditor } from '@jupyterlab/codeeditor';
 import { IEditorServices } from '@jupyterlab/codeeditor';
 import {
   CommandToolbarButton,
@@ -366,7 +365,7 @@ function activateJSON(
           revert: CommandIDs.revert,
           save: CommandIDs.save
         },
-        editorFactory: (options: CodeEditor.IOptions) => {
+        editorFactory: options => {
           const cmEditor = editorFactory({
             ...options,
             extensions: [

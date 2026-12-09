@@ -33,7 +33,7 @@ export class UserAPIClient implements IUserAPIClient {
   /**
    * The server settings for the client.
    */
-  declare readonly serverSettings: ServerConnection.ISettings;
+  readonly serverSettings: ServerConnection.ISettings;
 
   /**
    * Fetch the user data.

@@ -634,11 +634,13 @@ export function FormComponent(props: IFormComponentProps): JSX.Element {
     ...others
   } = props;
 
-  const uiSchema = { ...(others.uiSchema || JSONExt.emptyObject) } as UiSchema;
+  const uiSchema = {
+    ...(others.uiSchema || JSONExt.emptyObject)
+  } as UiSchema<ReadonlyJSONObject>;
 
   uiSchema['ui:options'] = { ...DEFAULT_UI_OPTIONS, ...uiSchema['ui:options'] };
 
-  others.uiSchema = uiSchema as any;
+  others.uiSchema = uiSchema;
 
   const { FieldTemplate, ArrayFieldTemplate, ObjectFieldTemplate } =
     props.templates || JSONExt.emptyObject;

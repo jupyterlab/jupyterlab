@@ -1210,7 +1210,6 @@ const tocPlugin: JupyterFrontEndPlugin<void> = {
       sanitizer,
       app.commands
     );
-
     tocRegistry.add(nbTocFactory);
     if (settingRegistry) {
       Promise.all([app.restored, settingRegistry.load(trackerPlugin.id)])
@@ -1903,9 +1902,6 @@ function activateClonedOutputs(
         }
         cell = current.content.activeCell as CodeCell;
         index = current.content.activeCellIndex;
-        if (index < 0) {
-          return;
-        }
       }
       // Create a MainAreaWidget
       const content = new Private.ClonedOutputArea({

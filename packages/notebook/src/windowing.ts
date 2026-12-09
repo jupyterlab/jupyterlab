@@ -57,13 +57,10 @@ function isCodeMirrorElement(element: Element | null): boolean {
 /**
  * Subclass IntersectionObserver to allow suspending callbacks when notebook is scrolling.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(window.IntersectionObserver as any) = class extends (
-  window.IntersectionObserver
-) {
+window.IntersectionObserver = class extends window.IntersectionObserver {
   constructor(
     protected callback: IntersectionObserverCallback,
-    options: IntersectionObserverInit
+    options?: IntersectionObserverInit
   ) {
     super(entries => {
       this._delayCallbackInScrollingNotebook(entries);
