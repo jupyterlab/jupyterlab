@@ -2,6 +2,7 @@
   "extends": "../../tsconfigbase",
   "compilerOptions": {
     "outDir": "lib",
+    "moduleResolution": "bundler",
     "types": ["webpack-env"],
     "rootDir": "src"
   },

@@ -9,8 +9,10 @@ import {
 import {
   RenderedVega,
   rendererFactory,
+  VEGA6_MIME_TYPE,
   VEGA_MIME_TYPE,
-  VEGALITE5_MIME_TYPE
+  VEGALITE5_MIME_TYPE,
+  VEGALITE6_MIME_TYPE
 } from '@jupyterlab/vega5-extension';
 import type { JSONObject } from '@lumino/coreutils';
 import { PromiseDelegate } from '@lumino/coreutils';
@@ -71,6 +73,82 @@ async function renderVegaData(data: JSONObject[]): Promise<RenderedVega> {
   );
   return renderer;
 }
+
+/**
+ * A Vega 6 bar chart.
+ */
+const VEGA6_SPEC: JSONObject = {
+  $schema: 'https://vega.github.io/schema/vega/v6.json',
+  width: 100,
+  height: 100,
+  data: [
+    {
+      name: 'table',
+      values: [
+        { a: 'A', b: 28 },
+        { a: 'B', b: 55 }
+      ]
+    }
+  ],
+  scales: [
+    {
+      name: 'x',
+      type: 'band',
+      domain: { data: 'table', field: 'a' },
+      range: 'width'
+    },
+    { name: 'y', domain: { data: 'table', field: 'b' }, range: 'height' }
+  ],
+  marks: [
+    {
+      type: 'rect',
+      from: { data: 'table' },
+      encode: {
+        enter: {
+          x: { scale: 'x', field: 'a' },
+          width: { scale: 'x', band: 1 },
+          y: { scale: 'y', field: 'b' },
+          y2: { scale: 'y', value: 0 },
+          description: { signal: "'a: ' + datum.a + '; b: ' + datum.b" }
+        }
+      }
+    }
+  ]
+};
+
+/**
+ * A Vega-Lite 6 bar chart with a selection and a tooltip, as Altair 6 writes it.
+ */
+const ALTAIR6_SPEC: JSONObject = {
+  config: { view: { continuousWidth: 300, continuousHeight: 300 } },
+  data: {
+    values: [
+      { a: 'A', b: 28 },
+      { a: 'B', b: 55 }
+    ]
+  },
+  mark: { type: 'bar' },
+  encoding: {
+    color: {
+      condition: { param: 'param_b0509077081ffd8a', value: 'steelblue' },
+      value: 'lightgray'
+    },
+    tooltip: [
+      { field: 'a', type: 'nominal' },
+      { field: 'b', type: 'quantitative' }
+    ],
+    x: { field: 'a', type: 'nominal' },
+    y: { field: 'b', type: 'quantitative' }
+  },
+  params: [
+    {
+      name: 'param_b0509077081ffd8a',
+      select: { type: 'point', fields: ['a'] }
+    }
+  ],
+  title: 'Altair 6',
+  $schema: 'https://vega.github.io/schema/vega-lite/v6.4.1.json'
+};
 
 describe('@jupyterlab/vega5-extension', () => {
   describe('rendererFactory', () => {
@@ -289,6 +367,35 @@ describe('@jupyterlab/vega5-extension', () => {
           renderer.dispose();
         }
       );
+
+      it.each([
+        { mimeType: VEGA6_MIME_TYPE, spec: VEGA6_SPEC },
+        { mimeType: VEGALITE6_MIME_TYPE, spec: ALTAIR6_SPEC }
+      ])('should render $mimeType output', async ({ mimeType, spec }) => {
+        const registry = new RenderMimeRegistry();
+        registry.addFactory(rendererFactory, 57);
+        const renderer = registry.createRenderer(mimeType);
+
+        const bodies = await recordFunctionCalls(() =>
+          renderer.renderModel(
+            new MimeModel({
+              data: { [mimeType]: spec },
+              metadata: {
+                [mimeType]: { embed_options: { renderer: 'svg' } }
+              },
+              trusted: true
+            })
+          )
+        );
+
+        expect(bodies).toEqual([]);
+        const labels = Array.from(
+          renderer.node.querySelectorAll('.mark-rect path'),
+          path => path.getAttribute('aria-label')
+        );
+        expect(labels).toEqual(['a: A; b: 28', 'a: B; b: 55']);
+        renderer.dispose();
+      });
 
       it('should evaluate datetime() and hypot() as generated code does', async () => {
         const expressions = [

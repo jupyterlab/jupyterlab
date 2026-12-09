@@ -39,6 +39,14 @@ const VEGALITE_CLASS = 'jp-RenderedVegaLite';
 export const VEGA_MIME_TYPE = 'application/vnd.vega.v5+json';
 
 /**
+ * The MIME type for Vega.
+ *
+ * #### Notes
+ * The version of this follows the major version of Vega.
+ */
+export const VEGA6_MIME_TYPE = 'application/vnd.vega.v6+json';
+
+/**
  * The MIME type for Vega-Lite.
  *
  * #### Notes
@@ -63,6 +71,14 @@ export const VEGALITE4_MIME_TYPE = 'application/vnd.vegalite.v4+json';
 export const VEGALITE5_MIME_TYPE = 'application/vnd.vegalite.v5+json';
 
 /**
+ * The MIME type for Vega-Lite.
+ *
+ * #### Notes
+ * The version of this follows the major version of Vega-Lite.
+ */
+export const VEGALITE6_MIME_TYPE = 'application/vnd.vegalite.v6+json';
+
+/**
  * A widget for rendering Vega or Vega-Lite data, for usage with rendermime.
  */
 export class RenderedVega extends Widget implements IRenderMime.IRenderer {
@@ -76,10 +92,12 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     this._mimeType = options.mimeType;
     this._resolver = options.resolver;
     this._translator = options.translator ?? nullTranslator;
+    this._mode =
+      this._mimeType === VEGA_MIME_TYPE || this._mimeType === VEGA6_MIME_TYPE
+        ? 'vega'
+        : 'vega-lite';
     this.addClass(VEGA_COMMON_CLASS);
-    this.addClass(
-      this._mimeType === VEGA_MIME_TYPE ? VEGA_CLASS : VEGALITE_CLASS
-    );
+    this.addClass(this._mode === 'vega' ? VEGA_CLASS : VEGALITE_CLASS);
   }
 
   /**
@@ -115,9 +133,6 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       embedOptions.theme = 'dark';
     }
 
-    const mode: VegaModuleType.Mode =
-      this._mimeType === VEGA_MIME_TYPE ? 'vega' : 'vega-lite';
-
     const { vega, expressionInterpreter } = await Private.ensureVega();
 
     const el = document.createElement('div');
@@ -150,7 +165,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       actions: true,
       defaultStyle: true,
       ...embedOptions,
-      mode,
+      mode: this._mode,
       // Evaluate expressions without the `Function` constructor, which a
       // Trusted Types policy blocks.
       ast: true,
@@ -211,6 +226,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
   }
 
   private _mimeType: string;
+  private _mode: VegaModuleType.Mode;
   private _resolver: IRenderMime.IResolver | null;
   private _translator: IRenderMime.ITranslator;
   private _renderUntrusted = false;
@@ -223,16 +239,19 @@ export const rendererFactory: IRenderMime.IRendererFactory = {
   safe: false,
   mimeTypes: [
     VEGA_MIME_TYPE,
+    VEGA6_MIME_TYPE,
     VEGALITE3_MIME_TYPE,
     VEGALITE4_MIME_TYPE,
-    VEGALITE5_MIME_TYPE
+    VEGALITE5_MIME_TYPE,
+    VEGALITE6_MIME_TYPE
   ],
   createRenderer: options => new RenderedVega(options)
 };
 
 const extension: IRenderMime.IExtension = {
   id: '@jupyterlab/vega5-extension:factory',
-  description: 'Provides a renderer for Vega 5 and Vega-Lite 3 to 5 content.',
+  description:
+    'Provides a renderer for Vega 5 and 6, and Vega-Lite 3 to 6 content.',
   rendererFactory,
   rank: 57,
   dataType: 'json',
@@ -310,12 +329,11 @@ namespace Private {
       import('vega-interpreter'),
       import('d3-dsv')
     ]).then(([vega, { expressionInterpreter }, { dsvFormat }]) => {
-      // vega-interpreter has no `hypot`, and reads `datetime(x)` as a year
-      // while Vega-Lite writes temporal values as `datetime("2019-12-01")`.
-      // The registrations also replace the generated-code versions, in other
-      // extensions too, since module federation shares Vega with them; both
-      // return exactly what generated code returns.
-      vega.vega.expressionFunction('hypot', Math.hypot);
+      // vega-interpreter reads `datetime(x)` with a number as a year, while
+      // Vega-Lite writes temporal numbers as `datetime(1600000000000)`. The
+      // registration also replaces the generated-code version, in other
+      // extensions too, since module federation shares Vega with them; it
+      // returns exactly what generated code returns.
       vega.vega.expressionFunction(
         'datetime',
         (...args: unknown[]): Date => Reflect.construct(Date, args)
