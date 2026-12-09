@@ -349,6 +349,7 @@ export class SettingsFormEditor extends React.Component<
     ) {
       return;
     }
+    event.preventDefault?.();
 
     const changeId = this._changeId;
     let saved = Promise.resolve();
