@@ -10,7 +10,10 @@
 import { ReactWidget } from '@jupyterlab/apputils';
 import type { NotebookTools } from '@jupyterlab/notebook';
 import { FormComponent } from '@jupyterlab/ui-components';
-import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
+import type {
+  ReadonlyJSONObject,
+  ReadonlyPartialJSONObject
+} from '@lumino/coreutils';
 import { PromiseDelegate } from '@lumino/coreutils';
 import type { IChangeEvent } from '@rjsf/core';
 import { getDefaultRegistry } from '@rjsf/core';
@@ -32,10 +35,7 @@ export class FormWidget extends ReactWidget {
     this.addClass('jp-FormWidget');
     this._props = props;
     this._idPrefix = `jp-MetadataForm-${props.pluginId}`;
-    // RJSF uses the root field id of the uiSchema instead of the prefix, if set.
-    const rootId =
-      (props.uiSchema['ui:rootFieldId'] as unknown as string) || this._idPrefix;
-    this._fields = Private.createFields(rootId);
+    this._fields = Private.createFields();
     // The model of the cell this form is built for, held weakly so that the
     // form does not keep a closed notebook in memory. Captured at
     // construction time so a stale form can be recognized later.
@@ -89,9 +89,9 @@ export class FormWidget extends ReactWidget {
         formContext={formContext}
         uiSchema={this._props.uiSchema}
         fields={this._fields}
-        liveValidate
+        liveValidate="onChange"
         idPrefix={this._idPrefix}
-        onChange={(e: IChangeEvent<ReadonlyPartialJSONObject>, id?: string) => {
+        onChange={(e: IChangeEvent<ReadonlyJSONObject>, id?: string) => {
           // The field of a metadata key reports its changes with the key as id.
           // The values that the form fills in itself come without an id.
           if (id === undefined) return;
@@ -150,7 +150,7 @@ namespace Private {
    * The SchemaField reports each change of a metadata key's field with the key
    * as id, because a field id joins names with `_` and keys may contain `_` too.
    */
-  export function createFields(rootId: string): {
+  export function createFields(): {
     SchemaField: Field;
     NullField: Field;
   } {
@@ -161,19 +161,17 @@ namespace Private {
     const KeyContext = React.createContext<string | null>(null);
 
     function MetadataSchemaField(props: FieldProps): JSX.Element {
-      const { idSchema, name, onChange } = props;
-      // The id of a property of the root field is the root id and its name;
-      // the ids of nested fields are longer.
-      if (idSchema.$id !== `${rootId}_${name}`) {
+      const { fieldPathId, name, onChange } = props;
+      if (fieldPathId.path.length !== 1) {
         return <SchemaField {...props} />;
       }
       return (
         <KeyContext.Provider value={name}>
           <SchemaField
             {...props}
-            onChange={(value, errorSchema) => {
+            onChange={(value, path, errorSchema) => {
               changedKey = name;
-              onChange(value, errorSchema, name);
+              onChange(value, path, errorSchema, name);
             }}
           />
         </KeyContext.Provider>

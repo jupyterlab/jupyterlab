@@ -40,15 +40,15 @@ async function typeInto(input: HTMLInputElement, value: string): Promise<void> {
  * widget of pixi-kernel does.
  */
 function FillOnMount(props: FieldProps): JSX.Element {
-  const { formData, idSchema, onChange } = props;
+  const { formData, fieldPathId, onChange } = props;
   React.useEffect(() => {
-    if (!formData) onChange('filled');
+    if (!formData) onChange('filled', fieldPathId.path);
   }, [formData, onChange]);
   return React.createElement('input', {
-    id: idSchema.$id,
+    id: fieldPathId.$id,
     value: formData ?? '',
     onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-      onChange(event.target.value)
+      onChange(event.target.value, fieldPathId.path)
   });
 }
 
@@ -1117,8 +1117,8 @@ describe('metadataform/form field ids', () => {
         {
           type: 'button',
           onClick: () => {
-            props.onChange('intermediate');
-            props.onChange('final');
+            props.onChange('intermediate', props.fieldPathId.path);
+            props.onChange('final', props.fieldPathId.path);
           }
         },
         'Change'

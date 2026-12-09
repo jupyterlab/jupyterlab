@@ -120,7 +120,7 @@
   white-space: pre-wrap;
 }
 
-.jp-arrayFieldWrapper .array-item {
+.jp-arrayFieldWrapper .rjsf-array-item {
   width: 100%;
   border: 1px solid var(--jp-border-color2);
   border-radius: 4px;
@@ -133,7 +133,7 @@
   margin-left: 8px;
 }
 
-.field-array-of-object .jp-ArrayOperations {
+.rjsf-field-array-of-object .jp-ArrayOperations {
   position: absolute;
   right: 2px;
   top: 10px;
@@ -141,8 +141,8 @@
 
 /* Display the array operations toolbar on hover only for array of objects */
 .jp-arrayFieldWrapper
-  .field-array-of-object
-  .array-item:not(:hover):not(:focus-within)
+  .rjsf-field-array-of-object
+  .rjsf-array-item:not(:hover):not(:focus-within)
   .jp-ArrayOperations {
   display: none;
 }
@@ -206,8 +206,8 @@ button.jp-ArrayOperationsButton.jp-mod-styled:disabled {
 }
 
 .jp-FormGroup-contentNormal
-  .field-array:not(.field-array-of-object)
-  .array-item {
+  .rjsf-field-array:not(.rjsf-field-array-of-object)
+  .rjsf-array-item {
   /* Display `jp-ArrayOperations` buttons side-by-side with content except
     for small screens where flex-wrap will place them one below the other.
   */
