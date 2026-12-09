@@ -16,6 +16,7 @@ import type { IObservableList } from '@jupyterlab/observables';
 import { ArrayExt } from '@lumino/algorithm';
 import { PromiseDelegate } from '@lumino/coreutils';
 import type { IDisposable } from '@lumino/disposable';
+import { DisposableDelegate } from '@lumino/disposable';
 import type { Message } from '@lumino/messaging';
 import { MessageLoop } from '@lumino/messaging';
 import { Throttler } from '@lumino/polling';
@@ -24,12 +25,21 @@ import { Signal } from '@lumino/signaling';
 import { PanelLayout, Widget } from '@lumino/widgets';
 
 /**
- * For how long after the scroll request should the target position
- * be corrected to account for resize of other widgets?
+ * For how long after the scroll request, or after the last resize of an item,
+ * should the target position be corrected to account for resize of other
+ * widgets?
  *
  * The time is given in milliseconds.
  */
 const MAXIMUM_TIME_FOR_SCROLLBACK = 3000;
+
+/**
+ * For how long after `scrollElementIntoView` should the element be kept in
+ * view? Unlike `MAXIMUM_TIME_FOR_SCROLLBACK`, resizes do not extend it.
+ *
+ * The time is given in milliseconds.
+ */
+const MAXIMUM_TIME_FOLLOWING_ELEMENT = 3000;
 
 /**
  * How long should we wait for programmatic scroll resolution?
@@ -49,6 +59,36 @@ const PROGRAMMATIC_SCROLL_TIMEOUT = 3000;
  * The time is given in milliseconds.
  */
 const MAXIMUM_TIME_WAITING_FOR_ITEM = 10000;
+
+/**
+ * Events showing that the user is moving on from a requested position.
+ */
+const USER_NAVIGATION_EVENTS = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+
+/**
+ * Whether an event shows that the user is moving on from a requested position.
+ */
+function isUserNavigation(event: Event): boolean {
+  // A lone modifier key starts a tab or window switch, or a shortcut.
+  return !(
+    event instanceof KeyboardEvent &&
+    ['Alt', 'AltGraph', 'Control', 'Meta', 'Shift'].includes(event.key)
+  );
+}
+
+/**
+ * An element that the list keeps in view, see `scrollElementIntoView`.
+ */
+interface IFollowedElement {
+  /**
+   * Element to keep in view.
+   */
+  element: HTMLElement;
+  /**
+   * Distance to the top of the list after the last scroll to the element.
+   */
+  top?: number;
+}
 
 /*
  * Feature detection
@@ -343,7 +383,8 @@ export abstract class WindowedListModel implements WindowedList.IModel {
    *
    * An item is considered significantly visible if:
    *  - it overlaps with the viewport by the amount specified by `scrollDownThreshold` when below the viewport
-   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport.
+   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport,
+   *    or, for an item taller than the viewport, it overlaps with the viewport by the amount specified by `scrollDownThreshold`.
    *
    * @param index Item index
    * @param align Where to align the item in the viewport
@@ -415,11 +456,15 @@ export abstract class WindowedListModel implements WindowedList.IModel {
 
       const visiblePartBottom = bottomEdge - itemTop;
       const hiddenPartTop = topEdge - itemTop;
+      const visiblePartTop = itemBottom - topEdge;
 
       if (
         isFullyWithinViewport ||
         (crossingBottomEdge && visiblePartBottom >= scrollDownThreshold) ||
-        (crossingTopEdge && hiddenPartTop < scrollUpThreshold)
+        (crossingTopEdge &&
+          (hiddenPartTop < scrollUpThreshold ||
+            (itemMetadata.size > size &&
+              visiblePartTop >= scrollDownThreshold)))
       ) {
         return currentOffset;
       } else if (edgeLessThanOneViewportAway) {
@@ -694,12 +739,18 @@ export abstract class WindowedListModel implements WindowedList.IModel {
           measured = true;
         } else {
           const widget = this.widgetRenderer(i);
-          if (widget?.node && widget.node.isConnected) {
-            size = widget.node.getBoundingClientRect().height;
+          const isConnected = !!widget?.node?.isConnected;
+          const height = isConnected
+            ? widget.node.getBoundingClientRect().height
+            : 0;
+          // Hidden widgets are empty; items kept out of view have an unknown height
+          if (height > 0 || (isConnected && widget.isHidden)) {
+            size = height;
             measured = true;
           } else {
             size = this.estimateWidgetSize(i);
-            measured = false;
+            // The resize observer measures the item once it is in view
+            measured = isConnected;
           }
         }
 
@@ -1024,6 +1075,7 @@ export class WindowedList<
    * Dispose the windowed list.
    */
   dispose(): void {
+    this._stopFollowingElement();
     this._updater.dispose();
     super.dispose();
   }
@@ -1074,7 +1126,7 @@ export class WindowedList<
       this.viewModel.scrollOffset = scrollOffset;
       this._scrollUpdateWasRequested = true;
 
-      // Scroll will happen in udpate() routine
+      // Scroll will happen in update() routine
       this.update();
     } else {
       // No further scrolling will happen
@@ -1111,6 +1163,8 @@ export class WindowedList<
     margin: number = 0.25,
     alignPreference?: WindowedList.BaseScrollToAlignment
   ): Promise<void> {
+    this._stopFollowingElement();
+
     let delegate: PromiseDelegate<void>;
     if (
       !this._isScrolling ||
@@ -1211,6 +1265,63 @@ export class WindowedList<
     );
 
     return delegate.promise;
+  }
+
+  /**
+   * Scroll an element of an item into view and keep it there.
+   *
+   * #### Notes
+   * Browser scroll anchoring is not enough to keep the element in view: the
+   * item may not be attached yet, and the browser may anchor another element
+   * above it, such as an output that is still growing. So the list scrolls
+   * the element back into view whenever the size of the list content changes,
+   * and in full windowing mode it attaches the item again, for
+   * `MAXIMUM_TIME_FOLLOWING_ELEMENT`. The item is the closest ancestor of the
+   * element with a `data-windowed-list-index` attribute. The list stops
+   * earlier on input from the user in the list (see
+   * `addUserNavigationListener`), on a scroll that moves the element, on a
+   * call to `scrollToItem`, and when that attribute no longer gives the index
+   * of the item, such as after the item was removed.
+   *
+   * @param element - Element to scroll into view
+   */
+  protected scrollElementIntoView(element: HTMLElement): void {
+    const target: IFollowedElement = { element };
+    this._followElement(target);
+    window.setTimeout(() => {
+      if (this._followedElement === target) {
+        this._stopFollowingElement();
+      }
+    }, MAXIMUM_TIME_FOLLOWING_ELEMENT);
+    // A scroll requested earlier must not override this one.
+    this._scrollUpdateWasRequested = false;
+    this._scrollBackToElement(target);
+  }
+
+  /**
+   * Call a function when the user scrolls, clicks, touches or presses a key
+   * other than a lone modifier in the list.
+   *
+   * @param callback - Function to call
+   * @returns A disposable that removes the listeners
+   */
+  protected addUserNavigationListener(callback: () => void): IDisposable {
+    const listener = (event: Event) => {
+      if (isUserNavigation(event)) {
+        callback();
+      }
+    };
+    for (const type of USER_NAVIGATION_EVENTS) {
+      this.node.addEventListener(type, listener, {
+        capture: true,
+        passive: true
+      });
+    }
+    return new DisposableDelegate(() => {
+      for (const type of USER_NAVIGATION_EVENTS) {
+        this.node.removeEventListener(type, listener, { capture: true });
+      }
+    });
   }
 
   /**
@@ -1318,6 +1429,10 @@ export class WindowedList<
       ) > 1
     ) {
       this._scrollToItem = null;
+      // Scroll anchoring scrolls the list but keeps the element in place.
+      if (!this._isFollowedElementInPlace()) {
+        this._stopFollowingElement();
+      }
     }
 
     // TBC Firefox is emitting two events one with 1px diff then the _real_ scroll
@@ -1491,7 +1606,7 @@ export class WindowedList<
       this._scrollbarResizeObserver.observe(this._scrollbarElement);
     }
 
-    // Observe all items for size changes, regardless of windowing mode
+    // Observe the items that the list renders, regardless of windowing mode
     if (!this._itemsResizeObserver) {
       this._itemsResizeObserver = new ResizeObserver(
         this._onItemResize.bind(this)
@@ -1503,8 +1618,9 @@ export class WindowedList<
         this._itemsResizeObserver?.unobserve(widget.node)
       );
     }
-    if (!this._areaResizeObserver && this.viewModel.windowingActive) {
-      // This is taken care by browser scroll anchoring outside of full windowing mode.
+    // Observe the whole content in every mode, for a followed element: items
+    // that a subclass attaches itself are not observed one by one.
+    if (!this._areaResizeObserver) {
       this._areaResizeObserver = new ResizeObserver(
         this._onAreaResize.bind(this)
       );
@@ -1639,7 +1755,7 @@ export class WindowedList<
    * Handle viewport area resize.
    */
   private _onAreaResize(_entries: ResizeObserverEntry[]): void {
-    this._scrollBackToItemOnResize();
+    this._scrollBackOnResize();
   }
 
   /**
@@ -1699,9 +1815,28 @@ export class WindowedList<
         this._updateTotalSize(true);
         this._outerElement.scrollTop = this.viewModel.scrollOffset;
       }
-      this._scrollBackToItemOnResize();
+      this._scrollBackOnResize();
       // Update the list
       this.update();
+    } else if (this._followedElement) {
+      // The item holding the element may just have been attached.
+      this._scrollBackToElement(this._followedElement);
+    }
+  }
+
+  /**
+   * Keep the requested position after the size of the content changed.
+   *
+   * The list keeps an element given to `scrollElementIntoView` in view in
+   * every windowing mode. Otherwise, in full windowing mode, it scrolls to the
+   * item last given to `scrollToItem` again; outside of full windowing mode,
+   * browser scroll anchoring keeps the position instead.
+   */
+  private _scrollBackOnResize(): void {
+    if (this._followedElement) {
+      this._scrollBackToElement(this._followedElement);
+    } else if (this.viewModel.windowingActive) {
+      this._scrollBackToItem();
     }
   }
 
@@ -1725,16 +1860,127 @@ export class WindowedList<
    *
    * This is taken care by browser scroll anchoring outside of full windowing mode.
    */
-  private _scrollBackToItemOnResize() {
-    if (!this.viewModel.windowingActive) {
-      return;
-    }
+  private _scrollBackToItem(): void {
     if (!this._scrollToItem) {
       return;
     }
     this.scrollToItem(...this._scrollToItem).catch(reason => {
       console.log(reason);
     });
+  }
+
+  /**
+   * Scroll a followed element back into view.
+   */
+  private _scrollBackToElement(target: IFollowedElement): void {
+    if (this.isHidden || this.isParentHidden) {
+      // Nothing can be scrolled, and the offset must be kept for later.
+      return;
+    }
+    if (!target.element.isConnected) {
+      const index = this._getItemIndex(target.element);
+      if (index === null) {
+        this._stopFollowingElement();
+        return;
+      }
+      if (this.viewModel.windowingActive) {
+        // Attaching the item is how the element gets back in the DOM.
+        this.scrollToItem(index, 'start', 0).catch(reason => {
+          console.log(reason);
+        });
+        // `scrollToItem` stops following.
+        this._followElement(target);
+      }
+      return;
+    }
+    // The list must not scroll back to an item requested earlier.
+    this._scrollToItem = null;
+    if (this.viewModel.windowingActive) {
+      // The window comes from the stored sizes, which lag behind a resize.
+      const item = target.element.closest<HTMLElement>(
+        '[data-windowed-list-index]'
+      );
+      const height = item?.getBoundingClientRect().height ?? 0;
+      if (item && height > 0) {
+        this.viewModel.setWidgetSize([
+          {
+            index: parseInt(item.dataset.windowedListIndex!, 10),
+            size: height
+          }
+        ]);
+      }
+    }
+    target.element.scrollIntoView();
+    target.top = this._getElementTop(target.element);
+    const { scrollTop } = this._outerElement;
+    if (scrollTop !== this.viewModel.scrollOffset) {
+      // This scroll must not be mistaken for one made by the user.
+      this.viewModel.scrollOffset = scrollTop;
+      this._renderScrollbar();
+      if (this.viewModel.windowingActive) {
+        // The scroll event will not update the list: attach the new items.
+        this.update();
+      }
+    }
+  }
+
+  /**
+   * Keep an element in view until the user moves on.
+   */
+  private _followElement(target: IFollowedElement) {
+    this._followedElement = target;
+    if (!this._userNavigationListener) {
+      this._userNavigationListener = this.addUserNavigationListener(
+        this._stopFollowingElement
+      );
+    }
+  }
+
+  /**
+   * Stop keeping an element in view.
+   */
+  private _stopFollowingElement = () => {
+    this._followedElement = null;
+    this._userNavigationListener?.dispose();
+    this._userNavigationListener = null;
+  };
+
+  /**
+   * Whether the followed element is where the list last scrolled it to.
+   */
+  private _isFollowedElementInPlace(): boolean {
+    const target = this._followedElement;
+    if (!target?.element.isConnected || target.top === undefined) {
+      return false;
+    }
+    return Math.abs(this._getElementTop(target.element) - target.top) <= 1;
+  }
+
+  /**
+   * Get the distance from the top of the list to an element.
+   */
+  private _getElementTop(element: HTMLElement): number {
+    return (
+      element.getBoundingClientRect().top -
+      this._outerElement.getBoundingClientRect().top
+    );
+  }
+
+  /**
+   * Get the index of the item holding an element, or `null` if the element
+   * is not in an item that the list holds.
+   */
+  private _getItemIndex(element: HTMLElement): number | null {
+    const item = element.closest<HTMLElement>('[data-windowed-list-index]');
+    if (!item) {
+      return null;
+    }
+    const index = parseInt(item.dataset.windowedListIndex!, 10);
+    if (!(index >= 0 && index < this.viewModel.widgetCount)) {
+      return null;
+    }
+    // A removed item keeps the index it had.
+    return this.viewModel.widgetRenderer(index).node === item ? index : null;
   }
 
   /**
@@ -1896,7 +2142,7 @@ export class WindowedList<
       this._updateTotalSize();
       // The scroll height changes only after deferred size updates are applied.
       // Re-run scrollback using the final post-scroll geometry.
-      this._scrollBackToItemOnResize();
+      this._scrollBackOnResize();
     }
     this._requiresTotalSizeUpdate = false;
   }
@@ -1949,8 +2195,10 @@ export class WindowedList<
         WindowedList.BaseScrollToAlignment | undefined
       ]
     | null;
+  private _followedElement: IFollowedElement | null = null;
   private _scrollUpdateWasRequested: boolean;
   private _updater: Throttler;
+  private _userNavigationListener: IDisposable | null = null;
   private _viewport: HTMLElement;
 }
 

@@ -12,6 +12,10 @@
   padding: 16px;
 }
 
+.jp-RenderedVegaCommon5 > pre {
+  white-space: pre-wrap;
+}
+
 .vega canvas {
   background: var(--jp-vega-background);
 }

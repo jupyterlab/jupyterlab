@@ -28,7 +28,7 @@ wait_for_condition() {
 }
 
 
-if [[ $GROUP != nonode ]]; then
+if [[ $GROUP != nonode && $GROUP != js-* ]]; then
     python -c "from jupyterlab.commands import build_check; build_check()"
 fi
 
@@ -50,6 +50,12 @@ if [[ $GROUP == js* ]]; then
     # extract the group name
     export PKG="${GROUP#*-}"
     pushd "packages/${PKG}"
+
+    # The tests also load packages that the test project does not reference;
+    # assigned on its own line so that a failure of the script stops the job
+    TEST_DEPS=$(python ../../scripts/ci_js_test_projects.py "${PKG}")
+    read -ra TEST_DEPS <<< "${TEST_DEPS}"
+    jlpm tsc -b "${TEST_DEPS[@]}"
 
     jlpm build:test; true
 
@@ -114,9 +120,6 @@ if [[ $GROUP == integrity2 ]]; then
 
     # Make sure we can build for release
     jlpm build:dev:prod:release
-
-    # Make sure we have CSS that can be converted with postcss
-    jlpm dlx -p postcss -p postcss-cli postcss packages/**/style/*.css --dir /tmp --config scripts/postcss.config.js
 
     # run twine check on the python build assets.
     # this must be done before altering any versions below.

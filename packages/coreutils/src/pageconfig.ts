@@ -2,7 +2,6 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { JSONExt } from '@lumino/coreutils';
-import minimist from 'minimist';
 import type * as Path from 'path';
 import { URLExt } from './url';
 
@@ -58,11 +57,11 @@ export namespace PageConfig {
     // Otherwise use CLI if given.
     if (!found && typeof process !== 'undefined' && process.argv) {
       try {
-        const cli = minimist(process.argv.slice(2));
+        const configDataPath = getConfigDataPath(process.argv.slice(2));
         const path = require('path') as typeof Path;
         let fullPath = '';
-        if ('jupyter-config-data' in cli) {
-          fullPath = path.resolve(cli['jupyter-config-data']);
+        if (configDataPath !== undefined) {
+          fullPath = path.resolve(configDataPath);
         } else if ('JUPYTER_CONFIG_DATA' in process.env) {
           const configPath = process.env['JUPYTER_CONFIG_DATA'];
           if (configPath) {
@@ -267,6 +266,26 @@ export namespace PageConfig {
       return '';
     }
     return decodeURIComponent(val);
+  }
+
+  /**
+   * Get the value of the `--jupyter-config-data` option, given as
+   * `--jupyter-config-data=<path>` or `--jupyter-config-data <path>`.
+   */
+  function getConfigDataPath(args: string[]): string | undefined {
+    const option = '--jupyter-config-data';
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--') {
+        break;
+      }
+      if (args[i].startsWith(`${option}=`)) {
+        return args[i].slice(option.length + 1);
+      }
+      if (args[i] === option) {
+        return args[i + 1];
+      }
+    }
+    return undefined;
   }
 
   /**
