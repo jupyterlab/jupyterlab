@@ -181,7 +181,7 @@ namespace Private {
     function MetadataNullField(props: FieldProps): JSX.Element | null {
       // RJSF's NullField sets a missing value to null when it mounts, and the
       // form writes that change. Use it only for a field that mounts after a
-      // change of its key, such as the null option that the user chooses.
+      // change of its key.
       const key = React.useContext(KeyContext);
       const [afterChange] = React.useState(
         () => key !== null && key === changedKey

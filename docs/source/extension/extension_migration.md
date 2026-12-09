@@ -107,6 +107,8 @@
   - A boolean `liveValidate` is deprecated: use `liveValidate="onChange"`.
   - Live validation no longer runs when the form first renders, so a form shows its errors
     after the first change.
+  - Choosing the `null` option of an `anyOf` or `oneOf` removes the value instead of setting it
+    to `null`. In a metadata form, this removes the metadata key.
   - The class names that the forms add start with `rjsf-`, for example `rjsf-array-item` and
     `rjsf-field-array`. Style sheets and UI tests that select `.array-item` or `.field-array`
     need the new names.
