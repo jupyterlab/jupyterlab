@@ -1166,306 +1166,319 @@ const main: JupyterFrontEndPlugin<void> = {
     if (!alwaysShowDebuggerExtension) {
       // hide the debugger sidebar if no kernel with support for debugging is available
       await kernelspecs.ready;
-      const specs = kernelspecs.specs?.kernelspecs;
-      if (!specs) {
-        return;
-      }
-      const enabled = Object.keys(specs).some(
-        name => !!(specs[name]?.metadata?.['debugger'] ?? false)
-      );
-      if (!enabled) {
+      const isDebuggerAvailable = () =>
+        Object.values(kernelspecs.specs?.kernelspecs ?? {}).some(
+          spec => !!(spec?.metadata?.['debugger'] ?? false)
+        );
+      if (!isDebuggerAvailable()) {
+        // Kernel specs can be registered after the activation of this plugin
+        // (e.g. by the extensions of JupyterLite): set up the debugger once a
+        // kernel that supports debugging is available.
+        const onSpecsChanged = () => {
+          if (isDebuggerAvailable()) {
+            kernelspecs.specsChanged.disconnect(onSpecsChanged);
+            void setupDebugger();
+          }
+        };
+        kernelspecs.specsChanged.connect(onSpecsChanged);
         return;
       }
     }
 
-    const getKernelSourcePath = (): string | null => {
-      const node = app.contextMenuHitTest(element =>
-        element.classList.contains('jp-DebuggerKernelSource-source')
-      );
-      return node?.title || null;
-    };
+    return setupDebugger();
 
-    commands.addCommand(CommandIDs.openKernelSource, {
-      label: trans.__('Open'),
-      caption: trans.__('Open the kernel source'),
-      isEnabled: () => !!sourceViewer,
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
+    async function setupDebugger(): Promise<void> {
+      const getKernelSourcePath = (): string | null => {
+        const node = app.contextMenuHitTest(element =>
+          element.classList.contains('jp-DebuggerKernelSource-source')
+        );
+        return node?.title || null;
+      };
+
+      commands.addCommand(CommandIDs.openKernelSource, {
+        label: trans.__('Open'),
+        caption: trans.__('Open the kernel source'),
+        isEnabled: () => !!sourceViewer,
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        },
+        execute: async () => {
+          const path = getKernelSourcePath();
+          if (path) {
+            await commands.execute(CommandIDs.openSource, { path });
+          }
         }
-      },
-      execute: async () => {
-        const path = getKernelSourcePath();
-        if (path) {
-          await commands.execute(CommandIDs.openSource, { path });
+      });
+
+      commands.addCommand(CommandIDs.copyKernelSourcePath, {
+        label: trans.__('Copy Path'),
+        caption: trans.__(
+          'Copy the path of the kernel source to the clipboard'
+        ),
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        },
+        execute: () => {
+          const path = getKernelSourcePath();
+          if (path) {
+            Clipboard.copyToSystem(path);
+          }
         }
+      });
+
+      commands.addCommand(CommandIDs.debugContinue, {
+        label: () => {
+          return service.hasStoppedThreads()
+            ? trans.__('Continue')
+            : trans.__('Pause');
+        },
+        caption: () => {
+          return service.hasStoppedThreads()
+            ? trans.__('Continue')
+            : trans.__('Pause');
+        },
+        icon: () => {
+          return service.hasStoppedThreads()
+            ? Debugger.Icons.continueIcon
+            : Debugger.Icons.pauseIcon;
+        },
+        isEnabled: () => service.session?.isStarted ?? false,
+        execute: async () => {
+          if (service.hasStoppedThreads()) {
+            await service.continue();
+          } else {
+            await service.pause();
+          }
+          commands.notifyCommandChanged(CommandIDs.debugContinue);
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        }
+      });
+
+      commands.addCommand(CommandIDs.terminate, {
+        label: trans.__('Terminate'),
+        caption: trans.__('Terminate'),
+        icon: Debugger.Icons.terminateIcon,
+        isEnabled: () => service.hasStoppedThreads(),
+        execute: async () => {
+          await service.restart();
+          updateState(app.commands, service);
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        }
+      });
+
+      commands.addCommand(CommandIDs.next, {
+        label: trans.__('Next'),
+        caption: trans.__('Next'),
+        icon: Debugger.Icons.stepOverIcon,
+        isEnabled: () => service.hasStoppedThreads(),
+        execute: async () => {
+          await service.next();
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        }
+      });
+
+      commands.addCommand(CommandIDs.stepIn, {
+        label: trans.__('Step In'),
+        caption: trans.__('Step In'),
+        icon: Debugger.Icons.stepIntoIcon,
+        isEnabled: () => service.hasStoppedThreads(),
+        execute: async () => {
+          await service.stepIn();
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        }
+      });
+
+      commands.addCommand(CommandIDs.stepOut, {
+        label: trans.__('Step Out'),
+        caption: trans.__('Step Out'),
+        icon: Debugger.Icons.stepOutIcon,
+        isEnabled: () => service.hasStoppedThreads(),
+        execute: async () => {
+          await service.stepOut();
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
+        }
+      });
+
+      commands.addCommand(CommandIDs.pauseOnExceptions, {
+        label: args =>
+          (args.filter as string) || trans.__('Breakpoints on exception'),
+        caption: args => (args.description as string) ?? '',
+        isToggled: args =>
+          service.session?.isPausingOnException(args.filter as string) || false,
+        isEnabled: () => service.pauseOnExceptionsIsValid(),
+        execute: async args => {
+          if (args?.filter) {
+            let filter = args.filter as string;
+            await service.pauseOnExceptionsFilter(filter as string);
+          } else {
+            let items: string[] = [];
+            service.session?.exceptionBreakpointFilters?.forEach(
+              availableFilter => {
+                items.push(availableFilter.filter);
+              }
+            );
+            const result = await InputDialog.getMultipleItems({
+              title: trans.__('Select a filter for breakpoints on exception'),
+              items: items,
+              defaults: service.session?.currentExceptionFilters || []
+            });
+
+            let filters = result.button.accept ? result.value : null;
+            if (filters !== null) {
+              await service.pauseOnExceptions(filters);
+            }
+          }
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {
+              filter: {
+                type: 'string',
+                description: trans.__('Exception filter to pause on')
+              },
+              description: {
+                type: 'string',
+                description: trans.__('Description of the exception filter')
+              }
+            }
+          }
+        }
+      });
+
+      let autoCollapseSidebar = false;
+
+      if (settingRegistry) {
+        const setting = await settingRegistry.load(main.id);
+        const updateSettings = (): void => {
+          autoCollapseSidebar = setting.get('autoCollapseDebuggerSidebar')
+            .composite as boolean;
+        };
+        updateSettings();
+        setting.changed.connect(updateSettings);
       }
-    });
 
-    commands.addCommand(CommandIDs.copyKernelSourcePath, {
-      label: trans.__('Copy Path'),
-      caption: trans.__('Copy the path of the kernel source to the clipboard'),
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      },
-      execute: () => {
-        const path = getKernelSourcePath();
-        if (path) {
-          Clipboard.copyToSystem(path);
-        }
-      }
-    });
-
-    commands.addCommand(CommandIDs.debugContinue, {
-      label: () => {
-        return service.hasStoppedThreads()
-          ? trans.__('Continue')
-          : trans.__('Pause');
-      },
-      caption: () => {
-        return service.hasStoppedThreads()
-          ? trans.__('Continue')
-          : trans.__('Pause');
-      },
-      icon: () => {
-        return service.hasStoppedThreads()
-          ? Debugger.Icons.continueIcon
-          : Debugger.Icons.pauseIcon;
-      },
-      isEnabled: () => service.session?.isStarted ?? false,
-      execute: async () => {
-        if (service.hasStoppedThreads()) {
-          await service.continue();
-        } else {
-          await service.pause();
-        }
-        commands.notifyCommandChanged(CommandIDs.debugContinue);
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      }
-    });
-
-    commands.addCommand(CommandIDs.terminate, {
-      label: trans.__('Terminate'),
-      caption: trans.__('Terminate'),
-      icon: Debugger.Icons.terminateIcon,
-      isEnabled: () => service.hasStoppedThreads(),
-      execute: async () => {
-        await service.restart();
+      service.eventMessage.connect((_, event): void => {
         updateState(app.commands, service);
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
+        if (labShell && event.event === 'initialized') {
+          labShell.activateById(sidebar.id);
+        } else if (
+          labShell &&
+          sidebar.isVisible &&
+          event.event === 'terminated' &&
+          autoCollapseSidebar
+        ) {
+          labShell.collapseRight();
         }
-      }
-    });
-
-    commands.addCommand(CommandIDs.next, {
-      label: trans.__('Next'),
-      caption: trans.__('Next'),
-      icon: Debugger.Icons.stepOverIcon,
-      isEnabled: () => service.hasStoppedThreads(),
-      execute: async () => {
-        await service.next();
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      }
-    });
-
-    commands.addCommand(CommandIDs.stepIn, {
-      label: trans.__('Step In'),
-      caption: trans.__('Step In'),
-      icon: Debugger.Icons.stepIntoIcon,
-      isEnabled: () => service.hasStoppedThreads(),
-      execute: async () => {
-        await service.stepIn();
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      }
-    });
-
-    commands.addCommand(CommandIDs.stepOut, {
-      label: trans.__('Step Out'),
-      caption: trans.__('Step Out'),
-      icon: Debugger.Icons.stepOutIcon,
-      isEnabled: () => service.hasStoppedThreads(),
-      execute: async () => {
-        await service.stepOut();
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      }
-    });
-
-    commands.addCommand(CommandIDs.pauseOnExceptions, {
-      label: args =>
-        (args.filter as string) || trans.__('Breakpoints on exception'),
-      caption: args => (args.description as string) ?? '',
-      isToggled: args =>
-        service.session?.isPausingOnException(args.filter as string) || false,
-      isEnabled: () => service.pauseOnExceptionsIsValid(),
-      execute: async args => {
-        if (args?.filter) {
-          let filter = args.filter as string;
-          await service.pauseOnExceptionsFilter(filter as string);
-        } else {
-          let items: string[] = [];
-          service.session?.exceptionBreakpointFilters?.forEach(
-            availableFilter => {
-              items.push(availableFilter.filter);
-            }
-          );
-          const result = await InputDialog.getMultipleItems({
-            title: trans.__('Select a filter for breakpoints on exception'),
-            items: items,
-            defaults: service.session?.currentExceptionFilters || []
-          });
-
-          let filters = result.button.accept ? result.value : null;
-          if (filters !== null) {
-            await service.pauseOnExceptions(filters);
-          }
-        }
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {
-            filter: {
-              type: 'string',
-              description: trans.__('Exception filter to pause on')
-            },
-            description: {
-              type: 'string',
-              description: trans.__('Description of the exception filter')
-            }
-          }
-        }
-      }
-    });
-
-    let autoCollapseSidebar = false;
-
-    if (settingRegistry) {
-      const setting = await settingRegistry.load(main.id);
-      const updateSettings = (): void => {
-        autoCollapseSidebar = setting.get('autoCollapseDebuggerSidebar')
-          .composite as boolean;
-      };
-      updateSettings();
-      setting.changed.connect(updateSettings);
-    }
-
-    service.eventMessage.connect((_, event): void => {
-      updateState(app.commands, service);
-      if (labShell && event.event === 'initialized') {
-        labShell.activateById(sidebar.id);
-      } else if (
-        labShell &&
-        sidebar.isVisible &&
-        event.event === 'terminated' &&
-        autoCollapseSidebar
-      ) {
-        labShell.collapseRight();
-      }
-    });
-
-    service.sessionChanged.connect(_ => {
-      updateState(app.commands, service);
-    });
-
-    if (restorer) {
-      restorer.add(sidebar, 'debugger-sidebar');
-    }
-
-    sidebar.node.setAttribute('role', 'region');
-    sidebar.node.setAttribute('aria-label', trans.__('Debugger section'));
-
-    sidebar.title.dataset = {
-      ...sidebar.title.dataset,
-      jpTabLabel: trans.__('Debugger')
-    };
-    sidebar.title.caption = trans.__('Debugger');
-
-    shell.add(sidebar, 'right', { type: 'Debugger' });
-
-    commands.addCommand(CommandIDs.showPanel, {
-      label: trans.__('Debugger Panel'),
-      execute: () => {
-        shell.activateById(sidebar.id);
-      },
-      describedBy: {
-        args: {
-          type: 'object',
-          properties: {}
-        }
-      }
-    });
-
-    if (palette) {
-      const category = trans.__('Debugger');
-      [
-        CommandIDs.debugContinue,
-        CommandIDs.terminate,
-        CommandIDs.next,
-        CommandIDs.stepIn,
-        CommandIDs.stepOut,
-        CommandIDs.evaluate,
-        CommandIDs.pauseOnExceptions
-      ].forEach(command => {
-        palette.addItem({ command, category });
       });
-    }
 
-    if (sourceViewer) {
-      const { model } = service;
-      const onKernelSourceOpened = (
-        _: IDebugger.Model.IKernelSources | null,
-        source: IDebugger.Source,
-        breakpoint?: IDebugger.IBreakpoint
-      ): void => {
-        if (!source) {
-          return;
-        }
-        sourceViewer.open(source, breakpoint);
+      service.sessionChanged.connect(_ => {
+        updateState(app.commands, service);
+      });
+
+      if (restorer) {
+        restorer.add(sidebar, 'debugger-sidebar');
+      }
+
+      sidebar.node.setAttribute('role', 'region');
+      sidebar.node.setAttribute('aria-label', trans.__('Debugger section'));
+
+      sidebar.title.dataset = {
+        ...sidebar.title.dataset,
+        jpTabLabel: trans.__('Debugger')
       };
+      sidebar.title.caption = trans.__('Debugger');
 
-      model.sources.currentSourceOpened.connect(
-        (_: IDebugger.Model.ISources | null, source: IDebugger.Source) => {
-          sourceViewer.open(source);
+      shell.add(sidebar, 'right', { type: 'Debugger' });
+
+      commands.addCommand(CommandIDs.showPanel, {
+        label: trans.__('Debugger Panel'),
+        execute: () => {
+          shell.activateById(sidebar.id);
+        },
+        describedBy: {
+          args: {
+            type: 'object',
+            properties: {}
+          }
         }
-      );
+      });
 
-      model.kernelSources.kernelSourceOpened.connect(onKernelSourceOpened);
-      model.breakpoints.clicked.connect(async (_, breakpoint) => {
-        const path = breakpoint.source?.path;
-        const source = await service.getSource({
-          sourceReference: 0,
-          path
+      if (palette) {
+        const category = trans.__('Debugger');
+        [
+          CommandIDs.debugContinue,
+          CommandIDs.terminate,
+          CommandIDs.next,
+          CommandIDs.stepIn,
+          CommandIDs.stepOut,
+          CommandIDs.evaluate,
+          CommandIDs.pauseOnExceptions
+        ].forEach(command => {
+          palette.addItem({ command, category });
         });
-        sourceViewer.open(source, breakpoint);
-      });
+      }
+
+      if (sourceViewer) {
+        const { model } = service;
+        const onKernelSourceOpened = (
+          _: IDebugger.Model.IKernelSources | null,
+          source: IDebugger.Source,
+          breakpoint?: IDebugger.IBreakpoint
+        ): void => {
+          if (!source) {
+            return;
+          }
+          sourceViewer.open(source, breakpoint);
+        };
+
+        model.sources.currentSourceOpened.connect(
+          (_: IDebugger.Model.ISources | null, source: IDebugger.Source) => {
+            sourceViewer.open(source);
+          }
+        );
+
+        model.kernelSources.kernelSourceOpened.connect(onKernelSourceOpened);
+        model.breakpoints.clicked.connect(async (_, breakpoint) => {
+          const path = breakpoint.source?.path;
+          const source = await service.getSource({
+            sourceReference: 0,
+            path
+          });
+          sourceViewer.open(source, breakpoint);
+        });
+      }
     }
   }
 };
