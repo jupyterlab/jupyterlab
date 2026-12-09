@@ -6,7 +6,6 @@ import { program as commander } from 'commander';
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import * as utils from './utils';
-import { deduplicate } from './deduplicate';
 import { upgradeLock } from './update-staging-lock';
 
 interface IUpdateCoreModeOptions {
@@ -102,7 +101,7 @@ function updateCoreMode(skipAssets: boolean = false): void {
     lock: path.join(staging, 'yarn.lock'),
     cwd: staging
   });
-  deduplicate(staging);
+  utils.run('jlpm dedupe --strategy fewerHighest', { cwd: staging });
 
   // Build the core assets.
   utils.run('jlpm build:prod:release', { cwd: staging });
