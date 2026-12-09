@@ -50,7 +50,7 @@
   display: none;
 }
 
-.jp-FormGroup-content .jp-root > fieldset > p {
+.jp-FormGroup-content .jp-root > fieldset > .field-description {
   display: none;
 }
 
