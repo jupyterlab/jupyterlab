@@ -91,6 +91,59 @@
 
 - The JSON viewer now renders its tree with its own markup and `jp-RenderedJSON-*` class names. Themes and extensions that style or query elements inside `.jp-RenderedJSON` may need new selectors. The viewer keeps its `.container` and `.filter` classes. `@jupyterlab/json-extension` no longer depends on `react-json-tree` or `react-highlight-words`, so JupyterLab no longer shares them. An extension that sets `bundled: false` for either one in {ref}`sharedPackages <deduplication>` must now bundle its own copy.
 
+- `@jupyterlab/ui-components`, `@jupyterlab/settingeditor` and `@jupyterlab/metadataform` now use
+  react-jsonschema-form 6 (`@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8` 6.x).
+  The fields, widgets and templates that an extension registers in `IFormRendererRegistry`,
+  passes to `FormComponent` or uses in a metadata form get the props of rjsf 6. Update them
+  as the [rjsf 6 upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide)
+  describes. The changes that the custom fields of JupyterLab needed were:
+
+  - `props.formContext` was removed: read `props.registry.formContext`.
+  - `props.idSchema` was replaced by `props.fieldPathId`. Its `$id` is the id of the field,
+    and its `path` is the path of the field in the form data.
+  - The `onChange` callback of a field takes the path of the value as second argument.
+  - Each item of an array is rendered by the new `ArrayFieldItemTemplate`, and its buttons by
+    `ArrayFieldItemButtonsTemplate`. `FormComponent` sets both. The `item` prop of `MoveButton`
+    and `DropButton` is now an `ArrayFieldItemButtonsTemplateProps`.
+  - A boolean `liveValidate` is deprecated: use `liveValidate="onChange"`.
+  - The class names that rjsf adds start with `rjsf-`, for example `rjsf-array-item` and
+    `rjsf-field-array`. Style sheets and UI tests that select `.array-item` or `.field-array`
+    need the new names.
+
+  For example, a custom field changes from
+
+  ```tsx
+  function MyField(props: FieldProps): JSX.Element {
+    const { defaultFormData } = props.formContext;
+    return (
+      <input
+        id={props.idSchema.$id}
+        value={props.formData ?? defaultFormData[props.name]}
+        onChange={e => props.onChange(e.target.value)}
+      />
+    );
+  }
+  ```
+
+  to
+
+  ```tsx
+  function MyField(props: FieldProps): JSX.Element {
+    const { defaultFormData } = props.registry.formContext;
+    return (
+      <input
+        id={props.fieldPathId.$id}
+        value={props.formData ?? defaultFormData[props.name]}
+        onChange={e => props.onChange(e.target.value, props.fieldPathId.path)}
+      />
+    );
+  }
+  ```
+
+  The type declarations of rjsf 6 need `@types/react` 18.3 or later. An extension that lists
+  `@rjsf/*` 5 in its `dependencies` keeps its own copy, because JupyterLab shares version 6,
+  but the fields rendered in the forms of JupyterLab still get the props of rjsf 6.
+
 ### Testing with Jest
 
 - The Jest configuration of `@jupyterlab/testutils` now transforms the `@jupyterlab/` packages, and it takes more packages to transform in a new `esModules` option. If your `jest.config.js` sets its own `transformIgnorePatterns`, as the extension template does, remove it and your `esModules` list. Pass in the option only the packages that the base configuration does not list:
