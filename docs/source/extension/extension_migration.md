@@ -92,10 +92,10 @@
 - The JSON viewer now renders its tree with its own markup and `jp-RenderedJSON-*` class names. Themes and extensions that style or query elements inside `.jp-RenderedJSON` may need new selectors. The viewer keeps its `.container` and `.filter` classes. `@jupyterlab/json-extension` no longer depends on `react-json-tree` or `react-highlight-words`, so JupyterLab no longer shares them. An extension that sets `bundled: false` for either one in {ref}`sharedPackages <deduplication>` must now bundle its own copy.
 
 - `@jupyterlab/ui-components`, `@jupyterlab/settingeditor` and `@jupyterlab/metadataform` now use
-  react-jsonschema-form 6 (`@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8` 6.x).
+  version 6 of `@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8`.
   The fields, widgets and templates that an extension registers in `IFormRendererRegistry`,
-  passes to `FormComponent` or uses in a metadata form get the props of rjsf 6. Update them
-  as the [rjsf 6 upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide)
+  passes to `FormComponent` or uses in a metadata form get the props of version 6. Update them
+  as the [upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide)
   describes. The changes that the custom fields of JupyterLab needed were:
   - `props.formContext` was removed: read `props.registry.formContext`.
   - `props.idSchema` was replaced by `props.fieldPathId`. Its `$id` is the id of the field,
@@ -105,7 +105,9 @@
     `ArrayFieldItemButtonsTemplate`. `FormComponent` sets both. The `item` prop of `MoveButton`
     and `DropButton` is now an `ArrayFieldItemButtonsTemplateProps`.
   - A boolean `liveValidate` is deprecated: use `liveValidate="onChange"`.
-  - The class names that rjsf adds start with `rjsf-`, for example `rjsf-array-item` and
+  - Live validation no longer runs when the form first renders, so a form shows its errors
+    after the first change.
+  - The class names that the forms add start with `rjsf-`, for example `rjsf-array-item` and
     `rjsf-field-array`. Style sheets and UI tests that select `.array-item` or `.field-array`
     need the new names.
 
@@ -139,9 +141,9 @@
   }
   ```
 
-  The type declarations of rjsf 6 need `@types/react` 18.3 or later. An extension that lists
+  The type declarations of version 6 need `@types/react` 18.3 or later. An extension that lists
   `@rjsf/*` 5 in its `dependencies` keeps its own copy, because JupyterLab shares version 6,
-  but the fields rendered in the forms of JupyterLab still get the props of rjsf 6.
+  but the fields rendered in the forms of JupyterLab still get the props of version 6.
 
 ### Testing with Jest
 
@@ -151,9 +153,9 @@
   const baseConfig = jestJupyterLab(__dirname, { esModules: ['d3-array'] });
   ```
 
-  Your tests then get the packages that JupyterLab adds to the base list. JupyterLab 4.7 adds `htmlparser2` and its dependencies: `@jupyterlab/apputils` now uses them through `sanitize-html` 2.18, and they are published as ES modules only.
+  Your tests then get the packages that JupyterLab adds to the base list. JupyterLab 4.7 adds `htmlparser2` and its dependencies: `@jupyterlab/apputils` now uses them through `sanitize-html` 2.18, and they are published as ES modules only. It also adds `@x0k/json-schema-merge`, an ES module that `@rjsf/utils` 6 depends on.
 
-- If you keep your own `transformIgnorePatterns`, add `dom-serializer`, `domelementtype`, `domhandler`, `domutils`, `entities`, `htmlparser2` and `sanitize-html` to its list. `sanitize-html` itself is not an ES module, but the other packages can be installed in its own `node_modules` folder, and with the pattern of the extension template Jest transforms them there only when `sanitize-html` is listed too.
+- If you keep your own `transformIgnorePatterns`, add `@x0k/json-schema-merge`, `dom-serializer`, `domelementtype`, `domhandler`, `domutils`, `entities`, `htmlparser2` and `sanitize-html` to its list. `sanitize-html` itself is not an ES module, but the other packages can be installed in its own `node_modules` folder, and with the pattern of the extension template Jest transforms them there only when `sanitize-html` is listed too.
 
 - `@jupyterlab/testing` no longer installs `@babel/preset-env`. Instead, it installs three Babel plugins, and its Babel configuration applies them: `@babel/plugin-transform-modules-commonjs`, `@babel/plugin-transform-dynamic-import` and `@babel/plugin-transform-export-namespace-from`. If your `babel.config.js` reuses this configuration with `require('@jupyterlab/testutils/lib/babel.config')`, as the extension template does, your extension does not need `@babel/preset-env` in its `devDependencies`. If your own Babel configuration names `@babel/preset-env`, add it to your `devDependencies`.
 
