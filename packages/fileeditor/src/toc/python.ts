@@ -1,6 +1,5 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 /*eslint no-invalid-regexp: ["error", { "allowConstructorFlags": ["d"] }]*/
 
@@ -15,20 +14,16 @@ import type { FileEditor } from '../widget';
 import type { IEditorHeading } from './factory';
 import { EditorTableOfContentsFactory } from './factory';
 
+type RegExpExecArrayWithIndices = RegExpExecArray & {
+  indices: [number, number][];
+};
+
 /**
  * Regular expression to create the outline
  */
-let KEYWORDS: RegExp;
-try {
-  // https://github.com/tc39/proposal-regexp-match-indices was accepted
-  // in May 2021 (https://github.com/tc39/proposals/blob/main/finished-proposals.md)
-  // So we will fallback to the polyfill regexp-match-indices if not available
-  // eslint-disable-next-line prefer-regex-literals
-  KEYWORDS = new RegExp('^\\s*(class |def |async def |from |import )', 'd');
-} catch {
-  // eslint-disable-next-line prefer-regex-literals
-  KEYWORDS = new RegExp('^\\s*(class |def |async def |from |import )');
-}
+// TypeScript accepts the `d` flag in a literal only for an ES2022 target.
+// eslint-disable-next-line prefer-regex-literals
+const KEYWORDS = new RegExp('^\\s*(class |def |async def |from |import )', 'd');
 
 /**
  * Table of content model for Python files.
@@ -72,17 +67,10 @@ export class PythonTableOfContentsModel extends TableOfContentsModel<
     let lineIdx = -1;
     for (const line of lines) {
       lineIdx++;
-      let hasKeyword: RegExpExecArray | null;
-      if (KEYWORDS.flags.includes('d')) {
-        hasKeyword = KEYWORDS.exec(line);
-      } else {
-        const { default: execWithIndices } =
-          await import('regexp-match-indices');
-        hasKeyword = execWithIndices(KEYWORDS, line);
-      }
+      const hasKeyword = KEYWORDS.exec(line);
       if (hasKeyword) {
         // Index 0 contains the spaces, index 1 is the keyword group
-        const [start] = (hasKeyword as any).indices[1];
+        const [start] = (hasKeyword as RegExpExecArrayWithIndices).indices[1];
         if (indent === 1 && start > 0) {
           indent = start;
         }
@@ -124,9 +112,9 @@ export class PythonTableOfContentsFactory extends EditorTableOfContentsFactory {
   isApplicable(widget: Widget): boolean {
     const isApplicable = super.isApplicable(widget);
 
-    if (isApplicable) {
-      let mime = (widget as any).content?.model?.mimeType;
-      return (
+    if (isApplicable && Private.isFileEditorWidget(widget)) {
+      let mime = widget.content.model.mimeType;
+      return Boolean(
         mime &&
         (mime === 'application/x-python-code' || mime === 'text/x-python')
       );
@@ -146,5 +134,13 @@ export class PythonTableOfContentsFactory extends EditorTableOfContentsFactory {
     configuration?: TableOfContents.IConfig
   ): PythonTableOfContentsModel {
     return new PythonTableOfContentsModel(widget, configuration);
+  }
+}
+
+namespace Private {
+  export function isFileEditorWidget(
+    widget: Widget
+  ): widget is IDocumentWidget<FileEditor, DocumentRegistry.IModel> {
+    return 'content' in widget;
   }
 }

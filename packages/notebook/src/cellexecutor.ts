@@ -112,8 +112,11 @@ export async function runCell({
               throw new KernelError(reply.content);
             }
           })();
-        } catch (reason: any) {
-          if (cell.isDisposed || reason.message?.startsWith('Canceled')) {
+        } catch (reason) {
+          if (
+            cell.isDisposed ||
+            (reason instanceof Error && reason.message.startsWith('Canceled'))
+          ) {
             ran = false;
           } else {
             onCellExecuted({

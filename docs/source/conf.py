@@ -32,6 +32,10 @@ from collections import ChainMap
 from functools import partial
 from pathlib import Path
 from subprocess import check_call
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
 
 HERE = Path(__file__).parent.resolve()
 
@@ -52,9 +56,12 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.mathjax",
     "sphinx_copybutton",
+    "sphinxcontrib.mermaid",
     "shellcheck_builder",  # Custom shellcheck builder for shell code blocks
     "typedoc_links",  # Custom extension for TypeDoc API links
 ]
+
+mermaid_version = "latest"
 
 SPELLING_BUILD_ENABLED = os.environ.get("JUPYTERLAB_SPELLING_BUILD") == "1"
 
@@ -81,6 +88,7 @@ if SPELLING_BUILD_ENABLED:
 
 myst_enable_extensions = ["html_image", "colon_fence", "substitution"]
 myst_heading_anchors = 3
+myst_fence_as_directive = ["mermaid"]
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ["_templates"]
@@ -137,7 +145,7 @@ if "sphinxcontrib.spelling" in extensions:
             "spelling_word_list_filename": ["spelling_wordlist.txt"],
             "spelling_exclude_patterns": [
                 "api/**",
-                "getting_started/changelog.md",
+                "getting_started/changelog*.md",
             ],
             "spelling_filters": [
                 "spelling_filters.CodeIdentifierFilter",
@@ -226,7 +234,7 @@ def copy_automated_screenshots(temp_folder: Path) -> list[Path]:
     src = root / AUTOMATED_SCREENSHOTS_FOLDER
 
     copied_files = []
-    for img in src.rglob("*.png"):
+    for img in src.rglob("*-documentation-linux.png"):
         target = temp_folder / (img.name.replace("-documentation-linux", ""))
         shutil.copyfile(str(img), str(target))
         copied_files.append(target)
@@ -414,7 +422,9 @@ html_favicon = "_static/logo-icon.png"
 # documentation.
 #
 html_theme_options = {
-    "announcement": '🚀 You can now test JupyterLab 4.6.0 Beta · <a href="https://jupyterlab.rtfd.io/en/latest/getting_started/installation.html">INSTALL</a> · <a href="https://jupyterlab.rtfd.io/en/latest/getting_started/changelog.html#v4-6-beta">RELEASE NOTES</a>',
+    # The announcement will not show if https://jupyter.org/assets/banner.html is empty.
+    # See https://github.com/jupyter/jupyter.github.io#site-wide-announcement-banner
+    "announcement": "https://jupyter.org/assets/banner.html",
     "icon_links": [
         {
             "name": "jupyter.org",
@@ -569,7 +579,7 @@ epub_exclude_files = ["search.html"]
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 
 
-def setup(app):
+def setup(app: "Sphinx"):
     if SPELLING_BUILD_ENABLED:
         return
 
@@ -580,8 +590,6 @@ def setup(app):
         body="window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({hashBasedRouting:true})",
     )
 
-    dest = HERE / "getting_started/changelog.md"
-    shutil.copy(str(HERE.parent.parent / "CHANGELOG.md"), str(dest))
     app.add_css_file("css/custom.css")  # may also be an URL
     app.add_js_file("js/plugin_playground_embed.js")
     # Skip expensive API docs build for i18n and spelling-only builders.
@@ -592,7 +600,7 @@ def setup(app):
     copy_code_files(Path(app.srcdir) / SNIPPETS_FOLDER)
     tmp_files = copy_automated_screenshots(Path(app.srcdir) / IMAGES_FOLDER)
 
-    def clean_code_files(tmp_files, app, exception):
+    def clean_code_files(tmp_files: list[Path], app: "Sphinx", exception: Exception | None):
         """Remove temporary folder."""
         try:
             shutil.rmtree(str(Path(app.srcdir) / SNIPPETS_FOLDER))

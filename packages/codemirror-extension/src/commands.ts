@@ -22,7 +22,6 @@ import {
 } from '@codemirror/language';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { selectNextOccurrence } from '@codemirror/search';
 import type {
   JupyterFrontEnd,
   JupyterFrontEndPlugin
@@ -66,11 +65,10 @@ export const commandsPlugin: JupyterFrontEndPlugin<void> = {
   description:
     'Registers commands acting on selected/active CodeMirror editor.',
   autoStart: true,
-  requires: [INotebookTracker],
-  optional: [ITranslator, ICommandPalette],
+  optional: [INotebookTracker, ITranslator, ICommandPalette],
   activate: (
     app: JupyterFrontEnd,
-    tracker: INotebookTracker,
+    tracker: INotebookTracker | null,
     translator: ITranslator | null,
     palette: ICommandPalette | null
   ): void => {
@@ -162,9 +160,9 @@ export const commandsPlugin: JupyterFrontEndPlugin<void> = {
       const currentWidget = app.shell.currentWidget;
 
       // Check for active notebook
-      const notebook = tracker.currentWidget?.content;
+      const notebook = tracker?.currentWidget?.content;
       if (
-        tracker.currentWidget !== null &&
+        tracker?.currentWidget &&
         tracker.currentWidget === currentWidget &&
         notebook &&
         notebook.activeCell
@@ -289,11 +287,12 @@ export const commandsPlugin: JupyterFrontEndPlugin<void> = {
           properties: {}
         }
       },
-      execute: () => {
+      execute: async () => {
         const view = findEditorView();
         if (!view) {
           return;
         }
+        const { selectNextOccurrence } = await import('@codemirror/search');
         selectNextOccurrence(view);
       },
       isEnabled

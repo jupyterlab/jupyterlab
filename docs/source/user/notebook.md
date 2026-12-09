@@ -84,6 +84,12 @@ Pressing {kbd}`Esc` exits Edit Mode, while pressing {kbd}`Enter` enters Edit Mod
 
 ## Working with Cells
 
+Open the Property Inspector from the View menu and expand Common Tools to view
+properties for the active cell. The Cell ID field shows the active cell's
+identifier and provides buttons to copy either the identifier or a direct link
+to that cell. These direct links use the `#cell-id=<cell-id>` syntax described
+in {ref}`urls`.
+
 (drag-drop)=
 
 Drag and drop cells to rearrange your notebook:
@@ -218,7 +224,9 @@ jupyter labextension enable @jupyterlab/cell-toolbar-extension
 
 JavaScript and HTML in notebooks created on other machines are not trusted,
 which results in sanitization of HTML and interactive outputs not being
-displayed until the notebook is explicitly trusted.
+displayed until the notebook is explicitly trusted. Interactive outputs
+include Vega and Vega-Lite charts, such as Altair charts: an untrusted chart
+shows its static image or text instead.
 
 The trust status of the active notebook is indicated by a shield icon in the
 status bar; a checkmark ({{ trusted }}) in the shield indicates a trusted notebook while a
@@ -238,6 +246,62 @@ implementation details of relevance to advanced users:
    when copy-pasting cells from an untrusted notebook),
 3. only code cells can be trusted; the Markdown cells are always sanitised.
 
+(kernel-lock)=
+
+## Locking the Kernel
+
+A notebook can be locked to its kernel, so that the kernel is not changed by
+mistake, for example by students who work on a course notebook.
+
+```{note}
+Locking the kernel is experimental. The `kernel_lock` field is not part of the
+notebook format, and its name and meaning may change in a future version of
+JupyterLab, depending on the discussion in
+[jupyter/nbformat#433](https://github.com/jupyter/nbformat/issues/433).
+Applications that do not support the field let users change the kernel of a
+locked notebook.
+```
+
+To lock the kernel of a notebook, either:
+
+- click the kernel name in the notebook toolbar, choose a kernel in the Select
+  Kernel dialog, check "Lock kernel choice" and click "Select";
+- open the Property Inspector, expand Common Tools and set "Notebook kernel" to
+  "Locked".
+
+JupyterLab saves the lock in the `kernel_lock` field of the notebook metadata.
+When a notebook is locked:
+
+- the kernel name in the notebook toolbar and Kernel → Change Kernel… are
+  disabled;
+- JupyterLab starts only the kernel named in the `kernelspec` field of the
+  notebook metadata. When that kernel is not installed, JupyterLab shows a
+  message and does not start another kernel.
+
+To unlock the kernel, set "Notebook kernel" to "Unlocked" in Common Tools, or
+click the kernel name in the status bar, uncheck "Lock kernel choice" and click
+"Select".
+
+(read-only-notebooks)=
+
+## Read-only Notebooks
+
+When the file of a notebook is not writable, for example because of its file
+permissions, the notebook toolbar shows "notebook is read-only". You can edit
+and run the notebook, but you cannot save the changes to the same file. To keep
+them, use File → Save Notebook As… to save a copy.
+
+JupyterLab can open these notebooks in view-only mode instead. To use it, open
+the Settings Editor, choose Notebook in the left panel, and check "Open
+read-only notebooks in view-only mode". The setting also changes the notebooks
+that are already open. In view-only mode, you can read, search and copy the
+notebook, but you cannot edit or run it, and no kernel starts for it. To run
+the code, use File → Save Notebook As… to save a copy.
+
+Administrators can change the default for all users with the
+`openReadOnlyInViewOnlyMode` setting of `@jupyterlab/notebook-extension:tracker`
+in {ref}`overrides.json <overridesjson>`.
+
 (plotting)=
 
 ## Plotting and Visualization
@@ -252,7 +316,7 @@ For static plots in JupyterLab with IPython kernel, simply import and use your p
 import matplotlib.pyplot as plt
 
 plt.plot([1, 2, 3, 4])
-plt.ylabel('some numbers')
+plt.ylabel("some numbers")
 plt.show()
 ```
 
@@ -277,8 +341,92 @@ Interactive plots, widgets, or plotting with other kernels may require additiona
 
 - [ggplot2](https://ggplot2.tidyverse.org/) - Grammar of graphics for R
 
+### Mermaid diagrams
+
+JupyterLab includes built-in support for rendering Mermaid diagrams in Markdown cells.
+
+Mermaid diagrams can be added using fenced code blocks with the `mermaid` language identifier:
+
+````markdown
+```mermaid
+graph TD
+  A --> B
+```
+````
+
+which renders as:
+
+```mermaid
+graph TD
+  A --> B
+```
+
+Mermaid support is bundled with JupyterLab and does not require installing an additional extension.
+
+Mermaid diagrams are rendered automatically in Markdown cells in notebooks opened in JupyterLab. The diagram source remains visible when editing the Markdown cell.
+
+A diagram can set Mermaid options in an `%%{init: ...}%%` directive or in front matter, for example `theme` and `themeVariables`. JupyterLab ignores the `themeCSS`, `fontFamily` and `altFontFamily` options there, because Mermaid adds their values to the page as CSS. A `fontFamily` set anywhere in the options is ignored, including in `themeVariables`. A diagram is not drawn when a value in its options contains `{`, `}`, `"`, `'` or `\`; JupyterLab shows its source and the reason instead.
+
 (paste-code-cells-without-output)=
 
 ## Paste code cells without output
 
 When **Paste code cells without output** is enabled in **Settings → JupyterLab Notebook** (or **Settings → Notebook**), pasting code cells inserts only the cell content, not the outputs. This is useful when you want pasted code to reflect only what was written, without carrying over previous run results.
+
+(metadata-editor)=
+
+## Metadata Editor (Property Inspector)
+
+The Property Inspector provides a metadata editor that allows you to view
+and modify the metadata of both the notebook and individual cells.
+
+### Opening the Metadata Editor
+
+To access the metadata editor, click the gear icon in the right sidebar
+of an open notebook. This opens the **Property Inspector** panel.
+
+The panel has two sections:
+
+- **Notebook Metadata**: displays the metadata for the entire notebook
+  (e.g., kernel information, language info).
+- **Cell Metadata**: displays the metadata for the currently selected cell
+  (e.g., tags, whether the cell can be edited or deleted).
+
+### Editing Metadata
+
+The metadata is displayed as JSON that you can edit directly. After making
+changes:
+
+```{image} ../images/interface-right-advanced.png
+:align: center
+:alt: The Property Inspector showing the commit and revert icons for editing cell metadata
+:class: jp-screenshot
+```
+
+- Click the **checkmark icon** to commit your changes. This icon appears only once your edits are valid JSON.
+- Click the **revert icon** to discard your changes and restore the
+  previous metadata.
+
+```{note}
+For [notebook format metadata](https://nbformat.readthedocs.io/en/latest/format_description.html#cell-metadata)
+fields such as `editable` and `deletable`, you can also use the toggle
+controls in the "Common tools" section of the Property Inspector for a
+more convenient editing experience.
+```
+
+### Common Metadata Fields
+
+Some commonly used cell metadata fields include:
+
+- `tags`: a list of string tags for the cell, often used by tools like
+  [nbconvert](https://nbconvert.readthedocs.io/) and
+  [papermill](https://papermill.readthedocs.io/) to control cell behavior
+  during export or parameterized execution.
+- `editable`: controls whether the cell content can be modified.
+- `deletable`: controls whether the cell can be deleted.
+
+```{tip}
+Be cautious when editing metadata directly, as incorrect values may
+affect notebook behavior. If something goes wrong, use the revert icon
+to undo your changes before committing them.
+```

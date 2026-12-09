@@ -51,6 +51,65 @@ test('Open the settings editor with a specific search query', async ({
   await expect(fistListEntry).toHaveText('CodeMirror');
 });
 
+async function injectTag(
+  page: IJupyterLabPageFixture,
+  pluginId: string,
+  tag: string
+): Promise<void> {
+  await page.evaluate(
+    async ({ id, t }) => {
+      const registry = await window.galata.getPlugin(
+        '@jupyterlab/apputils-extension:settings'
+      );
+      if (!registry) {
+        throw new Error('Settings registry plugin is unavailable');
+      }
+      const settings = await registry.load(id);
+      settings.plugin.schema.tags = [t];
+    },
+    { id: pluginId, t: tag }
+  );
+}
+
+test('Tag search finds a plugin by a part of its tag', async ({ page }) => {
+  const pluginId = '@jupyterlab/settingeditor-extension:form-ui';
+  await injectTag(page, pluginId, 'galata-tag-test');
+
+  await page.evaluate(async () => {
+    await window.jupyterapp.commands.execute('settingeditor:open', {
+      query: 'tag:GALATA-TAG'
+    });
+  });
+
+  await expect(page.locator('.jp-PluginList-entry')).toHaveCount(1);
+  await expect(
+    page.locator('.jp-PluginList-entry-label-text').first()
+  ).toHaveText('Settings Editor Form UI');
+  // A plugin tag match shows the whole settings form.
+  await expect(page.locator('.jp-SettingsForm')).toHaveCount(1);
+});
+
+test('Tag search requires the tag: prefix', async ({ page }) => {
+  const pluginId = '@jupyterlab/settingeditor-extension:form-ui';
+  await injectTag(page, pluginId, 'galata-tag-test');
+
+  await page.evaluate(async () => {
+    await window.jupyterapp.commands.execute('settingeditor:open', {
+      query: 'galata-tag-test'
+    });
+  });
+
+  await expect
+    .poll(() =>
+      page
+        .locator('.jp-PluginList jp-search')
+        .evaluate(elem => (elem as HTMLInputElement).value)
+    )
+    .toEqual('galata-tag-test');
+  // No plugin title or setting matches the query, and tags are ignored.
+  await expect(page.locator('.jp-PluginList-entry')).toHaveCount(0);
+});
+
 test.describe('change font-size', () => {
   // We wrap the font size comparisons in `expect().toPass()`
   // because clicking on the menu only triggers the asynchronous
@@ -241,6 +300,7 @@ test('Check codemirror settings can all be set at the same time.', async ({
     let locator = page.getByLabel(selectText);
     await locator.click();
     // Workaround for bug https://github.com/jupyterlab/jupyterlab/issues/18458
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(50);
     locators.push(locator);
   }
@@ -275,7 +335,7 @@ test('Opening Keyboard Shortcuts settings does not mangle user shortcuts', async
   expect(userPanelLines).toBeLessThan(10);
 });
 
-test('Keyboard Shortcuts: overwriting a shortcut can be cancelled', async ({
+test('Keyboard Shortcuts: overwriting a shortcut can be dismissed', async ({
   page
 }) => {
   // Settings are wide, hide the sidebar to increase available space
@@ -304,12 +364,18 @@ test('Keyboard Shortcuts: overwriting a shortcut can be cancelled', async ({
 
   await expect(conflict).toHaveCount(1);
 
-  expect(await conflict.screenshot()).toMatchSnapshot(
+  // Wait for the capture idle timer (2s) so the progress bar is not mid-animation.
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(2100);
+
+  const shortcutList = shortcutsForm.locator('.jp-Shortcuts-ShortcutList');
+  expect(await shortcutList.screenshot()).toMatchSnapshot(
     'settings-shortcuts-conflict.png'
   );
-  const cancelButton = conflict.locator('button >> text=Cancel');
-  await cancelButton.click();
+  // Cancel by dismissing the input (blur closes the editor and clears conflicts).
+  await filterInput.click();
 
+  await expect(newShortcutInput).toHaveCount(0);
   await expect(conflict).toHaveCount(0);
 });
 
@@ -333,6 +399,8 @@ test('Keyboard Shortcuts: validate "Or" button behavior when editing shortcuts',
 
   const shortcutKey = firstRow.locator('.jp-Shortcuts-ShortcutKeys').first();
   await shortcutKey.click();
+  // settle wait for CSS slide-in animation before screenshot
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(300);
   await firstRow.hover();
   expect(await firstRow.screenshot()).toMatchSnapshot(
@@ -359,11 +427,11 @@ test('Keyboard Shortcuts: should show/hide the add shortcut row', async ({
   await expect(addShortcutRow).not.toBeAttached();
 
   // Show the add shortcut row.
-  await shortcutsForm.getByTitle('Tool for adding shortcuts').click();
+  await shortcutsForm.getByTitle('Add shortcut').click();
   await expect(addShortcutRow).toBeAttached();
 
   // Hide the add shortcut row
-  await shortcutsForm.getByTitle('Tool for adding shortcuts').click();
+  await shortcutsForm.getByTitle('Collapse new shortcut row').click();
   await expect(addShortcutRow).not.toBeAttached();
 });
 
@@ -385,7 +453,7 @@ test('Keyboard Shortcuts: should filter commands in add shortcut row', async ({
   );
 
   // Show the add shortcut row and count initial commands.
-  await shortcutsForm.getByTitle('Tool for adding shortcuts').click();
+  await shortcutsForm.getByTitle('Add shortcut').click();
   const initialCount = await commandOptions.count();
 
   // Filtering on notebook should reduce the count.
@@ -395,7 +463,29 @@ test('Keyboard Shortcuts: should filter commands in add shortcut row', async ({
 
   // Filtering on a specific command should keep only one command.
   await filterInput.locator('input').fill('restart kernel and run all cells');
-  expect(await commandOptions.count()).toBe(1);
+  await expect(commandOptions).toHaveCount(1);
+});
+
+test('Keyboard Shortcuts: should find a shortcut by the text it inserts', async ({
+  page
+}) => {
+  await page.evaluate(async () => {
+    await window.jupyterapp.commands.execute('settingeditor:open', {
+      query: 'Keyboard Shortcuts'
+    });
+  });
+
+  const shortcutsForm = page.locator('.jp-Shortcuts-ShortcutUI');
+  const filterInput = shortcutsForm.locator('jp-search.jp-FilterBox');
+  await filterInput.locator('input').fill('%>%');
+
+  await expect(shortcutsForm.locator('.jp-Shortcuts-Row .jp-label')).toHaveText(
+    [
+      'Replace Selection in Console with "%>% "',
+      'Replace Selection in Editor with "%>% "',
+      'Replace Selection in Notebook Cell with "%>% "'
+    ]
+  );
 });
 
 test('Keyboard Shortcuts: should add a new shortcut', async ({ page }) => {
@@ -428,7 +518,7 @@ test('Keyboard Shortcuts: should add a new shortcut', async ({ page }) => {
   const addShortcutRow = shortcutsForm.locator('.jp-Shortcuts-Row-newShortcut');
 
   // Show the add shortcut row.
-  await shortcutsForm.getByTitle('Tool for adding shortcuts').click();
+  await shortcutsForm.getByTitle('Add shortcut').click();
 
   // Select the command.
   await addShortcutRow
@@ -436,7 +526,7 @@ test('Keyboard Shortcuts: should add a new shortcut', async ({ page }) => {
     .selectOption('notebook: Restart Kernel and Run All Cells…');
   // Display the shortcut input and add a shortcut.
   await addShortcutRow.locator('.jp-Shortcuts-EmptyCell').first().hover();
-  await addShortcutRow.locator('.jp-Shortcuts-EmptyCell a').click();
+  await addShortcutRow.locator('.jp-Shortcuts-Plus').click();
   const shortcutKey = addShortcutRow.locator('.jp-Shortcuts-Input').first();
   await shortcutKey.press('Control+r');
   await addShortcutRow.locator('.jp-Shortcuts-Submit').click();
@@ -457,7 +547,7 @@ test('Keyboard Shortcuts: should add a new shortcut', async ({ page }) => {
   await dialog.waitFor({ state: 'detached' });
 
   // Save the new shortcut.
-  await addShortcutRow.getByTitle('Save shortcut').click();
+  await addShortcutRow.locator('.jp-Shortcuts-SaveNew').click();
   await addShortcutRow.waitFor({ state: 'detached' });
 
   // The shortcut should now be listed with the correct selector and args.
@@ -481,6 +571,7 @@ test('Settings Export: Clicking the export button triggers a download and matche
     )
     .click();
   // Wait for the settings to be loaded
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(500);
 
   const downloadPromise = page.waitForEvent('download', { timeout: 5000 });
@@ -546,6 +637,7 @@ test('Settings Import: Importing a JSON file applies the correct settings', asyn
     page.locator('.jp-ToolbarButtonComponent:has-text("Import")').click()
   ]);
   await fileChooser.setFiles(importFilePath);
+  await page.locator('.jp-SettingsImport-item').getByRole('checkbox').check();
   await page.locator('.jp-Button:has-text("Import")').click();
 
   // Fetch and verify the applied settings
@@ -558,6 +650,146 @@ test('Settings Import: Importing a JSON file applies the correct settings', asyn
   expect(appliedSettings.raw).toContain('"theme": "JupyterLab Dark"');
 
   fs.unlinkSync(importFilePath);
+});
+
+/**
+ * Choose a file with the given settings with the Import button of the
+ * Settings Editor.
+ */
+async function chooseSettingsFile(
+  page: IJupyterLabPageFixture,
+  settings: Record<string, unknown>
+): Promise<void> {
+  const filePath = test.info().outputPath('settings.json');
+  fs.writeFileSync(filePath, JSON.stringify(settings, null, 2));
+
+  await page.sidebar.close();
+  await page.evaluate(() => {
+    return window.jupyterapp.commands.execute('settingeditor:open');
+  });
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('.jp-ToolbarButtonComponent:has-text("Import")').click()
+  ]);
+  await fileChooser.setFiles(filePath);
+}
+
+test('Settings Import: Only the selected sections are imported', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/htmlviewer-extension:plugin': {
+      trustByDefault: true
+    }
+  });
+
+  await page
+    .locator('.jp-SettingsImport-item', {
+      hasText: '@jupyterlab/apputils-extension:themes'
+    })
+    .getByRole('checkbox')
+    .check();
+  await page
+    .locator('.jp-SettingsImport-item', {
+      hasText: '@jupyterlab/htmlviewer-extension:plugin'
+    })
+    .getByRole('checkbox')
+    .uncheck();
+  await page
+    .locator('.jp-SettingsImport-header')
+    .getByRole('button', { name: 'Import' })
+    .click();
+  await page.locator('.jp-Dialog', { hasText: 'Settings Imported' }).waitFor();
+
+  const [themes, htmlviewer] = await page.evaluate(() => {
+    const { settings } = window.jupyterapp.serviceManager;
+    return Promise.all([
+      settings.fetch('@jupyterlab/apputils-extension:themes'),
+      settings.fetch('@jupyterlab/htmlviewer-extension:plugin')
+    ]);
+  });
+  expect(themes.raw).toContain('"theme-scrollbars": true');
+  expect(htmlviewer.raw).not.toContain('trustByDefault');
+});
+
+test('Settings Import: The Import button is disabled while no section is selected', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    }
+  });
+
+  await page.locator('.jp-SettingsImport-item').getByRole('checkbox').uncheck();
+
+  await expect(
+    page
+      .locator('.jp-SettingsImport-header')
+      .getByRole('button', { name: 'Import' })
+  ).toBeDisabled();
+});
+
+test('Settings Import: Sections show their settings when expanded', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    }
+  });
+  const value = page.locator('.jp-SettingsImport-itemValue');
+  await expect(value).toContainText('"theme-scrollbars": true');
+  await expect(value).toBeHidden();
+
+  await page.locator('.jp-SettingsImport-itemSummary').click();
+
+  await expect(value).toBeVisible();
+});
+
+test('Settings Import: All sections start unselected', async ({ page }) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/shortcuts-extension:shortcuts': {
+      shortcuts: [{ command: 'console:create', keys: ['A'], selector: 'body' }]
+    }
+  });
+  const checkboxes = page
+    .locator('.jp-SettingsImport-item')
+    .getByRole('checkbox');
+
+  await expect(checkboxes).toHaveCount(2);
+  for (const checkbox of await checkboxes.all()) {
+    await expect(checkbox).not.toBeChecked();
+  }
+});
+
+test('Settings Import: Select all selects every section', async ({ page }) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/htmlviewer-extension:plugin': {
+      trustByDefault: true
+    }
+  });
+  const selectAll = page.getByRole('checkbox', { name: 'Select all' });
+  const checkboxes = page
+    .locator('.jp-SettingsImport-item')
+    .getByRole('checkbox');
+  await expect(selectAll).not.toBeChecked();
+
+  await selectAll.check();
+
+  await expect(checkboxes).toHaveCount(2);
+  for (const checkbox of await checkboxes.all()) {
+    await expect(checkbox).toBeChecked();
+  }
 });
 
 test('Ensure that fuzzy filter works properly', async ({ page }) => {
@@ -620,7 +852,11 @@ test('Read-only cells should remain read-only after changing settings', async ({
   await page.notebook
     .getToolbarItemLocator('kernelName')
     .then(item => item?.click());
-  await page.locator('.jp-Dialog-checkbox').click();
+  await page
+    .locator(
+      '.jp-Dialog-checkbox:has-text("Always start the preferred kernel")'
+    )
+    .click();
   await page.locator('.jp-Dialog-button:has-text("Select")').click();
 
   // Assert the first cell is still read-only
@@ -654,6 +890,9 @@ test('Setting for "Show Filter Bar by Default" should work on reload', async ({
 
   await page.reload({ waitForIsReady: false });
   await expect(filterBox).toBeVisible();
+  // Wait for the restored settings editor. Running the command earlier opens
+  // a second editor, or the restored one later resets the query.
+  await page.locator('.jp-SettingsPanel').waitFor();
   await page.evaluate(() =>
     window.jupyterapp.commands.execute('settingeditor:open', {
       query: 'Show Filter Bar by Default'

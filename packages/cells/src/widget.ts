@@ -6,7 +6,7 @@
 
 import type { Extension } from '@codemirror/state';
 
-import { EditorView } from '@codemirror/view';
+import { placeholder as editorPlaceholder, EditorView } from '@codemirror/view';
 
 import { ElementExt } from '@lumino/domutils';
 
@@ -24,7 +24,11 @@ import type { DirListing } from '@jupyterlab/filebrowser';
 
 import type * as nbformat from '@jupyterlab/nbformat';
 
-import type { IOutputPrompt, IStdin } from '@jupyterlab/outputarea';
+import type {
+  IOutputPrompt,
+  IPageHandler,
+  IStdin
+} from '@jupyterlab/outputarea';
 import {
   OutputArea,
   OutputPrompt,
@@ -82,6 +86,8 @@ import type {
 import { InputPlaceholder, OutputPlaceholder } from './placeholder';
 
 import { ResizeHandle } from './resizeHandle';
+
+import { scrollCellIntoView } from './utils';
 
 /**
  * The CSS class added to cell widgets.
@@ -163,6 +169,11 @@ const RAW_CELL_CLASS = 'jp-RawCell';
  * The class name added to a rendered input area.
  */
 const RENDERED_CLASS = 'jp-mod-rendered';
+
+/**
+ * The class name added to rendered markdown cells showing the empty placeholder.
+ */
+const EMPTY_MARKDOWN_PLACEHOLDER_CLASS = 'jp-mod-emptyMarkdownPlaceholder';
 
 const NO_OUTPUTS_CLASS = 'jp-mod-noOutputs';
 
@@ -356,6 +367,23 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
     if (this.syncEditable) {
       this.saveEditableState();
     }
+    this.update();
+  }
+
+  /**
+   * Whether the cell is being displayed in view-only mode.
+   *
+   * This state is transient and is not persisted to the notebook model.
+   */
+  get viewOnly(): boolean {
+    return this._viewOnly;
+  }
+
+  set viewOnly(value: boolean) {
+    if (this._viewOnly === value) {
+      return;
+    }
+    this._viewOnly = value;
     this.update();
   }
 
@@ -556,11 +584,16 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
       return;
     }
     this._resizeDebouncer.dispose();
+    const input = this._input;
+    const inputPlaceholder = this._inputPlaceholder;
     this._input = null!;
     this._model = null!;
     this._inputWrapper = null!;
     this._inputPlaceholder = null!;
     super.dispose();
+    // Dispose the input widget that may have been swapped out of the layout.
+    input?.dispose();
+    inputPlaceholder?.dispose();
   }
 
   /**
@@ -627,7 +660,7 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
           .getSource()
           .split('\n')?.[0];
       }
-    });
+    }, this);
 
     if (this.inputHidden) {
       input.parent = null;
@@ -686,9 +719,12 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
     if (!this._model) {
       return;
     }
-    // Handle read only state.
-    if (this.editor?.getOption('readOnly') !== this._readOnly) {
-      this.editor?.setOption('readOnly', this._readOnly);
+
+    // Handle read-only and view-only states.
+    const readOnly = this._readOnly || this._viewOnly;
+
+    if (this.editor?.getOption('readOnly') !== readOnly) {
+      this.editor?.setOption('readOnly', readOnly);
     }
   }
 
@@ -766,6 +802,7 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
   private _model: T;
   private _placeholder: boolean;
   private _readOnly = false;
+  private _viewOnly = false;
   private _ready = new PromiseDelegate<void>();
   private _resizeDebouncer = new Debouncer(() => {
     this._displayChanged.emit();
@@ -1084,6 +1121,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
     const contentFactory = this.contentFactory;
     const model = this.model;
     this.maxNumberOutputs = options.maxNumberOutputs;
+    this._pageHandler = options.pageHandler ?? null;
 
     // Note that modifying the below label warrants one to also modify
     // the same in this._outputLengthHandler. Ideally, this label must
@@ -1100,6 +1138,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
       rendermime,
       contentFactory: contentFactory,
       maxNumberOutputs: this.maxNumberOutputs,
+      pageHandler: this._pageHandler ?? undefined,
       translator: this.translator,
       promptOverlay: true,
       inputHistoryScope: options.inputHistoryScope,
@@ -1110,6 +1149,9 @@ export class CodeCell extends Cell<ICodeCellModel> {
     output.addClass(CELL_OUTPUT_AREA_CLASS);
     output.toggleScrolling.connect(() => {
       this.outputsScrolled = !this.outputsScrolled;
+      if (this.outputsScrolled) {
+        scrollCellIntoView(this);
+      }
     });
     output.initialize.connect(() => {
       this.updatePromptOverlayIcon();
@@ -1337,7 +1379,8 @@ export class CodeCell extends Cell<ICodeCellModel> {
         } else if (mdType) {
           const mdHeading = await TableOfContentsUtils.Markdown.parseHeadings(
             m.data[mdType] as string,
-            this._rendermime.markdownParser
+            this._rendermime.markdownParser,
+            this._rendermime.latexTypesetter?.mathParseOptions
           );
 
           headings.push(
@@ -1478,20 +1521,20 @@ export class CodeCell extends Cell<ICodeCellModel> {
       overlay.firstChild?.remove();
       return;
     }
+    const trans = this.translator.load('jupyterlab');
     let overlayTitle: string;
     if (this._outputsScrolled) {
       expandIcon.element({
         container: overlay
       });
-      overlayTitle = 'Expand Output';
+      overlayTitle = trans.__('Expand Output');
     } else {
       collapseIcon.element({
         container: overlay
       });
-      overlayTitle = 'Collapse Output';
+      overlayTitle = trans.__('Collapse Output');
     }
-    const trans = this.translator.load('jupyterlab');
-    overlay.title = trans.__(overlayTitle);
+    overlay.title = overlayTitle;
   }
   /**
    * Save view collapse state to model
@@ -1569,6 +1612,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
       model: this.model,
       contentFactory: this.contentFactory,
       rendermime: this._rendermime,
+      pageHandler: this._pageHandler ?? undefined,
       placeholder: false,
       translator: this.translator
     });
@@ -1581,7 +1625,8 @@ export class CodeCell extends Cell<ICodeCellModel> {
     return new SimplifiedOutputArea({
       model: this.model.outputs!,
       contentFactory: this.contentFactory,
-      rendermime: this._rendermime
+      rendermime: this._rendermime,
+      pageHandler: this._pageHandler ?? undefined
     });
   }
 
@@ -1600,11 +1645,16 @@ export class CodeCell extends Cell<ICodeCellModel> {
       'keydown',
       this._detectCaretMovementInOuput
     );
+    const output = this._output;
+    const outputPlaceholder = this._outputPlaceholder;
     this._rendermime = null!;
     this._output = null!;
     this._outputWrapper = null!;
     this._outputPlaceholder = null!;
     super.dispose();
+    // Dispose the output widget that may have been swapped out of the layout.
+    output.dispose();
+    outputPlaceholder?.dispose();
   }
 
   /**
@@ -1681,7 +1731,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
     if (this.model.executionState == 'running') {
       prompt = '*';
     } else {
-      prompt = `${this.model.executionCount || ''}`;
+      prompt = `${this.model.executionCount ?? ''}`;
     }
     this._setPrompt(prompt);
   }
@@ -1717,6 +1767,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
   private _lastOnCaretMovedHandler!: () => void;
   private _lastTarget: HTMLElement | null = null;
   private _lastOutputHeight = '';
+  private _pageHandler: IPageHandler | null = null;
 }
 
 /**
@@ -1735,6 +1786,11 @@ export namespace CodeCell {
      * The mime renderer for the cell widget.
      */
     rendermime: IRenderMimeRegistry;
+
+    /**
+     * Optional handler for pager payloads (`source: page`).
+     */
+    pageHandler?: IPageHandler;
   }
 
   /**
@@ -2152,6 +2208,14 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
       options.showEditorForReadOnlyMarkdown ??
       MarkdownCell.defaultShowEditorForReadOnlyMarkdown;
 
+    this._cachedHeadingText = this.model.sharedModel.getSource();
+    this._emptyPlaceholder =
+      options.emptyPlaceholder ??
+      trans.__('Double-click (or press Enter) to edit');
+    this._editModePlaceholder = trans.__(
+      'You can use Markdown and LaTeX: $ α^2 $'
+    );
+
     // Defer setting placeholder as the renderer must be instantiated before initializing the DOM
     this.placeholder = options.placeholder ?? true;
 
@@ -2176,10 +2240,6 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
       .catch(reason => {
         console.error('Failed to be ready', reason);
       });
-
-    this._cachedHeadingText = this.model.sharedModel.getSource();
-    this._emptyPlaceholder =
-      options.emptyPlaceholder ?? trans.__('Type Markdown and LaTeX: $ α^2 $');
   }
 
   /**
@@ -2215,11 +2275,17 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
    * This method caches the result after the first call to avoid redundant parsing.
    **/
   async getHeadings(): Promise<Cell.IHeading[]> {
-    if (!this._headingsCache) {
+    while (!this._headingsCache) {
+      const source = this.model.sharedModel.getSource();
       const headings = await TableOfContentsUtils.Markdown.parseHeadings(
-        this.model.sharedModel.getSource(),
-        this._rendermime.markdownParser
+        source,
+        this._rendermime.markdownParser,
+        this._rendermime.latexTypesetter?.mathParseOptions
       );
+      if (!this.isDisposed && source !== this.model.sharedModel.getSource()) {
+        // The source changed while it was parsed: parse it again.
+        continue;
+      }
       this._headingsCache = headings.map(h => {
         return { ...h, type: Cell.HeadingType.Markdown };
       });
@@ -2303,6 +2369,24 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
       .catch(reason => {
         console.error('Failed to render', reason);
       });
+  }
+
+  /**
+   * Wait until the current source of the cell has been rendered.
+   *
+   * #### Notes
+   * A placeholder cell is rendered once it is ready; like `ready`, this does
+   * not settle if the cell is disposed before that. Nothing is rendered while
+   * the cell shows its editor.
+   */
+  async waitForRendering(): Promise<void> {
+    await this.ready;
+    if (this.isDisposed || !this._rendered) {
+      return;
+    }
+    await this._handleRendered().catch(reason => {
+      console.error('Failed to render', reason);
+    });
   }
 
   /**
@@ -2493,6 +2577,20 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
     }
   }
 
+  /**
+   * Get the editor options at initialization.
+   *
+   * @returns Editor options
+   */
+  protected getEditorOptions(): InputArea.IOptions['editorOptions'] {
+    const base = super.getEditorOptions() ?? {};
+    base.extensions = [
+      ...(base.extensions ?? []),
+      editorPlaceholder(this._editModePlaceholder)
+    ];
+    return base;
+  }
+
   /*
    * Handle `update-request` messages.
    */
@@ -2523,10 +2621,9 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
    */
   private async _handleRendered(): Promise<void> {
     if (!this._rendered) {
+      this.removeClass(EMPTY_MARKDOWN_PLACEHOLDER_CLASS);
       this.showEditor();
     } else {
-      // TODO: It would be nice for the cell to provide a way for
-      // its consumers to hook into when the rendering is done.
       await this._updateRenderedInput();
       if (this._rendered) {
         // The rendered flag may be updated in the mean time
@@ -2544,15 +2641,20 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
     }
 
     const model = this.model;
-    const text =
-      (model && model.sharedModel.getSource()) || this._emptyPlaceholder;
+    const source = model?.sharedModel.getSource() ?? '';
+    const isEmpty = source.length === 0;
+    const text = isEmpty ? this._emptyPlaceholder : source;
+    this.toggleClass(EMPTY_MARKDOWN_PLACEHOLDER_CLASS, isEmpty);
     // Do not re-render if the text has not changed.
     if (text !== this._prevText) {
       const mimeModel = new MimeModel({ data: { 'text/markdown': text } });
       this._prevText = text;
-      return this._renderer.renderModel(mimeModel);
+      const rendering = this._renderer.renderModel(mimeModel);
+      // A failure is reported to the caller which started the rendering.
+      this._rendering = rendering.catch(() => undefined);
+      return rendering;
     }
-    return Promise.resolve();
+    return this._rendering;
   }
 
   /**
@@ -2583,10 +2685,12 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   private _rendermime!: IRenderMimeRegistry;
   private _rendered = true;
   private _renderedChanged = new Signal<this, boolean>(this);
-  private _showEditorForReadOnlyMarkdown = true;
+  private _rendering: Promise<void> = Promise.resolve();
+  private _showEditorForReadOnlyMarkdown = false;
   private _cachedHeadingText = '';
   private _headingResolved: boolean = false;
   private _emptyPlaceholder: string;
+  private _editModePlaceholder: string;
 }
 
 /**
@@ -2616,7 +2720,7 @@ export namespace MarkdownCell {
   /**
    * Default value for showEditorForReadOnlyMarkdown.
    */
-  export const defaultShowEditorForReadOnlyMarkdown = true;
+  export const defaultShowEditorForReadOnlyMarkdown = false;
 }
 
 /** ****************************************************************************

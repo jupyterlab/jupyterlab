@@ -234,9 +234,8 @@ export class DebuggerService implements IDebugger, IDisposable {
       await this.session.sendRequest('continue', {
         threadId: this._currentThread()
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('Error:', message);
+    } catch (err) {
+      console.error('Error:', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -298,9 +297,8 @@ export class DebuggerService implements IDebugger, IDisposable {
       await this.session.sendRequest('next', {
         threadId: this._currentThread()
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('Error:', message);
+    } catch (err) {
+      console.error('Error:', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -406,21 +404,22 @@ export class DebuggerService implements IDebugger, IDisposable {
   }
 
   async displayModules(): Promise<void> {
-    if (!this.session) {
-      throw new Error('No active debugger session');
+    if (!this.session?.isStarted) {
+      return;
     }
 
     const modules = await this.session.sendRequest('modules', {});
     this._pendingKernelSources = modules.body.modules.map(module => ({
       name: module.name as string,
-      path: module.path as string
+      path: module.path!
     }));
 
     void this._displayModulesDebouncer.invoke();
   }
 
   private _applyKernelSources(): void {
-    if (this._pendingKernelSources) {
+    // The debugger may have stopped, and cleared the model, since the request.
+    if (this._pendingKernelSources && this.isStarted) {
       this._model.kernelSources.kernelSources = this._pendingKernelSources;
     }
   }
@@ -534,9 +533,8 @@ export class DebuggerService implements IDebugger, IDisposable {
       await this.session.sendRequest('pause', {
         threadId: this._currentThread()
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('Error:', message);
+    } catch (err) {
+      console.error('Error:', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -551,9 +549,8 @@ export class DebuggerService implements IDebugger, IDisposable {
       await this.session.sendRequest('stepIn', {
         threadId: this._currentThread()
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('Error:', message);
+    } catch (err) {
+      console.error('Error:', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -568,9 +565,8 @@ export class DebuggerService implements IDebugger, IDisposable {
       await this.session.sendRequest('stepOut', {
         threadId: this._currentThread()
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error('Error:', message);
+    } catch (err) {
+      console.error('Error:', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -582,7 +578,13 @@ export class DebuggerService implements IDebugger, IDisposable {
     if (!this.session) {
       throw new Error('No active debugger session');
     }
-    await this.session.stop();
+    try {
+      await this.session.stop();
+    } finally {
+      // A kernel sources display still pending belongs to the stopped session.
+      void this._displayModulesDebouncer.stop();
+      this._pendingKernelSources = null;
+    }
     if (this._model) {
       this._model.clear();
     }

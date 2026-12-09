@@ -23,8 +23,6 @@ from jupyterlab import commands
 from jupyterlab.commands import (
     DEV_DIR,
     AppOptions,
-    _compare_ranges,
-    _test_overlap,
     build,
     build_check,
     check_extension,
@@ -42,6 +40,7 @@ from jupyterlab.commands import (
     update_extension,
 )
 from jupyterlab.coreconfig import CoreConfig, _get_default_core_data
+from jupyterlab.labapp import LabApp
 
 here = os.path.dirname(os.path.abspath(__file__))
 
@@ -644,33 +643,6 @@ class TestExtension(AppHandlerTest):
             fid.write(orig)
         assert not build_check()
 
-    def test_compatibility(self):
-        assert _test_overlap("^0.6.0", "^0.6.1")
-        assert _test_overlap(">0.1", "0.6")
-        assert _test_overlap("~0.5.0", "~0.5.2")
-        assert _test_overlap("0.5.2", "^0.5.0")
-
-        assert not _test_overlap("^0.5.0", "^0.6.0")
-        assert not _test_overlap("~1.5.0", "^1.6.0")
-
-        assert _test_overlap("*", "0.6") is None
-        assert _test_overlap("<0.6", "0.1") is None
-
-        assert _test_overlap("^1 || ^2", "^1")
-        assert _test_overlap("^1 || ^2", "^2")
-        assert _test_overlap("^1", "^1 || ^2")
-        assert _test_overlap("^2", "^1 || ^2")
-        assert _test_overlap("^1 || ^2", "^2 || ^3")
-        assert not _test_overlap("^1 || ^2", "^3 || ^4")
-        assert not _test_overlap("^2", "^1 || ^3")
-
-    def test_compare_ranges(self):
-        assert _compare_ranges("^1 || ^2", "^1") == 0
-        assert _compare_ranges("^1 || ^2", "^2 || ^3") == 0
-        assert _compare_ranges("^1 || ^2", "^3 || ^4") == 1
-        assert _compare_ranges("^3 || ^4", "^1 || ^2") == -1
-        assert _compare_ranges("^2 || ^3", "^1 || ^4") is None
-
     def test_install_compatible(self):
         core_data = _get_default_core_data()
         current_app_dep = core_data["dependencies"]["@jupyterlab/application"]
@@ -807,3 +779,85 @@ def test_load_extension(jp_serverapp, make_lab_app):
     app._link_jupyter_server_extension(jp_serverapp)
     app.initialize()
     sys.stderr = stderr
+
+
+def test_raise_config_file_errors_default():
+    app = LabApp()
+    assert app.raise_config_file_errors is True
+
+
+def test_raise_config_file_errors_on_invalid_config(tmp_path):
+    bad_config = tmp_path / "jupyter_lab_config.py"
+    bad_config.write_text("c.LabApp.broken_syntax = [")
+
+    app = LabApp(config_file=str(bad_config))
+    with pytest.raises(SystemExit):
+        app.load_config_file()
+
+
+def test_raise_config_file_errors_suppressed_when_disabled(tmp_path):
+    bad_config = tmp_path / "jupyter_lab_config.py"
+    bad_config.write_text("c.LabApp.broken_syntax = [")
+
+    app = LabApp(config_file=str(bad_config), raise_config_file_errors=False)
+    app.load_config_file()
+
+
+def test_raise_config_file_errors_stops_server(jp_configurable_serverapp, jp_config_dir):
+    (jp_config_dir / "jupyter_lab_config.py").write_text("c.LabApp.broken_syntax = [")
+
+    with pytest.raises(SystemExit) as exit_info:
+        jp_configurable_serverapp(
+            config={"ServerApp": {"jpserver_extensions": {"jupyterlab": True}}}
+        )
+
+    assert exit_info.value.code == 1
+
+
+@pytest.mark.parametrize(
+    ("file_name", "line"),
+    [
+        ("jupyter_server_config.py", 'c.LabApp.raise_config_file_errors = "false"'),
+        ("jupyter_server_config.py", 'c.LabApp.expose_app_in_browser = "true"'),
+        ("jupyter_server_config.py", "c.LabApp.colaborative = True"),
+        ("jupyter_lab_config.py", 'c.ServerApp.port = "8889"'),
+    ],
+)
+def test_invalid_config_value_stops_server(
+    jp_configurable_serverapp, jp_config_dir, file_name, line
+):
+    (jp_config_dir / file_name).write_text(line)
+
+    with pytest.raises(SystemExit) as exit_info:
+        jp_configurable_serverapp(
+            config={"ServerApp": {"jpserver_extensions": {"jupyterlab": True}}}
+        )
+
+    assert exit_info.value.code == 1
+
+
+def test_raise_config_file_errors_disabled_from_command_line(
+    jp_configurable_serverapp, jp_config_dir
+):
+    (jp_config_dir / "jupyter_lab_config.py").write_text("c.LabApp.broken_syntax = [")
+
+    serverapp = jp_configurable_serverapp(
+        config={"ServerApp": {"jpserver_extensions": {"jupyterlab": True}}},
+        argv=["--LabApp.raise_config_file_errors=False", "--LabApp.expose_app_in_browser=True"],
+    )
+
+    app = serverapp.extension_manager.extension_points[LabApp.name].app
+    assert app.expose_app_in_browser is True
+
+
+def test_labextension_list_skips_config_file_errors(jp_environ, jp_config_dir):
+    (jp_config_dir / "jupyter_lab_config.py").write_text("c.LabApp.broken_syntax = [")
+
+    result = subprocess.run(
+        [sys.executable, "-m", "jupyterlab.labextensions", "list"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr

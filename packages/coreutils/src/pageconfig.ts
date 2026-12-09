@@ -1,16 +1,18 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { JSONExt } from '@lumino/coreutils';
-import minimist from 'minimist';
+import type * as Path from 'path';
 import { URLExt } from './url';
 
 /**
  * Declare stubs for the node variables.
  */
-declare let process: any;
-declare let require: any;
+declare const process: {
+  argv?: string[];
+  env: Record<string, string | undefined>;
+};
+declare const require: (module: string) => unknown;
 
 /**
  * The namespace for `PageConfig` functions.
@@ -55,13 +57,16 @@ export namespace PageConfig {
     // Otherwise use CLI if given.
     if (!found && typeof process !== 'undefined' && process.argv) {
       try {
-        const cli = minimist(process.argv.slice(2));
-        const path: any = require('path');
+        const configDataPath = getConfigDataPath(process.argv.slice(2));
+        const path = require('path') as typeof Path;
         let fullPath = '';
-        if ('jupyter-config-data' in cli) {
-          fullPath = path.resolve(cli['jupyter-config-data']);
+        if (configDataPath !== undefined) {
+          fullPath = path.resolve(configDataPath);
         } else if ('JUPYTER_CONFIG_DATA' in process.env) {
-          fullPath = path.resolve(process.env['JUPYTER_CONFIG_DATA']);
+          const configPath = process.env['JUPYTER_CONFIG_DATA'];
+          if (configPath) {
+            fullPath = path.resolve(configPath);
+          }
         }
         if (fullPath) {
           // Force Rspack to ignore this require and not treat it as requiring a package.
@@ -261,6 +266,26 @@ export namespace PageConfig {
       return '';
     }
     return decodeURIComponent(val);
+  }
+
+  /**
+   * Get the value of the `--jupyter-config-data` option, given as
+   * `--jupyter-config-data=<path>` or `--jupyter-config-data <path>`.
+   */
+  function getConfigDataPath(args: string[]): string | undefined {
+    const option = '--jupyter-config-data';
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--') {
+        break;
+      }
+      if (args[i].startsWith(`${option}=`)) {
+        return args[i].slice(option.length + 1);
+      }
+      if (args[i] === option) {
+        return args[i + 1];
+      }
+    }
+    return undefined;
   }
 
   /**

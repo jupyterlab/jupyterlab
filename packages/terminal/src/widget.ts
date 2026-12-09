@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { Dialog, Notification, showDialog } from '@jupyterlab/apputils';
 import type { Terminal as TerminalNS } from '@jupyterlab/services';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
@@ -17,12 +17,11 @@ import type {
   ITerminalOptions,
   Terminal as Xterm
 } from '@xterm/xterm';
-import type { CanvasAddon } from '@xterm/addon-canvas';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { SearchAddon } from '@xterm/addon-search';
+import type { Unicode11Addon } from '@xterm/addon-unicode11';
 import type { WebLinksAddon } from '@xterm/addon-web-links';
 import type { WebglAddon } from '@xterm/addon-webgl';
-import Color from 'color';
 import { ITerminal } from '.';
 
 /**
@@ -60,7 +59,7 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
    */
   constructor(
     session: TerminalNS.ITerminalConnection,
-    options: Partial<ITerminal.IOptions> = {},
+    options: Terminal.IOptions = {},
     translator?: ITranslator
   ) {
     super();
@@ -69,12 +68,33 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     this.session = session;
 
     // Initialize settings.
-    this._options = { ...ITerminal.defaultOptions, ...options };
+    const { initialTitle, ...terminalOptions } = options;
+    this._initialTitle = initialTitle;
+    this._options = { ...ITerminal.defaultOptions, ...terminalOptions };
+
+    // Track the link under the pointer so that it can be exposed when the
+    // context menu is opened (see `contextMenuLink`).
+    const setHoveredLink = (link: string | null): void => {
+      this._hoveredLink = link;
+    };
 
     const { theme, ...other } = this._options;
     const xtermOptions = {
       theme: Private.getXTermTheme(theme),
-      allowProposedApi: true, // To support xtermjs SearchAddon coloring.
+      // To support xtermjs SearchAddon coloring and the Unicode 11 addon.
+      allowProposedApi: true,
+      // Handle OSC 8 escape-sequence hyperlinks.
+      linkHandler: {
+        activate: (event: MouseEvent, uri: string) => {
+          void Private.activateLink(this._trans, uri);
+        },
+        hover: (event: MouseEvent, uri: string) => {
+          setHoveredLink(uri);
+        },
+        leave: () => {
+          setHoveredLink(null);
+        }
+      },
       ...other
     };
 
@@ -117,14 +137,14 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     }, this);
 
     // Create the xterm.
-    Private.createTerminal(xtermOptions)
+    Private.createTerminal(xtermOptions, setHoveredLink)
       .then(([term, fitAddon, searchAddon]) => {
         this._term = term;
         this._fitAddon = fitAddon;
         this._searchAddon = searchAddon;
         this._initializeTerm();
 
-        this.title.label = this._trans.__('Terminal');
+        this.title.label = this._initialTitle ?? this._trans.__('Terminal');
         this._isReady = true;
         this._ready.resolve();
 
@@ -282,6 +302,16 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
   }
 
   /**
+   * The URI of the link under the pointer when the context menu was last
+   * opened over the terminal, or `null` if the context menu was not opened
+   * over a link.
+   * Public as needed by the `terminal:copy-link` command.
+   */
+  get contextMenuLink(): string | null {
+    return this._contextMenuLink;
+  }
+
+  /**
    * Process a message sent to the widget.
    *
    * @param msg - The message sent to the widget.
@@ -337,6 +367,7 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
    */
   protected onAfterAttach(msg: Message): void {
     this.node.addEventListener('keydown', this, true);
+    this.node.addEventListener('contextmenu', this);
     this.update();
   }
 
@@ -345,6 +376,10 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
    */
   protected onBeforeDetach(msg: Message): void {
     this.node.removeEventListener('keydown', this, true);
+    this.node.removeEventListener('contextmenu', this);
+    // The pointer leave callback may not fire when the widget is detached
+    // while a link is hovered, so reset the hovered link explicitly.
+    this._hoveredLink = null;
     this._clearEscapeResetTimer();
     this._escapePressedOnce = false;
   }
@@ -377,6 +412,9 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     // Open the terminal if necessary.
     if (!this._termOpened) {
       this._term.open(this.node);
+      // Load the renderer addon after open so a failed activation leaves
+      // the DOM renderer in place.
+      Private.addRenderer(this._term);
       this._term.element?.classList.add(TERMINAL_BODY_CLASS);
       this._term.textarea?.setAttribute(
         'aria-describedby',
@@ -417,7 +455,8 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
       return;
     }
 
-    this.title.label = this._trans.__('Terminal %1', this.session.name);
+    this.title.label =
+      this._initialTitle ?? this._trans.__('Terminal %1', this.session.name);
     this._setSessionSize();
     if (this._options.initialCommand) {
       this.session.send({
@@ -619,6 +658,38 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     if (viewportFocused && event.key === 'Tab' && xtermTextarea) {
       xtermTextarea.tabIndex = -1;
     }
+
+    // The viewport is not a native scroll container, so translate the
+    // scrolling keys into xterm.js scroll API calls.
+    if (viewportFocused) {
+      let handled = true;
+      switch (event.key) {
+        case 'ArrowUp':
+          this._term.scrollLines(-1);
+          break;
+        case 'ArrowDown':
+          this._term.scrollLines(1);
+          break;
+        case 'PageUp':
+          this._term.scrollPages(-1);
+          break;
+        case 'PageDown':
+          this._term.scrollPages(1);
+          break;
+        case 'Home':
+          this._term.scrollToTop();
+          break;
+        case 'End':
+          this._term.scrollToBottom();
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
   }
 
   private _scheduleEscapeReset(): void {
@@ -637,12 +708,15 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     }
   }
 
+  private _contextMenuLink: string | null = null;
   private _fitAddon!: FitAddon;
+  private _hoveredLink: string | null = null;
   private _searchAddon!: SearchAddon;
   private _needsResize = true;
   private _offsetWidth = -1;
   private _offsetHeight = -1;
   private _options: ITerminal.IOptions;
+  private _initialTitle: string | undefined;
   private _isReady = false;
   private _ready = new PromiseDelegate<void>();
   private _term!: Xterm;
@@ -670,9 +744,26 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
       case 'keydown':
         this._evtKeyDown(event as KeyboardEvent);
         break;
+      case 'contextmenu':
+        // Capture the hovered link when the context menu is being opened,
+        // as the pointer leaves the link once the menu is displayed.
+        this._contextMenuLink = this._hoveredLink;
+        break;
       default:
         break;
     }
+  }
+}
+
+/**
+ * A namespace for terminal widget options.
+ */
+export namespace Terminal {
+  export interface IOptions extends Partial<ITerminal.IOptions> {
+    /**
+     * The restored title to use until the terminal sends a new title.
+     */
+    initialTitle?: string;
   }
 }
 
@@ -719,12 +810,8 @@ namespace Private {
     const background = bodyStyle.getPropertyValue('--jp-layout-color0').trim();
 
     let activeMatchBackground = '#ffee58'; // md-yellow-400 for light mode background
-    try {
-      if (Color(background).isDark()) {
-        activeMatchBackground = '#F57F17'; // md-yellow-900 for dark mode background
-      }
-    } catch (e) {
-      // Use the light mode default.
+    if (isDark(background)) {
+      activeMatchBackground = '#F57F17'; // md-yellow-900 for dark mode background
     }
 
     return {
@@ -757,88 +844,325 @@ namespace Private {
         return inheritTheme();
     }
   }
+
+  /**
+   * Whether a CSS color is dark.
+   *
+   * A color that the browser rejects counts as light.
+   */
+  function isDark(color: string): boolean {
+    // Drop this fallback and `parseColor()` once LTS versions of browsers
+    // support `contrast-color()`.
+    if (!CSS.supports('color', 'contrast-color(white)')) {
+      return isDarkByLuma(color);
+    }
+    const probe = document.createElement('div');
+    probe.style.color = `contrast-color(${color})`;
+    if (!probe.style.color) {
+      return false;
+    }
+    document.body.appendChild(probe);
+    // `contrast-color()` gives white for a dark color.
+    const dark = getComputedStyle(probe).color === 'rgb(255, 255, 255)';
+    probe.remove();
+    return dark;
+  }
+
+  /**
+   * Whether a CSS color is dark, by its Rec. 709 luma.
+   *
+   * A color that `parseColor()` rejects counts as light.
+   */
+  function isDarkByLuma(color: string): boolean {
+    const rgba = parseColor(color);
+    if (!rgba) {
+      return false;
+    }
+    const { red, green, blue } = rgba;
+    return (red * 2126 + green * 7152 + blue * 722) / 10000 < 128;
+  }
+
+  /**
+   * A color as red, green, blue and alpha channels.
+   */
+  interface IRGBA {
+    /**
+     * The red channel, from 0 to 255.
+     */
+    red: number;
+
+    /**
+     * The green channel, from 0 to 255.
+     */
+    green: number;
+
+    /**
+     * The blue channel, from 0 to 255.
+     */
+    blue: number;
+
+    /**
+     * The alpha channel, from 0 (transparent) to 1 (opaque).
+     */
+    alpha: number;
+  }
+
+  /**
+   * Parse a CSS color with the browser.
+   *
+   * Keep in sync with `parseColor()` in `@jupyterlab/terminal-extension`.
+   *
+   * @param color - The CSS color, such as the value of a theme variable.
+   * @returns The color in sRGB, or `null` when the browser does not accept it.
+   */
+  function parseColor(color: string): IRGBA | null {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) {
+      return null;
+    }
+    // A canvas keeps its previous fill style when given an invalid color.
+    context.fillStyle = '#000000';
+    context.fillStyle = color;
+    let parsed = context.fillStyle;
+    context.fillStyle = '#ffffff';
+    context.fillStyle = color;
+    if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
+      return null;
+    }
+    // Chromium and WebKit read back colors such as `oklch()` in their own
+    // syntax, and a mix in sRGB as `color(srgb r g b / a)`.
+    if (!parsed.startsWith('#') && !parsed.startsWith('rgba(')) {
+      context.fillStyle = `color-mix(in srgb, ${parsed}, ${parsed})`;
+      parsed = context.fillStyle as string;
+    }
+    // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
+    if (parsed.startsWith('#')) {
+      const value = parseInt(parsed.slice(1), 16);
+      return {
+        red: (value >> 16) & 255,
+        green: (value >> 8) & 255,
+        blue: value & 255,
+        alpha: 1
+      };
+    }
+    if (parsed.startsWith('rgba(')) {
+      const channels = parsed.slice('rgba('.length, -1).split(',');
+      const [red, green, blue, alpha] = channels.map(Number);
+      return { red, green, blue, alpha };
+    }
+    if (!parsed.startsWith('color(srgb ')) {
+      return null;
+    }
+    // Channels go from 0 to 1 and can be outside the sRGB gamut; `none` is 0.
+    const toByte = (channel: string) =>
+      Math.round(Math.min(Math.max(Number(channel) || 0, 0), 1) * 255);
+    const [channels, alpha = '1'] = parsed
+      .slice('color(srgb '.length, -1)
+      .split(' / ');
+    const [red, green, blue] = channels.split(' ').map(toByte);
+    return { red, green, blue, alpha: Number(alpha) || 0 };
+  }
 }
 
 /**
  * Utility functions for creating a Terminal widget
  */
 namespace Private {
-  let supportWebGL: boolean = false;
   let Xterm_: typeof Xterm;
   let FitAddon_: typeof FitAddon;
   let WeblinksAddon_: typeof WebLinksAddon;
   let SearchAddon_: typeof SearchAddon;
-  let Renderer_: typeof CanvasAddon | typeof WebglAddon;
+  let Unicode11Addon_: typeof Unicode11Addon;
+  let WebglAddon_: typeof WebglAddon | undefined;
+  let initPromise: Promise<void> | undefined;
 
   /**
-   * Detect if the browser supports WebGL or not.
+   * Detect if the browser supports WebGL2 or not, which the xterm.js
+   * WebGL addon requires.
    *
    * Reference: https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/By_example/Detect_WebGL
    */
-  function hasWebGLContext(): boolean {
+  function hasWebGL2Context(): boolean {
     // Create canvas element. The canvas is not added to the
     // document itself, so it is never displayed in the
     // browser window.
     const canvas = document.createElement('canvas');
 
-    // Get WebGLRenderingContext from canvas element.
-    const gl =
-      canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    // Get WebGL2RenderingContext from canvas element.
+    const gl = canvas.getContext('webgl2');
 
     // Report the result.
     try {
-      return gl instanceof WebGLRenderingContext;
+      return gl instanceof WebGL2RenderingContext;
     } catch (error) {
       return false;
     }
   }
 
-  function addRenderer(term: Xterm): void {
-    let renderer = new Renderer_();
-    term.loadAddon(renderer);
-    if (supportWebGL) {
-      (renderer as WebglAddon).onContextLoss(event => {
+  /**
+   * Load the xterm.js modules, at most once.
+   */
+  async function initialize(): Promise<void> {
+    const [xterm_, fitAddon_, weblinksAddon_, searchAddon_, unicode11Addon_] =
+      await Promise.all([
+        import('@xterm/xterm'),
+        import('@xterm/addon-fit'),
+        import('@xterm/addon-web-links'),
+        import('@xterm/addon-search'),
+        import('@xterm/addon-unicode11')
+      ]);
+    Xterm_ = xterm_.Terminal;
+    FitAddon_ = fitAddon_.FitAddon;
+    WeblinksAddon_ = weblinksAddon_.WebLinksAddon;
+    SearchAddon_ = searchAddon_.SearchAddon;
+    Unicode11Addon_ = unicode11Addon_.Unicode11Addon;
+    if (hasWebGL2Context()) {
+      try {
+        const webglAddon_ = await import('@xterm/addon-webgl');
+        WebglAddon_ = webglAddon_.WebglAddon;
+      } catch (error) {
+        console.warn(
+          'Failed to load the WebGL renderer, falling back to the DOM renderer.',
+          error
+        );
+      }
+    }
+  }
+
+  /**
+   * Attach the WebGL renderer to an opened terminal.
+   *
+   * The built-in DOM renderer is used when the WebGL addon is unavailable
+   * or fails to activate.
+   */
+  export function addRenderer(term: Xterm): void {
+    if (!WebglAddon_) {
+      return;
+    }
+    try {
+      const renderer = new WebglAddon_();
+      term.loadAddon(renderer);
+      renderer.onContextLoss(() => {
         console.debug('WebGL context lost - reinitialize Xtermjs renderer.');
         renderer.dispose();
         // If the Webgl context is lost, reinitialize the addon
         addRenderer(term);
       });
+    } catch (error) {
+      console.warn(
+        'Failed to activate the WebGL renderer, falling back to the DOM renderer.',
+        error
+      );
     }
   }
 
   /**
    * Create a xterm.js terminal asynchronously.
+   *
+   * @param options - The xterm.js terminal options.
+   *
+   * @param onLinkHover - A callback invoked with the URI of the link under
+   * the pointer, or `null` when the pointer leaves the link.
    */
   export async function createTerminal(
-    options: ITerminalOptions & ITerminalInitOnlyOptions
+    options: ITerminalOptions & ITerminalInitOnlyOptions,
+    onLinkHover: (link: string | null) => void
   ): Promise<[Xterm, FitAddon, SearchAddon]> {
-    if (!Xterm_) {
-      supportWebGL = hasWebGLContext();
-      const [xterm_, fitAddon_, renderer_, weblinksAddon_, searchAddon_] =
-        await Promise.all([
-          import('@xterm/xterm'),
-          import('@xterm/addon-fit'),
-          supportWebGL
-            ? import('@xterm/addon-webgl')
-            : import('@xterm/addon-canvas'),
-          import('@xterm/addon-web-links'),
-          import('@xterm/addon-search')
-        ]);
-      Xterm_ = xterm_.Terminal;
-      FitAddon_ = fitAddon_.FitAddon;
-      Renderer_ =
-        (renderer_ as any).WebglAddon ?? (renderer_ as any).CanvasAddon;
-      WeblinksAddon_ = weblinksAddon_.WebLinksAddon;
-      SearchAddon_ = searchAddon_.SearchAddon;
+    if (!initPromise) {
+      initPromise = initialize();
+      // Allow a later terminal to retry if the modules failed to load, for
+      // example because of a transient network failure.
+      initPromise.catch(() => {
+        initPromise = undefined;
+      });
     }
+    await initPromise;
 
     const term = new Xterm_(options);
-    addRenderer(term);
     const fitAddon = new FitAddon_();
     term.loadAddon(fitAddon);
     const searchAddon = new SearchAddon_();
-    term.loadAddon(new WeblinksAddon_());
+    term.loadAddon(
+      new WeblinksAddon_(undefined, {
+        hover: (event: MouseEvent, uri: string) => {
+          onLinkHover(uri);
+        },
+        leave: () => {
+          onLinkHover(null);
+        }
+      })
+    );
     term.loadAddon(searchAddon);
+    term.loadAddon(new Unicode11Addon_());
+    term.unicode.activeVersion = '11';
     return [term, fitAddon, searchAddon];
+  }
+
+  /**
+   * The URI schemes that an activated link is allowed to open.
+   *
+   * Non-HTTP OSC 8 hyperlinks are already discarded by xterm.js (see the
+   * `allowNonHttpProtocols` option of its link handler API), and
+   * automatically detected web links are matched with an `https?://`
+   * pattern, so this list is a second line of defense, as recommended by
+   * the xterm.js documentation.
+   */
+  const ALLOWED_LINK_SCHEMES = ['http:', 'https:'];
+
+  /**
+   * Open a link that was activated in the terminal.
+   *
+   * Like the default OSC 8 hyperlink activation behavior of xterm.js, the
+   * user is asked to confirm before navigating: the target URI of an
+   * escape-sequence hyperlink can be unrelated to the displayed text. The
+   * target is also required to use one of the allowed URI schemes, as a
+   * second line of defense against unsafe navigation targets such as
+   * `javascript:` links.
+   */
+  export async function activateLink(
+    trans: TranslationBundle,
+    uri: string
+  ): Promise<void> {
+    let scheme: string;
+    try {
+      scheme = new URL(uri).protocol;
+    } catch {
+      console.warn(`Not opening a link with an invalid URI: ${uri}`);
+      return;
+    }
+    if (!ALLOWED_LINK_SCHEMES.includes(scheme)) {
+      console.warn(`Not opening a link with a disallowed scheme: ${uri}`);
+      return;
+    }
+    const { button } = await showDialog({
+      title: trans.__('Open Link?'),
+      body: trans.__(
+        'Do you want to navigate to %1? This link could potentially be dangerous.',
+        uri
+      ),
+      buttons: [
+        Dialog.cancelButton(),
+        Dialog.warnButton({ label: trans.__('Open') })
+      ]
+    });
+    if (!button.accept) {
+      return;
+    }
+    const newWindow = window.open();
+    if (newWindow) {
+      try {
+        newWindow.opener = null;
+      } catch {
+        // no-op, Electron can throw
+      }
+      newWindow.location.href = uri;
+    } else {
+      Notification.error(
+        trans.__(
+          'Failed to open the link: the popup was blocked by the browser.'
+        ),
+        { autoClose: 5000 }
+      );
+    }
   }
 }

@@ -15,6 +15,7 @@ import { IEditorMimeTypeService } from '@jupyterlab/codeeditor';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import type * as nbformat from '@jupyterlab/nbformat';
 import type { IObservableList } from '@jupyterlab/observables';
+import type { IPageHandler } from '@jupyterlab/outputarea';
 import type { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import type { IMapChange } from '@jupyter/ydoc';
 import { TableOfContentsUtils } from '@jupyterlab/toc';
@@ -169,6 +170,11 @@ const HEADING_COLLAPSER_VISBILITY_CONTROL_CLASS =
 const SIDE_BY_SIDE_CLASS = 'jp-mod-sideBySide';
 
 /**
+ * The class name added to a notebook in view-only mode.
+ */
+const VIEW_ONLY_CLASS = 'jp-mod-view-only';
+
+/**
  * The interactivity modes for the notebook.
  */
 export type NotebookMode = 'command' | 'edit';
@@ -245,6 +251,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     this.notebookConfig =
       options.notebookConfig || StaticNotebook.defaultNotebookConfig;
     this._updateNotebookConfig();
+    this._pageHandler = options.pageHandler;
     this._mimetypeService = options.mimeTypeService;
     this.renderingLayout = options.notebookConfig?.renderingLayout;
     this.kernelHistory = options.kernelHistory;
@@ -384,6 +391,12 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
       this._contentVisibilityObserver = null;
     }
     super.dispose();
+    // Dispose cells that windowing modes may have detached from the layout.
+    for (const cell of this.cellsArray) {
+      cell.dispose();
+    }
+    this.cellsArray.length = 0;
+    this.viewModel.dispose();
   }
 
   protected onBeforeDetach(msg: Message): void {
@@ -618,7 +631,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     for (const cell of cells) {
       this._insertCell(++index, cell);
     }
-    this._syncMarkdownCellTrust();
+    this._syncCellTrust();
     newValue.cells.changed.connect(this._onCellsChanged, this);
     newValue.metadataChanged.connect(this.onMetadataChanged, this);
     newValue.contentChanged.connect(this.onModelContentChanged, this);
@@ -680,7 +693,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
       this.addHeader();
     }
 
-    this._syncMarkdownCellTrust();
+    this._syncCellTrust();
     this.update();
   }
 
@@ -708,7 +721,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     widget.addClass(NB_CELL_CLASS);
 
     ArrayExt.insert(this.cellsArray, index, widget);
-    this._syncMarkdownCellTrust(widget);
+    this._syncCellTrust(widget);
     this.onCellInserted(index, widget);
 
     this._scheduleCellRenderOnIdle();
@@ -729,6 +742,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
       maxNumberOutputs: this.notebookConfig.maxNumberOutputs,
       model,
       placeholder: this._notebookConfig.windowingMode !== 'none',
+      pageHandler: this._pageHandler,
       rendermime,
       translator: this.translator
     };
@@ -818,29 +832,34 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     widget.dispose();
   }
 
-  private _shouldTrustMarkdown(): boolean {
-    // Note: this returns false in a notebook without trsuted code cells;
-    // This is intended since only Code cells carry trust status on disk.
-    if (!this._notebookModel) {
+  private _shouldTrustCell(): boolean {
+    // Only code cells carry trust status on disk, and it only vouches for
+    // their outputs (a code cell without outputs is trusted whoever wrote the
+    // notebook), so every cell must be trusted: the other cell types only get
+    // trusted, in memory, once the user trusts the notebook (see
+    // `NotebookActions.trust`).
+    if (!this._notebookModel || this._notebookModel.cells.length === 0) {
       return false;
     }
-    let hasCodeCell = false;
     for (const cell of this._notebookModel.cells) {
-      if (cell.type === 'code') {
-        hasCodeCell = true;
-        if (!cell.trusted) {
-          return false;
-        }
+      if (!cell.trusted) {
+        return false;
       }
     }
-    return hasCodeCell;
+    return true;
   }
 
-  private _syncMarkdownCellTrust(cell?: Cell): void {
-    const trusted = this._shouldTrustMarkdown();
+  private _syncCellTrust(cell?: Cell): void {
+    const trusted = this._shouldTrustCell();
     const trustHandler = this.rendermime.trustHandler;
     if (!trustHandler) {
       return;
+    }
+
+    if (trusted) {
+      trustHandler.markTrusted(this.node);
+    } else {
+      trustHandler.unmarkTrusted(this.node);
     }
 
     const cells = cell ? [cell] : this.widgets;
@@ -861,7 +880,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     args: IChangedArgs<any>
   ): void {
     if (args.name === 'trusted') {
-      this._syncMarkdownCellTrust();
+      this._syncCellTrust();
     }
   }
 
@@ -900,11 +919,57 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
           return;
         }
         NotebookActions.setHeadingCollapse(cell, collapsed, this);
+        if (!collapsed) {
+          this._sizeExpandedCells(cell);
+        }
         this._cellCollapsed.emit(cell);
       })
       .catch(error => {
         console.warn('Failed to resolve headings: ', error);
       });
+  }
+
+  /**
+   * Size the expanded cells that are out of view by their estimate.
+   *
+   * #### Notes
+   * The windowed list measured them at 0 px while they were hidden, and it
+   * measures them again only once it renders them.
+   *
+   * @param heading - Heading of the expanded section
+   */
+  private _sizeExpandedCells(heading: Cell): void {
+    const start = this.widgets.indexOf(heading) + 1;
+    if (
+      !this.viewModel.windowingActive ||
+      !(heading instanceof MarkdownCell) ||
+      start === 0
+    ) {
+      return;
+    }
+    const end = Math.min(start + heading.numberChildNodes, this.widgets.length);
+    const indices: number[] = [];
+    for (let index = start; index < end; index++) {
+      const cell = this.widgets[index];
+      if (!cell.isHidden && !cell.inViewport) {
+        indices.push(index);
+      }
+    }
+    // Cells above the view keep their size, so the visible cells do not move
+    if (
+      indices.length === 0 ||
+      this.viewModel.getSpan(indices[0], indices[0])[0] <
+        this.viewModel.scrollOffset
+    ) {
+      return;
+    }
+    this.viewModel.setWidgetSize(
+      indices.map(index => ({
+        index,
+        size: this.viewModel.estimateWidgetSize(index)
+      }))
+    );
+    this.update();
   }
 
   /**
@@ -967,7 +1032,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
 
   private _scheduleCellRenderOnIdle() {
     if (this.notebookConfig.windowingMode !== 'none' && !this.isDisposed) {
-      if (!this._idleCallBack) {
+      if (this._idleCallBack === null) {
         this._idleCallBack = requestIdleCallback(
           (deadline: IdleDeadline) => {
             this._idleCallBack = null;
@@ -1022,12 +1087,21 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
   ): Promise<void> {
     const startTime = Date.now();
     let cellIdx = 0;
+    // The list renders the cells in its window, and the removal below can hide them
+    const listRange =
+      this.notebookConfig.windowingMode === 'full'
+        ? this.viewModel.getRangeToRender({ virtual: true })
+        : null;
     while (
       Date.now() - startTime < remainingTime &&
       cellIdx < this.cellsArray.length
     ) {
       const cell = this.cellsArray[cellIdx];
-      if (cell.isPlaceholder()) {
+      const inListRange =
+        listRange !== null &&
+        cellIdx >= listRange[0] &&
+        cellIdx <= listRange[1];
+      if (cell.isPlaceholder() && !inListRange) {
         if (
           ['defer', 'full', 'contentVisibility'].includes(
             this.notebookConfig.windowingMode
@@ -1037,14 +1111,27 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
           if (this.notebookConfig.windowingMode === 'full') {
             // We need to delay slightly the removal to let codemirror properly initialize
             requestAnimationFrame(() => {
-              this.viewModel.setEstimatedWidgetSize(
-                cell.model.id,
-                cell.node.getBoundingClientRect().height
-              );
-              this.layout.removeWidget(cell);
+              // A hidden cell measures 0 px, which is not its height once
+              // its heading is expanded.
+              if (!cell.isHidden) {
+                this.viewModel.setEstimatedWidgetSize(
+                  cell.model.id,
+                  cell.node.getBoundingClientRect().height
+                );
+              }
+              // A search can scroll to the cell before this frame
+              const range = this.viewModel.getRangeToRender({ virtual: true });
+              const index = parseInt(cell.dataset.windowedListIndex!, 10);
+              if (range === null || index < range[0] || index > range[1]) {
+                this.layout.removeWidget(cell);
+              }
             });
           } else if (
-            this.notebookConfig.windowingMode === 'contentVisibility'
+            this.notebookConfig.windowingMode === 'contentVisibility' &&
+            // Cells in hidden notebooks, and hidden cells, do not have a
+            // measurable height.
+            this.isVisible &&
+            !cell.isHidden
           ) {
             // Update height estimate in the view model
             const height = cell.node.getBoundingClientRect().height;
@@ -1070,7 +1157,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
         this._scheduleCellRenderOnIdle();
       }
     } else {
-      if (this._idleCallBack) {
+      if (this._idleCallBack !== null) {
         window.cancelIdleCallback(this._idleCallBack);
         this._idleCallBack = null;
       }
@@ -1203,7 +1290,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
           this._contentVisibilityObserver!.observe(cell.node);
         });
       });
-    });
+    }, this);
   }
 
   protected cellsArray: Array<Cell>;
@@ -1222,6 +1309,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
   private _renderingLayout: RenderingLayout | undefined;
   private _renderingLayoutChanged = new Signal<this, RenderingLayout>(this);
   private _contentVisibilityObserver: IntersectionObserver | null = null;
+  private _pageHandler: IPageHandler | undefined;
 }
 
 /**
@@ -1276,6 +1364,11 @@ export namespace StaticNotebook {
      * The renderer used by the underlying windowed list.
      */
     renderer?: WindowedList.IRenderer;
+
+    /**
+     * Optional handler for pager payloads (`source: page`).
+     */
+    pageHandler?: IPageHandler;
   }
 
   /**
@@ -1422,6 +1515,12 @@ export namespace StaticNotebook {
     showEditorForReadOnlyMarkdown?: boolean;
 
     /**
+     * Whether to show the notebook in view-only mode when its model is
+     * read-only.
+     */
+    openReadOnlyInViewOnlyMode?: boolean;
+
+    /**
      * Override the side-by-side left margin.
      */
     sideBySideLeftMarginOverride: string;
@@ -1467,7 +1566,8 @@ export namespace StaticNotebook {
     recordTiming: false,
     inputHistoryScope: 'global',
     maxNumberOutputs: 50,
-    showEditorForReadOnlyMarkdown: true,
+    showEditorForReadOnlyMarkdown: false,
+    openReadOnlyInViewOnlyMode: false,
     disableDocumentWideUndoRedo: true,
     autoRenderMarkdownCells: false,
     renderingLayout: 'default',
@@ -1669,7 +1769,7 @@ class ScrollbarItem implements WindowedList.IRenderer.IScrollbarItem {
       state = 'error';
     } else if (model.executionState == 'running') {
       content = '[*]';
-    } else if (model.executionCount) {
+    } else if (model.executionCount !== null) {
       content = `[${model.executionCount}]`;
     } else {
       content = '[ ]';
@@ -1791,6 +1891,31 @@ export class Notebook extends StaticNotebook {
    */
   get selectedCells(): Cell[] {
     return this._selectedCells;
+  }
+
+  /**
+   * Whether the notebook is displayed in view-only mode.
+   */
+  get viewOnly(): boolean {
+    return this._viewOnly;
+  }
+  set viewOnly(value: boolean) {
+    if (this._viewOnly === value) {
+      return;
+    }
+    this._viewOnly = value;
+    this.toggleClass(VIEW_ONLY_CLASS, value);
+    for (const cell of this.widgets) {
+      cell.viewOnly = value;
+    }
+    this._viewOnlyChanged.emit(value);
+  }
+
+  /**
+   * A signal emitted when the view-only state of the notebook changes.
+   */
+  get viewOnlyChanged(): ISignal<this, boolean> {
+    return this._viewOnlyChanged;
   }
 
   /**
@@ -1991,6 +2116,7 @@ export class Notebook extends StaticNotebook {
     }
 
     this._ensureFocus();
+
     if (newValue === oldValue) {
       return;
     }
@@ -2085,16 +2211,25 @@ export class Notebook extends StaticNotebook {
     if (newActiveCellIndex >= 0) {
       this.activeCellIndex = newActiveCellIndex;
     }
+
+    // Deselect all cells first to clear any stale selection state.
+    this.deselectAll();
     if (from > to) {
       isSelected.forEach((selected, idx) => {
         if (selected) {
-          this.select(this.widgets[to + idx]);
+          const widget = this.widgets[to + idx];
+          if (widget) {
+            this.select(widget);
+          }
         }
       });
     } else {
       isSelected.forEach((selected, idx) => {
         if (selected) {
-          this.select(this.widgets[to - n + 1 + idx]);
+          const widget = this.widgets[to - n + 1 + idx];
+          if (widget) {
+            this.select(widget);
+          }
         }
       });
     }
@@ -2112,6 +2247,7 @@ export class Notebook extends StaticNotebook {
       return;
     }
     Private.selectedProperty.set(widget, true);
+    this._selectCollapsedSection(widget);
     this._selectionChanged.emit(void 0);
     this.update();
   }
@@ -2126,6 +2262,19 @@ export class Notebook extends StaticNotebook {
   deselect(widget: Cell): void {
     if (!Private.selectedProperty.get(widget)) {
       return;
+    }
+    // Deselect all children if widget is a collapsed heading
+    if (
+      widget instanceof MarkdownCell &&
+      widget.headingCollapsed &&
+      widget.numberChildNodes > 0
+    ) {
+      const idx = this.widgets.indexOf(widget);
+      for (let i = idx + 1; i <= idx + widget.numberChildNodes; i++) {
+        if (this.widgets[i]) {
+          Private.selectedProperty.set(this.widgets[i], false);
+        }
+      }
     }
     Private.selectedProperty.set(widget, false);
     this._selectionChanged.emit(void 0);
@@ -2162,11 +2311,8 @@ export class Notebook extends StaticNotebook {
     }
     if (changed) {
       this._selectionChanged.emit(void 0);
+      this.update();
     }
-    // Make sure we have a valid active cell.
-    // eslint-disable-next-line no-self-assign
-    this.activeCellIndex = this.activeCellIndex;
-    this.update();
   }
 
   /**
@@ -2260,6 +2406,25 @@ export class Notebook extends StaticNotebook {
     Private.selectedProperty.set(this.widgets[index], true);
 
     if (selectionChanged) {
+      this._selectionChanged.emit(void 0);
+    }
+  }
+
+  /**
+   * Select all child cells of a collapsed heading, if applicable.
+   */
+  private _selectCollapsedSection(cell: Cell | null): void {
+    if (
+      cell instanceof MarkdownCell &&
+      cell.headingCollapsed &&
+      cell.numberChildNodes > 0
+    ) {
+      const idx = this.widgets.indexOf(cell);
+      for (let i = idx; i <= idx + cell.numberChildNodes; i++) {
+        if (this.widgets[i]) {
+          Private.selectedProperty.set(this.widgets[i], true);
+        }
+      }
       this._selectionChanged.emit(void 0);
     }
   }
@@ -2362,6 +2527,15 @@ export class Notebook extends StaticNotebook {
 
   /**
    * Set URI fragment identifier.
+   *
+   * #### Notes
+   * The notebook scrolls to the target of the fragment (a heading, an element
+   * or a cell) once the cells above the target are ready and the target is
+   * rendered. The notebook then keeps the target in view for a few seconds
+   * while the content above the target changes size (see
+   * `scrollElementIntoView`). A newer fragment, input from the user in the
+   * notebook, or the activation of another cell cancels a fragment that is
+   * still waiting.
    */
   async setFragment(fragment: string): Promise<void> {
     const parsedFragment = this._parseFragment(fragment);
@@ -2371,7 +2545,92 @@ export class Notebook extends StaticNotebook {
       return;
     }
 
-    let result;
+    // A newer link, or the user moving on, cancels this navigation.
+    const request = ++this._fragmentRequest;
+    let interrupted = false;
+    const userNavigationListener = this.addUserNavigationListener(() => {
+      interrupted = true;
+    });
+    // The table of contents moves on by activating another cell.
+    const activeCell = this.activeCell;
+    const isActivatedElsewhere = () =>
+      activeCell !== null &&
+      this.activeCell !== activeCell &&
+      this.widgets.includes(activeCell);
+    const isCancelled = () =>
+      interrupted || request !== this._fragmentRequest || this.isDisposed;
+
+    try {
+      const result = await this._findFragmentTarget(parsedFragment, fragment);
+      if (result == null || isCancelled()) {
+        return;
+      }
+      const { cell } = result;
+      if (!this.widgets.includes(cell)) {
+        // The target was deleted while the cells were searched.
+        return;
+      }
+
+      // Cells above the target that are still placeholders would push it down
+      // when they render.
+      const above = this.widgets.slice(0, this.widgets.indexOf(cell));
+      await Promise.all(above.map(Private.whenReadyOrDisposed));
+      // A link cancelled while waiting must not move the active cell.
+      if (
+        isCancelled() ||
+        isActivatedElsewhere() ||
+        !this.widgets.includes(cell)
+      ) {
+        return;
+      }
+
+      // Deleting the target also changes the active cell.
+      const isTargetGone = () => isCancelled() || this.activeCell !== cell;
+
+      this.deselectAll();
+      // Activating a markdown cell in edit mode would unrender the target.
+      this.setMode('command', { focus: false });
+      // Scroll anchoring is enabled only for the active cell.
+      this.activeCellIndex = this.widgets.indexOf(cell);
+
+      // Bring the cell into view: it may not be attached or rendered yet.
+      try {
+        await this.scrollToItem(this.widgets.indexOf(cell), 'start', 0);
+      } catch {
+        // A newer scroll request replaced this one.
+      }
+      await Private.whenReadyOrDisposed(cell);
+      if (isTargetGone()) {
+        return;
+      }
+      if (cell instanceof MarkdownCell) {
+        await cell.waitForRendering();
+        if (isTargetGone()) {
+          return;
+        }
+      }
+
+      // The element can only be looked up once the cell has been rendered.
+      const element =
+        parsedFragment.kind === 'cell-id'
+          ? null
+          : this._findElementInCell(cell, Private.elementId(parsedFragment));
+
+      // Scroll notebook to set the target on top.
+      this.scrollElementIntoView(element ?? result.element ?? cell.node);
+    } finally {
+      userNavigationListener.dispose();
+    }
+  }
+
+  /**
+   * Find the cell and element targeted by a URI fragment.
+   */
+  private async _findFragmentTarget(
+    parsedFragment: Private.IFragmentData,
+    fragment: string
+  ): Promise<Private.IScrollTarget | null> {
+    let result: Private.IScrollTarget | null;
 
     switch (parsedFragment.kind) {
       case 'heading':
@@ -2381,33 +2640,22 @@ export class Notebook extends StaticNotebook {
         result = this._findCellById(parsedFragment.value);
         break;
       case 'legacy':
-        result = await this._findLegacy(parsedFragment.value);
+        result =
+          (await this._findLegacy(parsedFragment.value)) ??
+          // Cells may not be rendered yet; match headings from their source.
+          (await this._findHeading(parsedFragment.value));
         break;
-      default:
+      default: {
         console.warn(
           `Unknown target type for URI fragment ${fragment}, interpreting as a heading`
         );
-        result = await this._findLegacy(
-          parsedFragment.kind + '=' + parsedFragment.value
-        );
+        // The id of a heading such as `k = 2` contains `=`.
+        const id = Private.elementId(parsedFragment);
+        result = (await this._findLegacy(id)) ?? (await this._findHeading(id));
         break;
+      }
     }
-
-    if (result == null) {
-      return;
-    }
-    let { cell, element } = result;
-
-    if (!cell.inViewport) {
-      await this.scrollToCell(cell, 'center');
-    }
-
-    if (element == null) {
-      element = cell.node;
-    }
-
-    // Scroll notebook to set the target on top.
-    element.scrollIntoView();
+    return result;
   }
 
   /**
@@ -2720,6 +2968,7 @@ export class Notebook extends StaticNotebook {
    * Handle a cell being inserted.
    */
   protected onCellInserted(index: number, cell: Cell): void {
+    cell.viewOnly = this._viewOnly;
     void cell.ready.then(() => {
       if (!cell.isDisposed) {
         cell.editor!.edgeRequested.connect(this._onEdgeRequest, this);
@@ -2834,6 +3083,10 @@ export class Notebook extends StaticNotebook {
    * Ensure that the notebook has proper focus.
    */
   private _ensureFocus(force = false): void {
+    const activeElement = document.activeElement;
+    if (!force && activeElement && !this.node.contains(activeElement)) {
+      return;
+    }
     // No-op is the footer has the focus.
     const footer = (this.layout as NotebookWindowedLayout).footer;
     if (footer && document.activeElement === footer.node) {
@@ -2870,15 +3123,83 @@ export class Notebook extends StaticNotebook {
   }
 
   /**
+   * Find the cell containing a node, traversing open shadow roots.
+   *
+   * Returned cell is `null` if the node is not in a cell of this notebook.
+   */
+  private _cellContaining(node: Node | null): Cell | null {
+    let current = node;
+    while (current) {
+      const element =
+        current instanceof Element ? current : current.parentElement;
+      if (element) {
+        const index = this._findCell(element);
+        if (index !== -1) {
+          return this.widgets[index];
+        }
+      }
+      const root = (element ?? current).getRootNode();
+      current = root instanceof ShadowRoot ? root.host : null;
+    }
+    return null;
+  }
+
+  /**
+   * Whether a shift-click on `target` should be left to the browser to handle
+   * as an extension of the current text selection, rather than be turned into
+   * a cell range selection.
+   *
+   * This is the case when the click lands in a region of a cell whose text the
+   * browser selects - the output area of a code cell, or the rendered input of
+   * a rendered markdown cell - and the current selection starts in such a
+   * region too; see https://github.com/jupyterlab/jupyterlab/issues/4800. A
+   * click on a cell prompt, on cell chrome, or on a cell without such a region
+   * (an unrendered markdown cell, a code cell without outputs) always selects
+   * cells.
+   *
+   * #### Notes
+   * Only the anchor of the selection is considered, because a shift-click
+   * moves the focus and leaves the anchor in place. The anchor may sit in a
+   * different cell than the one clicked, which is what allows a selection to
+   * be extended across the outputs of several cells; and disregarding the
+   * focus keeps this working when a drag overshot the edge of an output and
+   * left the focus outside of it.
+   *
+   * This trade-off between extending the text selection and extending the cell
+   * selection can be adjusted in the future. For now the text selection wins to
+   * preserve the behaviour from before refactor that users may be accustomed to.
+   */
+  private _isExtendingTextSelection(
+    selection: Selection | null,
+    targetCell: Cell,
+    target: Node
+  ): boolean {
+    if (!selection || selection.isCollapsed) {
+      return false;
+    }
+    if (!Private.isInTextRegion(targetCell, target)) {
+      return false;
+    }
+    const { anchorNode } = selection;
+    // The selection usually starts in the very cell which was clicked, which
+    // can be checked without having to locate the cell of the anchor.
+    if (Private.isInTextRegion(targetCell, anchorNode)) {
+      return true;
+    }
+    const anchorCell = this._cellContaining(anchorNode);
+    return !!anchorCell && Private.isInTextRegion(anchorCell, anchorNode);
+  }
+
+  /**
    * Find the cell index containing the target html element.
    *
    * #### Notes
    * Returns -1 if the cell is not found.
    */
-  private _findCell(node: HTMLElement): number {
+  private _findCell(node: Element): number {
     // Trace up the DOM hierarchy to find the root cell node.
     // Then find the corresponding child and select it.
-    let n: HTMLElement | null = node;
+    let n: Element | null = node;
     while (n && n !== this.node) {
       if (n.classList.contains(NB_CELL_CLASS)) {
         const i = ArrayExt.findFirstIndex(
@@ -2934,7 +3255,8 @@ export class Notebook extends StaticNotebook {
         // Bail early
         continue;
       }
-      for (const heading of cell.headings) {
+      const headings = await cell.getHeadings();
+      for (const heading of headings) {
         let id: string | undefined | null = '';
         switch (heading.type) {
           case Cell.HeadingType.HTML:
@@ -2958,9 +3280,9 @@ export class Notebook extends StaticNotebook {
             (this.rendermime.sanitizer.allowNamedProperties ?? false)
               ? 'id'
               : 'data-jupyter-id';
-          const element = this.node.querySelector(
+          const element = this.node.querySelector<HTMLElement>(
             `h${heading.level}[${attribute}="${CSS.escape(id)}"]`
-          ) as HTMLElement;
+          )!;
 
           return {
             cell,
@@ -3004,21 +3326,28 @@ export class Notebook extends StaticNotebook {
         continue;
       }
 
-      const attribute =
-        (this.rendermime.sanitizer.allowNamedProperties ?? false)
-          ? 'id'
-          : 'data-jupyter-id';
-      const element = cell.node.querySelector(
-        `[${attribute}="${CSS.escape(queryId)}"]`
-      );
+      const element = this._findElementInCell(cell, queryId);
       if (element !== null) {
         return {
           cell,
-          element: element as HTMLElement
+          element
         };
       }
     }
     return null;
+  }
+
+  /**
+   * Find the element of a cell with the given anchor id.
+   */
+  private _findElementInCell(cell: Cell, id: string): HTMLElement | null {
+    const attribute =
+      (this.rendermime.sanitizer.allowNamedProperties ?? false)
+        ? 'id'
+        : 'data-jupyter-id';
+    return cell.node.querySelector<HTMLElement>(
+      `[${attribute}="${CSS.escape(id)}"]`
+    );
   }
 
   /**
@@ -3112,17 +3441,21 @@ export class Notebook extends StaticNotebook {
     if (targetArea === 'notebook') {
       this.deselectAll();
     } else if (targetArea === 'prompt' || targetArea === 'cell') {
-      // We don't want to prevent the default selection behavior
-      // if there is currently text selected in an output.
-      const hasSelection = (window.getSelection() ?? '').toString() !== '';
       if (
         button === 0 &&
         shiftKey &&
-        !hasSelection &&
-        !['INPUT', 'OPTION'].includes(target.tagName)
+        !['INPUT', 'OPTION'].includes(target.tagName) &&
+        // We don't want to prevent the default selection behavior when the
+        // user is extending a text selection into the clicked region.
+        !this._isExtendingTextSelection(window.getSelection(), widget, target)
       ) {
         // Prevent browser selecting text in prompt or output
         event.preventDefault();
+
+        // Preventing the default also stops the browser from collapsing any
+        // text selection which is already there; drop it explicitly so that
+        // stale highlighted text is not left over the new cell selection.
+        window.getSelection()?.removeAllRanges();
 
         // Shift-click - extend selection
         try {
@@ -3145,7 +3478,7 @@ export class Notebook extends StaticNotebook {
         document.addEventListener('mousemove', this, true);
       } else if (button === 0 && !shiftKey) {
         // Prepare to start a drag if we are on the drag region.
-        if (targetArea === 'prompt') {
+        if (targetArea === 'prompt' && !this._viewOnly) {
           // Prepare for a drag start
           this._dragData = {
             pressX: event.clientX,
@@ -3258,7 +3591,7 @@ export class Notebook extends StaticNotebook {
    * Handle the `'lm-dragenter'` event for the widget.
    */
   private _evtDragEnter(event: Drag.Event): void {
-    if (!event.mimeData.hasData(JUPYTER_CELL_MIME)) {
+    if (this._viewOnly || !event.mimeData.hasData(JUPYTER_CELL_MIME)) {
       return;
     }
     event.preventDefault();
@@ -3292,7 +3625,7 @@ export class Notebook extends StaticNotebook {
    * Handle the `'lm-dragover'` event for the widget.
    */
   private _evtDragOver(event: Drag.Event): void {
-    if (!event.mimeData.hasData(JUPYTER_CELL_MIME)) {
+    if (this._viewOnly || !event.mimeData.hasData(JUPYTER_CELL_MIME)) {
       return;
     }
     event.preventDefault();
@@ -3320,7 +3653,7 @@ export class Notebook extends StaticNotebook {
     }
     event.preventDefault();
     event.stopPropagation();
-    if (event.proposedAction === 'none') {
+    if (event.proposedAction === 'none' || this._viewOnly) {
       event.dropAction = 'none';
       return;
     }
@@ -3374,8 +3707,8 @@ export class Notebook extends StaticNotebook {
         return;
       }
 
-      // Move the cells one by one
-      this.moveCell(fromIndex, toIndex, toMove.length);
+      // Move the selected block of cells, preserving in-flight executions.
+      NotebookActions.moveCells(this, fromIndex, toIndex, toMove.length);
     } else {
       // Handle the case where we are copying cells between
       // notebooks.
@@ -3421,7 +3754,7 @@ export class Notebook extends StaticNotebook {
       const executionCount = (activeCell.model as ICodeCellModel)
         .executionCount;
       countString = ' ';
-      if (executionCount) {
+      if (executionCount !== null) {
         countString = executionCount.toString();
       }
     } else {
@@ -3657,6 +3990,7 @@ export class Notebook extends StaticNotebook {
   private _lastModifiedCellForwardStack: string[] = [];
   private static readonly MAX_MODIFIED_STACK = 50;
   private _activeCellIndex = -1;
+  private _fragmentRequest = 0;
   private _activeCell: Cell | null = null;
   private _mode: NotebookMode = 'command';
   private _drag: Drag | null = null;
@@ -3670,10 +4004,12 @@ export class Notebook extends StaticNotebook {
     startingCellIndex: number;
   } | null = null;
   private _mouseMode: 'select' | 'couldDrag' | null = null;
+  private _viewOnly = false;
   private _activeCellChanged = new Signal<this, Cell | null>(this);
   private _stateChanged = new Signal<this, IChangedArgs<any>>(this);
   private _selectionChanged = new Signal<this, void>(this);
   private _cellsPasted = new Signal<this, Notebook.IPastedCells>(this);
+  private _viewOnlyChanged = new Signal<this, boolean>(this);
   private _localCopy: nbformat.IBaseCell[] = [];
   // Attributes for optimized cell refresh:
   private _cellLayoutStateCache?: { width: number };
@@ -3753,6 +4089,33 @@ export namespace Notebook {
  */
 namespace Private {
   /**
+   * Wait for a cell to be ready; a disposed cell never will be.
+   */
+  export function whenReadyOrDisposed(cell: Cell): Promise<void> {
+    if (cell.isDisposed) {
+      return Promise.resolve();
+    }
+    return new Promise(resolve => {
+      const done = () => {
+        cell.disposed.disconnect(done);
+        resolve();
+      };
+      cell.disposed.connect(done);
+      cell.ready.then(done, done);
+    });
+  }
+
+  /**
+   * Get the id of the element targeted by a fragment; an unknown prefix is
+   * part of the id.
+   */
+  export function elementId(fragment: IFragmentData): string {
+    return fragment.kind === 'legacy' || fragment.kind === 'heading'
+      ? fragment.value
+      : `${fragment.kind}=${fragment.value}`;
+  }
+
+  /**
    * An attached property for the selected state of a cell.
    */
   export const selectedProperty = new AttachedProperty<Cell, boolean>({
@@ -3774,6 +4137,62 @@ namespace Private {
     protected onUpdateRequest(msg: Message): void {
       // This is a no-op.
     }
+  }
+
+  /**
+   * Check whether `node` is `parent` or a descendant of it.
+   *
+   * Unlike `Node.contains()` this traverses out of open shadow roots, so a
+   * node rendered by a widget library which attaches a shadow root (such as
+   * Panel or Bokeh) is still recognised as belonging to its host subtree.
+   */
+  function containsDeep(parent: Node, node: Node | null): boolean {
+    let current = node;
+    while (current) {
+      if (parent.contains(current)) {
+        return true;
+      }
+      const root = current.getRootNode();
+      current = root instanceof ShadowRoot ? root.host : null;
+    }
+    return false;
+  }
+
+  /**
+   * Whether a cell exposes an output area.
+   *
+   * #### Notes
+   * This is a structural check rather than `instanceof CodeCell` so that it
+   * still holds when a federated extension loads its own copy of
+   * `@jupyterlab/cells`.
+   */
+  function hasOutputArea(cell: Cell): cell is CodeCell {
+    return 'outputArea' in cell;
+  }
+
+  /**
+   * The regions of a cell whose text the browser, rather than the notebook,
+   * is responsible for selecting: the output area of a code cell and the
+   * rendered input of a cell which renders it, such as a rendered markdown
+   * cell.
+   */
+  function textRegionsOf(cell: Cell): Node[] {
+    const regions: Node[] = [];
+    if (hasOutputArea(cell)) {
+      regions.push(cell.outputArea.node);
+    }
+    const rendered = cell.inputArea?.renderedInput;
+    if (rendered) {
+      regions.push(rendered.node);
+    }
+    return regions;
+  }
+
+  /**
+   * Whether a node is in a region of a cell whose text the browser selects.
+   */
+  export function isInTextRegion(cell: Cell, node: Node | null): boolean {
+    return textRegionsOf(cell).some(region => containsDeep(region, node));
   }
 
   /**

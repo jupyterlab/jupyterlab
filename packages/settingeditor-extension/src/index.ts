@@ -173,7 +173,7 @@ function activate(
         toSkip,
         translator,
         status,
-        query: args.query as string
+        query: args.query!
       })
     });
 
@@ -304,7 +304,7 @@ const jsonPlugin: JupyterFrontEndPlugin<IJSONSettingEditorTracker> = {
     ILabStatus,
     ITranslator
   ],
-  optional: [ILayoutRestorer, ICommandPalette],
+  optional: [ILayoutRestorer, ICommandPalette, IFormRendererRegistry],
   autoStart: true,
   provides: IJSONSettingEditorTracker,
   activate: activateJSON
@@ -322,7 +322,8 @@ function activateJSON(
   status: ILabStatus,
   translator: ITranslator,
   restorer: ILayoutRestorer | null,
-  palette: ICommandPalette | null
+  palette: ICommandPalette | null,
+  editorRegistry: IFormRendererRegistry | null
 ): IJSONSettingEditorTracker {
   const trans = translator.load('jupyterlab');
   const { commands, shell } = app;
@@ -376,6 +377,7 @@ function activateJSON(
           });
           return cmEditor;
         },
+        editorRegistry: editorRegistry ?? undefined,
         key,
         registry,
         rendermime,
@@ -498,13 +500,16 @@ function activateJSON(
           // Validate the JSON structure
           if (
             typeof importedSettings !== 'object' ||
+            importedSettings === null ||
             Array.isArray(importedSettings)
           ) {
             throw new Error('Invalid settings file format');
           }
           const errorUploading: string[] = [];
-          const applySettings = async (settings: string[]) => {
-            const settingsEntries = Object.entries(importedSettings);
+          const applySettings = async (selected: string[]) => {
+            const settingsEntries = Object.entries(importedSettings).filter(
+              ([pluginId]) => selected.includes(pluginId)
+            );
             for (const [pluginId, pluginSettings] of settingsEntries) {
               if (
                 typeof pluginSettings === 'object' &&
@@ -534,16 +539,16 @@ function activateJSON(
             if (settingsEntries.length) {
               const successCount =
                 settingsEntries.length - errorUploading.length;
-              const successMessage = trans.__(
-                `Imported settings across ${successCount} ${
-                  successCount === 1 ? 'category' : 'categories'
-                } successfully.`
+              const successMessage = trans._n(
+                'Imported settings across %1 category successfully.',
+                'Imported settings across %1 categories successfully.',
+                successCount
               );
               const failureMessage = errorUploading.length
-                ? trans.__(
-                    `Failed to upload settings for the following ${
-                      errorUploading.length
-                    } ${errorUploading.length === 1 ? 'plugin' : 'plugins'}`
+                ? trans._n(
+                    'Failed to upload settings for the following %1 plugin',
+                    'Failed to upload settings for the following %1 plugins',
+                    errorUploading.length
                   )
                 : '';
 
@@ -561,9 +566,8 @@ function activateJSON(
             }
           };
 
-          const settingsKeys = Object.keys(importedSettings);
           const content = new ImportSettingsWidget({
-            importedSettings: settingsKeys,
+            importedSettings,
             handleImport: applySettings,
             translator: translator
           });
@@ -572,8 +576,11 @@ function activateJSON(
           widget.title.icon = fileUploadIcon;
           app.shell.add(widget, 'main');
           app.shell.activateById(widget.id);
-        } catch (error: unknown) {
-          await showErrorMessage('Failed to import settings', error as any);
+        } catch (error) {
+          await showErrorMessage(
+            'Failed to import settings',
+            error instanceof Error ? error : String(error)
+          );
         }
       });
 

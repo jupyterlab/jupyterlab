@@ -31,7 +31,8 @@ classes for displaying rich output:
 
 ```python
 from IPython.display import display, HTML
-display(HTML('<h1>Hello World</h1>'))
+
+display(HTML("<h1>Hello World</h1>"))
 ```
 
 Running this code will display the HTML in the output of a notebook or
@@ -47,7 +48,8 @@ message from a dictionary of keys (MIME types) and values (MIME data):
 
 ```python
 from IPython.display import display
-display({'text/html': '<h1>Hello World</h1>', 'text/plain': 'Hello World'}, raw=True)
+
+display({"text/html": "<h1>Hello World</h1>", "text/plain": "Hello World"}, raw=True)
 ```
 
 Other Jupyter kernels offer similar APIs.
@@ -128,6 +130,10 @@ semicolon-separated values:
 
 While tab-separated value files can be read by the grid viewer, it currently does not automatically recognize `.tsv` files.
 To view, you must change the extension to `.csv` and set the delimiter to tabs.
+
+To open every CSV file with another delimiter, such as a semicolon, change **Default delimiter**
+in the CSV Viewer settings (_Settings > Settings Editor > CSV Viewer_). The delimiter
+selector in the viewer toolbar still changes the delimiter of an open file.
 
 (edit-csv)=
 
@@ -229,6 +235,13 @@ Vega and Vega-Lite are declarative visualization grammars that enable
 visualizations to be encoded as JSON data. For more information, see the
 documentation of Vega or Vega-Lite. JupyterLab supports rendering Vega
 5.x and Vega-Lite 3.x data in files and cell output.
+
+Vega runs the expressions in a specification as code and fetches the
+data URLs it names, so JupyterLab treats these charts as active content.
+In a notebook, a chart is rendered only for trusted outputs (see
+{ref}`notebook-trust`); an untrusted output shows its static image or
+text instead. A Vega or Vega-Lite file is rendered once you press the
+Render button.
 
 (open-vega)=
 

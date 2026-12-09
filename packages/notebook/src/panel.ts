@@ -1,15 +1,16 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import type { ISessionContext } from '@jupyterlab/apputils';
 import { Dialog, Printing, showDialog } from '@jupyterlab/apputils';
 import { isMarkdownCellModel } from '@jupyterlab/cells';
+import type { IChangedArgs } from '@jupyterlab/coreutils';
 import { PageConfig } from '@jupyterlab/coreutils';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { DocumentWidget } from '@jupyterlab/docregistry';
+import type * as nbformat from '@jupyterlab/nbformat';
 import type { Kernel, KernelMessage, Session } from '@jupyterlab/services';
 import type { ITranslator } from '@jupyterlab/translation';
+import type { IMapChange } from '@jupyter/ydoc';
 import { Token } from '@lumino/coreutils';
 import type { INotebookModel } from './model';
 import type { StaticNotebook } from './widget';
@@ -46,6 +47,11 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
 
     // Set up things related to the context
     this.content.model = this.context.model;
+    this.context.model.stateChanged.connect(
+      this._onNotebookModelStateChanged,
+      this
+    );
+    this._updateViewOnly();
     this.context.sessionContext.kernelChanged.connect(
       this._onKernelChanged,
       this
@@ -54,6 +60,19 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
       this._onSessionStatusChanged,
       this
     );
+    this.context.sessionContext.kernelPreferenceChanged.connect(
+      this._onKernelPreferenceChanged,
+      this
+    );
+    // Apply the `kernel_lock` metadata to the kernel preference once it is available.
+    void this.context.ready.then(() => {
+      if (this.isDisposed) {
+        return;
+      }
+      this._updateKernelLockPreference();
+      this.model?.metadataChanged.connect(this._onModelMetadataChanged, this);
+    });
+
     // this.content.fullyRendered.connect(this._onFullyRendered, this);
     this.context.saveState.connect(this._onSave, this);
     void this.revealed.then(() => {
@@ -73,6 +92,28 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
         }
       }
     });
+  }
+
+  /**
+   * Handle a change to the document model state.
+   */
+  private _onNotebookModelStateChanged(
+    sender: INotebookModel,
+    args: IChangedArgs<unknown>
+  ): void {
+    if (args.name === 'readOnly') {
+      this._updateViewOnly();
+    }
+  }
+
+  /**
+   * Sync the content's view-only state from the document model and the
+   * notebook config.
+   */
+  private _updateViewOnly(): void {
+    this.content.viewOnly =
+      this.context.model.readOnly &&
+      this.content.notebookConfig.openReadOnlyInViewOnlyMode === true;
   }
 
   /**
@@ -114,6 +155,13 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   }
 
   /**
+   * Whether the notebook is displayed in view-only mode.
+   */
+  get viewOnly(): boolean {
+    return this.content.viewOnly;
+  }
+
+  /**
    * Update the options for the current notebook panel.
    *
    * @param config new options to set
@@ -121,6 +169,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   setConfig(config: NotebookPanel.IConfig): void {
     this.content.editorConfig = config.editorConfig;
     this.content.notebookConfig = config.notebookConfig;
+    this._updateViewOnly();
     // Update kernel shutdown behavior
     const kernelPreference = this.context.sessionContext.kernelPreference;
     this.context.sessionContext.kernelPreference = {
@@ -191,7 +240,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
    * Handle a change in the kernel by updating the document metadata.
    */
   private _onKernelChanged(
-    sender: any,
+    sender: ISessionContext,
     args: Session.ISessionConnection.IKernelChangedArgs
   ): void {
     if (!this.model || !args.newValue) {
@@ -252,11 +301,78 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
     if (this.isDisposed) {
       return;
     }
+    const oldSpec = this.model!.getMetadata(
+      'kernelspec'
+    ) as nbformat.IKernelspecMetadata;
+    const preserved = oldSpec?.name === kernel.name ? oldSpec : undefined;
     this.model!.setMetadata('kernelspec', {
       name: kernel.name,
-      display_name: spec?.display_name,
-      language: spec?.language
+      display_name:
+        spec?.display_name ?? preserved?.display_name ?? kernel.name,
+      language: spec?.language ?? preserved?.language
     });
+  }
+
+  /**
+   * Propagate the `kernel_lock` metadata into the kernel preference.
+   */
+  private _updateKernelLockPreference(): void {
+    const model = this.model;
+    if (!model) {
+      return;
+    }
+    const locked = model.getMetadata('kernel_lock') === true;
+    let preference = {
+      ...this.context.sessionContext.kernelPreference,
+      locked
+    };
+    // Keep the preferred kernel in sync with the locked kernelspec.
+    if (locked && model.defaultKernelName) {
+      preference = {
+        ...preference,
+        name: model.defaultKernelName,
+        language: model.defaultKernelLanguage
+      };
+    }
+    this.context.sessionContext.kernelPreference = preference;
+  }
+
+  /**
+   * Handle a change to the notebook metadata by propagating the `kernel_lock`
+   * and `kernelspec` fields into the kernel preference.
+   */
+  private _onModelMetadataChanged(
+    sender: INotebookModel,
+    change: IMapChange
+  ): void {
+    if (change.key === 'kernel_lock' || change.key === 'kernelspec') {
+      this._updateKernelLockPreference();
+    }
+  }
+
+  /**
+   * Handle a change to the kernel preference by persisting the lock state into
+   * the notebook metadata.
+   */
+  private _onKernelPreferenceChanged(
+    sender: ISessionContext,
+    args: IChangedArgs<ISessionContext.IKernelPreference>
+  ): void {
+    const { locked } = args.newValue;
+    // A loading context and some extensions write a preference without `locked`.
+    if (typeof locked !== 'boolean') {
+      return;
+    }
+    const model = this.model;
+    if (!model) {
+      return;
+    }
+    const wasLocked = model.getMetadata('kernel_lock') === true;
+    if (locked && !wasLocked) {
+      model.setMetadata('kernel_lock', true);
+    } else if (!locked && wasLocked) {
+      model.deleteMetadata('kernel_lock');
+    }
   }
 
   /**
