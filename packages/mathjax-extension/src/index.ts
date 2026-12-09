@@ -174,8 +174,9 @@ const mathJaxPlugin: JupyterFrontEndPlugin<ILatexTypesetter> = {
     });
 
     app.commands.addCommand(CommandIDs.scale, {
-      execute: async (args: CommandArgs.scale) => {
-        const scale = args['scale'] || 1.0;
+      execute: async args => {
+        const scale =
+          (typeof args['scale'] === 'number' && args['scale']) || 1.0;
         // Scale all documents so that every typesetter instance (e.g. ones
         // configured with different delimiters) is affected alike; remember
         // the scale so that documents created later inherit it too.

@@ -5,6 +5,7 @@
     "noEmitOnError": true,
     "noUnusedLocals": true,
     "ignoreDeprecations": "6.0",
+    "rootDir": "${configDir}",
     "module": "commonjs",
     "moduleResolution": "node",
     "target": "ES2018",

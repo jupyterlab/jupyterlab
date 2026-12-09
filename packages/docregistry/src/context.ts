@@ -338,7 +338,7 @@ export class Context<
     } catch (err: any) {
       if (!err.response || err.response.status !== 404) {
         // Dialog rejection (user cancelled)
-        if (!hasResponse) {
+        if (!err.response) {
           return false;
         }
         throw err;

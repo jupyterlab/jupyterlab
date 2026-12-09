@@ -2179,7 +2179,7 @@ export class WindowedList<
   private _needsUpdate = false;
   private _outerElement: HTMLElement;
   private _resetScrollToItemTimeout!: number | null;
-  private _programmaticScrollTimeout: number | null;
+  private _programmaticScrollTimeout: number | null = null;
   private _requiresTotalSizeUpdate: boolean = false;
   private _areaResizeObserver!: ResizeObserver | null;
   private _itemsResizeObserver: ResizeObserver | null;

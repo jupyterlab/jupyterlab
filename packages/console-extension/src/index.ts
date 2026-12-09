@@ -29,7 +29,6 @@ import {
   Toolbar,
   WidgetTracker
 } from '@jupyterlab/apputils';
-import type { CodeCell } from '@jupyterlab/cells';
 import type { CodeEditor } from '@jupyterlab/codeeditor';
 import { IEditorServices, IPositionModel } from '@jupyterlab/codeeditor';
 import { ICompletionProviderManager } from '@jupyterlab/completer';
@@ -527,7 +526,7 @@ async function activateConsole(
                 kernel.subshellId = replyMsg.content.subshell_id;
               }
             })
-            .catch((reason: unknown) => {
+            .catch(reason => {
               console.error(
                 'Failed to initialize SessionContext or create new subshell.',
                 reason
@@ -676,10 +675,6 @@ async function activateConsole(
    */
   interface IOpenOptions extends Partial<ConsolePanel.IOptions> {
     /**
-     * The path of the session to open.
-     */
-    path?: string;
-    /**
      * Whether to activate the console.  Defaults to `true`.
      */
     activate?: boolean;
@@ -704,7 +699,7 @@ async function activateConsole(
       }
     },
     execute: (args: IOpenOptions) => {
-      const path = args.path;
+      const path = args['path'];
       const widget = tracker.find(value => {
         return value.console.sessionContext.session?.path === path;
       });
@@ -843,7 +838,7 @@ async function activateConsole(
           (args['cwd'] as string) ||
           currentBrowser?.model.path) ??
         '';
-      return createConsole({ basePath, ...args } as ICreateOptions);
+      return createConsole({ basePath, ...args });
     }
   });
 
@@ -873,7 +868,7 @@ async function activateConsole(
   /**
    * Create commands to change the position of the prompt cell.
    */
-  const iconMap: Record<CodeConsole.PromptCellPosition, any> = {
+  const iconMap = {
     top: dockTopIcon,
     bottom: dockBottomIcon,
     right: dockRightIcon,
@@ -1651,8 +1646,8 @@ function activateConsoleCompleterService(
   };
   consoles.widgetAdded.connect(updateCompleter);
   manager.activeProvidersChanged.connect(() => {
-    consoles.forEach((consoleWidget: ConsolePanel) => {
-      updateCompleter(consoles, consoleWidget).catch(e => console.error(e));
+    consoles.forEach(consoleWidget => {
+      updateCompleter(undefined, consoleWidget).catch(e => console.error(e));
     });
   });
 }

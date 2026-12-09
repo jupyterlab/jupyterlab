@@ -1186,7 +1186,7 @@ const searchProvider: JupyterFrontEndPlugin<void> = {
   requires: [ISearchProviderRegistry],
   autoStart: true,
   activate: (app: JupyterFrontEnd, registry: ISearchProviderRegistry) => {
-    registry.add('jp-notebookSearchProvider', NotebookSearchProvider as any);
+    registry.add('jp-notebookSearchProvider', NotebookSearchProvider);
   }
 };
 
@@ -1211,7 +1211,7 @@ const tocPlugin: JupyterFrontEndPlugin<void> = {
       app.commands
     );
 
-    tocRegistry.add(nbTocFactory as any);
+    tocRegistry.add(nbTocFactory);
     if (settingRegistry) {
       Promise.all([app.restored, settingRegistry.load(trackerPlugin.id)])
         .then(([_, setting]) => {
@@ -3089,7 +3089,7 @@ function addCommands(
   // handlers for as long as the panel lives.
   const collapseSynchronized = new WeakSet<NotebookPanel>();
   tracker.currentChanged.connect(
-    (sender: INotebookTracker, panel: NotebookPanel) => {
+    (sender: INotebookTracker, panel: NotebookPanel | null) => {
       if (!panel?.content?.model?.cells || collapseSynchronized.has(panel)) {
         return;
       }

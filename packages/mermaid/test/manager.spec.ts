@@ -63,8 +63,9 @@ class ContainerRecordingManager extends MermaidManager {
       render: async (
         id: string,
         text: string,
-        container: HTMLElement
+        element?: Element
       ): Promise<RenderResult> => {
+        const container = element as HTMLElement;
         this.container = container;
         this.inertWhileRendering = container.hasAttribute('inert');
         this.containWhileRendering = container.style.contain;

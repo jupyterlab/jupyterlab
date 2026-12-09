@@ -427,7 +427,7 @@ function activate(
   }
 
   if (searchRegistry) {
-    searchRegistry.add('terminal', TerminalSearchProvider as any);
+    searchRegistry.add('terminal', TerminalSearchProvider);
   }
 
   return tracker;

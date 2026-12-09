@@ -245,7 +245,10 @@ export interface ISearchProviderRegistry {
    * @param key - The provider key.
    * @returns A disposable delegate that, when disposed, deregisters the given search provider
    */
-  add(key: string, provider: ISearchProviderFactory<Widget>): IDisposable;
+  add<T extends Widget = Widget>(
+    key: string,
+    provider: ISearchProviderFactory<T>
+  ): IDisposable;
 
   /**
    * Returns a matching provider for the widget.

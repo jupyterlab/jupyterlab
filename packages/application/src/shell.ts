@@ -2476,7 +2476,8 @@ namespace Private {
       const widgets = Array.from(this._stackedPanel.widgets);
       const currentWidget = widgets[this._sideBar.currentIndex];
       const widgetStates: ILabShell.ISideArea['widgetStates'] = {};
-      this._stackedPanel.widgets.forEach((w: SidePanel) => {
+      this._stackedPanel.widgets.forEach(widget => {
+        const w = widget as SidePanel;
         if (w.id && w.content instanceof SplitPanel) {
           const widgetIds = w.content.widgets.map(wi => Private.sectionKey(wi));
           widgetStates[w.id] = {
@@ -2546,7 +2547,8 @@ namespace Private {
         this.collapse();
       }
       if (data.widgetStates) {
-        this._stackedPanel.widgets.forEach((w: SidePanel) => {
+        this._stackedPanel.widgets.forEach(widget => {
+          const w = widget as SidePanel;
           if (w.id && w.content instanceof SplitPanel) {
             const state = data.widgetStates[w.id] ?? {};
             const widgets = new Map(
@@ -2602,12 +2604,12 @@ namespace Private {
               const expansion = state.expansionStates?.[savedIndex];
               if (
                 typeof expansion === 'boolean' &&
-                sidePanel.content instanceof AccordionPanel
+                w.content instanceof AccordionPanel
               ) {
                 if (expansion) {
-                  sidePanel.content.expand(widx);
+                  w.content.expand(widx);
                 } else {
-                  sidePanel.content.collapse(widx);
+                  w.content.collapse(widx);
                 }
               }
               const size = state.sizes?.[savedIndex];

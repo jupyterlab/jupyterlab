@@ -55,9 +55,13 @@ export class TableOfContentsRegistry implements ITableOfContentsRegistry {
    *
    * @param generator - table of contents generator
    */
-  add(generator: TableOfContents.IFactory): IDisposable {
+  add<
+    W extends Widget = Widget,
+    H extends TableOfContents.IHeading = TableOfContents.IHeading
+  >(generator: TableOfContents.IFactory<W, H>): IDisposable {
     const id = this._idCounter++;
-    this._generators.set(id, generator);
+    // `createNew` is only called on widgets that pass `isApplicable`.
+    this._generators.set(id, generator as unknown as TableOfContents.IFactory);
 
     return new DisposableDelegate(() => {
       this._generators.delete(id);

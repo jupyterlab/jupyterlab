@@ -225,7 +225,7 @@ function activateCsv(
     // Delay await to execute `widget.title` setters (above) synchronously
     if (searchRegistry && !searchProviderInitialized) {
       const { CSVSearchProvider } = await import('./searchprovider');
-      searchRegistry.add('csv', CSVSearchProvider as any);
+      searchRegistry.add('csv', CSVSearchProvider);
       searchProviderInitialized = true;
     }
 
@@ -402,7 +402,7 @@ function activateTsv(
     // Delay await to execute `widget.title` setters (above) synchronously
     if (searchRegistry && !searchProviderInitialized) {
       const { CSVSearchProvider } = await import('./searchprovider');
-      searchRegistry.add('tsv', CSVSearchProvider as any);
+      searchRegistry.add('tsv', CSVSearchProvider);
       searchProviderInitialized = true;
     }
 

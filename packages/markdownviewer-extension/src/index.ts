@@ -303,8 +303,7 @@ function activate(
         tracker,
         rendermime.markdownParser,
         sanitizer ?? rendermime.sanitizer
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ) as any
+      )
     );
   }
 

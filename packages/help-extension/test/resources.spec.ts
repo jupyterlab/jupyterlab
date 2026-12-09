@@ -22,8 +22,8 @@ class FakeKernel {
     });
   }
   info: Promise<InfoReply>;
-  resolve: (reply: InfoReply) => void;
-  reject: (reason: Error) => void;
+  resolve!: (reply: InfoReply) => void;
+  reject!: (reason: Error) => void;
 }
 
 const reply = {
