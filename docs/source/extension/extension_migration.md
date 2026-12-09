@@ -97,7 +97,6 @@
   passes to `FormComponent` or uses in a metadata form get the props of rjsf 6. Update them
   as the [rjsf 6 upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide)
   describes. The changes that the custom fields of JupyterLab needed were:
-
   - `props.formContext` was removed: read `props.registry.formContext`.
   - `props.idSchema` was replaced by `props.fieldPathId`. Its `$id` is the id of the field,
     and its `path` is the path of the field in the form data.
