@@ -1,6 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import { serialize } from 'v8';
 import { Signal } from '@lumino/signaling';
 import {
   expectFailure,
@@ -285,6 +286,49 @@ describe('contents', () => {
       const options: Contents.IFetchOptions = { type: 'file' };
       const model = await contents.get('other:/foo', options);
       expect(model.serverPath).toBe('foo/test');
+    });
+
+    it('should warn once when the content of models fetched without options is read', async () => {
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      try {
+        for (let i = 0; i < 3; i++) {
+          handleRequest(contents, 200, DEFAULT_FILE);
+          const model = await contents.get('/foo');
+          expect(model.content).toBe(DEFAULT_FILE.content);
+        }
+        expect(warn).toHaveBeenCalledTimes(1);
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('should not warn when the content is requested', async () => {
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      try {
+        handleRequest(contents, 200, DEFAULT_FILE);
+        const model = await contents.get('/foo', { content: true });
+        expect(model.content).toBe(DEFAULT_FILE.content);
+        expect(warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('should return a model that can be cloned when fetched without options', async () => {
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      try {
+        handleRequest(contents, 200, DEFAULT_FILE);
+        const model = await contents.get('/foo');
+        expect(() => serialize(model)).not.toThrow();
+      } finally {
+        warn.mockRestore();
+      }
     });
   });
 
@@ -840,6 +884,23 @@ describe('drive', () => {
       const get = drive.get('/foo');
       await expect(get).rejects.toThrow(/Invalid response: 201/);
     });
+
+    it('should reject a path outside of the contents API', async () => {
+      const drive = new Drive();
+      handleRequest(drive, 200, DEFAULT_FILE);
+      for (const path of ['../../files/foo', '../contents2/foo', 'foo/../..']) {
+        await expect(drive.get(path)).rejects.toThrow(/contents requests/);
+      }
+    });
+
+    it('should accept an API endpoint with a trailing slash', async () => {
+      const drive = new Drive({ apiEndpoint: 'api/contents/' });
+      handleRequest(drive, 200, DEFAULT_FILE);
+      const model = await drive.get('/foo', { type: 'file' });
+      expect(model.path).toBe(DEFAULT_FILE.path);
+      const get = drive.get('../files/foo');
+      await expect(get).rejects.toThrow(/contents requests/);
+    });
   });
 
   describe('#getDownloadUrl()', () => {
@@ -868,6 +929,12 @@ describe('drive', () => {
       const drive = new Drive({ serverSettings: settings });
       const url = await drive.getDownloadUrl('fizz/../bar.txt');
       expect(url).toBe('http://foo/files/bar.txt');
+    });
+
+    it('should reject a path outside of the files endpoint', async () => {
+      const drive = new Drive({ serverSettings: settings });
+      const url = drive.getDownloadUrl('../api/contents/bar.txt');
+      await expect(url).rejects.toThrow(/contents requests/);
     });
   });
 
@@ -985,6 +1052,13 @@ describe('drive', () => {
       handleRequest(drive, 500, {});
       const del = drive.delete('/foo/');
       await expect(del).rejects.toThrow();
+    });
+
+    it('should reject a path outside of the contents API', async () => {
+      const drive = new Drive();
+      handleRequest(drive, 204, {});
+      const del = drive.delete('../sessions/foo');
+      await expect(del).rejects.toThrow(/contents requests/);
     });
   });
 

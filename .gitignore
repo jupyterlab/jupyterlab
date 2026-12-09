@@ -54,6 +54,8 @@ galata/benchmark-results
 galata/playwright-report
 galata/test-results
 galata/*benchmark-expected.json
+galata/tt-violations
+galata/tt-sites-*.json
 
 package_json.tar.gz
 
@@ -123,9 +125,6 @@ jupyterlab/tests/mock_packages/test_no_hyphens/.yarn/*
 jupyterlab/tests/mock_packages/test_no_hyphens/.pnp/*
 jupyterlab/tests/mock_packages/test-hyphens/.yarn/*
 
-# copied changelog file
-docs/source/getting_started/changelog.md
-
 junit.xml
 
 *.tsbuildinfo
@@ -157,6 +156,7 @@ untitled*.txt
 
 # pixi environments
 .pixi
+pixi.lock
 
 # temporary files, useful for testing
 tmp

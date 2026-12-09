@@ -169,7 +169,10 @@ commander
     let attempt = 0;
     while (attempt < 10) {
       try {
-        utils.run(`npm install ${specifiers.join(' ')}`, { cwd: installDir });
+        // The release job can publish, so unlocked packages must not run install scripts
+        utils.run(`npm install --ignore-scripts ${specifiers.join(' ')}`, {
+          cwd: installDir
+        });
         break;
       } catch (e) {
         console.error(e);

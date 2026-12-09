@@ -10,6 +10,9 @@
 
 ### Behavior updates
 
+- `InspectorPanel` now shows a string `initialContent` as plain text, so HTML tags in it
+  appear literally. Pass a `Widget` as `initialContent` to show rich content.
+
 - Listing an extension package name in `disabledExtensions` now disables every plugin that
   package provides. Before, a plugin whose id did not start with the package name stayed
   enabled, so a package not following the plugin id convention could not be disabled as a
@@ -39,9 +42,30 @@
 
 - Semantic commands added with `addSemanticCommand` now pass their arguments to the `isEnabled`, `isToggled` and `isVisible` callbacks of the commands they group, and act on the widget whose id the `widgetId` argument holds. With a `widgetId` argument, a semantic command is visible only when every command it groups is visible.
 
+- The HTML sanitizer removes class names that start with `jp-`, `lm-`, `cm-`, `toastify` or `xterm` from Markdown and from untrusted HTML, because the key bindings, context menus and styles of JupyterLab select elements by these names. It keeps the class names that JupyterLab writes for Mermaid diagrams, and `jp-toc-ignore`, `jp-sr-only`, `jp-RenderedHTMLCommon`, `jp-RenderedText` and `jp-OutputArea-output`. It also keeps `jp-chat-mention` of `@jupyter/chat`, and `jp-jai-error-details` and `jp-jai-error-traceback` of Jupyter AI. This exception is deprecated, so the sanitizer warns in the browser console when it keeps one of these names. Any other extension that writes a class name into Markdown or HTML before it is sanitized needs a name with another prefix.
+
+- In the `style` attributes of Markdown and untrusted HTML, the HTML sanitizer keeps a CSS declaration only when its whole value is allowed. For example, it removes `color: var(--my-color, red)`, although it keeps `color: red`. Use a value without `var()`, or a class name that the extension's style sheet defines.
+
 ### API updates
 
+- `@jupyterlab/mathjax-extension` now uses MathJax 4.1 through `@mathjax/src`
+  and `@mathjax/mathjax-tex-font`. The `mathDocument()` method returns a MathJax 4
+  document. Extensions that use it directly should use the promise-based rendering
+  methods and follow the [MathJax 4 migration guide](https://docs.mathjax.org/en/latest/upgrading/whats-new-4.0.html).
+  JupyterLab continues to bundle the TeX font and the previously enabled TeX packages.
+  Standalone applications that instantiate `MathJaxTypesetter` should import
+  `@jupyterlab/mathjax-extension/style/index.css` to load the bundled fonts.
+  Applications that bundle `@jupyterlab/mathjax-extension` with their own webpack
+  configuration can alias `#default-font` to `@mathjax/mathjax-tex-font/mjs` and
+  `#root/root.js` to `@jupyterlab/mathjax-extension/lib/mathjaxroot.js`, as JupyterLab
+  does, to keep the unused New Computer Modern font data and the build path out of
+  the bundle.
+
+- `HTMLSearchEngine.search` from `@jupyterlab/documentsearch` searches each MathJax formula as one text, because MathJax 4 puts each character of a formula in its own text node. A match in a formula can span several text nodes: its `node` and `position` give its start, its `text` holds the whole match, and the new optional `parts` property of `IHTMLSearchMatch` lists one match per text node. Code that highlights `text.length` characters of `node` should highlight each of the `parts` instead.
+
 - `ObservableUndoableList`, `IObservableUndoableList`, and `ObservableUndoableList.IdentitySerializer` from `@jupyterlab/observables` are deprecated since 4.7.0 and will be removed in JupyterLab 5.0. Observable lists with undo/redo are no longer used by JupyterLab core since document models migrated to Yjs in JupyterLab 4.x. Consequently, `IModelDB.createList` and `ModelDB.createList` are also deprecated.
+
+- `get()` of `ContentsManager`, `Drive` and `RestContentProvider` from `@jupyterlab/services` returns the content of the file or directory when it is called without options. This behavior is deprecated and subject to change: a future version will return the content only when it is requested, as `get()` already does when any option is given, for example `{ type: 'file' }`. Reading the `content` of a model fetched without options logs a warning in the browser console. Use `{ content: true }` where the content is read. Calls that do not read the content need no change.
 
 - The JSON Lines renderer plugin was renamed from `@jupyterlab/json-lines-extension:factory`
   to `@jupyterlab/json-extension:json-lines-factory` to match its owning package.
@@ -64,6 +88,26 @@
     versions used by `@jupyterlab/terminal` (`@xterm/xterm` 6.x and the matching addons).
 
 - `ToolbarRegistry.WIDGET_ID_ARG` in `@jupyterlab/apputils` holds the name of the `widgetId` argument. `CellBarExtension.WIDGET_ID_ARG` in `@jupyterlab/cell-toolbar` is deprecated: use `ToolbarRegistry.WIDGET_ID_ARG` instead. The factory returned by `createToolbarFactory` takes the command arguments to add to every item as an optional second parameter.
+
+- The JSON viewer now renders its tree with its own markup and `jp-RenderedJSON-*` class names. Themes and extensions that style or query elements inside `.jp-RenderedJSON` may need new selectors. The viewer keeps its `.container` and `.filter` classes. `@jupyterlab/json-extension` no longer depends on `react-json-tree` or `react-highlight-words`, so JupyterLab no longer shares them. An extension that sets `bundled: false` for either one in {ref}`sharedPackages <deduplication>` must now bundle its own copy.
+
+### Testing with Jest
+
+- The Jest configuration of `@jupyterlab/testutils` now transforms the `@jupyterlab/` packages, and it takes more packages to transform in a new `esModules` option. If your `jest.config.js` sets its own `transformIgnorePatterns`, as the extension template does, remove it and your `esModules` list. Pass in the option only the packages that the base configuration does not list:
+
+  ```js
+  const baseConfig = jestJupyterLab(__dirname, { esModules: ['d3-array'] });
+  ```
+
+  Your tests then get the packages that JupyterLab adds to the base list. JupyterLab 4.7 adds `htmlparser2` and its dependencies: `@jupyterlab/apputils` now uses them through `sanitize-html` 2.18, and they are published as ES modules only.
+
+- If you keep your own `transformIgnorePatterns`, add `dom-serializer`, `domelementtype`, `domhandler`, `domutils`, `entities`, `htmlparser2` and `sanitize-html` to its list. `sanitize-html` itself is not an ES module, but the other packages can be installed in its own `node_modules` folder, and with the pattern of the extension template Jest transforms them there only when `sanitize-html` is listed too.
+
+- `@jupyterlab/testing` no longer installs `@babel/preset-env`. Instead, it installs three Babel plugins, and its Babel configuration applies them: `@babel/plugin-transform-modules-commonjs`, `@babel/plugin-transform-dynamic-import` and `@babel/plugin-transform-export-namespace-from`. If your `babel.config.js` reuses this configuration with `require('@jupyterlab/testutils/lib/babel.config')`, as the extension template does, your extension does not need `@babel/preset-env` in its `devDependencies`. If your own Babel configuration names `@babel/preset-env`, add it to your `devDependencies`.
+
+### Testing with Galata
+
+- The Select Kernel dialog shows the "Always start the preferred kernel" checkbox in the dialog body instead of the footer. For a notebook, the body also has a "Lock kernel choice" checkbox with the same `jp-Dialog-checkbox` class, so a UI test that clicks `.jp-Dialog-checkbox` fails with a strict mode violation. Locate the checkbox by its label instead, for example with `page.getByRole('checkbox', { name: 'Always start the preferred kernel' })`.
 
 ## JupyterLab 4.5 to 4.6
 

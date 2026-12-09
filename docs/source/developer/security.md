@@ -4,6 +4,9 @@
 
 # Security Best Practices
 
+To list the settings related to security, search for `tag:security` in the Settings Editor (see {ref}`settings-editor-tags`).
+If you add such a setting, add `"tags": ["security"]` to it in the schema.
+
 ## Open Source Security (OpenSSF)
 
 The [Open Source Security (OpenSSF)](https://openssf.org/) is a community focusing

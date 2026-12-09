@@ -7,7 +7,6 @@ import type { Locator } from '@playwright/test';
 
 const fileName = 'mermaid_diagrams.ipynb';
 
-// This test is flaky
 test.use({
   mockSettings: {
     ...galata.DEFAULT_SETTINGS,
@@ -45,13 +44,6 @@ const EXPECTED_MERMAID_ORDER = [
   'radar',
   'treemap'
 ];
-
-// often have (potentially scroll-based) deltas
-const PIXEL_DIFF_THRESHOLD: Record<string, number> = {
-  architecture: 0.4,
-  radar: 0.4,
-  treemap: 0.4
-};
 
 /**
  * Workaround for playwright not handling screenshots
@@ -106,6 +98,13 @@ for (const theme of ['default', 'dark']) {
 
       await page.notebook.openByPath(nbPath);
       await page.notebook.activate(fileName);
+      // The ELK diagram is drawn last and moves the diagrams below it.
+      await page.waitForFunction(count => {
+        const images = Array.from(
+          document.querySelectorAll<HTMLImageElement>('.jp-RenderedMermaid img')
+        );
+        return images.length === count && images.every(img => img.complete);
+      }, EXPECTED_MERMAID_ORDER.length);
     });
 
     for (let i = 0; i < EXPECTED_MERMAID_ORDER.length; i++) {
@@ -115,18 +114,13 @@ for (const theme of ['default', 'dark']) {
       test(`Mermaid Diagram ${i} ${diagram} in ${theme} theme`, async ({
         page
       }) => {
-        test.fixme(
-          i >= 18,
-          `Diagram ${i} ${diagram} in ${theme} theme is flaky: sometimes the screenshot capture is 1px smaller in one dimension than expected, with other minor differences.`
-        );
         const output = page.locator(
           `.jp-Cell:nth-child(${i + 1}) .jp-RenderedMermaid`
         );
         await output.waitFor();
 
         expect(await resizePageAndScreenshot(output)).toMatchSnapshot(
-          `mermaid-diagram-${theme}-${iZero}-${diagram}.png`,
-          { threshold: PIXEL_DIFF_THRESHOLD[diagram] }
+          `mermaid-diagram-${theme}-${iZero}-${diagram}.png`
         );
       });
     }

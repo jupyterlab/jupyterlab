@@ -1,5 +1,6 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
+import { dangerDialog, dismissDialog } from '@jupyterlab/testing';
 import { nullTranslator } from '@jupyterlab/translation';
 import { SettingsFormEditor } from '../src/SettingsFormEditor';
 import React from 'react';
@@ -67,7 +68,7 @@ describe('@jupyterlab/settingeditor', () => {
 
       const component = renderer.create(
         <SettingsFormEditor
-          filteredValues={null}
+          filteredValues={{ kind: 'all' }}
           hasError={() => void 0}
           onSelect={() => void 0}
           renderers={{}}
@@ -89,7 +90,7 @@ describe('@jupyterlab/settingeditor', () => {
           keyA: { type: 'string', default: 'A' },
           keyB: { type: 'string', default: 'B' },
           keyC: { title: 'Third key', type: 'string', default: 'C' },
-          keyD: { type: 'string', default: 'D' }
+          keyD: { title: 'Fourth key', type: 'string', default: 'D' }
         }
       };
       connector.schemas[id] = schema;
@@ -98,8 +99,14 @@ describe('@jupyterlab/settingeditor', () => {
       // When
       const component = renderer.create(
         <SettingsFormEditor
-          // Filter by field and by title
-          filteredValues={['keyA', 'Third key']}
+          filteredValues={{
+            kind: 'properties',
+            matches: [
+              { matchedBy: 'key', label: 'keyA', path: ['keyA'] },
+              { matchedBy: 'title', label: 'Third key', path: ['keyC'] },
+              { matchedBy: 'title', label: 'Nested', path: ['keyD', 'nested'] }
+            ]
+          }}
           hasError={() => void 0}
           onSelect={() => void 0}
           renderers={{}}
@@ -112,10 +119,42 @@ describe('@jupyterlab/settingeditor', () => {
       // Then
       const instance = component.root;
       const form = instance.findByType(FormComponent);
-      expect(form.props.formData).toEqual({ keyA: 'A', keyC: 'C' });
+      expect(form.props.formData).toEqual({ keyA: 'A', keyC: 'C', keyD: 'D' });
       expect(Object.keys(form.props.schema.properties)).toEqual(
         Object.keys(form.props.formData)
       );
+    });
+
+    it('should render all properties when filteredValues is tag', async () => {
+      const id = 'alpha';
+      const schema: ISettingRegistry.ISchema = {
+        type: 'object',
+        tags: ['my-tag'],
+        properties: {
+          keyA: { type: 'string', default: 'A' },
+          keyB: { type: 'string', default: 'B' }
+        }
+      };
+      connector.schemas[id] = schema;
+      settings = (await registry.load(id)) as Settings;
+
+      const component = renderer.create(
+        <SettingsFormEditor
+          filteredValues={{ kind: 'tag' }}
+          hasError={() => void 0}
+          onSelect={() => void 0}
+          renderers={{}}
+          settings={settings}
+          translator={nullTranslator}
+          updateDirtyState={() => void 0}
+        />
+      );
+
+      const form = component.root.findByType(FormComponent);
+      expect(Object.keys(form.props.schema.properties ?? {})).toEqual([
+        'keyA',
+        'keyB'
+      ]);
     });
 
     it('should preserve pending form data when settings change before save', async () => {
@@ -144,7 +183,7 @@ describe('@jupyterlab/settingeditor', () => {
 
         component = renderer.create(
           <SettingsFormEditor
-            filteredValues={null}
+            filteredValues={{ kind: 'all' }}
             hasError={() => void 0}
             onSelect={() => void 0}
             renderers={{}}
@@ -185,6 +224,53 @@ describe('@jupyterlab/settingeditor', () => {
         await raceConnector.clear();
         jest.useRealTimers();
       }
+    });
+
+    describe('#reset()', () => {
+      let component: renderer.ReactTestRenderer;
+
+      beforeEach(async () => {
+        connector.schemas['alpha'] = {
+          type: 'object',
+          properties: { keyA: { type: 'string', default: 'A' } }
+        };
+        settings = (await registry.load('alpha')) as Settings;
+        await settings.set('keyA', 'user-modified');
+        component = renderer.create(
+          <SettingsFormEditor
+            filteredValues={{ kind: 'all' }}
+            hasError={() => void 0}
+            onSelect={() => void 0}
+            renderers={{}}
+            settings={settings}
+            translator={nullTranslator}
+            updateDirtyState={() => void 0}
+          />
+        );
+      });
+
+      afterEach(() => {
+        component.unmount();
+      });
+
+      async function clickRestore(answer: () => Promise<void>): Promise<void> {
+        const button = component.root.findByProps({
+          className: 'jp-RestoreButton'
+        });
+        const reset = button.props.onClick({ stopPropagation: () => void 0 });
+        await answer();
+        await act(() => reset);
+      }
+
+      it('should restore the defaults once the dialog is accepted', async () => {
+        await clickRestore(dangerDialog);
+        expect(settings!.user).toEqual({});
+      });
+
+      it('should keep the user settings when the dialog is dismissed', async () => {
+        await clickRestore(dismissDialog);
+        expect(settings!.user).toEqual({ keyA: 'user-modified' });
+      });
     });
   });
 });

@@ -303,7 +303,7 @@ const jsonPlugin: JupyterFrontEndPlugin<IJSONSettingEditorTracker> = {
     ILabStatus,
     ITranslator
   ],
-  optional: [ILayoutRestorer, ICommandPalette],
+  optional: [ILayoutRestorer, ICommandPalette, IFormRendererRegistry],
   autoStart: true,
   provides: IJSONSettingEditorTracker,
   activate: activateJSON
@@ -321,7 +321,8 @@ function activateJSON(
   status: ILabStatus,
   translator: ITranslator,
   restorer: ILayoutRestorer | null,
-  palette: ICommandPalette | null
+  palette: ICommandPalette | null,
+  editorRegistry: IFormRendererRegistry | null
 ): IJSONSettingEditorTracker {
   const trans = translator.load('jupyterlab');
   const { commands, shell } = app;
@@ -375,6 +376,7 @@ function activateJSON(
           });
           return cmEditor;
         },
+        editorRegistry: editorRegistry ?? undefined,
         key,
         registry,
         rendermime,
@@ -497,13 +499,16 @@ function activateJSON(
           // Validate the JSON structure
           if (
             typeof importedSettings !== 'object' ||
+            importedSettings === null ||
             Array.isArray(importedSettings)
           ) {
             throw new Error('Invalid settings file format');
           }
           const errorUploading: string[] = [];
-          const applySettings = async (settings: string[]) => {
-            const settingsEntries = Object.entries(importedSettings);
+          const applySettings = async (selected: string[]) => {
+            const settingsEntries = Object.entries(importedSettings).filter(
+              ([pluginId]) => selected.includes(pluginId)
+            );
             for (const [pluginId, pluginSettings] of settingsEntries) {
               if (
                 typeof pluginSettings === 'object' &&
@@ -560,9 +565,8 @@ function activateJSON(
             }
           };
 
-          const settingsKeys = Object.keys(importedSettings);
           const content = new ImportSettingsWidget({
-            importedSettings: settingsKeys,
+            importedSettings,
             handleImport: applySettings,
             translator: translator
           });

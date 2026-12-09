@@ -368,6 +368,8 @@ namespace CommandIDs {
 
   export const virtualScrollbar = 'notebook:toggle-virtual-scrollbar';
 
+  export const toggleToolbar = 'notebook:toggle-toolbar';
+
   export const copySelectedtext = 'notebook:copy-selected-text';
 
   export const pasteText = 'notebook:paste-text';
@@ -2293,6 +2295,12 @@ function activateNotebookHandler(
       `${sideBySideOutputRatio}fr`
     );
 
+  const setScrolledOutputMaxHeight = (scrolledOutputMaxHeight: string) =>
+    document.documentElement.style.setProperty(
+      '--jp-cell-scrolled-output-max-height',
+      scrolledOutputMaxHeight
+    );
+
   // Fetch settings if possible.
   const fetchSettings = settingRegistry
     ? settingRegistry.load(trackerPlugin.id)
@@ -2506,7 +2514,11 @@ function activateNotebookHandler(
     // If the notebook panel does not have an ID, assign it one.
     widget.id = widget.id || `notebook-${++id}`;
 
-    widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    // Trusting a collaborative notebook does not trust its Markdown and raw
+    // cells, so it cannot make the notebook node trusted.
+    if (!widget.context.model.collaborative) {
+      widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    }
 
     // Set up the title icon
     widget.title.icon = ft?.icon;
@@ -2527,6 +2539,11 @@ function activateNotebookHandler(
     applyNotebookViewOnlyUI(widget, widget.viewOnly);
     widget.content.viewOnlyChanged.connect((_, viewOnly) => {
       applyNotebookViewOnlyUI(widget, viewOnly);
+      if (viewOnly) {
+        Private.preventKernelStart(widget.context.sessionContext);
+      } else {
+        Private.restoreKernelStart(widget.context.sessionContext);
+      }
       // Commands of other extensions can also depend on the view-only state.
       // Extensions notify their commands when the current widget changes, but
       // a notebook can become view-only while it stays current, so notify all
@@ -2538,12 +2555,7 @@ function activateNotebookHandler(
     void widget.context.ready.then(() => {
       if (widget.viewOnly) {
         const sessionContext = widget.context.sessionContext;
-        sessionContext.kernelPreference = {
-          ...sessionContext.kernelPreference,
-          shouldStart: false,
-          canStart: false,
-          autoStartDefault: false
-        };
+        Private.preventKernelStart(sessionContext);
         // Safety net in case a kernel started already
         if (sessionContext.session?.kernel) {
           void sessionContext.shutdown();
@@ -2602,6 +2614,8 @@ function activateNotebookHandler(
       showEditorForReadOnlyMarkdown: settings.get(
         'showEditorForReadOnlyMarkdown'
       ).composite as boolean,
+      openReadOnlyInViewOnlyMode: settings.get('openReadOnlyInViewOnlyMode')
+        .composite as boolean,
       disableDocumentWideUndoRedo: !settings.get('documentWideUndoRedo')
         .composite as boolean,
       renderingLayout: settings.get('renderingLayout').composite as
@@ -2624,6 +2638,9 @@ function activateNotebookHandler(
       showMinimap: settings.get('showMinimap').composite as boolean
     };
     setSideBySideOutputRatio(factory.notebookConfig.sideBySideOutputRatio);
+    setScrolledOutputMaxHeight(
+      settings.get('scrolledOutputMaxHeight').composite as string
+    );
     const sideBySideMarginStyle = `.jp-mod-sideBySide.jp-Notebook .jp-Notebook-cell {
       margin-left: ${factory.notebookConfig.sideBySideLeftMarginOverride} !important;
       margin-right: ${factory.notebookConfig.sideBySideRightMarginOverride} !important;
@@ -3011,6 +3028,13 @@ function addCommands(
     return Private.isEnabledAndSingleSelected(shell, tracker, args);
   };
 
+  const isKernelLocked = (): boolean => {
+    return (
+      tracker.currentWidget?.context.sessionContext.kernelPreference.locked ===
+      true
+    );
+  };
+
   const refreshCellCollapsed = (notebook: Notebook): void => {
     for (const cell of notebook.widgets) {
       if (cell instanceof MarkdownCell && cell.headingCollapsed) {
@@ -3141,6 +3165,9 @@ function addCommands(
         commands.notifyCommandChanged(CommandIDs.selectLastModifiedCell);
         commands.notifyCommandChanged(CommandIDs.selectNextModifiedCell);
       }
+    });
+    panel.context.sessionContext.kernelPreferenceChanged.connect(() => {
+      commands.notifyCommandChanged(CommandIDs.changeKernel);
     });
   });
 
@@ -3432,8 +3459,8 @@ function addCommands(
 
       return current.context.sessionContext.shutdown();
     },
-    isEnabled: args => isEnabled() && !Private.isViewOnly(tracker, args),
-    isVisible: args => !Private.isViewOnly(tracker, args),
+    isEnabled: args => isEnabled() && Private.canShutDownKernel(tracker, args),
+    isVisible: args => Private.canShutDownKernel(tracker, args),
     describedBy: {
       args: {
         type: 'object',
@@ -4960,7 +4987,8 @@ function addCommands(
         return sessionDialogs.selectKernel(current.context.sessionContext);
       }
     },
-    isEnabled: args => isEnabled() && !Private.isViewOnly(tracker, args),
+    isEnabled: args =>
+      isEnabled() && !Private.isViewOnly(tracker, args) && !isKernelLocked(),
     isVisible: args => !Private.isViewOnly(tracker, args),
     describedBy: {
       args: {
@@ -5678,6 +5706,29 @@ function addCommands(
     }
   });
 
+  commands.addCommand(CommandIDs.toggleToolbar, {
+    label: trans.__('Show Toolbar'),
+    caption: trans.__('Show or hide the notebook toolbar'),
+    execute: args => {
+      const current = getCurrent(tracker, shell, args);
+      if (current) {
+        current.toolbar.setHidden(!current.toolbar.isHidden);
+        commands.notifyCommandChanged(CommandIDs.toggleToolbar);
+      }
+    },
+    isEnabled,
+    isToggled: args => {
+      const current = getCurrent(tracker, shell, { ...args, activate: false });
+      return current ? !current.toolbar.isHidden : false;
+    },
+    describedBy: {
+      args: {
+        type: 'object',
+        properties: { ...widgetIdProperty }
+      }
+    }
+  });
+
   // All commands with isEnabled defined directly or in a semantic commands
   // To simplify here we added all commands as most of them have isEnabled
   const skip = [CommandIDs.createNew, CommandIDs.createOutputView];
@@ -5727,7 +5778,8 @@ function populatePalette(
     CommandIDs.expandAllCmd,
     CommandIDs.accessPreviousHistory,
     CommandIDs.accessNextHistory,
-    CommandIDs.virtualScrollbar
+    CommandIDs.virtualScrollbar,
+    CommandIDs.toggleToolbar
   ].forEach(command => {
     palette.addItem({ command, category });
   });
@@ -5876,6 +5928,11 @@ function populateMenus(mainMenu: IMainMenu, isEnabled: () => boolean): void {
     isEnabled: () => true
   });
 
+  mainMenu.viewMenu.editorViewers.toggleToolbar.add({
+    id: CommandIDs.toggleToolbar,
+    isEnabled
+  });
+
   // Add an ICodeRunner to the application run menu
   mainMenu.runMenu.codeRunners.restart.add({
     id: CommandIDs.restart,
@@ -5939,7 +5996,7 @@ namespace Private {
   }
 
   /**
-   * Whether the notebook is view-only (declared read-only by the server).
+   * Whether the notebook is in view-only mode.
    * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
    * without it, the current notebook is checked.
    */
@@ -5954,6 +6011,68 @@ namespace Private {
       return w?.viewOnly === true;
     }
     return tracker.currentWidget?.viewOnly === true;
+  }
+
+  /**
+   * Whether Shut Down Kernel applies to the notebook.
+   * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
+   * without it, the current notebook is checked.
+   */
+  export function canShutDownKernel(
+    tracker: INotebookTracker,
+    args: ReadonlyPartialJSONObject
+  ): boolean {
+    const notebook = args[ToolbarRegistry.WIDGET_ID_ARG]
+      ? tracker.find(nb => nb.id === args[ToolbarRegistry.WIDGET_ID_ARG])
+      : tracker.currentWidget;
+    if (notebook?.viewOnly !== true) {
+      return true;
+    }
+    // A notebook keeps its kernel when it becomes view-only.
+    return !!notebook.sessionContext.session?.kernel;
+  }
+
+  /**
+   * The kernel start preferences that `preventKernelStart` replaced, by
+   * session context, which all views of a notebook share.
+   */
+  const kernelStartPreferences = new WeakMap<
+    ISessionContext,
+    Pick<ISessionContext.IKernelPreference, 'shouldStart' | 'canStart'>
+  >();
+
+  /**
+   * Stop the session of a view-only notebook from starting a kernel.
+   */
+  export function preventKernelStart(sessionContext: ISessionContext): void {
+    if (kernelStartPreferences.has(sessionContext)) {
+      return;
+    }
+    const preference = sessionContext.kernelPreference;
+    kernelStartPreferences.set(sessionContext, {
+      shouldStart: preference.shouldStart,
+      canStart: preference.canStart
+    });
+    sessionContext.kernelPreference = {
+      ...preference,
+      shouldStart: false,
+      canStart: false
+    };
+  }
+
+  /**
+   * Restore the kernel start preferences that `preventKernelStart` replaced.
+   */
+  export function restoreKernelStart(sessionContext: ISessionContext): void {
+    const preference = kernelStartPreferences.get(sessionContext);
+    if (!preference) {
+      return;
+    }
+    kernelStartPreferences.delete(sessionContext);
+    sessionContext.kernelPreference = {
+      ...sessionContext.kernelPreference,
+      ...preference
+    };
   }
 
   /**

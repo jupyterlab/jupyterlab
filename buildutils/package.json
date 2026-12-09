@@ -1,6 +1,6 @@
 {
   "name": "@jupyterlab/buildutils",
-  "version": "4.7.0-beta.1",
+  "version": "4.7.0-rc.0",
   "description": "JupyterLab - Build Utilities",
   "homepage": "https://github.com/jupyterlab/jupyterlab",
   "bugs": {
@@ -41,7 +41,7 @@
     "watch": "tsc -w --listEmittedFiles"
   },
   "dependencies": {
-    "@yarnpkg/core": "~4.3.1",
+    "@yarnpkg/core": "~4.9.3",
     "@yarnpkg/parsers": "^3.0.0",
     "commander": "^9.4.1",
     "crypto": "~1.0.1",

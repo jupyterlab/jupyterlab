@@ -13,7 +13,7 @@ import {
   SearchDocumentModel,
   SearchDocumentView
 } from '@jupyterlab/documentsearch';
-import type { CodeCell, CodeCellModel } from '@jupyterlab/cells';
+import type { CodeCell, CodeCellModel, MarkdownCell } from '@jupyterlab/cells';
 import { CellSearchProvider } from '@jupyterlab/cells';
 import { Widget } from '@lumino/widgets';
 
@@ -264,6 +264,26 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#isReadOnly', () => {
+      it('should be true in view-only mode', () => {
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: true
+        };
+        context.model.readOnly = true;
+        expect(provider.isReadOnly).toBe(true);
+      });
+
+      it('should be false for a read-only model outside view-only mode', () => {
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: false
+        };
+        context.model.readOnly = true;
+        expect(provider.isReadOnly).toBe(false);
+      });
+    });
+
     describe('#replaceableMatchesCount', () => {
       it('should count only matches which can be replaced', async () => {
         panel.model!.sharedModel.deleteCellRange(0, panel.model!.cells.length);
@@ -280,6 +300,25 @@ describe('@jupyterlab/notebook', () => {
         await provider.startQuery(/test\d/, { output: true });
         expect(provider.matchesCount).toBe(4);
         expect(provider.replaceableMatchesCount).toBe(2);
+        await provider.endQuery();
+      });
+    });
+
+    describe('#startQuery()', () => {
+      it('should start from the first match of a cell below the active cell', async () => {
+        panel.model!.sharedModel.deleteCellRange(0, panel.model!.cells.length);
+        panel.model!.sharedModel.insertCells(0, [
+          { cell_type: 'code', source: '' },
+          { cell_type: 'code', source: "print('test')" }
+        ]);
+        // The cursor of the cell stays after the text typed last
+        panel.content.widgets[1].editor!.setCursorPosition({
+          line: 0,
+          column: 13
+        });
+        panel.content.activeCellIndex = 0;
+        await provider.startQuery(/test/, undefined);
+        expect(provider.currentMatchIndex).toBe(0);
         await provider.endQuery();
       });
     });
@@ -1038,6 +1077,26 @@ describe('@jupyterlab/notebook', () => {
         const source = panel.model!.cells.get(0).sharedModel.getSource();
         expect(source).toBe('test1');
       });
+
+      it('should not unrender an active markdown cell when replacing a match in another cell', async () => {
+        panel.model!.sharedModel.deleteCellRange(0, panel.model!.cells.length);
+        panel.model!.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: 'active markdown cell' },
+          { cell_type: 'code', source: 'target match' }
+        ]);
+        const mdCell = panel.content.widgets[0] as MarkdownCell;
+        mdCell.rendered = true;
+        panel.content.activeCellIndex = 0;
+        await provider.cellChangeHandled;
+
+        await provider.startQuery(/target/, undefined);
+        expect(provider.currentMatchIndex).toBe(0);
+        expect(mdCell.rendered).toBe(true);
+
+        const replaced = await provider.replaceCurrentMatch('replaced');
+        expect(replaced).toBe(true);
+        expect(mdCell.rendered).toBe(true);
+      });
     });
 
     describe('#replaceAllMatches()', () => {
@@ -1245,6 +1304,25 @@ describe('@jupyterlab/notebook', () => {
 
         expect(provider.getFilters().selection.title).toContain('Cell');
         await provider.endQuery();
+      });
+
+      it('should report the correct selected-cell count when provider is created with two cells already selected', () => {
+        // Arrange: put the notebook in command mode and select both cells
+        // before the search provider is instantiated, mimicking the
+        // user workflow: Shift+Up selects cells → Ctrl+F opens search.
+        panel.content.mode = 'command';
+        panel.content.activeCellIndex = 1;
+        panel.content.select(panel.content.widgets[0]);
+        panel.content.select(panel.content.widgets[1]);
+
+        // Act: create a fresh provider now that the selection is in place.
+        const freshProvider = new NotebookSearchProvider(panel);
+        const filters = freshProvider.getFilters();
+
+        // Assert: both cells must be counted immediately, with no signal needed.
+        expect(filters['selection'].title).toBe('Search in 2 Selected Cells');
+
+        freshProvider.dispose();
       });
     });
 

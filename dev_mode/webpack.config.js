@@ -3,17 +3,13 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
-const RsdoctorRspackPlugin = require('@rsdoctor/rspack-plugin');
-
 const path = require('path');
 const fs = require('fs-extra');
 const Handlebars = require('handlebars');
-// TODO: investigate using https://rspack.rs/plugins/rspack/html-rspack-plugin instead of html-webpack-plugin
+// Rspack's HtmlRspackPlugin rejects the Jinja text that partial.html puts in <head>
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const rspack = require('@rspack/core');
 const merge = require('webpack-merge').default;
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const baseConfig = require('@jupyter/builder/lib/webpack.config.base');
 const { ModuleFederationPlugin } = rspack.container;
 
@@ -83,7 +79,7 @@ Object.keys(jlab.linkedPackages).forEach(function (name) {
   watched[name] = path.dirname(localPkgPath);
 });
 
-// Set up source-map-loader to look in watched lib dirs
+// Read the source maps of the watched lib dirs
 const sourceMapRes = Object.values(watched).reduce((res, name) => {
   res.push(new RegExp(name + '/lib'));
   return res;
@@ -254,6 +250,12 @@ const plugins = [
   new HtmlWebpackPlugin({
     chunksSortMode: 'none',
     template: path.join(__dirname, 'templates', 'template.html'),
+    templateParameters: {
+      partial: fs.readFileSync(
+        path.join(__dirname, 'templates', 'partial.html'),
+        'utf8'
+      )
+    },
     title: jlab.name || 'JupyterLab'
   }),
   // custom plugin for ignoring files during a `--watch` build
@@ -267,12 +269,17 @@ const plugins = [
     },
     name: 'CORE_FEDERATION',
     shared
-  }),
-  // Register the plugin only when RSDOCTOR is true, as the plugin increases build time
-  process.env.RSDOCTOR && new RsdoctorRspackPlugin.RsdoctorRspackPlugin({})
+  })
 ];
 
+if (process.env.RSDOCTOR) {
+  // Required only when used, because loading the plugin slows down every build
+  const { RsdoctorRspackPlugin } = require('@rsdoctor/rspack-plugin');
+  plugins.push(new RsdoctorRspackPlugin({}));
+}
+
 if (process.env.WEBPACK_BUNDLE_ANALYZER) {
+  const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
   // rspack 2.0: stats.toJson() without args no longer includes assets/modules/chunks.
   // webpack-bundle-analyzer calls it without args, so patch the stats object before it runs.
   plugins.push({
@@ -300,6 +307,17 @@ if (process.env.WEBPACK_BUNDLE_ANALYZER) {
 module.exports = [
   merge(baseConfig, {
     mode: 'development',
+    resolve: {
+      alias: {
+        // MathJax imports its default font, New Computer Modern, even when the
+        // output uses another font. Point it at the TeX font that JupyterLab
+        // uses, so the unused font data is not bundled.
+        '#default-font': '@mathjax/mathjax-tex-font/mjs',
+        // MathJax reads its root from `import.meta.url`, which would put the
+        // absolute path of the build folder into the bundle.
+        '#root/root.js': '@jupyterlab/mathjax-extension/lib/mathjaxroot.js'
+      }
+    },
     entry: {
       main: ['./publicpath', entryPoint]
     },
@@ -324,8 +342,7 @@ module.exports = [
         {
           test: /\.js$/,
           include: sourceMapRes,
-          use: ['source-map-loader'],
-          enforce: 'pre'
+          extractSourceMap: true
         }
       ]
     },
