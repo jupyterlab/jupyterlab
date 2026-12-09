@@ -1,8 +1,5 @@
 {
   "extends": "../../tsconfigbase.test",
-  "compilerOptions": {
-    "skipLibCheck": true
-  },
   "include": ["src/*", "test/**/*"],
   "references": [
     {

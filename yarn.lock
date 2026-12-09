@@ -1766,7 +1766,6 @@ __metadata:
   resolution: "@jupyterlab/celltags-extension@workspace:packages/celltags-extension"
   dependencies:
     "@jupyterlab/application": ^4.7.0-rc.0
-    "@jupyterlab/cells": ^4.7.0-rc.0
     "@jupyterlab/notebook": ^4.7.0-rc.0
     "@jupyterlab/translation": ^4.7.0-rc.0
     "@jupyterlab/ui-components": ^4.7.0-rc.0
@@ -2955,7 +2954,6 @@ __metadata:
   dependencies:
     "@jupyterlab/application": ^4.7.0-rc.0
     "@jupyterlab/apputils": ^4.8.0-rc.0
-    "@jupyterlab/cells": ^4.7.0-rc.0
     "@jupyterlab/console": ^4.7.0-rc.0
     "@jupyterlab/inspector": ^4.7.0-rc.0
     "@jupyterlab/launcher": ^4.7.0-rc.0
@@ -4819,7 +4817,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mathjax/src@npm:^4.1.1":
+"@mathjax/src@npm:4.1.3":
   version: 4.1.3
   resolution: "@mathjax/src@npm:4.1.3"
   dependencies:
@@ -4828,6 +4826,18 @@ __metadata:
     mj-context-menu: ^1.0.0
     speech-rule-engine: 5.0.0-rc.4
   checksum: 551989328fbb14e99a2e59ffcf9b01d2f9ff0fce85d8195f11d62bab4070348c00da43331693288cad0e07ce9f3167c02cf6956a5daba485442ed57e2862af20
+  languageName: node
+  linkType: hard
+
+"@mathjax/src@patch:@mathjax/src@npm%3A4.1.3#./.yarn/patches/@mathjax-src-npm-4.1.3-e4d761162c.patch::locator=%40jupyterlab%2Frepo-top%40workspace%3A.":
+  version: 4.1.3
+  resolution: "@mathjax/src@patch:@mathjax/src@npm%3A4.1.3#./.yarn/patches/@mathjax-src-npm-4.1.3-e4d761162c.patch::version=4.1.3&hash=12c284&locator=%40jupyterlab%2Frepo-top%40workspace%3A."
+  dependencies:
+    "@mathjax/mathjax-newcm-font": 4.1.3
+    mhchemparser: ^4.2.1
+    mj-context-menu: ^1.0.0
+    speech-rule-engine: 5.0.0-rc.4
+  checksum: 033f8c6754bd8638d3cfd9b9b173810e23031dadb744b4995d06a4757efc0f60a0ea25705f46a7ef814b7df58d0191592469f8a47ed0f57b85fd1a7b7e6fa482
   languageName: node
   linkType: hard
 
