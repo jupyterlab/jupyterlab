@@ -37,7 +37,7 @@
     "watch": "tsc -b --watch"
   },
   "dependencies": {
-    "@codemirror/commands": "^6.10.2",
+    "@codemirror/commands": "^6.11.2",
     "@codemirror/view": "^6.43.15",
     "@jupyterlab/application": "^4.7.0-rc.0",
     "@jupyterlab/apputils": "^4.8.0-rc.0",
