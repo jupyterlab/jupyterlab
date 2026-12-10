@@ -398,6 +398,7 @@ export class SessionContext implements ISessionContext {
     this._name = options.name ?? '';
     this._setBusy = options.setBusy;
     this._kernelPreference = options.kernelPreference ?? {};
+    Private.sessionContexts.add(this);
   }
 
   /**
@@ -700,6 +701,7 @@ export class SessionContext implements ISessionContext {
       return;
     }
     this._isDisposed = true;
+    Private.sessionContexts.delete(this);
     this._disposed.emit();
 
     if (this._session) {
@@ -1492,6 +1494,10 @@ export class SessionContextDialogs implements ISessionContext.IDialogs {
     const translator = this._translator;
     const trans = translator.load('jupyterlab');
 
+    if (await Private.showSharedKernelLock(sessionContext, trans)) {
+      return;
+    }
+
     const name = sessionContext.kernelPreference.name;
     // A lock without a kernel name applies to the kernel chosen in this dialog.
     const wasLocked = sessionContext.kernelPreference.locked === true && !!name;
@@ -1532,6 +1538,10 @@ export class SessionContextDialogs implements ISessionContext.IDialogs {
     const result = await dialog.launch();
 
     if (sessionContext.isDisposed || !result.button.accept) {
+      return;
+    }
+
+    if (await Private.showSharedKernelLock(sessionContext, trans)) {
       return;
     }
 
@@ -1962,6 +1972,46 @@ export namespace SessionContextDialogs {
  * The namespace for module private data.
  */
 namespace Private {
+  /**
+   * Live contexts whose kernel preferences may protect a shared session.
+   */
+  export const sessionContexts = new Set<SessionContext>();
+
+  /**
+   * Explain why another context prevents changing this session's kernel.
+   */
+  export async function showSharedKernelLock(
+    sessionContext: ISessionContext,
+    trans: TranslationBundle
+  ): Promise<boolean> {
+    const session = sessionContext.session;
+    if (!session) {
+      return false;
+    }
+    const owner = find(sessionContexts, context => {
+      const other = context.session;
+      return (
+        context !== sessionContext &&
+        other?.id === session.id &&
+        other.serverSettings.baseUrl === session.serverSettings.baseUrl &&
+        context.kernelPreference.locked === true &&
+        !!context.kernelPreference.name
+      );
+    });
+    if (!owner) {
+      return false;
+    }
+    await showDialog({
+      title: trans.__('Kernel Locked'),
+      body: trans.__(
+        'The kernel choice is locked by "%1". Unlock it there before changing the kernel.',
+        owner.name || owner.path
+      ),
+      buttons: [Dialog.okButton({ label: trans.__('Ok') })]
+    });
+    return true;
+  }
+
   /**
    * Return a kernel selector widget.
    */
