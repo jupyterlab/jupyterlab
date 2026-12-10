@@ -1,7 +1,10 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { type WindowedList, WindowedListModel } from '@jupyterlab/ui-components';
+import {
+  type WindowedList,
+  WindowedListModel
+} from '@jupyterlab/ui-components';
 import { Widget } from '@lumino/widgets';
 import { ObservableList } from '@jupyterlab/observables';
 
