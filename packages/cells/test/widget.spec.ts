@@ -28,7 +28,8 @@ import type { IExecuteReplyMsg } from '@jupyterlab/services/lib/kernel/messages'
 import {
   framePromise,
   JupyterServer,
-  signalToPromise
+  signalToPromise,
+  sleep
 } from '@jupyterlab/testing';
 import type { Message } from '@lumino/messaging';
 import { MessageLoop } from '@lumino/messaging';
@@ -1080,6 +1081,50 @@ describe('cells/widget', () => {
         expect(widget.model.sharedModel.getSource()).toEqual(
           '\nTest\nString\n.\n'
         );
+      });
+
+      it('should attach a pasted image once when the clipboard has several items', async () => {
+        const model = new MarkdownCellModel({
+          sharedModel: createStandaloneCell({
+            cell_type: 'markdown'
+          }) as YMarkdownCell
+        });
+        const widget = new MarkdownCell({
+          model,
+          rendermime,
+          contentFactory,
+          placeholder: false
+        });
+        widget.initializeState();
+        document.body.appendChild(widget.node);
+        // Copying an image on Linux typically puts both an HTML
+        // representation and the image file itself on the clipboard.
+        // jsdom's FileReader rejects Node's `File`, so use a named `Blob`.
+        const image = Object.assign(
+          new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }),
+          { name: 'image.png' }
+        );
+        const clipboardData = new DataTransfer();
+        // Browsers give an empty string for text that is not on the clipboard.
+        clipboardData.setData('text/plain', '');
+        clipboardData.setData('text/uri-list', '');
+        Object.defineProperty(clipboardData, 'items', {
+          value: [
+            { kind: 'string', type: 'text/html', getAsString: () => undefined },
+            { kind: 'file', type: 'image/png', getAsFile: () => image }
+          ]
+        });
+        const attached = signalToPromise(widget.model.attachments.changed);
+        const event = new ClipboardEvent('paste', { clipboardData });
+        widget.editor!.host.querySelector('.cm-content')!.dispatchEvent(event);
+        await attached;
+        // Let any duplicate file read settle before checking.
+        await sleep(100);
+
+        expect(widget.model.attachments.keys).toHaveLength(1);
+        expect(
+          widget.model.sharedModel.getSource().match(/attachment:/g)
+        ).toHaveLength(1);
       });
     });
 
