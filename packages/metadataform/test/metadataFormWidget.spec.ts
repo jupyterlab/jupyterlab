@@ -211,8 +211,6 @@ describe('metadataform/form simple', () => {
     metadataForm.updateMetadata({}, true);
 
     expect(metadataForm.form).not.toBe(replaced);
-    // A form created before the validator loaded renders when the validator
-    // arrives, unless the form is disposed.
     expect(replaced.isDisposed).toBe(true);
   });
 

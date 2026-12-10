@@ -23,7 +23,8 @@
     "schema/*.json",
     "style/**/*.{css,eot,gif,html,jpg,json,png,svg,woff2,ttf}",
     "src/**/*.{ts,tsx}",
-    "src/plugin-schema.json"
+    "src/plugin-schema.json",
+    "src/json-schema-draft-07.json"
   ],
   "scripts": {
     "build": "tsc -b",
@@ -36,6 +37,7 @@
     "watch": "tsc -b --watch"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.1.8",
     "@jupyterlab/coreutils": "^6.7.0-rc.0",
     "@jupyterlab/nbformat": "^4.7.0-rc.0",
     "@jupyterlab/statedb": "^4.7.0-rc.0",
@@ -45,7 +47,6 @@
     "@lumino/polling": "^2.1.6",
     "@lumino/signaling": "^2.1.6",
     "@rjsf/utils": "^5.13.4",
-    "ajv": "^8.12.0",
     "json5": "^2.2.3"
   },
   "devDependencies": {

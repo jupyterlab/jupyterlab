@@ -9,7 +9,7 @@ import React from 'react';
 import { Dialog, showDialog, showErrorMessage } from '@jupyterlab/apputils';
 import type { ISettingRegistry, Settings } from '@jupyterlab/settingregistry';
 import type { ITranslator } from '@jupyterlab/translation';
-import { FormComponent } from '@jupyterlab/ui-components';
+import { FormComponent, formValidator } from '@jupyterlab/ui-components';
 import { Button } from '@jupyterlab/ui-components';
 import type {
   PartialJSONObject,
@@ -19,9 +19,6 @@ import type {
 import { JSONExt } from '@lumino/coreutils';
 import { Debouncer } from '@lumino/polling';
 import type { IChangeEvent } from '@rjsf/core';
-// The settings editor is loaded on demand and needs the validator to render.
-// eslint-disable-next-line jupyter/prefer-lazy-imports
-import validatorAjv8 from '@rjsf/validator-ajv8';
 import type { Field, RJSFSchema, UiSchema } from '@rjsf/utils';
 
 import type { SettingsEditor } from './settingseditor';
@@ -271,7 +268,7 @@ export class SettingsFormEditor extends React.Component<
           </div>
         </div>
         <FormComponent
-          validator={validatorAjv8}
+          validator={formValidator}
           schema={this.state.filteredSchema as RJSFSchema}
           formData={this._getFilteredFormData(this.state.filteredSchema)}
           uiSchema={this.state.uiSchema}

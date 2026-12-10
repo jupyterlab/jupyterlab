@@ -11,3 +11,4 @@ export * from './hoverbox';
 export * from './tokens';
 export * from './utils';
 export * from './FormRendererRegistry';
+export { formValidator } from './validator';

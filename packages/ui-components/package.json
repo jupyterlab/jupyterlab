@@ -25,7 +25,8 @@
     "lib/**/*.{d.ts,eot,gif,html,jpg,js,js.map,json,png,svg,woff2,ttf}",
     "style/**/*.{css,eot,gif,html,jpg,json,png,svg,woff2,ttf}",
     "style/index.js",
-    "src/**/*.{ts,tsx}"
+    "src/**/*.{ts,tsx}",
+    "third-party/validator-cfworker/LICENSE"
   ],
   "scripts": {
     "build": "tsc -b",
@@ -40,6 +41,7 @@
     "watch": "tsc -b --watch"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.1.8",
     "@jupyter/react-components": "^0.17.1",
     "@jupyter/web-components": "^0.17.1",
     "@jupyterlab/coreutils": "^6.7.0-rc.0",
@@ -58,6 +60,7 @@
     "@lumino/widgets": "^2.11.0",
     "@rjsf/core": "^5.13.4",
     "@rjsf/utils": "^5.13.4",
+    "lodash": "^4.18.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typestyle": "^2.0.4"
@@ -65,6 +68,7 @@
   "devDependencies": {
     "@jupyterlab/testing": "^4.7.0-rc.0",
     "@types/jest": "^29.2.0",
+    "@types/lodash": "^4.17.7",
     "@types/react": "^18.0.26",
     "jest": "^29.2.0",
     "rimraf": "~5.0.5",
