@@ -3936,11 +3936,20 @@ export class Notebook extends StaticNotebook {
       if (i !== this._activeCellIndex) {
         const cell = this.widgets[i];
         if (!cell.model.isDisposed && cell.editor) {
+          const hasSelection = cell.editor
+            .getSelections()
+            .some(
+              selection =>
+                selection.start.line !== selection.end.line ||
+                selection.start.column !== selection.end.column
+            );
           cell.model.selections.delete(cell.editor.uuid);
-          // Collapse the editor's visual selection to the cursor position
-          // to avoid multiple cells showing highlighted text.
-          const cursor = cell.editor.getCursorPosition();
-          cell.editor.setCursorPosition(cursor, { scroll: false });
+          if (hasSelection) {
+            // Collapse the editor's visual selection to the cursor position
+            // to avoid multiple cells showing highlighted text.
+            const cursor = cell.editor.getCursorPosition();
+            cell.editor.setCursorPosition(cursor, { scroll: false });
+          }
         }
       }
     }
