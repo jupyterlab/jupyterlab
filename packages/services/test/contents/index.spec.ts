@@ -3,6 +3,7 @@
 
 import { serialize } from 'v8';
 import { Signal } from '@lumino/signaling';
+import { Time } from '@jupyterlab/coreutils';
 import {
   expectFailure,
   JupyterServer,
@@ -31,6 +32,37 @@ const DEFAULT_CP: Contents.ICheckpointModel = {
   id: '1234',
   last_modified: 'yesterday'
 };
+
+const MINUTE = 60 * 1000;
+
+/**
+ * A response of a server whose clock is `offset` milliseconds ahead of the
+ * browser's.
+ */
+interface IClockResponse {
+  body: Contents.IModel;
+  offset: number | null;
+}
+
+/**
+ * Make server settings that answer each request with the next response.
+ *
+ * A `null` offset leaves the `Date` header out.
+ */
+function makeClockSettings(
+  responses: IClockResponse[]
+): ServerConnection.ISettings {
+  return makeSettings({
+    fetch: async () => {
+      const { body, offset } = responses.shift()!;
+      const headers = new Headers();
+      if (offset !== null) {
+        headers.set('Date', new Date(Date.now() + offset).toUTCString());
+      }
+      return new Response(JSON.stringify(body), { status: 200, headers });
+    }
+  });
+}
 
 const server = new JupyterServer();
 
@@ -901,6 +933,83 @@ describe('drive', () => {
       const get = drive.get('../files/foo');
       await expect(get).rejects.toThrow(/contents requests/);
     });
+
+    it('should correct relative times for a server clock that is ahead', async () => {
+      const drive = new Drive({
+        serverSettings: makeClockSettings([
+          { body: DEFAULT_DIR, offset: 10 * MINUTE }
+        ])
+      });
+      await drive.get('/foo', { type: 'directory' });
+      // Times stamped by the server's clock, away from the boundaries of the
+      // units, as the estimate is good to about half a second
+      const now = Date.now() + 10 * MINUTE;
+      expect(Time.formatHuman(new Date(now))).toBe('now');
+      expect(Time.formatHuman(new Date(now - 2.5 * MINUTE))).toBe(
+        '2 minutes ago'
+      );
+    });
+
+    it('should update the correction when the server clock changes', async () => {
+      const drive = new Drive({
+        serverSettings: makeClockSettings([
+          { body: DEFAULT_DIR, offset: 10 * MINUTE },
+          { body: DEFAULT_DIR, offset: 5 * MINUTE }
+        ])
+      });
+      await drive.get('/foo', { type: 'directory' });
+      await drive.get('/foo', { type: 'directory' });
+      expect(Time.formatHuman(new Date(Date.now() + 5 * MINUTE))).toBe('now');
+    });
+
+    it('should keep the correction after a response without a Date header', async () => {
+      const drive = new Drive({
+        serverSettings: makeClockSettings([
+          { body: DEFAULT_DIR, offset: 10 * MINUTE },
+          { body: DEFAULT_DIR, offset: null }
+        ])
+      });
+      await drive.get('/foo', { type: 'directory' });
+      await drive.get('/foo', { type: 'directory' });
+      expect(Time.formatHuman(new Date(Date.now() + 10 * MINUTE))).toBe('now');
+    });
+
+    it('should warn once when the server clock is more than a minute off', async () => {
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      try {
+        const drive = new Drive({
+          serverSettings: makeClockSettings([
+            { body: DEFAULT_DIR, offset: 10 * MINUTE },
+            { body: DEFAULT_DIR, offset: 20 * MINUTE }
+          ])
+        });
+        await drive.get('/foo', { type: 'directory' });
+        await drive.get('/foo', { type: 'directory' });
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain('10 minutes ahead');
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('should not warn when the server clock is less than a minute off', async () => {
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      try {
+        const drive = new Drive({
+          serverSettings: makeClockSettings([
+            { body: DEFAULT_DIR, offset: 0.5 * MINUTE }
+          ])
+        });
+        await drive.get('/foo', { type: 'directory' });
+        expect(warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
+    });
   });
 
   describe('#getDownloadUrl()', () => {
@@ -1163,6 +1272,16 @@ describe('drive', () => {
       handleRequest(drive, 204, DEFAULT_FILE);
       const save = drive.save('/foo', { type: 'file', name: 'test' });
       await expect(save).rejects.toThrow(/Invalid response: 204/);
+    });
+
+    it('should correct relative times for a server clock that is behind', async () => {
+      const drive = new Drive({
+        serverSettings: makeClockSettings([
+          { body: DEFAULT_FILE, offset: -10 * MINUTE }
+        ])
+      });
+      await drive.save('/foo', { type: 'file', name: 'test' });
+      expect(Time.formatHuman(new Date(Date.now() - 10 * MINUTE))).toBe('now');
     });
   });
 
