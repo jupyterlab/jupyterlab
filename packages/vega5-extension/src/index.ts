@@ -11,7 +11,9 @@ import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
+import type * as D3DsvModuleType from 'd3-dsv';
 import type * as VegaModuleType from 'vega-embed';
+import type * as VegaInterpreterModuleType from 'vega-interpreter';
 
 /**
  * The CSS class to add to the Vega and Vega-Lite widget.
@@ -89,9 +91,8 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       return;
     }
 
-    // Vega compiles the expressions in a spec to JavaScript, and its data
-    // loader fetches URLs with the user's session, so an untrusted spec is
-    // only rendered once the user asks for it.
+    // Vega's data loader fetches URLs with the user's session, so an
+    // untrusted spec is only rendered once the user asks for it.
     if (!model.trusted && !this._renderUntrusted) {
       if (this._result) {
         this._result.finalize();
@@ -117,8 +118,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     const mode: VegaModuleType.Mode =
       this._mimeType === VEGA_MIME_TYPE ? 'vega' : 'vega-lite';
 
-    const vega =
-      Private.vega != null ? Private.vega : await Private.ensureVega();
+    const { vega, expressionInterpreter } = await Private.ensureVega();
 
     const el = document.createElement('div');
 
@@ -151,6 +151,10 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       defaultStyle: true,
       ...embedOptions,
       mode,
+      // Evaluate expressions without the `Function` constructor, which a
+      // Trusted Types policy blocks.
+      ast: true,
+      expr: expressionInterpreter,
       loader: { ...loader, sanitize }
     });
 
@@ -281,25 +285,101 @@ export default extension;
  */
 namespace Private {
   /**
-   * A cached reference to the vega library.
+   * The lazy-loaded Vega libraries.
    */
-  export let vega: typeof VegaModuleType;
+  export interface IVega {
+    vega: typeof VegaModuleType;
+    expressionInterpreter: typeof VegaInterpreterModuleType.expressionInterpreter;
+  }
 
   /**
    * A Promise for the initial load of vega.
    */
-  export let vegaReady: Promise<typeof VegaModuleType>;
+  export let vegaReady: Promise<IVega>;
 
   /**
-   * Lazy-load and cache the vega-embed library
+   * Lazy-load and cache vega-embed and vega-interpreter.
    */
-  export function ensureVega(): Promise<typeof VegaModuleType> {
+  export function ensureVega(): Promise<IVega> {
     if (vegaReady) {
       return vegaReady;
     }
 
-    vegaReady = import('vega-embed');
+    vegaReady = Promise.all([
+      import('vega-embed'),
+      import('vega-interpreter'),
+      import('d3-dsv')
+    ]).then(([vega, { expressionInterpreter }, { dsvFormat }]) => {
+      // vega-interpreter has no `hypot`, and reads `datetime(x)` as a year
+      // while Vega-Lite writes temporal values as `datetime("2019-12-01")`.
+      // The registrations also replace the generated-code versions, in other
+      // extensions too, since module federation shares Vega with them; both
+      // return exactly what generated code returns.
+      vega.vega.expressionFunction('hypot', Math.hypot);
+      vega.vega.expressionFunction(
+        'datetime',
+        (...args: unknown[]): Date => Reflect.construct(Date, args)
+      );
+      registerDelimitedReaders(vega.vega, dsvFormat);
+      return { vega, expressionInterpreter };
+    });
 
     return vegaReady;
+  }
+
+  /**
+   * The format options of a Vega `csv`, `tsv` or `dsv` data source.
+   */
+  interface IDelimitedFormat {
+    delimiter: string;
+    header?: string[];
+  }
+
+  /**
+   * Replace Vega's `csv`, `tsv` and `dsv` readers, whose d3-dsv `parse` makes
+   * a function with the `Function` constructor for each header row. Module
+   * federation shares Vega with other extensions, so they get these readers
+   * too; the readers return exactly what d3-dsv's `parse` returns.
+   */
+  function registerDelimitedReaders(
+    vega: typeof VegaModuleType.vega,
+    dsvFormat: typeof D3DsvModuleType.dsvFormat
+  ): void {
+    // vega-typings does not declare `formats`.
+    if (!('formats' in vega) || typeof vega.formats !== 'function') {
+      return;
+    }
+    const read = (data: unknown, format: IDelimitedFormat) => {
+      let text = String(data);
+      if (format.header) {
+        text =
+          format.header.map(vega.stringValue).join(format.delimiter) +
+          '\n' +
+          text;
+      }
+      const [columns = [], ...rows] = dsvFormat(format.delimiter).parseRows(
+        text
+      );
+      const objects = rows.map(row => {
+        const object: Record<string, string> = {};
+        columns.forEach((column, i) => {
+          object[column] = row[i] || '';
+        });
+        return object;
+      });
+      return Object.assign(objects, { columns });
+    };
+    const reader = (delimiter?: string) =>
+      Object.assign(
+        (data: unknown, format: IDelimitedFormat) =>
+          read(
+            data,
+            delimiter === undefined ? format : { ...format, delimiter }
+          ),
+        { responseType: 'text' }
+      );
+    vega.formats('csv', reader(','));
+    vega.formats('tsv', reader('\t'));
+    vega.formats('dsv', reader());
   }
 }

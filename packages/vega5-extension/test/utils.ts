@@ -69,3 +69,30 @@ export const getPNGSize = (base64PNG: string): ISize => {
     height: buf.readUInt32BE(20)
   };
 };
+
+/**
+ * Run `fn` and return the body of each function that the `Function`
+ * constructor made meanwhile.
+ */
+export async function recordFunctionCalls(
+  fn: () => Promise<void>
+): Promise<string[]> {
+  const NativeFunction = window.Function;
+  const bodies: string[] = [];
+  window.Function = new Proxy(NativeFunction, {
+    apply(target, thisArg, args: string[]) {
+      bodies.push(String(args[args.length - 1]));
+      return Reflect.apply(target, thisArg, args);
+    },
+    construct(target, args: string[]) {
+      bodies.push(String(args[args.length - 1]));
+      return Reflect.construct(target, args);
+    }
+  });
+  try {
+    await fn();
+  } finally {
+    window.Function = NativeFunction;
+  }
+  return bodies;
+}

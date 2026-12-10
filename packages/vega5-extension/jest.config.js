@@ -4,6 +4,6 @@
  */
 
 const func = require('@jupyterlab/testutils/lib/jest-config');
-const config = func(__dirname);
+const config = func(__dirname, { esModules: ['d3-dsv'] });
 config['setupFiles'].push('jest-canvas-mock');
 module.exports = config;
