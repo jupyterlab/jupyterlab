@@ -98,6 +98,10 @@ This displays:
 
 Configure how widget communications use subshells via Settings → Advanced Settings → Kernel:
 
-- `disabled`: No subshells for communications
-- `perCommTarget`: One subshell per communication target (default)
+- `disabled`: No subshells for communications (default)
+- `perCommTarget`: One subshell per communication target
 - `perComm`: One subshell per communication (can create many subshells)
+
+With `perCommTarget` or `perComm`, comm target handlers run in a separate thread at the
+same time as the code executing in the main shell. Libraries that are not thread-safe,
+such as `matplotlib.pyplot`, can then produce corrupted or missing output.
