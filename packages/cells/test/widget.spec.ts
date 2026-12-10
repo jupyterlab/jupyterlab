@@ -28,7 +28,8 @@ import type { IExecuteReplyMsg } from '@jupyterlab/services/lib/kernel/messages'
 import {
   framePromise,
   JupyterServer,
-  signalToPromise
+  signalToPromise,
+  sleep
 } from '@jupyterlab/testing';
 import type { Message } from '@lumino/messaging';
 import { MessageLoop } from '@lumino/messaging';
