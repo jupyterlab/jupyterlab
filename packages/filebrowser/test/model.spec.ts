@@ -343,6 +343,14 @@ describe('filebrowser/model', () => {
         expect(model.path).toBe('');
       });
 
+      it('should stay at the root when a refresh starts during the change to the root', async () => {
+        await model.cd(subDir);
+        const changeToRoot = model.cd('/');
+        await model.cd('.');
+        await changeToRoot;
+        expect(model.path).toBe('');
+      });
+
       it('should be resilient to a slow initial fetch', async () => {
         const delayedServiceManager = new ServiceManagerMock();
         (delayedServiceManager as any).contents = new DelayedContentsManager();

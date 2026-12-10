@@ -257,7 +257,8 @@ export class FileBrowserModel implements IDisposable {
     if (path !== '.') {
       path = this.manager.services.contents.resolvePath(this._model.path, path);
     } else {
-      path = this._pendingPath || this._model.path;
+      // A pending change to the root has the path '', which is falsy.
+      path = this._pendingPath ?? this._model.path;
     }
     // Check if navigation is restricted and the path is outside the root
     if (!isPathWithinRoot(path, this._root)) {
