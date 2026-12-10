@@ -156,6 +156,63 @@ describe('terminal/index', () => {
       });
     });
 
+    describe('#getXTermTheme()', () => {
+      let getContext: jest.SpyInstance | null = null;
+
+      afterEach(() => {
+        document.body.style.removeProperty('--jp-layout-color0');
+        // restoreAllMocks() would also reset the jest-canvas-mock implementation.
+        getContext?.mockRestore();
+        getContext = null;
+      });
+
+      it('should use the dark match color on a dark background', () => {
+        document.body.style.setProperty('--jp-layout-color0', '#111');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#F57F17');
+      });
+
+      it('should use the light match color on a light background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'white');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+
+      it('should use the light match color on an invalid background', () => {
+        document.body.style.setProperty('--jp-layout-color0', 'not-a-color');
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#ffee58');
+      });
+
+      it('should use the dark match color on a dark oklch() background', () => {
+        // Readbacks of Chromium 156, which keeps the syntax of `oklch()`.
+        const readBack: Record<string, string> = {
+          'oklch(0.2 0.02 260)': 'oklch(0.2 0.02 260)',
+          'color-mix(in srgb, oklch(0.2 0.02 260), oklch(0.2 0.02 260))':
+            'color(srgb 0.0655375 0.0872024 0.122366)'
+        };
+        let fillStyle = '#000000';
+        const context = {
+          get fillStyle() {
+            return fillStyle;
+          },
+          set fillStyle(value: string) {
+            // Browsers ignore a color that they do not accept.
+            if (value in readBack) {
+              fillStyle = readBack[value];
+            } else if (/^#[0-9a-f]{6}$/i.test(value)) {
+              fillStyle = value.toLowerCase();
+            }
+          }
+        };
+        getContext = jest
+          .spyOn(HTMLCanvasElement.prototype, 'getContext')
+          .mockReturnValue(context as unknown as RenderingContext);
+        document.body.style.setProperty(
+          '--jp-layout-color0',
+          'oklch(0.2 0.02 260)'
+        );
+        expect(widget.getXTermTheme().activeMatchBackground).toBe('#F57F17');
+      });
+    });
+
     describe('#dispose()', () => {
       it('should dispose of the resources used by the widget', () => {
         expect(widget.isDisposed).toBe(false);

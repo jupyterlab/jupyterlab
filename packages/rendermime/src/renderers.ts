@@ -7,7 +7,6 @@ import { URLExt } from '@jupyterlab/coreutils';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
-import escape from 'lodash.escape';
 import { LiveText, mergeNodes } from './livetext';
 import { removeMath, replaceMath } from './latex';
 import { cancelWhenAttached, whenAttached } from './utils';
@@ -737,20 +736,28 @@ export async function renderText(
   }).firstPainted;
 }
 
+const ansiPrefix = '\x1b';
+
 /**
- * Sanitize HTML out using native browser sanitizer.
- *
- * Compared to the `ISanitizer.sanitize` this does not allow to selectively
- * allow to keep certain tags but escapes everything; on the other hand
- * it is much faster as it uses platform-optimized code.
+ * Turn CR and CRLF into LF and drop NUL characters, as the HTML parser does.
  */
-function nativeSanitize(source: string): string {
-  const el = document.createElement('span');
-  el.textContent = source;
-  return el.innerHTML;
+function normalizeText(text: string): string {
+  return text.replace(/\r\n?/g, '\n').replace(/\0/g, '');
 }
 
-const ansiPrefix = '\x1b';
+/**
+ * Create a `<pre>` element showing a text source, with ANSI escape codes
+ * turned into styled spans.
+ */
+function createTextPre(source: string): HTMLPreElement {
+  const pre = document.createElement('pre');
+  if (source.includes(ansiPrefix)) {
+    pre.append(Private.ansiSpan(source));
+  } else {
+    pre.textContent = normalizeText(source);
+  }
+  return pre;
+}
 
 /**
  * Minimum number of characters an incremental auto-linking step advances by;
@@ -1079,19 +1086,7 @@ function renderTextual(
     Private.clearFallbackWatchdog(host);
 
     if (fullPreTextContent === null) {
-      const hasAnsiPrefix = source.includes(ansiPrefix);
-
-      // Create the HTML content:
-      // If no ANSI codes are present use a fast path for escaping.
-      const content = hasAnsiPrefix
-        ? sanitizer.sanitize(Private.ansiSpan(source), {
-            allowedTags: ['span']
-          })
-        : nativeSanitize(source);
-
-      // Set the sanitized content for the host node.
-      pre = document.createElement('pre');
-      pre.innerHTML = content;
+      pre = createTextPre(source);
 
       const maybePreTextContent = pre.textContent;
 
@@ -1259,18 +1254,7 @@ function renderTextualSync(
 ): void {
   const { host, sanitizer, source } = options;
 
-  const hasAnsiPrefix = source.includes(ansiPrefix);
-
-  // Create the HTML content:
-  // If no ANSI codes are present use a fast path for escaping.
-  const content = hasAnsiPrefix
-    ? sanitizer.sanitize(Private.ansiSpan(source), {
-        allowedTags: ['span']
-      })
-    : nativeSanitize(source);
-
-  const pre = document.createElement('pre');
-  pre.innerHTML = content;
+  const pre = createTextPre(source);
 
   const preTextContent = pre.textContent;
   const shouldAutoLink = sanitizer.getAutolink?.() ?? true;
@@ -2430,67 +2414,72 @@ namespace Private {
   ];
 
   /**
-   * Create HTML tags for a string with given foreground, background etc. and
-   * add them to the `out` array.
+   * Create a span for a string with given foreground, background etc., or
+   * return `null` when the string needs no styling.
    */
-  function pushColoredChunk(
+  function createColoredSpan(
     chunk: string,
     fg: number | Array<number>,
     bg: number | Array<number>,
     bold: boolean,
     underline: boolean,
-    inverse: boolean,
-    out: Array<string>
-  ): void {
-    if (chunk) {
-      const classes = [];
-      const styles = [];
+    inverse: boolean
+  ): HTMLSpanElement | null {
+    const classes = [];
+    const styles = [];
 
-      if (bold && typeof fg === 'number' && 0 <= fg && fg < 8) {
-        fg += 8; // Bold text uses "intense" colors
-      }
-      if (inverse) {
-        [fg, bg] = [bg, fg];
-      }
+    if (bold && typeof fg === 'number' && 0 <= fg && fg < 8) {
+      fg += 8; // Bold text uses "intense" colors
+    }
+    if (inverse) {
+      [fg, bg] = [bg, fg];
+    }
 
-      if (typeof fg === 'number') {
-        classes.push(ANSI_COLORS[fg] + '-fg');
-      } else if (fg.length) {
-        styles.push(`color: rgb(${fg})`);
-      } else if (inverse) {
-        classes.push('ansi-default-inverse-fg');
-      }
+    if (typeof fg === 'number') {
+      classes.push(ANSI_COLORS[fg] + '-fg');
+    } else if (fg.length) {
+      styles.push(`color:rgb(${fg})`);
+    } else if (inverse) {
+      classes.push('ansi-default-inverse-fg');
+    }
 
-      if (typeof bg === 'number') {
-        classes.push(ANSI_COLORS[bg] + '-bg');
-      } else if (bg.length) {
-        styles.push(`background-color: rgb(${bg})`);
-      } else if (inverse) {
-        classes.push('ansi-default-inverse-bg');
-      }
+    if (typeof bg === 'number') {
+      classes.push(ANSI_COLORS[bg] + '-bg');
+    } else if (bg.length) {
+      styles.push(`background-color:rgb(${bg})`);
+    } else if (inverse) {
+      classes.push('ansi-default-inverse-bg');
+    }
 
-      if (bold) {
-        classes.push('ansi-bold');
-      }
+    if (bold) {
+      classes.push('ansi-bold');
+    }
 
-      if (underline) {
-        classes.push('ansi-underline');
-      }
+    if (underline) {
+      classes.push('ansi-underline');
+    }
 
-      if (classes.length || styles.length) {
-        out.push('<span');
-        if (classes.length) {
-          out.push(` class="${classes.join(' ')}"`);
-        }
-        if (styles.length) {
-          out.push(` style="${styles.join('; ')}"`);
-        }
-        out.push('>');
-        out.push(chunk);
-        out.push('</span>');
-      } else {
-        out.push(chunk);
-      }
+    if (!classes.length && !styles.length) {
+      return null;
+    }
+    const span = document.createElement('span');
+    if (classes.length) {
+      span.className = classes.join(' ');
+    }
+    if (styles.length) {
+      span.setAttribute('style', styles.join(';'));
+    }
+    span.textContent = normalizeText(chunk);
+    return span;
+  }
+
+  /**
+   * Append normalized text to a node, unless it is empty.
+   */
+  function appendText(parent: Node, text: string): void {
+    text = normalizeText(text);
+    if (text) {
+      parent.appendChild(document.createTextNode(text));
     }
   }
 
@@ -2539,13 +2528,13 @@ namespace Private {
   }
 
   /**
-   * Transform ANSI color escape codes into HTML <span> tags with CSS
+   * Transform ANSI color escape codes into <span> elements with CSS
    * classes such as "ansi-green-intense-fg".
    * The actual colors used are set in the CSS file.
    * This also removes non-color escape sequences.
    * This is supposed to have the same behavior as nbconvert.filters.ansi2html()
    */
-  export function ansiSpan(str: string): string {
+  export function ansiSpan(str: string): DocumentFragment {
     // Final byte range and control regex are intended here
     const ansiRe = /\x1b\[(.*?)([@-~])/g; // eslint-disable-line no-control-regex, regexp/no-obscure-range
     let fg: number | Array<number> = [];
@@ -2554,11 +2543,12 @@ namespace Private {
     let underline = false;
     let inverse = false;
     let match;
-    const out: Array<string> = [];
+    const out = document.createDocumentFragment();
+    // Unstyled chunks are joined before normalizing, so that a CRLF split by a
+    // removed escape code still becomes one LF
+    let text = '';
     const numbers = [];
     let start = 0;
-
-    str = escape(str);
 
     str += '\x1b[m'; // Ensure markup for trailing text
     // tslint:disable-next-line
@@ -2581,7 +2571,16 @@ namespace Private {
         // Ignored: Not a color code
       }
       const chunk = str.substring(start, match.index);
-      pushColoredChunk(chunk, fg, bg, bold, underline, inverse, out);
+      const span = chunk
+        ? createColoredSpan(chunk, fg, bg, bold, underline, inverse)
+        : null;
+      if (span) {
+        appendText(out, text);
+        out.appendChild(span);
+        text = '';
+      } else {
+        text += chunk;
+      }
       start = ansiRe.lastIndex;
 
       while (numbers.length) {
@@ -2679,6 +2678,7 @@ namespace Private {
         }
       }
     }
-    return out.join('');
+    appendText(out, text);
+    return out;
   }
 }

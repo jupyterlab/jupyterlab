@@ -9,6 +9,7 @@ import * as path from 'path';
 
 const writableNotebook = 'notebook-writable.ipynb';
 const readonlyNotebook = 'notebook-readonly.ipynb';
+const viewOnlySetting = 'Open read-only notebooks in view-only mode';
 
 const ALWAYS_VISIBLE_ITEMS = ['copy'];
 const WRITABLE_ONLY_ITEMS = [
@@ -52,7 +53,34 @@ async function assertWritableToolbar(
   }
 }
 
+/**
+ * Set a checkbox in the Settings Editor and wait until the setting is saved.
+ */
+async function setSetting(
+  page: IJupyterLabPageFixture,
+  title: string,
+  checked: boolean
+): Promise<void> {
+  await page.evaluate(async query => {
+    await window.jupyterapp.commands.execute('settingeditor:open', { query });
+  }, title);
+  await page.getByRole('checkbox', { name: title }).setChecked(checked);
+  // The tab shows unsaved changes until the setting is saved.
+  const tab = page.activity.getTabLocator('Settings');
+  await expect(tab).toHaveClass(/jp-mod-dirty/);
+  await expect(tab).not.toHaveClass(/jp-mod-dirty/);
+}
+
 test.describe('test readonly status', () => {
+  test.use({
+    mockSettings: {
+      ...galata.DEFAULT_SETTINGS,
+      '@jupyterlab/notebook-extension:tracker': {
+        openReadOnlyInViewOnlyMode: true
+      }
+    }
+  });
+
   test('test readonly status', async ({ page }) => {
     await page.notebook.createNew('notebook.ipynb');
     await galata.Mock.makeNotebookReadonly(page);
@@ -103,6 +131,9 @@ test.describe('Notebook toolbar visibility with read-only and writable notebooks
     viewport: { width: 1920, height: 1080 },
     mockSettings: {
       ...galata.DEFAULT_SETTINGS,
+      '@jupyterlab/notebook-extension:tracker': {
+        openReadOnlyInViewOnlyMode: true
+      },
       '@jupyterlab/notebook-extension:panel': {
         toolbar: [
           {
@@ -179,5 +210,85 @@ test.describe('Notebook toolbar visibility with read-only and writable notebooks
       await assertReadonlyToolbar(page);
       await assertWritableToolbar(page);
     }
+  });
+});
+
+test.describe('Notebooks from read-only files', () => {
+  test.beforeEach(async ({ page, tmpPath }) => {
+    await page.contents.uploadFile(
+      path.resolve(__dirname, './notebooks/simple_notebook.ipynb'),
+      `${tmpPath}/${readonlyNotebook}`
+    );
+    await galata.Mock.makeNotebookReadonly(page);
+  });
+
+  test('Opening a view-only notebook keeps "Automatically Start Preferred Kernel" on', async ({
+    page,
+    tmpPath
+  }) => {
+    const title = 'Automatically Start Preferred Kernel';
+    await setSetting(page, viewOnlySetting, true);
+    await setSetting(page, title, true);
+
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
+
+    await page.activity.activateTab('Settings');
+    await expect(page.getByRole('checkbox', { name: title })).toBeChecked();
+  });
+
+  test('Cells run in a read-only notebook by default', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    await page.notebook.runCell(5);
+
+    expect(await page.notebook.getCellTextOutput(5)).toEqual(['4']);
+  });
+
+  test('Cells run in a read-only notebook after view-only mode is turned off', async ({
+    page,
+    tmpPath
+  }) => {
+    await setSetting(page, viewOnlySetting, true);
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
+
+    await setSetting(page, viewOnlySetting, false);
+    await page.activity.activateTab(readonlyNotebook);
+    await page.notebook.runCell(5, { wait: false });
+
+    const output = (await page.notebook.getCellOutputLocator(5))!.locator(
+      '.jp-OutputArea-output'
+    );
+    // The kernel starts on the first run.
+    await expect(output).toHaveText('4', { timeout: 30000 });
+  });
+
+  test('Shut Down Kernel stops the kernel of a notebook that enters view-only mode', async ({
+    page,
+    tmpPath
+  }) => {
+    await page.notebook.openByPath(`${tmpPath}/${readonlyNotebook}`);
+    await page.notebook.runCell(5);
+    await setSetting(page, viewOnlySetting, true);
+    await page.activity.activateTab(readonlyNotebook);
+
+    await page.menu.openLocator('Kernel');
+    const shutDown = page.locator('[data-command="kernelmenu:shutdown"]');
+    await expect(shutDown).toBeEnabled();
+    await shutDown.click();
+
+    const panel = await page.activity.getPanelLocator(readonlyNotebook);
+    await expect(
+      panel!.locator('.jp-Toolbar-item[data-jp-item-name="kernelName"]')
+    ).toHaveText('No Kernel');
   });
 });

@@ -12,7 +12,7 @@ import {
   showDialog,
   SystemClipboard
 } from '@jupyterlab/apputils';
-import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
+import type { Cell, ICellModel, ICodeCellModel } from '@jupyterlab/cells';
 import {
   CodeCell,
   CodeCellModel,
@@ -35,9 +35,11 @@ import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import * as React from 'react';
 import { runCell as defaultRunCell } from './cellexecutor';
+import type { INotebookModel } from './model';
 import type { Notebook, StaticNotebook } from './widget';
 import type { NotebookWindowedLayout } from './windowing';
 import type { INotebookCellExecutor } from './tokens';
+import { setUserTrust } from './usertrust';
 
 /**
  * The mimetype used for Jupyter cell data.
@@ -1544,6 +1546,9 @@ export namespace NotebookActions {
       interactionValues = Private.stripCodeCellOutputs(storedCells);
     }
 
+    if (!isLocal && notebook.model) {
+      setUserTrust(notebook.model.sharedModel, false);
+    }
     addCells(notebook, mode, values, true, interactionValues);
     void focusActiveCell(notebook);
   }
@@ -2605,7 +2610,11 @@ export namespace NotebookActions {
     }
     // Do nothing if already trusted.
 
-    const trusted = every(notebook.model.cells, cell => cell.trusted);
+    const model = notebook.model;
+    const trusted = every(
+      model.cells,
+      cell => cell.trusted || !Private.isTrustedWithNotebook(model, cell)
+    );
     // FIXME
     const trustMessage = (
       <p>
@@ -2630,6 +2639,10 @@ export namespace NotebookActions {
     );
 
     if (trusted) {
+      // Set before the dialog: a reload while it is open resets the trust.
+      if (!model.collaborative) {
+        setUserTrust(model.sharedModel, true);
+      }
       return showDialog({
         body: trans.__('Notebook is already trusted'),
         buttons: [Dialog.okButton()]
@@ -2649,8 +2662,13 @@ export namespace NotebookActions {
     }).then(result => {
       if (result.button.accept) {
         if (notebook.model) {
+          if (!notebook.model.collaborative) {
+            setUserTrust(notebook.model.sharedModel, true);
+          }
           for (const cell of notebook.model.cells) {
-            cell.trusted = true;
+            if (Private.isTrustedWithNotebook(notebook.model, cell)) {
+              cell.trusted = true;
+            }
           }
         }
         return { trusted: true };
@@ -2750,6 +2768,19 @@ export function setCellExecutor(executor: INotebookCellExecutor): void {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * Whether trusting a notebook trusts one of its cells.
+   *
+   * Other users can change a collaborative notebook at any time, so trusting
+   * it does not trust its Markdown and raw cells.
+   */
+  export function isTrustedWithNotebook(
+    notebook: INotebookModel,
+    cell: ICellModel
+  ): boolean {
+    return !notebook.collaborative || cell.type === 'code';
+  }
+
   /** Key used to store cell execution state in Y.js undo stack item metadata. */
   export const CELL_EXECUTION_META_KEY = Symbol('cellExecutionState');
   /** Key used to store the action kind that captured execution context. */

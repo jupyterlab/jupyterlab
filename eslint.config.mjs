@@ -270,9 +270,7 @@ export default defineConfig([
             '@xterm/addon-*',
             'marked',
             'marked-gfm-heading-id',
-            'marked-mangle',
             '@mathjax/*',
-            'regexp-match-indices',
             'vega-embed'
           ],
           allowedPackages: [

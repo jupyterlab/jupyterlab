@@ -179,15 +179,11 @@ namespace Private {
 
   /**
    * Load and use marked plugins.
-   *
-   * As of writing, both of these features would work without plugins, but emit
-   * deprecation warnings.
    */
   async function loadMarkedPlugins(): Promise<MarkedExtension[]> {
     // use loaded marked plugins
     return Promise.all([
-      (async () => (await import('marked-gfm-heading-id')).gfmHeadingId())(),
-      (async () => (await import('marked-mangle')).mangle())()
+      (async () => (await import('marked-gfm-heading-id')).gfmHeadingId())()
     ]);
   }
 

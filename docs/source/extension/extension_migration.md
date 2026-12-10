@@ -10,6 +10,9 @@
 
 ### Behavior updates
 
+- `InspectorPanel` now shows a string `initialContent` as plain text, so HTML tags in it
+  appear literally. Pass a `Widget` as `initialContent` to show rich content.
+
 - Listing an extension package name in `disabledExtensions` now disables every plugin that
   package provides. Before, a plugin whose id did not start with the package name stayed
   enabled, so a package not following the plugin id convention could not be disabled as a
@@ -38,6 +41,10 @@
 - Notebook panel and cell toolbar items now receive the id of their notebook panel in the `widgetId` command argument. The notebook commands use it to act on that notebook and to compute their state for it, so their buttons show the state of their own notebook while another notebook has the focus. Commands of extensions placed in these toolbars can do the same, as shown in {ref}`toolbar-registry`.
 
 - Semantic commands added with `addSemanticCommand` now pass their arguments to the `isEnabled`, `isToggled` and `isVisible` callbacks of the commands they group, and act on the widget whose id the `widgetId` argument holds. With a `widgetId` argument, a semantic command is visible only when every command it groups is visible.
+
+- The HTML sanitizer removes class names that start with `jp-`, `lm-`, `cm-`, `toastify` or `xterm` from Markdown and from untrusted HTML, because the key bindings, context menus and styles of JupyterLab select elements by these names. It keeps the class names that JupyterLab writes for Mermaid diagrams, and `jp-toc-ignore`, `jp-sr-only`, `jp-RenderedHTMLCommon`, `jp-RenderedText` and `jp-OutputArea-output`. It also keeps `jp-chat-mention` of `@jupyter/chat`, and `jp-jai-error-details` and `jp-jai-error-traceback` of Jupyter AI. This exception is deprecated, so the sanitizer warns in the browser console when it keeps one of these names. Any other extension that writes a class name into Markdown or HTML before it is sanitized needs a name with another prefix.
+
+- In the `style` attributes of Markdown and untrusted HTML, the HTML sanitizer keeps a CSS declaration only when its whole value is allowed. For example, it removes `color: var(--my-color, red)`, although it keeps `color: red`. Use a value without `var()`, or a class name that the extension's style sheet defines.
 
 ### API updates
 
@@ -81,6 +88,8 @@
     versions used by `@jupyterlab/terminal` (`@xterm/xterm` 6.x and the matching addons).
 
 - `ToolbarRegistry.WIDGET_ID_ARG` in `@jupyterlab/apputils` holds the name of the `widgetId` argument. `CellBarExtension.WIDGET_ID_ARG` in `@jupyterlab/cell-toolbar` is deprecated: use `ToolbarRegistry.WIDGET_ID_ARG` instead. The factory returned by `createToolbarFactory` takes the command arguments to add to every item as an optional second parameter.
+
+- The JSON viewer now renders its tree with its own markup and `jp-RenderedJSON-*` class names. Themes and extensions that style or query elements inside `.jp-RenderedJSON` may need new selectors. The viewer keeps its `.container` and `.filter` classes. `@jupyterlab/json-extension` no longer depends on `react-json-tree` or `react-highlight-words`, so JupyterLab no longer shares them. An extension that sets `bundled: false` for either one in {ref}`sharedPackages <deduplication>` must now bundle its own copy.
 
 ### Testing with Jest
 

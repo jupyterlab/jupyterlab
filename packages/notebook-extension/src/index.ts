@@ -2514,7 +2514,11 @@ function activateNotebookHandler(
     // If the notebook panel does not have an ID, assign it one.
     widget.id = widget.id || `notebook-${++id}`;
 
-    widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    // Trusting a collaborative notebook does not trust its Markdown and raw
+    // cells, so it cannot make the notebook node trusted.
+    if (!widget.context.model.collaborative) {
+      widget.content.node.setAttribute('data-trust-command', CommandIDs.trust);
+    }
 
     // Set up the title icon
     widget.title.icon = ft?.icon;
@@ -2535,6 +2539,11 @@ function activateNotebookHandler(
     applyNotebookViewOnlyUI(widget, widget.viewOnly);
     widget.content.viewOnlyChanged.connect((_, viewOnly) => {
       applyNotebookViewOnlyUI(widget, viewOnly);
+      if (viewOnly) {
+        Private.preventKernelStart(widget.context.sessionContext);
+      } else {
+        Private.restoreKernelStart(widget.context.sessionContext);
+      }
       // Commands of other extensions can also depend on the view-only state.
       // Extensions notify their commands when the current widget changes, but
       // a notebook can become view-only while it stays current, so notify all
@@ -2546,12 +2555,7 @@ function activateNotebookHandler(
     void widget.context.ready.then(() => {
       if (widget.viewOnly) {
         const sessionContext = widget.context.sessionContext;
-        sessionContext.kernelPreference = {
-          ...sessionContext.kernelPreference,
-          shouldStart: false,
-          canStart: false,
-          autoStartDefault: false
-        };
+        Private.preventKernelStart(sessionContext);
         // Safety net in case a kernel started already
         if (sessionContext.session?.kernel) {
           void sessionContext.shutdown();
@@ -2610,6 +2614,8 @@ function activateNotebookHandler(
       showEditorForReadOnlyMarkdown: settings.get(
         'showEditorForReadOnlyMarkdown'
       ).composite as boolean,
+      openReadOnlyInViewOnlyMode: settings.get('openReadOnlyInViewOnlyMode')
+        .composite as boolean,
       disableDocumentWideUndoRedo: !settings.get('documentWideUndoRedo')
         .composite as boolean,
       renderingLayout: settings.get('renderingLayout').composite as
@@ -3453,8 +3459,8 @@ function addCommands(
 
       return current.context.sessionContext.shutdown();
     },
-    isEnabled: args => isEnabled() && !Private.isViewOnly(tracker, args),
-    isVisible: args => !Private.isViewOnly(tracker, args),
+    isEnabled: args => isEnabled() && Private.canShutDownKernel(tracker, args),
+    isVisible: args => Private.canShutDownKernel(tracker, args),
     describedBy: {
       args: {
         type: 'object',
@@ -5990,7 +5996,7 @@ namespace Private {
   }
 
   /**
-   * Whether the notebook is view-only (declared read-only by the server).
+   * Whether the notebook is in view-only mode.
    * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
    * without it, the current notebook is checked.
    */
@@ -6005,6 +6011,68 @@ namespace Private {
       return w?.viewOnly === true;
     }
     return tracker.currentWidget?.viewOnly === true;
+  }
+
+  /**
+   * Whether Shut Down Kernel applies to the notebook.
+   * Notebook and cell toolbar buttons pass their panel id as `widgetId`;
+   * without it, the current notebook is checked.
+   */
+  export function canShutDownKernel(
+    tracker: INotebookTracker,
+    args: ReadonlyPartialJSONObject
+  ): boolean {
+    const notebook = args[ToolbarRegistry.WIDGET_ID_ARG]
+      ? tracker.find(nb => nb.id === args[ToolbarRegistry.WIDGET_ID_ARG])
+      : tracker.currentWidget;
+    if (notebook?.viewOnly !== true) {
+      return true;
+    }
+    // A notebook keeps its kernel when it becomes view-only.
+    return !!notebook.sessionContext.session?.kernel;
+  }
+
+  /**
+   * The kernel start preferences that `preventKernelStart` replaced, by
+   * session context, which all views of a notebook share.
+   */
+  const kernelStartPreferences = new WeakMap<
+    ISessionContext,
+    Pick<ISessionContext.IKernelPreference, 'shouldStart' | 'canStart'>
+  >();
+
+  /**
+   * Stop the session of a view-only notebook from starting a kernel.
+   */
+  export function preventKernelStart(sessionContext: ISessionContext): void {
+    if (kernelStartPreferences.has(sessionContext)) {
+      return;
+    }
+    const preference = sessionContext.kernelPreference;
+    kernelStartPreferences.set(sessionContext, {
+      shouldStart: preference.shouldStart,
+      canStart: preference.canStart
+    });
+    sessionContext.kernelPreference = {
+      ...preference,
+      shouldStart: false,
+      canStart: false
+    };
+  }
+
+  /**
+   * Restore the kernel start preferences that `preventKernelStart` replaced.
+   */
+  export function restoreKernelStart(sessionContext: ISessionContext): void {
+    const preference = kernelStartPreferences.get(sessionContext);
+    if (!preference) {
+      return;
+    }
+    kernelStartPreferences.delete(sessionContext);
+    sessionContext.kernelPreference = {
+      ...sessionContext.kernelPreference,
+      ...preference
+    };
   }
 
   /**

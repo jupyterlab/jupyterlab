@@ -379,7 +379,7 @@ A schema, or any of its properties, can list `tags`. Users find the tagged setti
 }
 ```
 
-Some tags are already exposed by JupyterLab: `accessibility` and `performance`.
+Some tags are already exposed by JupyterLab: `accessibility`, `performance` and `security`.
 
 Please ensure that the schema files are included in the `files` metadata in `package.json`.
 

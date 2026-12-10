@@ -637,6 +637,7 @@ test('Settings Import: Importing a JSON file applies the correct settings', asyn
     page.locator('.jp-ToolbarButtonComponent:has-text("Import")').click()
   ]);
   await fileChooser.setFiles(importFilePath);
+  await page.locator('.jp-SettingsImport-item').getByRole('checkbox').check();
   await page.locator('.jp-Button:has-text("Import")').click();
 
   // Fetch and verify the applied settings
@@ -649,6 +650,146 @@ test('Settings Import: Importing a JSON file applies the correct settings', asyn
   expect(appliedSettings.raw).toContain('"theme": "JupyterLab Dark"');
 
   fs.unlinkSync(importFilePath);
+});
+
+/**
+ * Choose a file with the given settings with the Import button of the
+ * Settings Editor.
+ */
+async function chooseSettingsFile(
+  page: IJupyterLabPageFixture,
+  settings: Record<string, unknown>
+): Promise<void> {
+  const filePath = test.info().outputPath('settings.json');
+  fs.writeFileSync(filePath, JSON.stringify(settings, null, 2));
+
+  await page.sidebar.close();
+  await page.evaluate(() => {
+    return window.jupyterapp.commands.execute('settingeditor:open');
+  });
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('.jp-ToolbarButtonComponent:has-text("Import")').click()
+  ]);
+  await fileChooser.setFiles(filePath);
+}
+
+test('Settings Import: Only the selected sections are imported', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/htmlviewer-extension:plugin': {
+      trustByDefault: true
+    }
+  });
+
+  await page
+    .locator('.jp-SettingsImport-item', {
+      hasText: '@jupyterlab/apputils-extension:themes'
+    })
+    .getByRole('checkbox')
+    .check();
+  await page
+    .locator('.jp-SettingsImport-item', {
+      hasText: '@jupyterlab/htmlviewer-extension:plugin'
+    })
+    .getByRole('checkbox')
+    .uncheck();
+  await page
+    .locator('.jp-SettingsImport-header')
+    .getByRole('button', { name: 'Import' })
+    .click();
+  await page.locator('.jp-Dialog', { hasText: 'Settings Imported' }).waitFor();
+
+  const [themes, htmlviewer] = await page.evaluate(() => {
+    const { settings } = window.jupyterapp.serviceManager;
+    return Promise.all([
+      settings.fetch('@jupyterlab/apputils-extension:themes'),
+      settings.fetch('@jupyterlab/htmlviewer-extension:plugin')
+    ]);
+  });
+  expect(themes.raw).toContain('"theme-scrollbars": true');
+  expect(htmlviewer.raw).not.toContain('trustByDefault');
+});
+
+test('Settings Import: The Import button is disabled while no section is selected', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    }
+  });
+
+  await page.locator('.jp-SettingsImport-item').getByRole('checkbox').uncheck();
+
+  await expect(
+    page
+      .locator('.jp-SettingsImport-header')
+      .getByRole('button', { name: 'Import' })
+  ).toBeDisabled();
+});
+
+test('Settings Import: Sections show their settings when expanded', async ({
+  page
+}) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    }
+  });
+  const value = page.locator('.jp-SettingsImport-itemValue');
+  await expect(value).toContainText('"theme-scrollbars": true');
+  await expect(value).toBeHidden();
+
+  await page.locator('.jp-SettingsImport-itemSummary').click();
+
+  await expect(value).toBeVisible();
+});
+
+test('Settings Import: All sections start unselected', async ({ page }) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/shortcuts-extension:shortcuts': {
+      shortcuts: [{ command: 'console:create', keys: ['A'], selector: 'body' }]
+    }
+  });
+  const checkboxes = page
+    .locator('.jp-SettingsImport-item')
+    .getByRole('checkbox');
+
+  await expect(checkboxes).toHaveCount(2);
+  for (const checkbox of await checkboxes.all()) {
+    await expect(checkbox).not.toBeChecked();
+  }
+});
+
+test('Settings Import: Select all selects every section', async ({ page }) => {
+  await chooseSettingsFile(page, {
+    '@jupyterlab/apputils-extension:themes': {
+      'theme-scrollbars': true
+    },
+    '@jupyterlab/htmlviewer-extension:plugin': {
+      trustByDefault: true
+    }
+  });
+  const selectAll = page.getByRole('checkbox', { name: 'Select all' });
+  const checkboxes = page
+    .locator('.jp-SettingsImport-item')
+    .getByRole('checkbox');
+  await expect(selectAll).not.toBeChecked();
+
+  await selectAll.check();
+
+  await expect(checkboxes).toHaveCount(2);
+  for (const checkbox of await checkboxes.all()) {
+    await expect(checkbox).toBeChecked();
+  }
 });
 
 test('Ensure that fuzzy filter works properly', async ({ page }) => {

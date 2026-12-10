@@ -395,6 +395,39 @@ describe('@jupyterlab/ui-components', () => {
         Widget.detach(widget1);
       });
     });
+    describe('#getOffsetForIndexAndAlignment()', () => {
+      class ThresholdTestModel extends TestModel {
+        readonly scrollDownThreshold = 28;
+        readonly scrollUpThreshold = 11;
+      }
+
+      const getOffset = (
+        item: WindowedList.ItemMetadata,
+        currentOffset: number
+      ) => {
+        const model = new ThresholdTestModel({
+          itemsList: new ObservableList({ values: ['a'] })
+        });
+        model.height = 800;
+        return model.getOffsetForIndexAndAlignment(0, 'smart', 0, {
+          totalSize: 4000,
+          itemMetadata: item,
+          currentOffset
+        });
+      };
+
+      it('should not scroll to an item taller than the viewport when its bottom is significantly visible', () => {
+        expect(getOffset({ offset: 100, size: 2000 }, 1400)).toBe(1400);
+      });
+
+      it('should scroll to an item taller than the viewport when only a sliver of its bottom is visible', () => {
+        expect(getOffset({ offset: 100, size: 2000 }, 2090)).not.toBe(2090);
+      });
+
+      it('should scroll to the top of an item that fits in the viewport when its top is hidden', () => {
+        expect(getOffset({ offset: 100, size: 500 }, 300)).toBe(100);
+      });
+    });
   });
 
   describe('WindowedList', () => {
@@ -684,6 +717,44 @@ describe('@jupyterlab/ui-components', () => {
         const scrollToItem = jest.spyOn(list, 'scrollToItem');
         reportResize('_onAreaResize');
         expect(scrollToItem).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('#update()', () => {
+      it('should move the window before measuring its new items', async () => {
+        const items = Array.from({ length: 10 }, () => new Widget());
+        class ItemsModel extends WindowedListModel {
+          estimateWidgetSize = (_index: number): number => FIXED_ESTIMATED_SIZE;
+          widgetRenderer = (index: number): Widget => items[index];
+        }
+        const model = new ItemsModel({
+          count: items.length,
+          windowingActive: true
+        });
+        const list = new WindowedList({ model });
+        Widget.attach(list, document.body);
+        model.height = 2 * FIXED_ESTIMATED_SIZE;
+        list.update();
+        await framePromise();
+        // jsdom has no layout: give the list a range to scroll within
+        Object.defineProperty(list.outerNode, 'scrollHeight', {
+          value: items.length * FIXED_ESTIMATED_SIZE
+        });
+        // Item 5 enters the window when the list scrolls to item 4
+        let positionAtRead = '';
+        jest
+          .spyOn(items[5].node, 'getBoundingClientRect')
+          .mockImplementation(() => {
+            positionAtRead = list.viewportNode.style.transform;
+            return { height: FIXED_ESTIMATED_SIZE } as DOMRect;
+          });
+
+        list.outerNode.scrollTop = 4 * FIXED_ESTIMATED_SIZE;
+        list.outerNode.dispatchEvent(new Event('scroll'));
+        await framePromise();
+
+        expect(positionAtRead).toBe(list.viewportNode.style.transform);
+        list.dispose();
       });
     });
   });
