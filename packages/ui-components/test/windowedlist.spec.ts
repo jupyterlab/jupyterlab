@@ -1,7 +1,8 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { WindowedListModel } from '@jupyterlab/ui-components';
+import { framePromise } from '@jupyterlab/testing';
+import { WindowedList, WindowedListModel } from '@jupyterlab/ui-components';
 import { Widget } from '@lumino/widgets';
 import { ObservableList } from '@jupyterlab/observables';
 
@@ -392,6 +393,46 @@ describe('@jupyterlab/ui-components', () => {
 
         Widget.detach(widget0);
         Widget.detach(widget1);
+      });
+    });
+  });
+
+  describe('WindowedList', () => {
+    describe('#update()', () => {
+      it('should move the window before measuring its new items', async () => {
+        const items = Array.from({ length: 10 }, () => new Widget());
+        class ItemsModel extends WindowedListModel {
+          estimateWidgetSize = (_index: number): number => FIXED_ESTIMATED_SIZE;
+          widgetRenderer = (index: number): Widget => items[index];
+        }
+        const model = new ItemsModel({
+          count: items.length,
+          windowingActive: true
+        });
+        const list = new WindowedList({ model });
+        Widget.attach(list, document.body);
+        model.height = 2 * FIXED_ESTIMATED_SIZE;
+        list.update();
+        await framePromise();
+        // jsdom has no layout: give the list a range to scroll within
+        Object.defineProperty(list.outerNode, 'scrollHeight', {
+          value: items.length * FIXED_ESTIMATED_SIZE
+        });
+        // Item 5 enters the window when the list scrolls to item 4
+        let positionAtRead = '';
+        jest
+          .spyOn(items[5].node, 'getBoundingClientRect')
+          .mockImplementation(() => {
+            positionAtRead = list.viewportNode.style.transform;
+            return { height: FIXED_ESTIMATED_SIZE } as DOMRect;
+          });
+
+        list.outerNode.scrollTop = 4 * FIXED_ESTIMATED_SIZE;
+        list.outerNode.dispatchEvent(new Event('scroll'));
+        await framePromise();
+
+        expect(positionAtRead).toBe(list.viewportNode.style.transform);
+        list.dispose();
       });
     });
   });
