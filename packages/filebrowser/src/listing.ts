@@ -3887,8 +3887,13 @@ export namespace DirListing {
      * @returns The checkbox node.
      */
     getCheckboxNode(node: HTMLElement): HTMLInputElement | null {
-      return node.querySelector(
-        `.${CHECKBOX_WRAPPER_CLASS} input[type=checkbox]`
+      // Look up the wrapper first: with the checkboxes hidden, Chrome takes
+      // about 0.7 s to match `.wrapper input` in 10,000 items, against 4 ms
+      // for this, and the listing calls it for every item on every update.
+      return (
+        node
+          .querySelector(`.${CHECKBOX_WRAPPER_CLASS}`)
+          ?.querySelector<HTMLInputElement>('input[type=checkbox]') ?? null
       );
     }
 
