@@ -37,7 +37,7 @@ export namespace Time {
     });
     const delta = new Date(value).getTime() - Date.now();
     for (let unit of UNITS) {
-      const amount = Math.ceil(delta / unit.milliseconds);
+      const amount = Math.trunc(delta / unit.milliseconds);
       if (amount === 0) {
         continue;
       }
