@@ -211,6 +211,7 @@ JupyterLab exposes some tags in its settings:
 
 - `tag:accessibility`: settings that help with accessibility, such as the theme or zooming with `Ctrl` + scroll.
 - `tag:performance`: settings that affect performance, such as notebook windowing or the maximum number of rendered outputs.
+- `tag:security`: settings that change what untrusted content and extensions can do, such as the URL schemes that the HTML sanitizer allows or trusting HTML files by default.
 
 ## Context Menus
 

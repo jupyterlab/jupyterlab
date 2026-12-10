@@ -279,7 +279,7 @@ class CodeCellSearchProvider extends CellSearchProvider {
 
       while (this.currentProviderIndex < this.outputsProvider.length) {
         const provider = this.outputsProvider[this.currentProviderIndex];
-        const match = await provider.highlightNext(false);
+        const match = await provider.highlightNext(false, options);
         if (match) {
           this.currentIndex =
             super.matchesCount +
@@ -328,7 +328,7 @@ class CodeCellSearchProvider extends CellSearchProvider {
       while (this.currentProviderIndex >= 0) {
         const provider = this.outputsProvider[this.currentProviderIndex];
 
-        const match = await provider.highlightPrevious(false);
+        const match = await provider.highlightPrevious(false, options);
         if (match) {
           this.currentIndex =
             super.matchesCount +
@@ -642,10 +642,6 @@ class MarkdownCellSearchProvider extends CellSearchProvider {
 export function createCellSearchProvider(
   cell: Cell<ICellModel>
 ): CellSearchProvider {
-  if (cell.isPlaceholder()) {
-    return new CellSearchProvider(cell);
-  }
-
   switch (cell.model.type) {
     case 'code':
       return new CodeCellSearchProvider(cell);
