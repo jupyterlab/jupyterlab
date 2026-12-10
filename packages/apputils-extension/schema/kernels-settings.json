@@ -14,7 +14,7 @@
     "commsOverSubshells": {
       "type": "string",
       "title": "Kernel Comms over subshells",
-      "description": "Whether comm messages should be sent to kernel subshells, if the kernel supports it. Comm handlers then run concurrently with code executing in the main shell, which is unsafe for code that is not thread-safe, such as matplotlib.pyplot.",
+      "description": "Whether comm messages should be sent to kernel subshells, if the kernel supports it. Comm handlers then run concurrently with code executing in the main shell, which may cause problems if a handler is not thread-safe.",
       "default": "disabled",
       "oneOf": [
         { "const": "disabled", "title": "Disabled" },
