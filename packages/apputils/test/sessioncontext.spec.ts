@@ -912,6 +912,128 @@ describe('@jupyterlab/apputils', () => {
     });
 
     describe('#selectKernel()', () => {
+      it('should prevent a linked console from changing a locked kernel', async () => {
+        sessionContext.kernelPreference = {
+          ...sessionContext.kernelPreference,
+          locked: true
+        };
+        await sessionContext.initialize();
+        const kernelId = sessionContext.session!.kernel!.id;
+        const consoleContext = new SessionContext({
+          kernelManager,
+          sessionManager,
+          specsManager,
+          path,
+          type: 'console'
+        });
+        try {
+          await consoleContext.initialize();
+          expect(consoleContext.session!.id).toBe(sessionContext.session!.id);
+          const change = jest.spyOn(consoleContext, 'changeKernel');
+          const select = sessionContextDialogs.selectKernel(consoleContext);
+          await waitForDialog();
+          expect(document.querySelector('.jp-Dialog-header')!.textContent).toBe(
+            'Kernel Locked'
+          );
+          expect(document.querySelector('.jp-Dialog-body select')).toBeNull();
+          await acceptDialog();
+          await select;
+          expect(change).not.toHaveBeenCalled();
+          expect(sessionContext.session!.kernel!.id).toBe(kernelId);
+
+          sessionContext.kernelPreference = {
+            ...sessionContext.kernelPreference,
+            locked: false
+          };
+          const unlocked = sessionContextDialogs.selectKernel(consoleContext);
+          await waitForDialog();
+          const dropdown = document.querySelector<HTMLSelectElement>(
+            '.jp-Dialog-body select'
+          )!;
+          const otherName = Object.keys(specsManager.specs!.kernelspecs).find(
+            name => name !== specsManager.specs!.default
+          )!;
+          dropdown.value = JSON.stringify({ name: otherName });
+          await acceptDialog();
+          await unlocked;
+          expect(consoleContext.session!.kernel!.name).toBe(otherName);
+        } finally {
+          consoleContext.dispose();
+        }
+      });
+
+      it.each(['unrelated', 'disposed'])(
+        'should ignore a lock held by an %s context',
+        async state => {
+          await sessionContext.initialize();
+          const owner = new SessionContext({
+            kernelManager,
+            sessionManager,
+            specsManager,
+            path: state === 'unrelated' ? UUID.uuid4() : path,
+            kernelPreference: {
+              name: specsManager.specs!.default,
+              locked: true
+            }
+          });
+          try {
+            await owner.initialize();
+            if (state === 'disposed') {
+              owner.dispose();
+            }
+            const select = sessionContextDialogs.selectKernel(sessionContext);
+            await waitForDialog();
+            expect(
+              document.querySelector('.jp-Dialog-body select')
+            ).not.toBeNull();
+            await dismissDialog();
+            await select;
+          } finally {
+            if (state === 'unrelated') {
+              await owner.shutdown();
+            }
+            owner.dispose();
+          }
+        }
+      );
+
+      it('should honor a shared session lock applied while selecting a kernel', async () => {
+        await sessionContext.initialize();
+        const consoleContext = new SessionContext({
+          kernelManager,
+          sessionManager,
+          specsManager,
+          path,
+          type: 'console'
+        });
+        try {
+          await consoleContext.initialize();
+          const change = jest.spyOn(consoleContext, 'changeKernel');
+          const select = sessionContextDialogs.selectKernel(consoleContext);
+          await waitForDialog();
+          const dropdown = document.querySelector<HTMLSelectElement>(
+            '.jp-Dialog-body select'
+          )!;
+          dropdown.value = JSON.stringify({
+            name: specsManager.specs!.default
+          });
+          sessionContext.kernelPreference = {
+            ...sessionContext.kernelPreference,
+            locked: true
+          };
+          await acceptDialog();
+          await waitForDialog();
+          expect(document.querySelector('.jp-Dialog-header')!.textContent).toBe(
+            'Kernel Locked'
+          );
+          await acceptDialog();
+          await select;
+          expect(change).not.toHaveBeenCalled();
+        } finally {
+          consoleContext.dispose();
+        }
+      });
+
       it('should select the currently running kernel by default', async () => {
         await sessionContext.initialize();
 
