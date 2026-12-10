@@ -1,7 +1,10 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { WindowedListModel } from '@jupyterlab/ui-components';
+import {
+  type WindowedList,
+  WindowedListModel
+} from '@jupyterlab/ui-components';
 import { Widget } from '@lumino/widgets';
 import { ObservableList } from '@jupyterlab/observables';
 
@@ -392,6 +395,39 @@ describe('@jupyterlab/ui-components', () => {
 
         Widget.detach(widget0);
         Widget.detach(widget1);
+      });
+    });
+    describe('#getOffsetForIndexAndAlignment()', () => {
+      class ThresholdTestModel extends TestModel {
+        readonly scrollDownThreshold = 28;
+        readonly scrollUpThreshold = 11;
+      }
+
+      const getOffset = (
+        item: WindowedList.ItemMetadata,
+        currentOffset: number
+      ) => {
+        const model = new ThresholdTestModel({
+          itemsList: new ObservableList({ values: ['a'] })
+        });
+        model.height = 800;
+        return model.getOffsetForIndexAndAlignment(0, 'smart', 0, {
+          totalSize: 4000,
+          itemMetadata: item,
+          currentOffset
+        });
+      };
+
+      it('should not scroll to an item taller than the viewport when its bottom is significantly visible', () => {
+        expect(getOffset({ offset: 100, size: 2000 }, 1400)).toBe(1400);
+      });
+
+      it('should scroll to an item taller than the viewport when only a sliver of its bottom is visible', () => {
+        expect(getOffset({ offset: 100, size: 2000 }, 2090)).not.toBe(2090);
+      });
+
+      it('should scroll to the top of an item that fits in the viewport when its top is hidden', () => {
+        expect(getOffset({ offset: 100, size: 500 }, 300)).toBe(100);
       });
     });
   });
