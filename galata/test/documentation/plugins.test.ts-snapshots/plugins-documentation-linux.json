@@ -215,7 +215,7 @@
   "@jupyterlab/translation-extension:translator-connector": "Provides the application translation connector.",
   "@jupyterlab/ui-components-extension:form-renderer-registry": "Provides the settings form renderer registry.",
   "@jupyterlab/ui-components-extension:labicon-manager": "Provides the icon manager.",
-  "@jupyterlab/vega5-extension:factory": "Provides a renderer for Vega 5 and Vega-Lite 3 to 5 content.",
+  "@jupyterlab/vega5-extension:factory": "Provides a renderer for Vega 5 and 6, and Vega-Lite 3 to 6 content.",
   "@jupyterlab/video-extension:plugin": "Adds a viewer for video files",
   "@jupyterlab/workspaces-extension:commands": "Add workspace commands.",
   "@jupyterlab/workspaces-extension:indicator": "Adds a workspace indicator element at topbar",

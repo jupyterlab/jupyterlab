@@ -224,17 +224,17 @@ in JupyterLab, double-click on the file in the file browser:
 Vega:
 
 - File extensions: `.vg`, `.vg.json`
-- MIME type: `application/vnd.vega.v5+json`
+- MIME types: `application/vnd.vega.v5+json`, `application/vnd.vega.v6+json`
 
 Vega-Lite:
 
 - File extensions: `.vl`, `.vl.json`
-- MIME type: `application/vnd.vegalite.v3+json`
+- MIME types: `application/vnd.vegalite.v3+json` to `application/vnd.vegalite.v6+json`
 
 Vega and Vega-Lite are declarative visualization grammars that enable
 visualizations to be encoded as JSON data. For more information, see the
 documentation of Vega or Vega-Lite. JupyterLab supports rendering Vega
-5.x and Vega-Lite 3.x data in files and cell output.
+5.x and 6.x and Vega-Lite 3.x to 6.x data in files and cell output.
 
 Vega runs the expressions in a specification as code and fetches the
 data URLs it names, so JupyterLab treats these charts as active content.

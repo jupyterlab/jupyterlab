@@ -11,7 +11,9 @@ import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
+import type * as D3DsvModuleType from 'd3-dsv';
 import type * as VegaModuleType from 'vega-embed';
+import type * as VegaInterpreterModuleType from 'vega-interpreter';
 
 /**
  * The CSS class to add to the Vega and Vega-Lite widget.
@@ -35,6 +37,14 @@ const VEGALITE_CLASS = 'jp-RenderedVegaLite';
  * The version of this follows the major version of Vega.
  */
 export const VEGA_MIME_TYPE = 'application/vnd.vega.v5+json';
+
+/**
+ * The MIME type for Vega.
+ *
+ * #### Notes
+ * The version of this follows the major version of Vega.
+ */
+export const VEGA6_MIME_TYPE = 'application/vnd.vega.v6+json';
 
 /**
  * The MIME type for Vega-Lite.
@@ -61,6 +71,14 @@ export const VEGALITE4_MIME_TYPE = 'application/vnd.vegalite.v4+json';
 export const VEGALITE5_MIME_TYPE = 'application/vnd.vegalite.v5+json';
 
 /**
+ * The MIME type for Vega-Lite.
+ *
+ * #### Notes
+ * The version of this follows the major version of Vega-Lite.
+ */
+export const VEGALITE6_MIME_TYPE = 'application/vnd.vegalite.v6+json';
+
+/**
  * A widget for rendering Vega or Vega-Lite data, for usage with rendermime.
  */
 export class RenderedVega extends Widget implements IRenderMime.IRenderer {
@@ -74,10 +92,12 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     this._mimeType = options.mimeType;
     this._resolver = options.resolver;
     this._translator = options.translator ?? nullTranslator;
+    this._mode =
+      this._mimeType === VEGA_MIME_TYPE || this._mimeType === VEGA6_MIME_TYPE
+        ? 'vega'
+        : 'vega-lite';
     this.addClass(VEGA_COMMON_CLASS);
-    this.addClass(
-      this._mimeType === VEGA_MIME_TYPE ? VEGA_CLASS : VEGALITE_CLASS
-    );
+    this.addClass(this._mode === 'vega' ? VEGA_CLASS : VEGALITE_CLASS);
   }
 
   /**
@@ -89,9 +109,8 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       return;
     }
 
-    // Vega compiles the expressions in a spec to JavaScript, and its data
-    // loader fetches URLs with the user's session, so an untrusted spec is
-    // only rendered once the user asks for it.
+    // Vega's data loader fetches URLs with the user's session, so an
+    // untrusted spec is only rendered once the user asks for it.
     if (!model.trusted && !this._renderUntrusted) {
       if (this._result) {
         this._result.finalize();
@@ -114,11 +133,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       embedOptions.theme = 'dark';
     }
 
-    const mode: VegaModuleType.Mode =
-      this._mimeType === VEGA_MIME_TYPE ? 'vega' : 'vega-lite';
-
-    const vega =
-      Private.vega != null ? Private.vega : await Private.ensureVega();
+    const { vega, expressionInterpreter } = await Private.ensureVega();
 
     const el = document.createElement('div');
 
@@ -150,7 +165,11 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
       actions: true,
       defaultStyle: true,
       ...embedOptions,
-      mode,
+      mode: this._mode,
+      // Evaluate expressions without the `Function` constructor, which a
+      // Trusted Types policy blocks.
+      ast: true,
+      expr: expressionInterpreter,
       loader: { ...loader, sanitize }
     });
 
@@ -207,6 +226,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
   }
 
   private _mimeType: string;
+  private _mode: VegaModuleType.Mode;
   private _resolver: IRenderMime.IResolver | null;
   private _translator: IRenderMime.ITranslator;
   private _renderUntrusted = false;
@@ -219,16 +239,19 @@ export const rendererFactory: IRenderMime.IRendererFactory = {
   safe: false,
   mimeTypes: [
     VEGA_MIME_TYPE,
+    VEGA6_MIME_TYPE,
     VEGALITE3_MIME_TYPE,
     VEGALITE4_MIME_TYPE,
-    VEGALITE5_MIME_TYPE
+    VEGALITE5_MIME_TYPE,
+    VEGALITE6_MIME_TYPE
   ],
   createRenderer: options => new RenderedVega(options)
 };
 
 const extension: IRenderMime.IExtension = {
   id: '@jupyterlab/vega5-extension:factory',
-  description: 'Provides a renderer for Vega 5 and Vega-Lite 3 to 5 content.',
+  description:
+    'Provides a renderer for Vega 5 and 6, and Vega-Lite 3 to 6 content.',
   rendererFactory,
   rank: 57,
   dataType: 'json',
@@ -281,25 +304,100 @@ export default extension;
  */
 namespace Private {
   /**
-   * A cached reference to the vega library.
+   * The lazy-loaded Vega libraries.
    */
-  export let vega: typeof VegaModuleType;
+  export interface IVega {
+    vega: typeof VegaModuleType;
+    expressionInterpreter: typeof VegaInterpreterModuleType.expressionInterpreter;
+  }
 
   /**
    * A Promise for the initial load of vega.
    */
-  export let vegaReady: Promise<typeof VegaModuleType>;
+  export let vegaReady: Promise<IVega>;
 
   /**
-   * Lazy-load and cache the vega-embed library
+   * Lazy-load and cache vega-embed and vega-interpreter.
    */
-  export function ensureVega(): Promise<typeof VegaModuleType> {
+  export function ensureVega(): Promise<IVega> {
     if (vegaReady) {
       return vegaReady;
     }
 
-    vegaReady = import('vega-embed');
+    vegaReady = Promise.all([
+      import('vega-embed'),
+      import('vega-interpreter'),
+      import('d3-dsv')
+    ]).then(([vega, { expressionInterpreter }, { dsvFormat }]) => {
+      // vega-interpreter reads `datetime(x)` with a number as a year, while
+      // Vega-Lite writes temporal numbers as `datetime(1600000000000)`. The
+      // registration also replaces the generated-code version, in other
+      // extensions too, since module federation shares Vega with them; it
+      // returns exactly what generated code returns.
+      vega.vega.expressionFunction(
+        'datetime',
+        (...args: unknown[]): Date => Reflect.construct(Date, args)
+      );
+      registerDelimitedReaders(vega.vega, dsvFormat);
+      return { vega, expressionInterpreter };
+    });
 
     return vegaReady;
+  }
+
+  /**
+   * The format options of a Vega `csv`, `tsv` or `dsv` data source.
+   */
+  interface IDelimitedFormat {
+    delimiter: string;
+    header?: string[];
+  }
+
+  /**
+   * Replace Vega's `csv`, `tsv` and `dsv` readers, whose d3-dsv `parse` makes
+   * a function with the `Function` constructor for each header row. Module
+   * federation shares Vega with other extensions, so they get these readers
+   * too; the readers return exactly what d3-dsv's `parse` returns.
+   */
+  function registerDelimitedReaders(
+    vega: typeof VegaModuleType.vega,
+    dsvFormat: typeof D3DsvModuleType.dsvFormat
+  ): void {
+    // vega-typings does not declare `formats`.
+    if (!('formats' in vega) || typeof vega.formats !== 'function') {
+      return;
+    }
+    const read = (data: unknown, format: IDelimitedFormat) => {
+      let text = String(data);
+      if (format.header) {
+        text =
+          format.header.map(vega.stringValue).join(format.delimiter) +
+          '\n' +
+          text;
+      }
+      const [columns = [], ...rows] = dsvFormat(format.delimiter).parseRows(
+        text
+      );
+      const objects = rows.map(row => {
+        const object: Record<string, string> = {};
+        columns.forEach((column, i) => {
+          object[column] = row[i] || '';
+        });
+        return object;
+      });
+      return Object.assign(objects, { columns });
+    };
+    const reader = (delimiter?: string) =>
+      Object.assign(
+        (data: unknown, format: IDelimitedFormat) =>
+          read(
+            data,
+            delimiter === undefined ? format : { ...format, delimiter }
+          ),
+        { responseType: 'text' }
+      );
+    vega.formats('csv', reader(','));
+    vega.formats('tsv', reader('\t'));
+    vega.formats('dsv', reader());
   }
 }

@@ -1,5 +1,10 @@
 {
   "extends": "../../tsconfigbase.test",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmitOnError": false
+  },
   "include": ["src/*", "test/*"],
   "references": [
     {
