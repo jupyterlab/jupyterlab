@@ -150,6 +150,28 @@ for (const c of showSourcesCases) {
       }
     });
 
+    test('Activate the cell the debugger stops in', async ({
+      page,
+      tmpPath
+    }) => {
+      await openNotebook(page, tmpPath, 'code_notebook.ipynb');
+
+      await page.getByText('Python 3 (ipykernel) | Idle').waitFor();
+      await page.debugger.switchOn();
+      await page.waitForCondition(() => page.debugger.isOpen());
+
+      await page.notebook.waitForCellGutter(0);
+      expect(await page.notebook.clickCellGutter(0, 2)).toBe(true);
+      await page.debugger.waitForBreakPoints();
+
+      // `runCell` presses Shift+Enter, which makes the new cell below active.
+      expect(await page.notebook.runCell(0, { wait: false })).toBe(true);
+      await page.debugger.waitForCallStack();
+
+      const cell = (await page.notebook.getCellLocator(0))!;
+      await expect(cell).toHaveClass(/jp-mod-active/);
+    });
+
     test('Rich variables inspector', async ({ page, tmpPath }) => {
       await page.contents.uploadFile(
         path.resolve(__dirname, './notebooks/WidgetArch.png'),
