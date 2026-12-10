@@ -154,26 +154,21 @@ for (const c of showSourcesCases) {
       page,
       tmpPath
     }) => {
-      const notebookName = 'code_notebook.ipynb';
-      openedDocument = notebookName;
-      openedDocumentIsNotebook = true;
-      await openNotebook(page, tmpPath, notebookName);
+      await openNotebook(page, tmpPath, 'code_notebook.ipynb');
 
-      await page.debugger.switchOn(notebookName);
-      await page.sidebar.openTab('jp-debugger-sidebar');
+      await page.getByText('Python 3 (ipykernel) | Idle').waitFor();
+      await page.debugger.switchOn();
+      await page.waitForCondition(() => page.debugger.isOpen());
 
-      expect(await page.notebook.activate(notebookName)).toBe(true);
-      await page.notebook.waitForCellGutter(0, notebookName);
-      expect(await page.notebook.clickCellGutter(0, 2, notebookName)).toBe(
-        true
-      );
+      await page.notebook.waitForCellGutter(0);
+      expect(await page.notebook.clickCellGutter(0, 2)).toBe(true);
       await page.debugger.waitForBreakPoints();
 
       // `runCell` presses Shift+Enter, which makes the new cell below active.
       expect(await page.notebook.runCell(0, { wait: false })).toBe(true);
       await page.debugger.waitForCallStack();
 
-      const cell = (await page.notebook.getCellLocator(0, notebookName))!;
+      const cell = (await page.notebook.getCellLocator(0))!;
       await expect(cell).toHaveClass(/jp-mod-active/);
     });
 
