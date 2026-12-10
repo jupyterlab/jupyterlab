@@ -1015,6 +1015,58 @@ To ease code migration to JupyterLab 4, developers should review the [migration 
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 4.7.0rc1
+
+([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.7.0rc0...07ed39c333c15c3852a3ea458e1af2200aeceb2e))
+
+### Enhancements made
+
+- Consult the server authorizer in the remaining lab API handlers [#20799](https://github.com/jupyterlab/jupyterlab/pull/20799) ([@krassowski](https://github.com/krassowski), [@Darshan808](https://github.com/Darshan808), [@jtpio](https://github.com/jtpio))
+- Add `tag:security` for settings that affect security [#20756](https://github.com/jupyterlab/jupyterlab/pull/20756) ([@krassowski](https://github.com/krassowski), [@Yann-P](https://github.com/Yann-P), [@jasongrout](https://github.com/jasongrout))
+
+### Bugs fixed
+
+- Fix the incorrect "next year" modified time of recently saved files [#20810](https://github.com/jupyterlab/jupyterlab/pull/20810) ([@GobinathMaruthalingam](https://github.com/GobinathMaruthalingam), [@krassowski](https://github.com/krassowski))
+- Fix a refresh taking the file browser back from the root to the folder [#20808](https://github.com/jupyterlab/jupyterlab/pull/20808) ([@krassowski](https://github.com/krassowski), [@Darshan808](https://github.com/Darshan808), [@jarrodmillman](https://github.com/jarrodmillman))
+- Fix pasted images being attached twice in Markdown cells [#20805](https://github.com/jupyterlab/jupyterlab/pull/20805) ([@s-4-m-a-n](https://github.com/s-4-m-a-n), [@Darshan808](https://github.com/Darshan808), [@krassowski](https://github.com/krassowski))
+- Fix selection bug when lines wrap by upgrading `@codemirror/commands` [#20791](https://github.com/jupyterlab/jupyterlab/pull/20791) ([@jasongrout](https://github.com/jasongrout), [@krassowski](https://github.com/krassowski))
+- Fix page updates slowing down after outputs arrive in the active cell [#20760](https://github.com/jupyterlab/jupyterlab/pull/20760) ([@r0c0y](https://github.com/r0c0y), [@Darshan808](https://github.com/Darshan808), [@krassowski](https://github.com/krassowski))
+- Keep the view in place when running a cell taller than the viewport [#20758](https://github.com/jupyterlab/jupyterlab/pull/20758) ([@ShaanGS](https://github.com/ShaanGS), [@Darshan808](https://github.com/Darshan808), [@jasongrout](https://github.com/jasongrout), [@krassowski](https://github.com/krassowski))
+- Fix Python highlighting and folding of match guards and annotated `*args` [#20749](https://github.com/jupyterlab/jupyterlab/pull/20749) ([@Aryapatel-007](https://github.com/Aryapatel-007), [@Darshan808](https://github.com/Darshan808), [@krassowski](https://github.com/krassowski))
+- Fix the view jumping back during fast scrolls in `full` windowing mode [#20702](https://github.com/jupyterlab/jupyterlab/pull/20702) ([@krassowski](https://github.com/krassowski), [@Darshan808](https://github.com/Darshan808))
+- Fix the wrong cell becoming active after undo or redo [#20687](https://github.com/jupyterlab/jupyterlab/pull/20687) ([@ShaanGS](https://github.com/ShaanGS), [@krassowski](https://github.com/krassowski), [@r0c0y](https://github.com/r0c0y))
+- Clear pending timeout when disposing `ActivityMonitor` [#20612](https://github.com/jupyterlab/jupyterlab/pull/20612) ([@Yash990-bit](https://github.com/Yash990-bit), [@krassowski](https://github.com/krassowski))
+- Activate the cell after debugger's stop immediately (when "Show Sources in Main Area" is off) [#20443](https://github.com/jupyterlab/jupyterlab/pull/20443) ([@krassowski](https://github.com/krassowski), [@HaudinFlorence](https://github.com/HaudinFlorence), [@jarrodmillman](https://github.com/jarrodmillman))
+
+### Maintenance and upkeep improvements
+
+- Fix flaky UI tests: terminal and search (Firefox only) [#20807](https://github.com/jupyterlab/jupyterlab/pull/20807) ([@krassowski](https://github.com/krassowski), [@jarrodmillman](https://github.com/jarrodmillman))
+- Require a milestone on pull requests [#20798](https://github.com/jupyterlab/jupyterlab/pull/20798) ([@krassowski](https://github.com/krassowski), [@jtpio](https://github.com/jtpio))
+- Fix typos in code comments [#20793](https://github.com/jupyterlab/jupyterlab/pull/20793) ([@Gurshaan-Gill](https://github.com/Gurshaan-Gill), [@krassowski](https://github.com/krassowski))
+- Fix CI and release workflows failing since release of pipx 1.19.3 [#20789](https://github.com/jupyterlab/jupyterlab/pull/20789) ([@krassowski](https://github.com/krassowski), [@jasongrout](https://github.com/jasongrout))
+- Render icons and text output without `innerHTML` [#20779](https://github.com/jupyterlab/jupyterlab/pull/20779) ([@Darshan808](https://github.com/Darshan808), [@Yann-P](https://github.com/Yann-P), [@krassowski](https://github.com/krassowski))
+- Enhance tests and docs for windowed list scroll behavior for items larger than viewport [#20761](https://github.com/jupyterlab/jupyterlab/pull/20761) ([@jasongrout](https://github.com/jasongrout), [@krassowski](https://github.com/krassowski))
+- Stop running Enforce PR label on `pull_request_target` [#20744](https://github.com/jupyterlab/jupyterlab/pull/20744) ([@krassowski](https://github.com/krassowski), [@jasongrout](https://github.com/jasongrout), [@jtpio](https://github.com/jtpio))
+
+### Documentation improvements
+
+- Change kernel `commOverSubshells` default setting to disabled [#20819](https://github.com/jupyterlab/jupyterlab/pull/20819) ([@jasongrout](https://github.com/jasongrout), [@krassowski](https://github.com/krassowski))
+
+### Other merged PRs
+
+- Bump dompurify from 3.4.17 to 3.5.1 [#20755](https://github.com/jupyterlab/jupyterlab/pull/20755) ([@krassowski](https://github.com/krassowski))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-12-03&to=2026-12-10&type=c))
+
+@Aryapatel-007 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AAryapatel-007+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-12-03..2026-12-10&type=Issues)) | @GobinathMaruthalingam ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AGobinathMaruthalingam+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Gurshaan-Gill ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AGurshaan-Gill+updated%3A2026-12-03..2026-12-10&type=Issues)) | @HaudinFlorence ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AHaudinFlorence+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jarrodmillman ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajarrodmillman+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajasongrout+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-12-03..2026-12-10&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-12-03..2026-12-10&type=Issues)) | @r0c0y ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ar0c0y+updated%3A2026-12-03..2026-12-10&type=Issues)) | @s-4-m-a-n ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3As-4-m-a-n+updated%3A2026-12-03..2026-12-10&type=Issues)) | @ShaanGS ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AShaanGS+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYann-P+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Yash990-bit ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYash990-bit+updated%3A2026-12-03..2026-12-10&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 4.7.0rc0
 
 ([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.7.0b3...4ff4874528bef2b89a271e4ae353d9a6a843fa0a))
@@ -1063,8 +1115,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-11-30&to=2026-12-03&type=c))
 
 @brichet ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Abrichet+updated%3A2026-11-30..2026-12-03&type=Issues)) | @claude ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aclaude+updated%3A2026-11-30..2026-12-03&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-11-30..2026-12-03&type=Issues)) | @IsabelParedes ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AIsabelParedes+updated%3A2026-11-30..2026-12-03&type=Issues)) | @itsmevichu ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Aitsmevichu+updated%3A2026-11-30..2026-12-03&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajasongrout+updated%3A2026-11-30..2026-12-03&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-11-30..2026-12-03&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-11-30..2026-12-03&type=Issues)) | @Meriem-BenIsmail ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMeriem-BenIsmail+updated%3A2026-11-30..2026-12-03&type=Issues)) | @MUFFANUJ ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AMUFFANUJ+updated%3A2026-11-30..2026-12-03&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYann-P+updated%3A2026-11-30..2026-12-03&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 4.7.0b3
 
