@@ -4,13 +4,14 @@
 import { Poll } from '@lumino/polling';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
-import type { KernelSpec } from '..';
-import { CommsOverSubshells, ServerConnection } from '..';
+import type { CommsOverSubshells, KernelSpec } from '..';
+import { ServerConnection } from '..';
 import type * as Kernel from './kernel';
 import { BaseManager } from '../basemanager';
 import type { IKernelOptions } from './restapi';
 import { KernelAPIClient } from './restapi';
 import { DEFAULT_KERNEL_INFO_TIMEOUT, KernelConnection } from './default';
+import { DEFAULT_COMMS_OVER_SUBSHELLS } from './comm';
 import { KernelSpecAPIClient } from '../kernelspec/restapi';
 
 /**
@@ -374,7 +375,7 @@ export class KernelManager extends BaseManager implements Kernel.IManager {
   }
 
   private _commsOverSubshells: CommsOverSubshells =
-    CommsOverSubshells.PerCommTarget;
+    DEFAULT_COMMS_OVER_SUBSHELLS;
   private _isReady = false;
   private _ready: Promise<void>;
   private _kernelConnections = new Set<KernelConnection>();

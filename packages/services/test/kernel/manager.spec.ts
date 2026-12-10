@@ -49,6 +49,13 @@ describe('kernel/manager', () => {
         expect(manager instanceof KernelManager).toBe(true);
         await manager.ready;
       });
+
+      it('should not send comms over subshells by default', () => {
+        expect(manager.commsOverSubshells).toBe(CommsOverSubshells.Disabled);
+        const connection = manager.connectTo({ model: kernel });
+        expect(connection.commsOverSubshells).toBe(CommsOverSubshells.Disabled);
+        connection.dispose();
+      });
     });
 
     describe('#serverSettings', () => {

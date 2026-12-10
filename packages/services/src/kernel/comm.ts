@@ -20,6 +20,16 @@ export enum CommsOverSubshells {
 }
 
 /**
+ * The default comms over subshells mode.
+ *
+ * #### Notes
+ * Comm handlers on a subshell run concurrently with code executing in the
+ * main shell, which is unsafe for handlers that are not thread-safe, so comms
+ * are not sent over subshells unless requested.
+ */
+export const DEFAULT_COMMS_OVER_SUBSHELLS = CommsOverSubshells.Disabled;
+
+/**
  * Comm channel handler.
  */
 export class CommHandler extends DisposableDelegate implements Kernel.IComm {
@@ -46,7 +56,7 @@ export class CommHandler extends DisposableDelegate implements Kernel.IComm {
     });
 
     this.commsOverSubshells =
-      commsOverSubshells ?? CommsOverSubshells.PerCommTarget;
+      commsOverSubshells ?? DEFAULT_COMMS_OVER_SUBSHELLS;
   }
 
   /**

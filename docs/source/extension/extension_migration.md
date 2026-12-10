@@ -6,6 +6,15 @@
 
 # Extension Migration Guide
 
+## JupyterLab 4.7 to 5.0 (not released yet)
+
+### API updates
+
+- The default of `commsOverSubshells` in the `KernelManager`, `KernelConnection` and
+  `CommHandler` classes of `@jupyterlab/services` is now `CommsOverSubshells.Disabled`,
+  the same as the default of the `commsOverSubshells` setting of
+  `@jupyterlab/apputils-extension:kernels-settings` since JupyterLab 4.7.
+
 ## JupyterLab 4.6 to 4.7 (not released yet)
 
 ### Behavior updates
