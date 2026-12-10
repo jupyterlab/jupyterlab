@@ -322,7 +322,7 @@ authorizer can restrict what each user may do:
 | `jupyterlab:plugins`       | `read` to list plugin locks; `write` to enable or disable a plugin                                                |
 | `jupyterlab:build`         | `read` to get the build status; `write` to start or cancel a build                                                |
 
-JupyterLab shows a blank page to a user without `read` on `jupyterlab:settings`.
+JupyterLab shows a blank page to a user without `read` on `jupyterlab:settings`. It also shows a blank page to a user without `read` on `jupyterlab:translations` when the display language is not English.
 A user without one of the other resources can still use JupyterLab, but the
 requests that need that resource fail: for example, without `write` on
 `jupyterlab:workspaces`, JupyterLab does not save the layout.
