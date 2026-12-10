@@ -40,6 +40,7 @@
       "type": "string",
       "title": "Localized strings prefix",
       "description": "Add a prefix to localized strings.",
+      "pattern": "^[^<>&]*$",
       "default": "!!"
     },
     "displayStringsPrefix": {

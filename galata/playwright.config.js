@@ -12,11 +12,21 @@ var chromiumArgs = [
   '--disable-webgl'
 ];
 
+// Set by the UI Tests workflow in a repository that sets the variable of the same name
+var saveRunnerTime = process.env.CI_SAVE_RUNNER_TIME === 'true';
+
 module.exports = {
   ...baseConfig,
   reporter: process.env.CI
     ? [['blob'], ['json', { outputFile: 'test-results/report.json' }]]
     : [['list'], ['html', { open: 'on-failure' }]],
+  use: {
+    ...baseConfig.use,
+    // Recording each test takes CPU time: record a failed test on its retry
+    video: saveRunnerTime ? 'on-first-retry' : baseConfig.use.video
+  },
+  // The default is half of the CPU cores, which is one test at a time on 2 cores
+  workers: saveRunnerTime ? '100%' : undefined,
   projects: [
     {
       name: 'documentation',

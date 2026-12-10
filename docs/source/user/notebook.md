@@ -224,7 +224,9 @@ jupyter labextension enable @jupyterlab/cell-toolbar-extension
 
 JavaScript and HTML in notebooks created on other machines are not trusted,
 which results in sanitization of HTML and interactive outputs not being
-displayed until the notebook is explicitly trusted.
+displayed until the notebook is explicitly trusted. Interactive outputs
+include Vega and Vega-Lite charts, such as Altair charts: an untrusted chart
+shows its static image or text instead.
 
 The trust status of the active notebook is indicated by a shield icon in the
 status bar; a checkmark ({{ trusted }}) in the shield indicates a trusted notebook while a
@@ -279,6 +281,26 @@ When a notebook is locked:
 To unlock the kernel, set "Notebook kernel" to "Unlocked" in Common Tools, or
 click the kernel name in the status bar, uncheck "Lock kernel choice" and click
 "Select".
+
+(read-only-notebooks)=
+
+## Read-only Notebooks
+
+When the file of a notebook is not writable, for example because of its file
+permissions, the notebook toolbar shows "notebook is read-only". You can edit
+and run the notebook, but you cannot save the changes to the same file. To keep
+them, use File → Save Notebook As… to save a copy.
+
+JupyterLab can open these notebooks in view-only mode instead. To use it, open
+the Settings Editor, choose Notebook in the left panel, and check "Open
+read-only notebooks in view-only mode". The setting also changes the notebooks
+that are already open. In view-only mode, you can read, search and copy the
+notebook, but you cannot edit or run it, and no kernel starts for it. To run
+the code, use File → Save Notebook As… to save a copy.
+
+Administrators can change the default for all users with the
+`openReadOnlyInViewOnlyMode` setting of `@jupyterlab/notebook-extension:tracker`
+in {ref}`overrides.json <overridesjson>`.
 
 (plotting)=
 
@@ -342,6 +364,8 @@ graph TD
 Mermaid support is bundled with JupyterLab and does not require installing an additional extension.
 
 Mermaid diagrams are rendered automatically in Markdown cells in notebooks opened in JupyterLab. The diagram source remains visible when editing the Markdown cell.
+
+A diagram can set Mermaid options in an `%%{init: ...}%%` directive or in front matter, for example `theme` and `themeVariables`. JupyterLab ignores the `themeCSS`, `fontFamily` and `altFontFamily` options there, because Mermaid adds their values to the page as CSS. A `fontFamily` set anywhere in the options is ignored, including in `themeVariables`. A diagram is not drawn when a value in its options contains `{`, `}`, `"`, `'` or `\`; JupyterLab shows its source and the reason instead.
 
 (paste-code-cells-without-output)=
 

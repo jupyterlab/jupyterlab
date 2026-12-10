@@ -296,6 +296,28 @@ describe('@jupyterlab/notebook', () => {
         const cell = model.cells.get(0);
         expect(cell.trusted).toBe(true);
       });
+
+      it('should trust the cells added to a notebook loaded without cells', () => {
+        const model = new NotebookModel();
+        model.fromJSON(utils.EMPTY_CONTENT);
+        model.sharedModel.insertCell(1, { cell_type: 'markdown' });
+        expect(model.cells.get(1).trusted).toBe(true);
+      });
+
+      it('should not trust the cells added to a collaborative notebook loaded without cells', () => {
+        const model = new NotebookModel({ collaborationEnabled: true });
+        model.fromJSON(utils.EMPTY_CONTENT);
+        model.sharedModel.insertCell(1, { cell_type: 'markdown' });
+        expect(model.cells.get(1).trusted).toBe(false);
+      });
+
+      it('should not trust the cells added to a notebook loaded with cells', () => {
+        const model = new NotebookModel();
+        model.fromJSON(utils.EMPTY_CONTENT);
+        model.fromJSON(utils.DEFAULT_CONTENT);
+        model.sharedModel.insertCell(0, { cell_type: 'markdown' });
+        expect(model.cells.get(0).trusted).toBe(false);
+      });
     });
 
     describe('#metadata', () => {

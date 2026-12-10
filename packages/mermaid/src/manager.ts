@@ -218,8 +218,41 @@ export class MermaidManager implements IMermaidManager {
     const id = `jp-mermaid-${Private.hash(text)}`;
     const generation = this._generation;
 
+    // Mermaid writes many configuration values from the diagram into its
+    // style sheet without checking them.
+    const { config } = await _mermaid.parse(text);
+    if (Private.hasUnsafeConfig(config)) {
+      throw new Error(Private.UNSAFE_CONFIG_MESSAGE);
+    }
+
     // create temporary element into which to render
     const el = document.createElement('div');
+    // Mermaid needs the element in the document to measure text, but the
+    // diagram is untrusted: keep its content from being shown, receiving
+    // input or being positioned outside this element.
+    el.setAttribute('inert', '');
+    el.style.contain = 'strict';
+    // A style sheet in the element applies to the whole page. The observer
+    // runs before the browser next draws the page or handles input.
+    let hasUnscopedStyle = false;
+    const observer = new MutationObserver(() => {
+      for (const style of Array.from(el.querySelectorAll('style'))) {
+        if (!style.sheet || !Private.isScoped(style.sheet.cssRules, `#${id}`)) {
+          style.remove();
+          hasUnscopedStyle = true;
+        }
+      }
+      // Mermaid waits for the images of labels, and browsers do not load a
+      // lazy image in an element without a size.
+      for (const image of Array.from(el.querySelectorAll('img[loading]'))) {
+        image.removeAttribute('loading');
+      }
+    });
+    observer.observe(el, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
     document.body.appendChild(el);
     try {
       const rendered = await Private.render(
@@ -229,6 +262,9 @@ export class MermaidManager implements IMermaidManager {
         el,
         options.theme
       );
+      if (hasUnscopedStyle) {
+        throw new Private.UnscopedStyleError();
+      }
       const svg = MermaidManager.cleanMermaidSvg(rendered.svg);
 
       const parser = new DOMParser();
@@ -253,6 +289,7 @@ export class MermaidManager implements IMermaidManager {
       }
       return info;
     } finally {
+      observer.disconnect();
       el.remove();
     }
   }
@@ -281,9 +318,12 @@ export class MermaidManager implements IMermaidManager {
     try {
       const response = await this.renderSvg(text);
       result = this.makeMermaidFigure(response);
-    } catch {
+    } catch (err) {
       output.classList.add(WARNING_CLASS);
-      result = await this.makeMermaidError(text);
+      result = await this.makeMermaidError(
+        text,
+        err instanceof Private.UnscopedStyleError ? err.message : ''
+      );
     }
 
     let version = this.getMermaidVersion();
@@ -325,13 +365,16 @@ export class MermaidManager implements IMermaidManager {
   /**
    * Get the parser message element from a failed parse.
    *
-   * This doesn't do much of anything if the text is successfully parsed.
+   * This shows `reason` if the text is successfully parsed.
    */
-  async makeMermaidError(text: string): Promise<HTMLElement> {
+  async makeMermaidError(text: string, reason = ''): Promise<HTMLElement> {
     const _mermaid = await this.getMermaid();
-    let errorMessage = '';
+    let errorMessage = reason;
     try {
-      await _mermaid.parse(text);
+      const { config } = await _mermaid.parse(text);
+      if (Private.hasUnsafeConfig(config)) {
+        errorMessage = Private.UNSAFE_CONFIG_MESSAGE;
+      }
     } catch (err) {
       errorMessage = `${err}`;
     }
@@ -468,6 +511,88 @@ namespace Private {
   let _version: string | null = null;
 
   /**
+   * Characters that can change the structure of the style sheet that Mermaid
+   * writes a configuration value into. Mermaid's CSS compiler reads strings
+   * and escapes differently from browsers, so quotes and backslashes count.
+   */
+  const UNSAFE_CONFIG_CHARS = /[{}"'\\]/;
+
+  export const UNSAFE_CONFIG_MESSAGE =
+    'Values in the diagram configuration must not contain { } " \' or \\';
+
+  /**
+   * Whether a diagram configuration has a key or value with an unsafe character.
+   */
+  export function hasUnsafeConfig(value: unknown): boolean {
+    if (typeof value === 'string') {
+      return UNSAFE_CONFIG_CHARS.test(value);
+    }
+    if (value !== null && typeof value === 'object') {
+      return Object.entries(value).some(
+        ([key, item]) => UNSAFE_CONFIG_CHARS.test(key) || hasUnsafeConfig(item)
+      );
+    }
+    return false;
+  }
+
+  /**
+   * The error for a diagram whose style sheet has a rule that is not limited
+   * to the diagram.
+   */
+  export class UnscopedStyleError extends Error {
+    constructor() {
+      super('The styles of the diagram must not apply outside of the diagram');
+    }
+  }
+
+  /**
+   * Whether a selector starts with the ID selector `scope`, which limits it
+   * to that element, its descendants and the siblings after it.
+   */
+  function startsWithScope(selector: string, scope: string): boolean {
+    if (!selector.startsWith(scope)) {
+      return false;
+    }
+    // `#a1` is not the start of `#a12` or `#a1\.b`
+    const next = selector.charAt(scope.length);
+    const isAscii = (next.codePointAt(0) ?? 0) < 128;
+    return isAscii && !/[-\w\\]/.test(next);
+  }
+
+  /**
+   * Whether every rule, as the browser read it, is limited to the element
+   * that the ID selector `scope` matches.
+   *
+   * Mermaid limits its rules with a CSS compiler that reads some values
+   * differently from browsers, so the text of the style sheet does not show
+   * which rules the browser applies.
+   */
+  export function isScoped(rules: CSSRuleList, scope: string): boolean {
+    return Array.from(rules).every(rule => {
+      if (rule instanceof CSSStyleRule) {
+        // Unread arguments of `:is()` stay in the text as written, so
+        // brackets and quotes do not show which commas are nested.
+        const selectors = rule.selectorText.split(',');
+        if (
+          !selectors.every(selector => startsWithScope(selector.trim(), scope))
+        ) {
+          return false;
+        }
+      } else if ('keyText' in rule) {
+        // a step of `@keyframes`
+        return true;
+      } else if (!('cssRules' in rule)) {
+        // a rule for the whole page, such as `@import` or `@font-face`
+        return false;
+      }
+      const nested = (rule as CSSGroupingRule).cssRules as
+        | CSSRuleList
+        | undefined;
+      return !nested || isScoped(nested, scope);
+    });
+  }
+
+  /**
    * Cache a reference to the theme manager.
    */
   export function initThemes(themes: IThemeManager | null) {
@@ -537,6 +662,14 @@ namespace Private {
     mermaid.initialize({
       theme,
       fontFamily,
+      // Diagrams must not set options that Mermaid inserts into its
+      // style sheet as raw CSS.
+      secure: [
+        ...(mermaid.mermaidAPI.defaultConfig.secure ?? []),
+        'themeCSS',
+        'fontFamily',
+        'altFontFamily'
+      ],
       securityLevel: 'strict',
       maxTextSize: 100000,
       maxEdges: 100000,

@@ -7,52 +7,62 @@ on:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: Jobs to run
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - skipped
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  setup:
+    name: List the Linux jobs
+    # When saving runner time, test a push to main only when it changes dependencies,
+    # so that pull requests find their caches on main. See skipped-tests.yml
+    if: >-
+      ${{
+        vars.CI_SAVE_RUNNER_TIME != 'true' ||
+        github.event_name != 'push' ||
+        contains(toJSON(github.event.commits), 'yarn.lock') ||
+        contains(toJSON(github.event.commits), 'pyproject.toml')
+      }}
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          sparse-checkout: scripts/ci_linux_matrix.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: List the jobs
+        id: matrix
+        env:
+          JOBS: ${{ github.event_name == 'workflow_dispatch' && (inputs.jobs || 'all') || (vars.CI_SAVE_RUNNER_TIME == 'true' && 'main' || 'all') }}
+        run: python scripts/ci_linux_matrix.py "${JOBS}" >> "${GITHUB_OUTPUT}"
+
   linuxtests:
-    name: Linux
+    name: Linux (${{ matrix.group }}, ${{ matrix.python-version }})
+    needs: setup
     env:
       PLAYWRIGHT_BROWSERS_PATH: /home/runner/pw-browsers
       YARN_ENABLE_GLOBAL_CACHE: "1"
     strategy:
       matrix:
-        group: [integrity, integrity2, integrity3, release_test, docs, usage, usage2, splice_source, python, interop, nonode, lint]
-        # This will be used by the base setup action
-        python-version: ["3.11", "3.15"]
-        include:
-          - group: release_test
-            upload-output: true
-            # This will be used by the base setup action
-            node-version: 26.x
-          - group: lint
-            cache-path: |
-              ./.eslintcache
-              ./.prettiercache
-              ./.stylelintcache
-        exclude:
-          - group: integrity
-            python-version: "3.11"
-          - group: integrity2
-            python-version: "3.11"
-          - group: integrity3
-            python-version: "3.11"
-          - group: release_test
-            python-version: "3.11"
-          - group: docs
-            python-version: "3.11"
-          - group: usage
-            python-version: "3.11"
-          - group: usage2
-            python-version: "3.11"
-          - group: nonode
-            python-version: "3.11"
-          - group: lint
-            python-version: "3.11"
-          - group: splice_source
-            python-version: "3.11"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
       fail-fast: false
     timeout-minutes: 45
     runs-on: ubuntu-latest
@@ -63,7 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           python_package_manager: "uv pip"
 
@@ -113,6 +123,9 @@ jobs:
             ./build/${{ matrix.group }}_output
 
   test_minimum_versions:
+    # Skips the events that setup skips
+    needs: setup
+    if: ${{ inputs.jobs != 'skipped' }}
     name: Test Minimum Versions
     timeout-minutes: 30
     runs-on: ubuntu-latest
@@ -123,7 +136,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           python_version: "3.11"
           dependency_type: minimum
@@ -135,6 +148,8 @@ jobs:
         run: pytest -vv || pytest -vv --lf
 
   make_sdist:
+    # Skip pushes and pull requests when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || (github.event_name != 'push' && github.event_name != 'pull_request') }}
     name: Make SDist
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -145,7 +160,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           python_package_manager: "uv pip"
       - name: Install dependencies
@@ -167,7 +182,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - name: Download sdist
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -188,20 +203,23 @@ jobs:
           pytest -vv || pytest -vv --lf
 
   check_links:
+    # Skips the events that setup skips
+    needs: setup
+    if: ${{ inputs.jobs != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - run: |
           node scripts/ci_skip_lib_check.js
           pip install -vv --group builder
           jlpm
           jlpm build:packages
           jlpm docs
-      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@7fdff066fd26a47fabe44e7f91fcc5f659e0b792 # v1.2.0
+      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           ignore_glob: "docs/api packages/ui-components/docs/source/ui_components.rst images"
           ignore_links: "https?://.* .*/images/[\\w-]+.png"
