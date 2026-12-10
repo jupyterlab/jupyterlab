@@ -232,6 +232,7 @@ class="jp-screenshot">
 - The file conflict dialog now names its button "Reload from Disk" instead of "Revert".
 - The limit on the number of outputs shown for a cell (`maxNumberOutputs`) now also applies while the cell waits for input.
 - With the history provider of the inline completer enabled, typing no longer sends a request to ipykernel 7 for every key.
+- Comm messages are no longer sent to kernel subshells by default, i.e., the default for the `Kernels > Kernel Comms over subshells` setting changed from "One subshell per comm-target" to "Disabled". With the previous default, widget callbacks could run at the same time as cells executing code, which caused problems when a comm target handler was not thread-safe, such as `matplotlib.pyplot` ([#19719](https://github.com/jupyterlab/jupyterlab/issues/19719)). To run comm target handlers concurrently with cell execution again, change the `Kernels > Kernel Comms over subshells` setting to "One subshell per comm-target".
 
 ## v4.6
 
