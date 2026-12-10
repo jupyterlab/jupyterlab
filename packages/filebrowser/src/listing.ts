@@ -3594,9 +3594,9 @@ export namespace DirListing {
     /**
      * Shared implementation for updating a date column element.
      *
-     * Formatting dates is expensive (0.1-0.2ms per call, so over 150 files
-     * can easily already choke the renderer), so we do the bare minimum check
-     * of comparing if an update is needed using a last update cache.
+     * Formatting and setting the dates of every file on every update adds up
+     * in large folders, so we do the bare minimum check of comparing if an
+     * update is needed using a last update cache.
      *
      * @param element - The date column element to update.
      *
