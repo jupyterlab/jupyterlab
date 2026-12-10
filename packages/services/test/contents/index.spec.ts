@@ -820,6 +820,7 @@ describe('drive', () => {
 
   afterEach(() => {
     contents.dispose();
+    Time.setServerTimeOffset(0);
   });
 
   describe('#constructor()', () => {
@@ -932,6 +933,12 @@ describe('drive', () => {
       expect(model.path).toBe(DEFAULT_FILE.path);
       const get = drive.get('../files/foo');
       await expect(get).rejects.toThrow(/contents requests/);
+    });
+
+    it('should find no offset when the server shares the browser clock', async () => {
+      Time.setServerTimeOffset(10 * MINUTE);
+      await contents.get('', { type: 'directory' });
+      expect(Time.getServerTimeOffset()).toBe(0);
     });
 
     it('should correct relative times for a server clock that is ahead', async () => {

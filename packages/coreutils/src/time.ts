@@ -20,11 +20,21 @@ export namespace Time {
   export type HumanStyle = Intl.ResolvedRelativeTimeFormatOptions['style'];
 
   /**
+   * The server's time minus the browser's time, in milliseconds.
+   */
+  let serverTimeOffset = 0;
+
+  /**
    * Convert a timestring to a human readable string (e.g. 'two minutes ago').
    *
    * @param value - The date timestring or date object.
    *
    * @returns A formatted date.
+   *
+   * #### Notes
+   * The value is compared with the server's current time, as estimated with
+   * `setServerTimeOffset()`, since the times shown this way, such as when a
+   * file was modified, are stamped by the server's clock.
    */
   export function formatHuman(
     value: string | Date,
@@ -35,7 +45,7 @@ export namespace Time {
       numeric: 'auto',
       style: format
     });
-    const delta = new Date(value).getTime() - Date.now();
+    const delta = new Date(value).getTime() - (Date.now() + serverTimeOffset);
     for (let unit of UNITS) {
       const amount = Math.trunc(delta / unit.milliseconds);
       if (amount === 0) {
@@ -44,6 +54,29 @@ export namespace Time {
       return formatter.format(amount, unit.name);
     }
     return formatter.format(0, 'seconds');
+  }
+
+  /**
+   * Get the estimated offset of the server's clock from the browser's clock.
+   *
+   * @returns The server's time minus the browser's time, in milliseconds.
+   */
+  export function getServerTimeOffset(): number {
+    return serverTimeOffset;
+  }
+
+  /**
+   * Set the estimated offset of the server's clock from the browser's clock.
+   *
+   * @param offset - The server's time minus the browser's time, in
+   *   milliseconds.
+   *
+   * #### Notes
+   * The default drive sets it from the responses of the server, so that a
+   * file saved a moment ago reads "now" even if the two clocks differ.
+   */
+  export function setServerTimeOffset(offset: number): void {
+    serverTimeOffset = offset;
   }
 
   /**
