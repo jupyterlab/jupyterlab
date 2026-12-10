@@ -14,6 +14,8 @@ permissions:
 
 jobs:
   should_audit_external_links:
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     name: Check for external link changes
     runs-on: ubuntu-latest
     outputs:
@@ -71,13 +73,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@b9d5c28489f8b460cef48868f303b97c20f8fe1b # v1.1.2
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
       - run: |
+          node scripts/ci_skip_lib_check.js
           pip install -vv --group builder
           jlpm
           jlpm build:packages
           jlpm docs
-      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@b9d5c28489f8b460cef48868f303b97c20f8fe1b # v1.1.2
+      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
         with:
           ignore_glob: 'docs/api packages/ui-components/docs/source/ui_components.rst images'
           ignore_links: ".*/images/[\\w-]+.png https://docs.github.com/en/.* https://jupyterlab.github.io https://mybinder.org/v2/gh/jupyterlab/.* https://github.com/[^/]+/?$ https://blog.jupyter.org/.* https://pypi.org/.* https://code.visualstudio.com/.* https://github.com/.* https://www.npmjs.com.* https://webpack.js.org/.* https://docs.conda.io/* https://conda.io/*"

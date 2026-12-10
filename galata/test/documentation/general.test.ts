@@ -25,14 +25,6 @@ test.use({
       // once https://github.com/ipython/ipython/pull/15144 is released
       // we can use SOURCE_DATE_EPOCH env variable instead
       showBanner: false
-    },
-    // Comm messages go to a kernel subshell by default, so an ipywidgets
-    // callback can run on that thread while the main shell is still executing
-    // cells. Both then use matplotlib's global pyplot state, and the Lorenz
-    // figure is captured while it is still being drawn. Keeping comms on the
-    // main shell makes the output deterministic.
-    '@jupyterlab/apputils-extension:kernels-settings': {
-      commsOverSubshells: 'disabled'
     }
   }
 });
@@ -117,6 +109,13 @@ test.describe('General', () => {
     await page.mouse.down();
     await page.mouse.move(viewerBBox.x + 0.5 * viewerBBox.width, 600);
     await page.mouse.up();
+
+    // The file browser selects lorenz.py only after refreshing its listing.
+    await expect(
+      page.locator(
+        '.jp-DirListing-item.jp-mod-selected .jp-DirListing-itemText'
+      )
+    ).toHaveText('lorenz.py');
 
     expect(await page.screenshot()).toMatchSnapshot('jupyterlab.png');
   });
@@ -635,9 +634,11 @@ test.describe('General', () => {
     await page.keyboard.type(`clear && cat ${tmpPath}/${fileName}`);
     await page.keyboard.press('Enter');
 
-    // Wait for command answer
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(200);
+    // The screenshot shows the end of the fixture and the prompt after it.
+    await expect(page.locator('.jp-Terminal-body')).toContainText(
+      '6 directories, 27 files $',
+      { useInnerText: true }
+    );
 
     // Starting the kernel updates the outdated kernel metadata of Data.ipynb.
     await expect(page.activity.getTabLocator('Data.ipynb')).toHaveClass(
@@ -761,6 +762,9 @@ test.describe('General', () => {
       await input.press('Enter');
       await expect(palette).toBeHidden();
     }
+
+    // The Settings Editor opens late and its focus would close the palette.
+    await expect(page.activity.getTabLocator(/^Settings$/)).toBeVisible();
 
     await page.keyboard.press('Control+Shift+C');
     await expect(palette.locator('.jp-CommandPalette-recentBadge')).toHaveCount(

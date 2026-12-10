@@ -14,9 +14,8 @@ import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
 import { PromiseDelegate } from '@lumino/coreutils';
 import type { IChangeEvent } from '@rjsf/core';
 import { getDefaultRegistry } from '@rjsf/core';
-import type { Field, FieldProps } from '@rjsf/utils';
+import type { Field, FieldProps, RJSFSchema } from '@rjsf/utils';
 import type validatorAjv8 from '@rjsf/validator-ajv8';
-import type { JSONSchema7 } from 'json-schema';
 import React from 'react';
 
 import type { MetadataForm } from './token';
@@ -85,7 +84,7 @@ export class FormWidget extends ReactWidget {
     return (
       <FormComponent
         validator={validator}
-        schema={this._props.properties as JSONSchema7}
+        schema={this._props.properties as RJSFSchema}
         formData={this._props.formData}
         formContext={formContext}
         uiSchema={this._props.uiSchema}

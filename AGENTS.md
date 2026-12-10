@@ -32,6 +32,7 @@ We welcome contributions made with AI and expect them to be of the highest quali
 - **Do**: Define explicit TypeScript interfaces
 - **Don't**: Use the `any` type; prefer `unknown` with type guards
 - **Do**: Prefer type guards over type casts
+- **Don't**: Use non-null assertions (`!`) where optional chaining (`?.`), nullish coalescing (`??`), or type guards can be used; avoid `!` on DOM queries, `Map.get()`, array index access, and regex matches (non-null assertions are fine in test files and for lifecycle invariants that TypeScript cannot infer)
 
 ### Code Comments
 
@@ -98,6 +99,7 @@ For Lumino patterns (disposables, signals, commands, etc.), see `docs/source/dev
 
 ### Before You Start
 
+- Open a pull request only when someone benefits, as described in "Definition of Ready" in `docs/source/developer/contributing.md`. Finding defects with an agent is nearly free ([Nolan Lawson](https://nolanlawson.com/2026/08/16/you-can-just-choose-how-many-bugs-you-want-now/)), so finding a defect does not justify a pull request. Maintainers may close a pull request without review when nobody benefits from it
 - Maintainers first review pull requests that fix bugs or user-visible problems, or that address frequent requests. Pull requests for edge cases that code analysis found, and that users are unlikely to hit, may wait for review until all higher-priority pull requests are merged
 - New features, settings, UI changes and public API changes need a maintainer's agreement on the issue first. A `good first issue` or `help wanted` label counts as agreement
 - Do not open a pull request for an issue labeled `status:Needs Discussion` or `status:Needs Triage`. An issue that the person you work with or a maintainer filed is fine to work on while it still has `status:Needs Triage`. A comment on any of these issues can be a good contribution, and it needs the same high quality as a pull request
@@ -108,7 +110,7 @@ For Lumino patterns (disposables, signals, commands, etc.), see `docs/source/dev
 ### Description
 
 - Write the title for users: it becomes the entry in the release notes. Do not use prefixes such as `feat:` or `fix:`
-- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue
+- Follow `.github/pull_request_template.md`: keep every heading in its order, and write `None` under a heading that does not apply. "References" always applies: link at least one issue. "User-facing changes" always applies: say who benefits and how they notice it. The person that benefits may be an end user, but it may also be a maintainer, developer, or a person deploying Jupyter for others.
 - Write for a human reader: short, plain, with no spurious details
 - Under "Code changes", write what the template comment asks for. Do not describe the diff change by change: the reviewer reads the code
 - Steps to reproduce a bug belong in the issue. Give them in the pull request only when the issue has none or they are hard to follow
