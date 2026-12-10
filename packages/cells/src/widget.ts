@@ -2040,10 +2040,6 @@ export abstract class AttachmentsCell<
           });
         }
       }
-      // Attach files once per paste event rather than once per clipboard
-      // item: the clipboard can hold several items for a single image (for
-      // example `text/html` and `image/png`), which would otherwise attach
-      // the same image several times.
       this._attachFiles(event.clipboardData.items);
     }
     event.preventDefault();
