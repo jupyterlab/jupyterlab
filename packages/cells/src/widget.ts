@@ -2000,8 +2000,8 @@ export abstract class AttachmentsCell<
             );
           });
         }
-        this._attachFiles(event.clipboardData.items);
       }
+      this._attachFiles(event.clipboardData.items);
     }
     event.preventDefault();
   }
