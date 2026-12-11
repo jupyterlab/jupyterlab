@@ -32,7 +32,7 @@ const REACT_SINK_PROPS = [
   {
     selector: "JSXAttribute[name.name='srcDoc']",
     message:
-      'srcdoc is a Trusted Types sink. Pass a TrustedHTML value or load the frame from a URL.'
+      'srcdoc is a Trusted Types sink, and React 18 converts a TrustedHTML value to a string. Load the frame from a URL.'
   },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
