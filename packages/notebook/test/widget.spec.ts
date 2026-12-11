@@ -1307,22 +1307,23 @@ describe('@jupyter/notebook', () => {
             end: { line: 0, column: 3 }
           }
         ]);
-        expect(editor.getSelections()).toHaveLength(2);
+        const selections = editor.getSelections();
+        expect(selections).toHaveLength(2);
         expect(
-          editor
-            .getSelections()
-            .every(
-              selection =>
-                selection.start.line === selection.end.line &&
-                selection.start.column === selection.end.column
-            )
+          selections.every(
+            selection =>
+              selection.start.line === selection.end.line &&
+              selection.start.column === selection.end.column
+          )
         ).toBe(true);
+        const cursorPosition = editor.getCursorPosition();
         const setCursorPosition = jest.spyOn(editor, 'setCursorPosition');
 
         widget.activeCellIndex = 1;
 
         expect(setCursorPosition).toHaveBeenCalled();
         expect(editor.getSelections()).toHaveLength(1);
+        expect(editor.getCursorPosition()).toEqual(cursorPosition);
       });
 
       it('should clamp the index to the bounds of the notebook cells', () => {
