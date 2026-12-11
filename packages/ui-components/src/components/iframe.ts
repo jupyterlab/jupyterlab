@@ -89,10 +89,7 @@ export class IFrame extends Widget {
     return this.node.querySelector('iframe')!.getAttribute('src') || '';
   }
   set url(url: string) {
-    const iframe = this.node.querySelector('iframe');
-    if (iframe) {
-      iframe.src = url;
-    }
+    this.node.querySelector('iframe')!.src = url;
   }
 
   private _sandbox: IFrame.SandboxExceptions[] = [];
