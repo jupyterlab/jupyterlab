@@ -1,12 +1,4 @@
 {
-  // Test code.
-  "*": [
-    "**/*.spec.ts",
-    "**/*.spec.tsx",
-    "packages/*/test/**",
-    "packages/*/src/testutils.ts",
-    "packages/testing/**"
-  ],
   // Not a Trusted Types sink.
   "ban-base-href-assignments": ["**/*.ts", "**/*.tsx"],
   // Safe calls: execCommand() runs only 'copy' and 'cut'.
