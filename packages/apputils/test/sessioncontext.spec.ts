@@ -963,7 +963,7 @@ describe('@jupyterlab/apputils', () => {
       });
 
       it.each(['unrelated', 'disposed'])(
-        'should ignore a lock held by an %s context',
+        'should ignore a lock held by the %s context',
         async state => {
           await sessionContext.initialize();
           const owner = new SessionContext({
