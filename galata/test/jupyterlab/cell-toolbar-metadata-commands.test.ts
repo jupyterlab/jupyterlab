@@ -6,11 +6,14 @@ import { expect, galata, test } from '@jupyterlab/galata';
 
 // The `showLockForReadOnlyCells` default is false, which would hide the lock
 // button in every state; the tests need to observe that state changing.
+// With `openReadOnlyInViewOnlyMode` on, a read-only model makes the notebook
+// view-only.
 test.use({
   mockSettings: {
     ...galata.DEFAULT_SETTINGS,
     '@jupyterlab/notebook-extension:tracker': {
-      showLockForReadOnlyCells: true
+      showLockForReadOnlyCells: true,
+      openReadOnlyInViewOnlyMode: true
     }
   }
 });

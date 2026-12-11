@@ -5,6 +5,7 @@
  * @module metadataform
  */
 
+import type { Notebook } from '@jupyterlab/notebook';
 import { NotebookTools } from '@jupyterlab/notebook';
 import { BaseSettings } from '@jupyterlab/settingregistry';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
@@ -370,6 +371,7 @@ export class MetadataFormWidget
   protected onActiveNotebookPanelChanged(_: Message): void {
     const notebook = this.notebookTools.activeNotebookPanel;
     this._notebookModelNull = notebook === null || notebook.model === null;
+    this._followViewOnly(notebook?.content ?? null);
     if (!this._updatingMetadata && this.isVisible) this._update();
   }
 
@@ -386,6 +388,7 @@ export class MetadataFormWidget
   private _update(): void {
     if (this.notebookTools == undefined) return;
     const notebook = this.notebookTools.activeNotebookPanel;
+    this._followViewOnly(notebook?.content ?? null);
 
     const cell = this.notebookTools.activeCell;
     if (cell == undefined) return;
@@ -465,6 +468,29 @@ export class MetadataFormWidget
     });
   }
 
+  /**
+   * Follow the view-only state of the notebook that the form shows.
+   */
+  private _followViewOnly(notebook: Notebook | null): void {
+    if (notebook === this._viewOnlyNotebook) {
+      return;
+    }
+    this._viewOnlyNotebook?.viewOnlyChanged.disconnect(
+      this._onViewOnlyChanged,
+      this
+    );
+    this._viewOnlyNotebook = notebook;
+    notebook?.viewOnlyChanged.connect(this._onViewOnlyChanged, this);
+  }
+
+  /**
+   * Enable or disable the form when the notebook leaves or enters view-only
+   * mode.
+   */
+  private _onViewOnlyChanged(): void {
+    if (!this._updatingMetadata && this.isVisible) this._update();
+  }
+
   protected translator: ITranslator;
   private _form: FormWidget | undefined;
   private _metadataSchema: MetadataForm.IMetadataSchema;
@@ -476,6 +502,7 @@ export class MetadataFormWidget
   private _pluginId: string | undefined;
   private _showModified: boolean;
   private _notebookModelNull: boolean = false;
+  private _viewOnlyNotebook: Notebook | null = null;
 }
 
 namespace Private {

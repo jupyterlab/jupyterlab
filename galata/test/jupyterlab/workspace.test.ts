@@ -106,9 +106,9 @@ test.describe('Workspace', () => {
     }) => {
       await page.goto(`tree/${tmpPath}/${vegaFile}?open-with=${fileType}`);
 
-      await expect(
-        page.locator('#jp-main-dock-panel .jp-RenderedVegaLite .vega-embed')
-      ).toBeVisible();
+      const viewer = page.locator('#jp-main-dock-panel .jp-RenderedVegaLite');
+      await viewer.getByRole('button', { name: 'Render' }).click();
+      await expect(viewer.locator('.vega-embed')).toBeVisible();
     });
   }
 

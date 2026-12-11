@@ -107,10 +107,13 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   }
 
   /**
-   * Sync the content's view-only state from the document model.
+   * Sync the content's view-only state from the document model and the
+   * notebook config.
    */
   private _updateViewOnly(): void {
-    this.content.viewOnly = this.context.model.readOnly;
+    this.content.viewOnly =
+      this.context.model.readOnly &&
+      this.content.notebookConfig.openReadOnlyInViewOnlyMode === true;
   }
 
   /**
@@ -166,6 +169,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   setConfig(config: NotebookPanel.IConfig): void {
     this.content.editorConfig = config.editorConfig;
     this.content.notebookConfig = config.notebookConfig;
+    this._updateViewOnly();
     // Update kernel shutdown behavior
     const kernelPreference = this.context.sessionContext.kernelPreference;
     this.context.sessionContext.kernelPreference = {

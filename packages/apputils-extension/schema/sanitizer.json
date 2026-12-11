@@ -12,13 +12,15 @@
       "items": {
         "type": "string"
       },
-      "default": ["http", "https", "ftp", "mailto", "tel"]
+      "default": ["http", "https", "ftp", "mailto", "tel"],
+      "tags": ["security"]
     },
     "autolink": {
       "type": "boolean",
       "title": "Autolink URL replacement",
       "description": "Whether to replace URLs with links or not.",
-      "default": true
+      "default": true,
+      "tags": ["security"]
     },
     "incrementalAutolink": {
       "type": "boolean",
@@ -31,13 +33,15 @@
       "type": "boolean",
       "title": "Allow named properties",
       "description": "Whether to allow untrusted elements to include `name` and `id` attributes. These attributes are stripped by default to prevent DOM clobbering attacks.",
-      "default": false
+      "default": false,
+      "tags": ["security"]
     },
     "allowCommandLinker": {
       "type": "boolean",
       "title": "Allow command linker",
       "description": "Whether to allow untrusted elements to use `data-commandlinker-command` and `data-commandlinker-args` attributes. These attributes enable triggering JupyterLab commands.",
-      "default": true
+      "default": true,
+      "tags": ["security"]
     }
   },
   "type": "object"

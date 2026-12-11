@@ -4,11 +4,11 @@
 // The extension entries mirror the snake_case JSON returned by the server.
 /* eslint-disable camelcase */
 
-import { Dialog } from '@jupyterlab/apputils';
 import { PageConfig } from '@jupyterlab/coreutils';
 import type { ServiceManager } from '@jupyterlab/services';
 import { ServerConnection } from '@jupyterlab/services';
 import { ServiceManagerMock } from '@jupyterlab/services/lib/testutils';
+import { dismissDialog } from '@jupyterlab/testing';
 import { ListModel } from '@jupyterlab/extensionmanager';
 import type { IEntry } from '@jupyterlab/extensionmanager';
 
@@ -254,8 +254,8 @@ describe('@jupyterlab/extensionmanager', () => {
     });
 
     describe('#install()', () => {
-      afterEach(() => {
-        Dialog.flush();
+      afterEach(async () => {
+        await dismissDialog();
         jest.restoreAllMocks();
       });
 
@@ -274,8 +274,8 @@ describe('@jupyterlab/extensionmanager', () => {
     });
 
     describe('#uninstall()', () => {
-      afterEach(() => {
-        Dialog.flush();
+      afterEach(async () => {
+        await dismissDialog();
         jest.restoreAllMocks();
       });
 
