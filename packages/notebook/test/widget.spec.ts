@@ -1,6 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import { EditorState, StateEffect } from '@codemirror/state';
 import { CommandLinker } from '@jupyterlab/apputils';
 import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
 import {
@@ -1289,17 +1290,33 @@ describe('@jupyter/notebook', () => {
         const widget = createActiveWidget();
         widget.model!.fromJSON(utils.DEFAULT_CONTENT);
 
-        const editor = widget.widgets[0].editor!;
+        const editor = widget.widgets[0].editor! as CodeMirrorEditor;
+        editor.model.sharedModel.setSource('abcdef');
+        editor.editor.dispatch({
+          effects: StateEffect.appendConfig.of(
+            EditorState.allowMultipleSelections.of(true)
+          )
+        });
         editor.setSelections([
           {
             start: { line: 0, column: 0 },
             end: { line: 0, column: 0 }
           },
           {
-            start: { line: 0, column: 1 },
-            end: { line: 0, column: 1 }
+            start: { line: 0, column: 3 },
+            end: { line: 0, column: 3 }
           }
         ]);
+        expect(editor.getSelections()).toHaveLength(2);
+        expect(
+          editor
+            .getSelections()
+            .every(
+              selection =>
+                selection.start.line === selection.end.line &&
+                selection.start.column === selection.end.column
+            )
+        ).toBe(true);
         const setCursorPosition = jest.spyOn(editor, 'setCursorPosition');
 
         widget.activeCellIndex = 1;
