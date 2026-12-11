@@ -3936,15 +3936,16 @@ export class Notebook extends StaticNotebook {
       if (i !== this._activeCellIndex) {
         const cell = this.widgets[i];
         if (!cell.model.isDisposed && cell.editor) {
-          const hasSelection = cell.editor
-            .getSelections()
-            .some(
+          const selections = cell.editor.getSelections();
+          const needsSelectionReset =
+            selections.length > 1 ||
+            selections.some(
               selection =>
                 selection.start.line !== selection.end.line ||
                 selection.start.column !== selection.end.column
             );
           cell.model.selections.delete(cell.editor.uuid);
-          if (hasSelection) {
+          if (needsSelectionReset) {
             // Collapse the editor's visual selection to the cursor position
             // to avoid multiple cells showing highlighted text.
             const cursor = cell.editor.getCursorPosition();
