@@ -1993,7 +1993,6 @@ namespace Private {
       return (
         context !== sessionContext &&
         other?.id === session.id &&
-        other.serverSettings.baseUrl === session.serverSettings.baseUrl &&
         context.kernelPreference.locked === true &&
         !!context.kernelPreference.name
       );
