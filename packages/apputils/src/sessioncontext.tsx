@@ -399,6 +399,11 @@ export class SessionContext implements ISessionContext {
     this._setBusy = options.setBusy;
     this._kernelPreference = options.kernelPreference ?? {};
     Private.sessionContexts.add(this);
+    const notify = () => SessionContext.kernelLockChanged.emit();
+    this.kernelPreferenceChanged.connect(notify);
+    this.sessionChanged.connect(notify);
+    this.propertyChanged.connect(notify);
+    this.disposed.connect(notify);
   }
 
   /**
@@ -1377,6 +1382,32 @@ export class SessionContext implements ISessionContext {
  */
 export namespace SessionContext {
   /**
+   * Signal emitted when a shared kernel lock may have changed.
+   */
+  export const kernelLockChanged = new Signal<object, void>({});
+
+  /**
+   * Return another context holding a lock on the same server session.
+   */
+  export function getSharedKernelLock(
+    sessionContext: ISessionContext
+  ): ISessionContext | undefined {
+    const session = sessionContext.session;
+    if (!session) {
+      return undefined;
+    }
+    return find(Private.sessionContexts, context => {
+      const other = context.session;
+      return (
+        context !== sessionContext &&
+        other?.id === session.id &&
+        context.kernelPreference.locked === true &&
+        !!context.kernelPreference.name
+      );
+    });
+  }
+
+  /**
    * The options used to initialize a context.
    */
   export interface IOptions {
@@ -1984,19 +2015,7 @@ namespace Private {
     sessionContext: ISessionContext,
     trans: TranslationBundle
   ): Promise<boolean> {
-    const session = sessionContext.session;
-    if (!session) {
-      return false;
-    }
-    const owner = find(sessionContexts, context => {
-      const other = context.session;
-      return (
-        context !== sessionContext &&
-        other?.id === session.id &&
-        context.kernelPreference.locked === true &&
-        !!context.kernelPreference.name
-      );
-    });
+    const owner = SessionContext.getSharedKernelLock(sessionContext);
     if (!owner) {
       return false;
     }
