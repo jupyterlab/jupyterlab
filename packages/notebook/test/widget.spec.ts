@@ -1285,6 +1285,29 @@ describe('@jupyter/notebook', () => {
         );
       });
 
+      it('should reset inactive editors with multiple cursors', () => {
+        const widget = createActiveWidget();
+        widget.model!.fromJSON(utils.DEFAULT_CONTENT);
+
+        const editor = widget.widgets[0].editor!;
+        editor.setSelections([
+          {
+            start: { line: 0, column: 0 },
+            end: { line: 0, column: 0 }
+          },
+          {
+            start: { line: 0, column: 1 },
+            end: { line: 0, column: 1 }
+          }
+        ]);
+        const setCursorPosition = jest.spyOn(editor, 'setCursorPosition');
+
+        widget.activeCellIndex = 1;
+
+        expect(setCursorPosition).toHaveBeenCalled();
+        expect(editor.getSelections()).toHaveLength(1);
+      });
+
       it('should clamp the index to the bounds of the notebook cells', () => {
         const widget = createActiveWidget();
         widget.model!.fromJSON(utils.DEFAULT_CONTENT);
