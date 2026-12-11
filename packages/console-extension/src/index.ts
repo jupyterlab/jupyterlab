@@ -375,8 +375,8 @@ async function activateConsole(
   // console (for example several consoles of one notebook): the path alone
   // can't name them in the restored state.
   const restoreIds = new WeakMap<ConsolePanel, string>();
-  // The consoles that are being created and are not in the tracker yet.
-  const pending = new Set<ConsolePanel>();
+  // The consoles named by their path alone, including those not yet tracked.
+  const namedByPath = new Set<ConsolePanel>();
 
   // Handle state restoration.
   if (restorer) {
@@ -514,39 +514,36 @@ async function activateConsole(
 
     // Several consoles can share a path, so a console gets an id to tell it
     // apart in the restored state when another console is named by the same
-    // path. The first console of a path keeps the name it had before ids.
+    // path. The first console of a path is named by the path alone, so the
+    // states saved by earlier versions still match it.
     const path = panel.sessionContext.path;
-    const isNamedByPath = (other: ConsolePanel) =>
-      !restoreIds.has(other) && other.sessionContext.path === path;
     const restoreId =
       options.restoreId ??
-      (tracker.find(isNamedByPath) || [...pending].some(isNamedByPath)
+      ([...namedByPath].some(other => other.sessionContext.path === path)
         ? UUID.uuid4()
         : null);
     if (restoreId) {
       restoreIds.set(panel, restoreId);
+    } else {
+      namedByPath.add(panel);
+      panel.disposed.connect(() => namedByPath.delete(panel));
     }
-    pending.add(panel);
-    try {
-      if (toolbarFactory) {
-        setToolbar(panel, toolbarFactory);
-      }
 
-      const interactionMode: string = (
-        await settingRegistry.get(
-          '@jupyterlab/console-extension:tracker',
-          'interactionMode'
-        )
-      ).composite as string;
-      panel.console.node.dataset.jpInteractionMode = interactionMode;
-
-      // Add the console panel to the tracker. We want the panel to show up
-      // before any kernel selection dialog, so we do not await
-      // panel.session.ready;
-      await tracker.add(panel);
-    } finally {
-      pending.delete(panel);
+    if (toolbarFactory) {
+      setToolbar(panel, toolbarFactory);
     }
+
+    const interactionMode: string = (
+      await settingRegistry.get(
+        '@jupyterlab/console-extension:tracker',
+        'interactionMode'
+      )
+    ).composite as string;
+    panel.console.node.dataset.jpInteractionMode = interactionMode;
+
+    // Add the console panel to the tracker. We want the panel to show up before
+    // any kernel selection dialog, so we do not await panel.session.ready;
+    await tracker.add(panel);
     panel.sessionContext.propertyChanged.connect(() => {
       void tracker.save(panel);
     });
