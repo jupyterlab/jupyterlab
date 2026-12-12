@@ -43,7 +43,12 @@ export interface ITableOfContentsRegistry {
    *
    * @param factory - table of contents factory
    */
-  add(factory: TableOfContents.IFactory): IDisposable;
+  add<
+    W extends Widget = Widget,
+    H extends TableOfContents.IHeading = TableOfContents.IHeading
+  >(
+    factory: TableOfContents.IFactory<W, H>
+  ): IDisposable;
 }
 
 /**

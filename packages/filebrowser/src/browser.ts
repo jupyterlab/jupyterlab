@@ -780,7 +780,7 @@ export class FileBrowser
   private _filePending: Promise<Contents.IModel> | null = null;
   private _fileFilterRef = createRef<HTMLInputElement>();
   private _manager: IDocumentManager;
-  private _navigateToCurrentDirectory: boolean;
+  private _navigateToCurrentDirectory!: boolean;
   private _clearFilterOnNavigation: boolean = true;
   private _allowSingleClick: boolean = false;
   private _showFileCheckboxes: boolean = false;

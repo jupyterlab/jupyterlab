@@ -2,7 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { JupyterFrontEnd } from '@jupyterlab/application';
-import type { ISessionContext, SessionContext } from '@jupyterlab/apputils';
+import type { ISessionContext } from '@jupyterlab/apputils';
 import type { ConsolePanel } from '@jupyterlab/console';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import type { DocumentWidget } from '@jupyterlab/docregistry';
@@ -576,9 +576,9 @@ export class DebuggerHandler implements DebuggerHandler.IHandler {
   private _type: DebuggerHandler.SessionType;
   private _shell: JupyterFrontEnd.IShell;
   private _service: IDebugger;
-  private _previousConnection: Session.ISessionConnection | null;
+  private _previousConnection!: Session.ISessionConnection | null;
   private _pendingToggle = false;
-  private _activeWidget:
+  private _activeWidget!:
     | DebuggerHandler.SessionWidget[DebuggerHandler.SessionType]
     | null;
   private _handlers: {
@@ -588,10 +588,10 @@ export class DebuggerHandler implements DebuggerHandler.IHandler {
 
   private _contextKernelChangedHandlers: {
     [id: string]: (
-      sender: SessionContext,
+      sender: ISessionContext,
       args: IChangedArgs<
-        Kernel.IKernelConnection,
-        Kernel.IKernelConnection,
+        Kernel.IKernelConnection | null,
+        Kernel.IKernelConnection | null,
         'kernel'
       >
     ) => void;
@@ -600,8 +600,8 @@ export class DebuggerHandler implements DebuggerHandler.IHandler {
     [id: string]: (
       sender: Session.ISessionConnection,
       args: IChangedArgs<
-        Kernel.IKernelConnection,
-        Kernel.IKernelConnection,
+        Kernel.IKernelConnection | null,
+        Kernel.IKernelConnection | null,
         'kernel'
       >
     ) => void;

@@ -76,7 +76,6 @@ import type { IInputPrompt } from './inputarea';
 import { InputArea, InputPrompt } from './inputarea';
 
 import type {
-  CellModel,
   IAttachmentsCellModel,
   ICellModel,
   ICodeCellModel,
@@ -740,7 +739,7 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
   /**
    * Handle changes in the metadata.
    */
-  protected onMetadataChanged(model: CellModel, args: IMapChange): void {
+  protected onMetadataChanged(model: ICellModel, args: IMapChange): void {
     switch (args.key) {
       case 'jupyter':
         if (this.syncCollapse) {
@@ -793,10 +792,10 @@ export class Cell<T extends ICellModel = ICellModel> extends Widget {
 
   private _editorConfig: Record<string, any> = {};
   private _editorExtensions: Extension[] = [];
-  private _input: InputArea | null;
+  private _input!: InputArea | null;
   private _inputHidden = false;
-  private _inputWrapper: Widget | null;
-  private _inputPlaceholder: InputPlaceholder | null;
+  private _inputWrapper!: Widget | null;
+  private _inputPlaceholder!: InputPlaceholder | null;
   private _inViewportChanged: Signal<Cell, boolean> = new Signal<Cell, boolean>(
     this
   );
@@ -1709,7 +1708,7 @@ export class CodeCell extends Cell<ICodeCellModel> {
   /**
    * Handle changes in the metadata.
    */
-  protected onMetadataChanged(model: CellModel, args: IMapChange): void {
+  protected onMetadataChanged(model: ICellModel, args: IMapChange): void {
     switch (args.key) {
       case 'scrolled':
         if (this.syncScrolled) {
@@ -1760,12 +1759,12 @@ export class CodeCell extends Cell<ICodeCellModel> {
   private _headingsCache: Cell.IHeading[] | null = null;
   private _rendermime: IRenderMimeRegistry;
   private _outputHidden = false;
-  private _outputsScrolled: boolean;
+  private _outputsScrolled!: boolean;
   private _outputWrapper: Widget | null = null;
   private _outputPlaceholder: OutputPlaceholder | null = null;
   private _output: OutputArea;
   private _syncScrolled: boolean | undefined = undefined;
-  private _lastOnCaretMovedHandler: () => void;
+  private _lastOnCaretMovedHandler!: () => void;
   private _lastTarget: HTMLElement | null = null;
   private _lastOutputHeight = '';
   private _pageHandler: IPageHandler | null = null;
@@ -2680,7 +2679,7 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   private _headingCollapsed: boolean;
   private _headingCollapsedChanged = new Signal<MarkdownCell, boolean>(this);
   private _monitor: ActivityMonitor<ICellModel, void>;
-  private _numberChildNodes: number;
+  private _numberChildNodes!: number;
   private _prevText = '';
   private _renderer: IRenderMime.IRenderer;
   private _rendermime: IRenderMimeRegistry;

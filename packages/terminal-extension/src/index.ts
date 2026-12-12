@@ -271,8 +271,11 @@ function activate(
     if (!terminal) {
       return;
     }
-    Object.keys(options).forEach((key: keyof ITerminal.IOptions) => {
-      terminal.setOption(key, options[key]);
+    Object.keys(options).forEach(key => {
+      terminal.setOption(
+        key as keyof ITerminal.IOptions,
+        options[key as keyof ITerminal.IOptions]
+      );
     });
   }
 

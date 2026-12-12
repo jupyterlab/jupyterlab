@@ -2096,13 +2096,13 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
   private _idTypeMap = new Map<string, string>();
   private _mainOptionsCache = new Map<Widget, DocumentRegistry.IOpenOptions>();
   private _sideOptionsCache = new Map<Widget, DocumentRegistry.IOpenOptions>();
-  private _userLayout: {
+  private _userLayout!: {
     'single-document': ILabShell.IUserLayout;
     'multiple-document': ILabShell.IUserLayout;
   };
   private _delayedWidget = new Array<ILabShell.IDelayedWidget>();
-  private _translator: ITranslator;
-  private _layoutRestorer: LayoutRestorer;
+  private _translator!: ITranslator;
+  private _layoutRestorer!: LayoutRestorer;
 }
 
 namespace Private {
@@ -2476,7 +2476,8 @@ namespace Private {
       const widgets = Array.from(this._stackedPanel.widgets);
       const currentWidget = widgets[this._sideBar.currentIndex];
       const widgetStates: ILabShell.ISideArea['widgetStates'] = {};
-      this._stackedPanel.widgets.forEach((w: SidePanel) => {
+      this._stackedPanel.widgets.forEach(widget => {
+        const w = widget as SidePanel;
         if (w.id && w.content instanceof SplitPanel) {
           const widgetIds = w.content.widgets.map(wi => Private.sectionKey(wi));
           widgetStates[w.id] = {
@@ -2546,7 +2547,8 @@ namespace Private {
         this.collapse();
       }
       if (data.widgetStates) {
-        this._stackedPanel.widgets.forEach((w: SidePanel) => {
+        this._stackedPanel.widgets.forEach(widget => {
+          const w = widget as SidePanel;
           if (w.id && w.content instanceof SplitPanel) {
             const state = data.widgetStates[w.id] ?? {};
             const widgets = new Map(

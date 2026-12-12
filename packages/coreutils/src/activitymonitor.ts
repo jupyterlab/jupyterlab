@@ -80,8 +80,8 @@ export class ActivityMonitor<Sender, Args> implements IDisposable {
 
   private _timer: ReturnType<typeof setTimeout> | undefined;
   private _timeout = -1;
-  private _sender: Sender;
-  private _args: Args;
+  private _sender!: Sender;
+  private _args!: Args;
   private _isDisposed = false;
   private _activityStopped = new Signal<
     this,

@@ -248,7 +248,7 @@ export class OutputArea extends Widget {
     // Handle stdin.
     value.onStdin = msg => {
       if (KernelMessage.isInputRequestMsg(msg)) {
-        this.onInputRequest(msg, value);
+        this.onInputRequest(msg, value as Kernel.IShellFuture);
       }
     };
   }
@@ -937,7 +937,7 @@ export class OutputArea extends Widget {
   }
 
   private _displayIdMap = new Map<string, number[]>();
-  private _future: Kernel.IShellFuture<
+  private _future!: Kernel.IShellFuture<
     KernelMessage.IExecuteRequestMsg,
     KernelMessage.IExecuteReplyMsg
   >;
@@ -1470,7 +1470,7 @@ export class Stdin extends Widget implements IStdin {
   private _promise = new PromiseDelegate<void>();
   private _trans: TranslationBundle;
   private _value: string;
-  private _valueCache: string;
+  private _valueCache!: string;
   private _resolved: boolean = false;
 }
 

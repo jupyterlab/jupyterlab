@@ -1434,7 +1434,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1543,7 +1543,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1579,7 +1579,7 @@ __metadata:
     react-dom: ^18.2.0
     react-toastify: ^9.0.8
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1613,7 +1613,7 @@ __metadata:
     react: ^18.2.0
     rimraf: ~5.0.5
     sanitize-html: ~2.18.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1628,7 +1628,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1647,7 +1647,7 @@ __metadata:
     "@types/webpack-env": ^1.18.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1658,7 +1658,7 @@ __metadata:
     "@types/fs-extra": ^9.0.1
     "@types/glob": ^7.1.1
     "@types/micromatch": ^4.0.1
-    "@types/node": ^20.14.8
+    "@types/node": ^20.19.37
     "@types/prettier": ~2.6.0
     "@yarnpkg/core": ~4.9.3
     "@yarnpkg/parsers": ^3.0.0
@@ -1676,7 +1676,7 @@ __metadata:
     rimraf: ~5.0.5
     semver: ^7.5.2
     sort-package-json: ~1.53.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     verdaccio: ^6.10.6
   bin:
     get-dependency: ./lib/get-dependency.js
@@ -1698,7 +1698,7 @@ __metadata:
     "@jupyterlab/settingregistry": ^4.7.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1723,7 +1723,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1764,7 +1764,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1780,7 +1780,7 @@ __metadata:
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1808,7 +1808,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1841,7 +1841,7 @@ __metadata:
     "@types/react": ^18.0.26
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1889,7 +1889,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     yjs: ^13.5.40
   languageName: unknown
   linkType: soft
@@ -1909,7 +1909,7 @@ __metadata:
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1942,7 +1942,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -1969,7 +1969,7 @@ __metadata:
     "@lumino/properties": ^2.0.5
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2000,7 +2000,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2035,8 +2035,8 @@ __metadata:
     jest-junit: ^17.0.0
     path-browserify: ^1.0.0
     rimraf: ~5.0.5
-    ts-jest: ^29.1.0
-    typescript: ~5.9.3
+    ts-jest: ^29.4.5
+    typescript: ~6.0.3
     url-parse: ~1.5.4
   languageName: unknown
   linkType: soft
@@ -2057,7 +2057,7 @@ __metadata:
     "@lumino/datagrid": ^2.6.0
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2081,7 +2081,7 @@ __metadata:
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2110,8 +2110,9 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     "@types/react-dom": ^18.0.9
+    "@vscode/debugprotocol": ^1.51.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2156,7 +2157,7 @@ __metadata:
     jest-canvas-mock: ^2.5.2
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2184,7 +2185,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2214,7 +2215,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2244,7 +2245,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2260,7 +2261,7 @@ __metadata:
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2283,7 +2284,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2361,7 +2362,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2386,7 +2387,7 @@ __metadata:
     css-loader: ^6.7.1
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2501,7 +2502,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2519,7 +2520,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2555,7 +2556,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2569,7 +2570,7 @@ __metadata:
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2584,7 +2585,7 @@ __metadata:
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2602,7 +2603,7 @@ __metadata:
     "@rspack/cli": ^2.0.2
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2623,7 +2624,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     rimraf: ~5.0.5
     style-loader: ~3.3.1
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2638,7 +2639,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0-rc.1
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2665,7 +2666,7 @@ __metadata:
     react-paginate: ^6.3.2
     rimraf: ~5.0.5
     semver: ^7.5.2
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2691,7 +2692,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2724,7 +2725,7 @@ __metadata:
     jest-environment-jsdom: ^29.3.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2763,7 +2764,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2793,7 +2794,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2818,7 +2819,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2841,7 +2842,7 @@ __metadata:
     json5: ^2.2.3
     path: ~0.12.7
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     vega: ^5.20.0
     vega-lite: ^5.6.1
     vega-statistics: ^1.7.9
@@ -2867,7 +2868,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2884,7 +2885,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0-rc.1
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2902,7 +2903,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2918,7 +2919,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2932,7 +2933,7 @@ __metadata:
     "@jupyterlab/imageviewer": ^4.7.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2950,7 +2951,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2968,7 +2969,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -2992,7 +2993,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3003,7 +3004,7 @@ __metadata:
     "@jupyterlab/rendermime": ^4.7.0-rc.1
     "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3026,7 +3027,7 @@ __metadata:
     react-dom: ^18.2.0
     rimraf: ~5.0.5
     style-mod: ^4.0.0
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3044,7 +3045,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3067,7 +3068,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3090,7 +3091,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3113,7 +3114,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3134,7 +3135,7 @@ __metadata:
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3158,7 +3159,7 @@ __metadata:
     jest: ^29.2.0
     json-schema-to-typescript: ^15.0.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     vscode-jsonrpc: ^8.2.0
     vscode-languageserver-protocol: ^3.17.0
     vscode-ws-jsonrpc: ~1.0.2
@@ -3185,7 +3186,7 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3204,7 +3205,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3222,7 +3223,7 @@ __metadata:
     "@jupyterlab/toc": ^6.7.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3244,7 +3245,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3262,7 +3263,7 @@ __metadata:
     marked: ^17.0.6
     marked-gfm-heading-id: ^4.1.4
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3280,7 +3281,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3294,7 +3295,7 @@ __metadata:
     "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3313,7 +3314,7 @@ __metadata:
     jest: ^29.2.0
     mermaid: ^11.15.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3329,7 +3330,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3355,7 +3356,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3470,7 +3471,7 @@ __metadata:
     jest: ^29.2.0
     json-to-html: ~0.1.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3546,7 +3547,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3604,7 +3605,7 @@ __metadata:
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3649,7 +3650,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3666,7 +3667,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3692,7 +3693,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3705,7 +3706,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3720,7 +3721,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3742,7 +3743,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3760,7 +3761,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3774,7 +3775,7 @@ __metadata:
     "@jupyterlab/rendermime": ^4.7.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3785,7 +3786,7 @@ __metadata:
     "@lumino/coreutils": ^1.11.0 || ^2.2.3
     "@lumino/widgets": ^1.37.2 || ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3809,7 +3810,7 @@ __metadata:
     fs-extra: ^10.1.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3860,7 +3861,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3881,7 +3882,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3894,7 +3895,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3919,7 +3920,7 @@ __metadata:
     "@types/ws": ^8.5.3
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     ws: ^8.11.0
   languageName: unknown
   linkType: soft
@@ -3943,7 +3944,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -3980,8 +3981,8 @@ __metadata:
     react: ^18.2.0
     react-test-renderer: ^18.2.0
     rimraf: ~5.0.5
-    ts-jest: ^29.1.0
-    typescript: ~5.9.3
+    ts-jest: ^29.4.5
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4004,7 +4005,7 @@ __metadata:
     jest: ^29.2.0
     json5: ^2.2.3
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   peerDependencies:
     react: ">=16"
   languageName: unknown
@@ -4033,7 +4034,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4050,7 +4051,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4066,7 +4067,7 @@ __metadata:
     "@types/react": ^18.0.26
     "@types/react-dom": ^18.0.9
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4087,7 +4088,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4098,7 +4099,7 @@ __metadata:
     "@jupyterlab/testing": ^4.7.0-rc.1
     "@types/jest": ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4126,7 +4127,7 @@ __metadata:
     "@types/webpack-env": ^1.18.0
     "@xterm/addon-search": 0.17.0-beta.331
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4153,7 +4154,7 @@ __metadata:
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4169,7 +4170,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@types/jest": ^29.2.0
-    "@types/node": ^20.14.8
+    "@types/node": ^20.19.37
     deepmerge: ^4.2.2
     identity-obj-proxy: ^3.0.0
     jest: ^29.2.0
@@ -4177,8 +4178,8 @@ __metadata:
     jest-junit: ^17.0.0
     rimraf: ~5.0.5
     simulate-event: ~1.4.0
-    ts-jest: ^29.1.0
-    typescript: ~5.9.3
+    ts-jest: ^29.4.5
+    typescript: ~6.0.3
   peerDependencies:
     typescript: ">=4.3"
   languageName: unknown
@@ -4194,7 +4195,7 @@ __metadata:
     "@jupyterlab/rendermime": ^4.7.0-rc.1
     "@jupyterlab/testing": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4206,7 +4207,7 @@ __metadata:
     "@jupyterlab/apputils": ^4.8.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4218,7 +4219,7 @@ __metadata:
     "@jupyterlab/apputils": ^4.8.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4230,7 +4231,7 @@ __metadata:
     "@jupyterlab/apputils": ^4.8.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4245,7 +4246,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/disposable": ^2.1.6
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4273,7 +4274,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4295,7 +4296,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4311,7 +4312,7 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4325,7 +4326,7 @@ __metadata:
     "@jupyterlab/settingregistry": ^4.7.0-rc.1
     "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4342,7 +4343,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4353,7 +4354,7 @@ __metadata:
     "@jupyterlab/application": ^4.7.0-rc.1
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4387,7 +4388,7 @@ __metadata:
     react-dom: ^18.2.0
     rimraf: ~5.0.5
     svgo: ^3.3.2
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     typestyle: ^2.0.4
   peerDependencies:
     react: ^18.2.0
@@ -4408,7 +4409,7 @@ __metadata:
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
     vega: ^5.20.0
     vega-embed: ^6.2.1
     vega-lite: ^5.6.1-next.1
@@ -4430,7 +4431,7 @@ __metadata:
     "@types/webpack-env": ^1.18.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4452,7 +4453,7 @@ __metadata:
     "@types/jest": ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4469,7 +4470,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
-    typescript: ~5.9.3
+    typescript: ~6.0.3
   languageName: unknown
   linkType: soft
 
@@ -4825,7 +4826,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mathjax/src@npm:^4.1.1":
+"@mathjax/src@npm:4.1.3":
   version: 4.1.3
   resolution: "@mathjax/src@npm:4.1.3"
   dependencies:
@@ -4834,6 +4835,18 @@ __metadata:
     mj-context-menu: ^1.0.0
     speech-rule-engine: 5.0.0-rc.4
   checksum: 551989328fbb14e99a2e59ffcf9b01d2f9ff0fce85d8195f11d62bab4070348c00da43331693288cad0e07ce9f3167c02cf6956a5daba485442ed57e2862af20
+  languageName: node
+  linkType: hard
+
+"@mathjax/src@patch:@mathjax/src@npm%3A4.1.3#./.yarn/patches/@mathjax-src-npm-4.1.3-e4d761162c.patch::locator=%40jupyterlab%2Frepo-top%40workspace%3A.":
+  version: 4.1.3
+  resolution: "@mathjax/src@patch:@mathjax/src@npm%3A4.1.3#./.yarn/patches/@mathjax-src-npm-4.1.3-e4d761162c.patch::version=4.1.3&hash=12c284&locator=%40jupyterlab%2Frepo-top%40workspace%3A."
+  dependencies:
+    "@mathjax/mathjax-newcm-font": 4.1.3
+    mhchemparser: ^4.2.1
+    mj-context-menu: ^1.0.0
+    speech-rule-engine: 5.0.0-rc.4
+  checksum: 033f8c6754bd8638d3cfd9b9b173810e23031dadb744b4995d06a4757efc0f60a0ea25705f46a7ef814b7df58d0191592469f8a47ed0f57b85fd1a7b7e6fa482
   languageName: node
   linkType: hard
 
@@ -6129,12 +6142,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:*, @types/node@npm:>=10.0.0, @types/node@npm:^20.14.8":
+"@types/node@npm:*, @types/node@npm:>=10.0.0":
   version: 20.19.30
   resolution: "@types/node@npm:20.19.30"
   dependencies:
     undici-types: ~6.21.0
   checksum: 32e80a104b8fcdcacc52a98f0a197a33fd264325501f9af1653cbe9c07fdb6d11130cb0111c65fd353112e6a5af1e5f106714411b1b252d06f0f58760153a1e3
+  languageName: node
+  linkType: hard
+
+"@types/node@npm:^20.19.37":
+  version: 20.19.43
+  resolution: "@types/node@npm:20.19.43"
+  dependencies:
+    undici-types: ~6.21.0
+  checksum: c959b5d256b073da95aa1892acb071b487c2f652f98b2cb75e92657d51b99bd691aa811023fb13acd6752bc1bcb75dc579db02190a4da70926cf6f372011bc4e
   languageName: node
   linkType: hard
 
@@ -6672,10 +6694,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vscode/debugprotocol@npm:^1.51.0":
+"@vscode/debugprotocol@npm:1.59.0":
   version: 1.59.0
   resolution: "@vscode/debugprotocol@npm:1.59.0"
   checksum: 7a7de9e51f791b217da2e6f0d7a08e4732f933e973eaa24b9e7078958c8d6828401f2591334968bb067d42e4dd09ea4ad209f2e32caed8c31b4329320976af5e
+  languageName: node
+  linkType: hard
+
+"@vscode/debugprotocol@patch:@vscode/debugprotocol@npm%3A1.59.0#./.yarn/patches/@vscode-debugprotocol-npm-1.59.0-99b8382360.patch::locator=%40jupyterlab%2Frepo-top%40workspace%3A.":
+  version: 1.59.0
+  resolution: "@vscode/debugprotocol@patch:@vscode/debugprotocol@npm%3A1.59.0#./.yarn/patches/@vscode-debugprotocol-npm-1.59.0-99b8382360.patch::version=1.59.0&hash=db798f&locator=%40jupyterlab%2Frepo-top%40workspace%3A."
+  checksum: d158a8049242c5181fdc5c0fc3139e57160b76f93478fda2536ea976855e837e5c13feecca93616b6e6ee67739154f16a272b9da791fcb9d4afd83ba2c95eb35
   languageName: node
   linkType: hard
 
@@ -7484,7 +7513,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bs-logger@npm:0.x":
+"bs-logger@npm:^0.2.6":
   version: 0.2.6
   resolution: "bs-logger@npm:0.2.6"
   dependencies:
@@ -10351,7 +10380,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"handlebars@npm:4.7.10, handlebars@npm:^4.7.8":
+"handlebars@npm:4.7.10, handlebars@npm:^4.7.10, handlebars@npm:^4.7.8":
   version: 4.7.10
   resolution: "handlebars@npm:4.7.10"
   dependencies:
@@ -11422,7 +11451,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jest-util@npm:^29.0.0, jest-util@npm:^29.5.0":
+"jest-util@npm:^29.5.0":
   version: 29.5.0
   resolution: "jest-util@npm:29.5.0"
   dependencies:
@@ -12067,7 +12096,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash.memoize@npm:4.x":
+"lodash.memoize@npm:^4.1.2":
   version: 4.1.2
   resolution: "lodash.memoize@npm:4.1.2"
   checksum: 9ff3942feeccffa4f1fafa88d32f0d24fdc62fd15ded5a74a5f950ff5f0c6f61916157246744c620173dddf38d37095a92327d5fd3861e2063e736a5c207d089
@@ -12202,7 +12231,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"make-error@npm:1.x":
+"make-error@npm:^1.3.6":
   version: 1.3.6
   resolution: "make-error@npm:1.3.6"
   checksum: b86e5e0e25f7f777b77fabd8e2cbf15737972869d852a22b7e73c17623928fccb826d8e46b9951501d3f20e51ad74ba8c59ed584f610526a48f8ccf88aaec402
@@ -14019,7 +14048,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:7.8.5, semver@npm:7.x, semver@npm:^7.3.5, semver@npm:^7.3.8, semver@npm:^7.5.2, semver@npm:^7.5.4, semver@npm:^7.6.3, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:^7.8.5":
+"semver@npm:7.8.5, semver@npm:^7.3.5, semver@npm:^7.3.8, semver@npm:^7.5.2, semver@npm:^7.5.4, semver@npm:^7.6.3, semver@npm:^7.7.3, semver@npm:^7.7.4, semver@npm:^7.8.5":
   version: 7.8.5
   resolution: "semver@npm:7.8.5"
   bin:
@@ -14997,26 +15026,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-jest@npm:^29.1.0":
-  version: 29.1.0
-  resolution: "ts-jest@npm:29.1.0"
+"ts-jest@npm:^29.4.5":
+  version: 29.4.15
+  resolution: "ts-jest@npm:29.4.15"
   dependencies:
-    bs-logger: 0.x
-    fast-json-stable-stringify: 2.x
-    jest-util: ^29.0.0
+    bs-logger: ^0.2.6
+    fast-json-stable-stringify: ^2.1.0
+    handlebars: ^4.7.10
     json5: ^2.2.3
-    lodash.memoize: 4.x
-    make-error: 1.x
-    semver: 7.x
-    yargs-parser: ^21.0.1
+    lodash.memoize: ^4.1.2
+    make-error: ^1.3.6
+    semver: ^7.8.5
+    type-fest: ^4.41.0
+    yargs-parser: ^21.1.1
   peerDependencies:
-    "@babel/core": ">=7.0.0-beta.0 <8"
-    "@jest/types": ^29.0.0
-    babel-jest: ^29.0.0
-    jest: ^29.0.0
-    typescript: ">=4.3 <6"
+    "@babel/core": ">=7.0.0-beta.0 <9"
+    "@jest/transform": ^29.0.0 || ^30.0.0
+    "@jest/types": ^29.0.0 || ^30.0.0
+    babel-jest: ^29.0.0 || ^30.0.0
+    jest: ^29.0.0 || ^30.0.0
+    jest-util: ^29.0.0 || ^30.0.0
+    typescript: ">=4.3 <7"
   peerDependenciesMeta:
     "@babel/core":
+      optional: true
+    "@jest/transform":
       optional: true
     "@jest/types":
       optional: true
@@ -15024,9 +15058,11 @@ __metadata:
       optional: true
     esbuild:
       optional: true
+    jest-util:
+      optional: true
   bin:
     ts-jest: cli.js
-  checksum: 535dc42ad523cbe1e387701fb2e448518419b515c082f09b25411f0b3dd0b854cf3e8141c316d6f4b99883aeb4a4f94159cbb1edfb06d7f77ea6229fadb2e1bf
+  checksum: 94e1872c72d6c3219cace6ff9cdd333ea1e6de89313b8647dc05f6836ab1653876bde31c38931a9ba24ebf8a180ddf7448b2e97bb6183917f0a43fa0be81fe63
   languageName: node
   linkType: hard
 
@@ -15166,23 +15202,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:~5.9.3":
-  version: 5.9.3
-  resolution: "typescript@npm:5.9.3"
+"typescript@npm:~6.0.3":
+  version: 6.0.3
+  resolution: "typescript@npm:6.0.3"
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
-  checksum: 0d0ffb84f2cd072c3e164c79a2e5a1a1f4f168e84cb2882ff8967b92afe1def6c2a91f6838fb58b168428f9458c57a2ba06a6737711fdd87a256bbe83e9a217f
+  checksum: c1182dfadf8a8cb22a4e32442715afef1af1b950ae635b1c52c27e0d7fb7a5e2607ed7c7c4079bba4163579250e02445fd8d46b09cbceda71ff72a5b7d69db61
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@~5.9.3#~builtin<compat/typescript>":
-  version: 5.9.3
-  resolution: "typescript@patch:typescript@npm%3A5.9.3#~builtin<compat/typescript>::version=5.9.3&hash=85af82"
+"typescript@patch:typescript@~6.0.3#~builtin<compat/typescript>":
+  version: 6.0.3
+  resolution: "typescript@patch:typescript@npm%3A6.0.3#~builtin<compat/typescript>::version=6.0.3&hash=85af82"
   bin:
     tsc: bin/tsc
     tsserver: bin/tsserver
-  checksum: 8bb8d86819ac86a498eada254cad7fb69c5f74778506c700c2a712daeaff21d3a6f51fd0d534fe16903cb010d1b74f89437a3d02d4d0ff5ca2ba9a4660de8497
+  checksum: 8ed159a81ab4901a620c19fda539632cee610f8ec34dde57a3acc6b6df72894ad0b50bdd1946b763313d9b73dedb019d2e81c03eff06c0f2c785cde30a537d15
   languageName: node
   linkType: hard
 
@@ -16312,7 +16348,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs-parser@npm:^21.0.1, yargs-parser@npm:^21.1.1":
+"yargs-parser@npm:^21.1.1":
   version: 21.1.1
   resolution: "yargs-parser@npm:21.1.1"
   checksum: ed2d96a616a9e3e1cc7d204c62ecc61f7aaab633dcbfab2c6df50f7f87b393993fe6640d017759fe112d0cb1e0119f2b4150a87305cc873fd90831c6a58ccf1c

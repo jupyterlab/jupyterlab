@@ -215,7 +215,7 @@ class DefaultConfigSection implements IConfigSection {
   }
 
   private _name: string;
-  private _data: JSONObject;
+  private _data!: JSONObject;
 }
 
 /**

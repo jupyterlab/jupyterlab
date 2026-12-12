@@ -930,7 +930,7 @@ const sourceViewer: JupyterFrontEndPlugin<IDebugger.ISourceViewer> = {
 
     const onCurrentFrameChanged = async (
       _: IDebugger.Model.ICallstack,
-      frame: IDebugger.IStackFrame
+      frame: IDebugger.IStackFrame | null
     ): Promise<void> => {
       if (
         service.isStarted &&
@@ -1467,7 +1467,7 @@ const main: JupyterFrontEndPlugin<void> = {
       const { model } = service;
       const onKernelSourceOpened = (
         _: IDebugger.Model.IKernelSources | null,
-        source: IDebugger.Source,
+        source: IDebugger.Source | null,
         breakpoint?: IDebugger.IBreakpoint
       ): void => {
         if (!source) {
@@ -1477,8 +1477,10 @@ const main: JupyterFrontEndPlugin<void> = {
       };
 
       model.sources.currentSourceOpened.connect(
-        (_: IDebugger.Model.ISources | null, source: IDebugger.Source) => {
-          sourceViewer.open(source);
+        (_, source: IDebugger.Source | null) => {
+          if (source) {
+            sourceViewer.open(source);
+          }
         }
       );
 

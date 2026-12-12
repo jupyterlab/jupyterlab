@@ -313,7 +313,9 @@ export class TerminalConnection implements Terminal.ITerminalConnection {
     });
   };
 
-  private _onWSClose = (evt: CloseEvent) => {
+  private _onWSClose = (event: Event) => {
+    // Also used as the `onerror` handler, which receives a plain `Event`.
+    const evt = event as CloseEvent;
     console.warn(`Terminal websocket closed: ${evt.code}`);
 
     if (this.isDisposed) {

@@ -72,7 +72,10 @@ import {
 } from '@jupyterlab/ui-components';
 import { find, map } from '@lumino/algorithm';
 import { CommandRegistry } from '@lumino/commands';
-import type { ReadonlyPartialJSONValue } from '@lumino/coreutils';
+import type {
+  ReadonlyPartialJSONObject,
+  ReadonlyPartialJSONValue
+} from '@lumino/coreutils';
 import type { AccordionPanel, ContextMenu } from '@lumino/widgets';
 
 /**
@@ -1696,20 +1699,21 @@ function addCommands(
   });
 
   commands.addCommand(CommandIDs.createNewFile, {
-    execute: (args: { ext: string; label: string }) => {
+    execute: (args: ReadonlyPartialJSONObject) => {
       const widget = tracker.currentWidget;
 
       if (widget) {
-        return widget.createNewFile({ ext: args.ext ?? 'txt' });
+        const ext = typeof args.ext === 'string' ? args.ext : 'txt';
+        return widget.createNewFile({ ext });
       }
     },
-    icon: (args: { iconName: string }) => {
-      return args.iconName
+    icon: (args: ReadonlyPartialJSONObject) => {
+      return args.iconName && typeof args.iconName === 'string'
         ? LabIcon.resolve({ icon: args.iconName })
         : textEditorIcon.bindprops({ stylesheet: 'menuItem' });
     },
-    label: (args: { ext: string; label: string }) => {
-      if (args.label === undefined || args.label === null) {
+    label: (args: ReadonlyPartialJSONObject) => {
+      if (typeof args.label !== 'string') {
         return trans.__('New File');
       }
       // The label is supplied by the caller, most often from the

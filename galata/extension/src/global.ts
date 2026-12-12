@@ -148,7 +148,10 @@ export class GalataInpage implements IGalataInpage {
               ) => {
                 listener(dialog);
               };
-              this.listeners.set(listener, callback);
+              this.listeners.set(
+                listener,
+                callback as (sender: unknown, args: unknown) => void
+              );
               plugin?.dialogs.currentChanged.connect(callback);
             }
             break;
@@ -162,7 +165,10 @@ export class GalataInpage implements IGalataInpage {
                   listener(notification.notification);
                 }
               };
-              this.listeners.set(listener, callback);
+              this.listeners.set(
+                listener,
+                callback as (sender: unknown, args: unknown) => void
+              );
               plugin?.notifications.changed.connect(callback);
             }
             break;
@@ -746,7 +752,7 @@ export class GalataInpage implements IGalataInpage {
     return this._app;
   }
 
-  private _app: JupyterFrontEnd;
+  private _app!: JupyterFrontEnd;
   protected listeners = new WeakMap<
     (arg: unknown) => void,
     (sender: unknown, args: unknown) => void

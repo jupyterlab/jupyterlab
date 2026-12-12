@@ -35,7 +35,7 @@ function activateNBOutput(
   }
   function registerNB(nb: NotebookPanel) {
     function logOutput(
-      msg: KernelMessage.IIOPubMessage,
+      msg: KernelMessage.IMessage,
       levelNormal: LogLevel,
       levelError: LogLevel
     ) {
@@ -71,12 +71,11 @@ function activateNBOutput(
     // receiver: `Widget.dispose()` calls `Signal.clearData(this)`, which
     // removes them when the panel is closed.
     nb.context.sessionContext.iopubMessage.connect(
-      (_, msg: KernelMessage.IIOPubMessage) => logOutput(msg, 'info', 'info'),
+      (_, msg) => logOutput(msg, 'info', 'info'),
       nb
     );
     nb.context.sessionContext.unhandledMessage.connect(
-      (_, msg: KernelMessage.IIOPubMessage) =>
-        logOutput(msg, 'warning', 'error'),
+      (_, msg) => logOutput(msg, 'warning', 'error'),
       nb
     );
   }

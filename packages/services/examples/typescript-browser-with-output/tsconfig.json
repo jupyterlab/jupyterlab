@@ -6,7 +6,8 @@
     "module": "commonjs",
     "strictNullChecks": false,
     "types": ["node"],
-    "verbatimModuleSyntax": false
+    "verbatimModuleSyntax": false,
+    "noUncheckedSideEffectImports": false
   },
   "include": ["src/**/*"],
   "references": [

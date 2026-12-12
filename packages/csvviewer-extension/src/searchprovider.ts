@@ -162,5 +162,5 @@ export class CSVSearchProvider extends SearchProvider<CSVDocumentWidget> {
     this._stateChanged.emit();
   }
 
-  private _query: RegExp;
+  private _query!: RegExp;
 }

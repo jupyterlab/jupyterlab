@@ -403,17 +403,13 @@ export class KernelConnection implements Kernel.IKernelConnection {
   private _sendKernelShellControl<
     REQUEST extends KernelMessage.IShellControlMessage,
     REPLY extends KernelMessage.IShellControlMessage,
-    KFH extends new (...params: any[]) => KernelFutureHandler<REQUEST, REPLY>,
     T extends KernelMessage.IMessage
   >(
-    ctor: KFH,
+    ctor: new (...params: any[]) => KernelFutureHandler<REQUEST, REPLY>,
     msg: T,
     expectReply = false,
     disposeOnDone = true
-  ): Kernel.IFuture<
-    KernelMessage.IShellControlMessage,
-    KernelMessage.IShellControlMessage
-  > {
+  ): Kernel.IFuture<REQUEST, REPLY> {
     this._sendMessage(msg);
     this._anyMessage.emit({ msg, direction: 'send' });
 
@@ -448,7 +444,13 @@ export class KernelConnection implements Kernel.IKernelConnection {
       disposeOnDone,
       this
     );
-    this._futures.set(msg.header.msg_id, future);
+    this._futures.set(
+      msg.header.msg_id,
+      future as unknown as KernelFutureHandler<
+        KernelMessage.IShellControlMessage,
+        KernelMessage.IShellControlMessage
+      >
+    );
     return future;
   }
 
@@ -1475,7 +1477,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
 
     let alreadyCalledOnclose = false;
 
-    const getKernelModel = async (evt: CloseEvent | ErrorEvent) => {
+    const getKernelModel = async (evt: Event) => {
       if (this._isDisposed) {
         return;
       }
@@ -1509,7 +1511,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
       return;
     };
 
-    const earlyClose = async (evt: CloseEvent | ErrorEvent) => {
+    const earlyClose = async (evt: Event) => {
       // If the websocket was closed early, that could mean
       // that the kernel is actually dead. Try getting
       // information about the kernel from the API call,
@@ -1827,7 +1829,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
   /**
    * Handle a websocket close event.
    */
-  private _onWSClose = (evt: CloseEvent | ErrorEvent) => {
+  private _onWSClose = (evt: Event) => {
     if (this.isDisposed) {
       return;
     }
@@ -1892,7 +1894,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
   } = Object.create(null);
   private _info = new PromiseDelegate<KernelMessage.IInfoReply>();
   private _pendingMessages: KernelMessage.IMessage[] = [];
-  private _specPromise: Promise<KernelSpec.ISpecModel | undefined>;
+  private _specPromise!: Promise<KernelSpec.ISpecModel | undefined>;
   private _statusChanged = new Signal<this, KernelMessage.Status>(this);
   private _connectionStatusChanged = new Signal<this, Kernel.ConnectionStatus>(
     this

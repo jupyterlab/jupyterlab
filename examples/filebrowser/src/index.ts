@@ -311,8 +311,10 @@ function createApp(
   menu.addItem({ command: 'file-info-demo' });
 
   // Add a context menu to the dir listing.
-  const node = fbWidget.node.getElementsByClassName('jp-DirListing-content')[0];
-  node.addEventListener('contextmenu', (event: MouseEvent) => {
+  const node = fbWidget.node.querySelector<HTMLElement>(
+    '.jp-DirListing-content'
+  );
+  node?.addEventListener('contextmenu', (event: MouseEvent) => {
     event.preventDefault();
     const x = event.clientX;
     const y = event.clientY;

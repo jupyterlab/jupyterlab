@@ -16,8 +16,6 @@ import type { DebugProtocol } from '@vscode/debugprotocol';
 
 import { Debugger } from './debugger';
 
-import type { VariablesModel } from './panels/variables/model';
-
 import type { IDebugger } from './tokens';
 import type { IDebuggerDisplayRegistry } from './tokens';
 import type { IEditorMimeTypeService } from '@jupyterlab/codeeditor';
@@ -977,7 +975,7 @@ export class DebuggerService implements IDebugger, IDisposable {
    */
   private async _onCurrentFrameChanged(
     _: IDebugger.Model.ICallstack,
-    frame: IDebugger.IStackFrame
+    frame: IDebugger.IStackFrame | null
   ): Promise<void> {
     if (!frame) {
       return;
@@ -997,7 +995,7 @@ export class DebuggerService implements IDebugger, IDisposable {
    * @param variable The expanded variable.
    */
   private async _onVariableExpanded(
-    _: VariablesModel,
+    _: IDebugger.Model.IVariables,
     variable: DebugProtocol.Variable
   ): Promise<DebugProtocol.Variable[]> {
     if (!this.session) {

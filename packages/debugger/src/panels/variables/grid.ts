@@ -130,7 +130,7 @@ export class VariablesBodyGrid extends Panel {
   private _grid: GridPanelModule.Grid | null = null;
   private _initialScopes: IDebugger.IScope[] | undefined;
   private _pending: Promise<unknown> | null = null;
-  private _scope: string;
+  private _scope!: string;
 }
 
 /**

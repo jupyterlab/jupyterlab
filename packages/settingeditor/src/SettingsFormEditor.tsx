@@ -11,11 +11,7 @@ import type { ISettingRegistry, Settings } from '@jupyterlab/settingregistry';
 import type { ITranslator } from '@jupyterlab/translation';
 import { FormComponent } from '@jupyterlab/ui-components';
 import { Button } from '@jupyterlab/ui-components';
-import type {
-  PartialJSONObject,
-  ReadonlyJSONObject,
-  ReadonlyPartialJSONObject
-} from '@lumino/coreutils';
+import type { PartialJSONObject, ReadonlyJSONObject } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
 import { Debouncer } from '@lumino/polling';
 import type { IChangeEvent } from '@rjsf/core';
@@ -91,7 +87,7 @@ export namespace SettingsFormEditor {
     /**
      * Form UI schema
      */
-    uiSchema: UiSchema;
+    uiSchema: UiSchema<ReadonlyJSONObject>;
     /**
      * Filtered schema
      */
@@ -290,7 +286,7 @@ export class SettingsFormEditor extends React.Component<
     );
   }
 
-  private _onChange = (e: IChangeEvent<ReadonlyPartialJSONObject>): void => {
+  private _onChange = (e: IChangeEvent<ReadonlyJSONObject>): void => {
     this.props.hasError(e.errors.length !== 0);
 
     // Create a deep copy of the current form data to work with
@@ -336,8 +332,8 @@ export class SettingsFormEditor extends React.Component<
   /**
    * Create the UI schema that passes the custom renderers to the form.
    */
-  private _createUiSchema(): UiSchema {
-    const uiSchema: UiSchema = {};
+  private _createUiSchema(): UiSchema<ReadonlyJSONObject> {
+    const uiSchema: UiSchema<ReadonlyJSONObject> = {};
     for (const id in this.props.renderers[this.props.settings.id]) {
       if (
         Object.keys(this.props.settings.schema.properties ?? {}).includes(id)

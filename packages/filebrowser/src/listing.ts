@@ -685,7 +685,7 @@ export class DirListing extends Widget {
       await state.remove(key);
     }
   }
-  private _stateColumnsKey: string;
+  private _stateColumnsKey!: string;
 
   /**
    * Save the current column sizes and sort state to the state database.

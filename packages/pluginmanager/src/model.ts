@@ -492,7 +492,7 @@ export class PluginListModel extends VDomModel {
   }
 
   private _trackerDataChanged: Signal<PluginListModel, void> = new Signal(this);
-  private _available: Map<string, IEntry>;
+  private _available!: Map<string, IEntry>;
   private _isLoading = false;
   private _pendingActions: Promise<any>[] = [];
   private _serverSettings: ServerConnection.ISettings;

@@ -809,7 +809,7 @@ namespace Private {
     /**
      * A function to handle a close event when the CloseButton is clicked
      */
-    close: (e?: React.MouseEvent<HTMLElement, MouseEvent>) => void;
+    close: (e: React.MouseEvent<HTMLElement, MouseEvent>) => void;
     /**
      * The LabIcon component to be used as the close icon
      */

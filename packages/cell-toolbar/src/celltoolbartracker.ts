@@ -7,7 +7,6 @@ import { ToolbarRegistry } from '@jupyterlab/apputils';
 import { createDefaultFactory } from '@jupyterlab/apputils';
 import type {
   Cell,
-  CellModel,
   CodeCell,
   ICellModel,
   MarkdownCell
@@ -107,7 +106,7 @@ export class CellToolbarTracker implements IDisposable {
   /**
    * @deprecated Will become protected in JupyterLab 5
    */
-  _onMetadataChanged(model: CellModel, args: IMapChange) {
+  _onMetadataChanged(model: ICellModel, args: IMapChange) {
     if (args.key === 'jupyter') {
       if (
         typeof args.newValue === 'object' &&

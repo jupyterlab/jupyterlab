@@ -3085,7 +3085,7 @@ function addCommands(
   // handlers for as long as the panel lives.
   const collapseSynchronized = new WeakSet<NotebookPanel>();
   tracker.currentChanged.connect(
-    (sender: INotebookTracker, panel: NotebookPanel) => {
+    (sender: INotebookTracker, panel: NotebookPanel | null) => {
       if (!panel?.content?.model?.cells || collapseSynchronized.has(panel)) {
         return;
       }
@@ -3103,8 +3103,10 @@ function addCommands(
         panel.content
       );
       panel.content.activeCellChanged.connect(
-        (notebook: Notebook, cell: Cell) => {
-          NotebookActions.expandParent(cell, notebook);
+        (notebook: Notebook, cell: Cell | null) => {
+          if (cell) {
+            NotebookActions.expandParent(cell, notebook);
+          }
         }
       );
     }

@@ -378,8 +378,12 @@ export class NotebookToCModel extends TableOfContentsModel<
 
   protected onActiveCellChanged(
     notebook: Notebook,
-    cell: Cell<ICellModel>
+    cell: Cell<ICellModel> | null
   ): void {
+    if (!cell) {
+      this.setActiveHeading(null, false);
+      return;
+    }
     // Highlight the first title as active (if multiple titles are in the same cell)
     const activeHeading = this.getCellHeadings(cell)[0];
     this.setActiveHeading(activeHeading ?? null, false);
@@ -400,7 +404,7 @@ export class NotebookToCModel extends TableOfContentsModel<
       notebook: Notebook;
       cell: Cell;
       success: boolean;
-      error: KernelError | null;
+      error?: KernelError | null;
     }
   ): void {
     this._runningCells.forEach((cell, index) => {
@@ -578,7 +582,10 @@ export class NotebookToCModel extends TableOfContentsModel<
 /**
  * Table of content model factory for Notebook files.
  */
-export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
+export class NotebookToCFactory extends TableOfContentsFactory<
+  NotebookPanel,
+  INotebookHeading
+> {
   /**
    * Constructor
    *
@@ -617,7 +624,7 @@ export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
   protected _createNew(
     widget: NotebookPanel,
     configuration?: TableOfContents.IConfig
-  ): TableOfContentsModel<TableOfContents.IHeading, NotebookPanel> {
+  ): TableOfContentsModel<INotebookHeading, NotebookPanel> {
     const model = new NotebookToCModel(
       widget,
       this.parser,
@@ -630,7 +637,7 @@ export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
     let headingToElement = new WeakMap<INotebookHeading, Element | null>();
 
     const onActiveHeadingChanged = (
-      model: NotebookToCModel,
+      model: TableOfContents.IModel<INotebookHeading>,
       heading: INotebookHeading | null
     ) => {
       if (heading) {
@@ -774,7 +781,9 @@ export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
       });
     };
 
-    const onHeadingsChanged = (model: NotebookToCModel) => {
+    const onHeadingsChanged = (
+      model: TableOfContents.IModel<INotebookHeading>
+    ) => {
       if (!this.parser) {
         return;
       }
@@ -797,7 +806,7 @@ export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
     };
 
     const onHeadingCollapsed = (
-      _: NotebookToCModel,
+      _: TableOfContents.IModel<INotebookHeading>,
       heading: INotebookHeading | null
     ) => {
       if (model.configuration.syncCollapseState) {
@@ -818,13 +827,13 @@ export class NotebookToCFactory extends TableOfContentsFactory<NotebookPanel> {
         }
       }
     };
-    const onCellCollapsed = (_: unknown, cell: MarkdownCell) => {
+    const onCellCollapsed = (_: unknown, cell: Cell) => {
       if (model.configuration.syncCollapseState) {
         const h = model.getCellHeadings(cell)[0];
         if (h) {
           model.toggleCollapse({
             heading: h,
-            collapsed: cell.headingCollapsed
+            collapsed: (cell as MarkdownCell).headingCollapsed
           });
         }
       }

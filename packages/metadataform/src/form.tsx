@@ -10,7 +10,10 @@
 import { ReactWidget } from '@jupyterlab/apputils';
 import type { NotebookTools } from '@jupyterlab/notebook';
 import { FormComponent } from '@jupyterlab/ui-components';
-import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
+import type {
+  ReadonlyJSONObject,
+  ReadonlyPartialJSONObject
+} from '@lumino/coreutils';
 import { PromiseDelegate } from '@lumino/coreutils';
 import type { IChangeEvent } from '@rjsf/core';
 import { getDefaultRegistry } from '@rjsf/core';
@@ -91,7 +94,7 @@ export class FormWidget extends ReactWidget {
         fields={this._fields}
         liveValidate
         idPrefix={this._idPrefix}
-        onChange={(e: IChangeEvent<ReadonlyPartialJSONObject>, id?: string) => {
+        onChange={(e: IChangeEvent<ReadonlyJSONObject>, id?: string) => {
           // The field of a metadata key reports its changes with the key as id.
           // The values that the form fills in itself come without an id.
           if (id === undefined) return;

@@ -1506,7 +1506,7 @@ const contextMenuPlugin: JupyterFrontEndPlugin<void> = {
   ): void => {
     const trans = translator.load('jupyterlab');
 
-    function createMenu(options: ISettingRegistry.IMenu): RankedMenu {
+    function createMenu(options: MenuFactory.IMenuOptions): RankedMenu {
       const menu = new RankedMenu({ ...options, commands: app.commands });
       if (options.label) {
         // The label comes from the `jupyter.lab.menus` key of a settings
@@ -1738,12 +1738,13 @@ const tree: JupyterFrontEndPlugin<JupyterFrontEnd.ITreeResolver> = {
             }
           }
         },
-        execute: async (args: IRouter.ILocation) => {
+        execute: async args => {
           if (set.isDisposed) {
             return;
           }
 
-          const query = URLExt.queryStringToObject(args.search ?? '');
+          const location = args as IRouter.ILocation;
+          const query = URLExt.queryStringToObject(location.search ?? '');
           const browser = query['file-browser-path'] || '';
           // A `+` stands for a space, as in `Markdown+Preview`. Replace it after
           // decoding, because the redirect of a second tab to an `auto-`
@@ -2226,7 +2227,7 @@ namespace Private {
     contextMenu: ContextMenuSvg,
     commands: CommandRegistry,
     registry: ISettingRegistry,
-    menuFactory: (options: ISettingRegistry.IMenu) => RankedMenu,
+    menuFactory: (options: MenuFactory.IMenuOptions) => RankedMenu,
     translator: ITranslator
   ): Promise<void> {
     const trans = translator.load('jupyterlab');
@@ -2251,12 +2252,9 @@ namespace Private {
         })
         .concat([schema['jupyter.lab.menus']?.context ?? []])
         .reduceRight(
-          (
-            acc: ISettingRegistry.IContextMenuItem[],
-            val: ISettingRegistry.IContextMenuItem[]
-          ) => SettingRegistry.reconcileItems(acc, val, true),
-          []
-        )!;
+          (acc, val) => SettingRegistry.reconcileItems(acc, val, true) ?? [],
+          [] as ISettingRegistry.IContextMenuItem[]
+        );
 
       // Apply default value as last step to take into account overrides.json
       // The standard default being [] as the plugin must use `jupyter.lab.menus.context`

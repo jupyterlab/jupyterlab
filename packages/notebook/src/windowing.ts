@@ -60,7 +60,7 @@ function isCodeMirrorElement(element: Element | null): boolean {
 window.IntersectionObserver = class extends window.IntersectionObserver {
   constructor(
     protected callback: IntersectionObserverCallback,
-    options: IntersectionObserverInit
+    options?: IntersectionObserverInit
   ) {
     super(entries => {
       this._delayCallbackInScrollingNotebook(entries);
@@ -392,7 +392,7 @@ export class NotebookWindowedLayout extends WindowedLayout {
   set activeCell(widget: Widget | null) {
     this._activeCell = widget;
   }
-  private _activeCell: Widget | null;
+  private _activeCell!: Widget | null;
 
   /**
    * Dispose the layout
