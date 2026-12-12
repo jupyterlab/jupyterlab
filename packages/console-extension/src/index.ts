@@ -1402,10 +1402,7 @@ async function activateConsole(
     isEnabled: () => {
       const context = tracker.currentWidget?.console.sessionContext;
       return (
-        isEnabled() &&
-        !!context &&
-        context.kernelPreference.locked !== true &&
-        !SessionContext.getSharedKernelLock(context)
+        isEnabled() && !!context && !SessionContext.getSharedKernelLock(context)
       );
     }
   });
