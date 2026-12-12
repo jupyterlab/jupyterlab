@@ -49,6 +49,25 @@ export namespace MarkdownCodeBlocks {
    *
    * @returns An array of MarkdownCodeBlocks.
    */
+  /**
+   * The fence of a code block: up to three leading spaces, then a run of at least
+   * three backticks, then the rest of the line, which is an info string on an
+   * opening fence and nothing but spaces on a closing one.
+   */
+  const FENCE = /^( {0,3})(`{3,})(.*)$/;
+
+  /**
+   * Remove up to `indent` leading spaces from a line inside a block, so content
+   * indented with its fence comes back unindented.
+   */
+  function stripFenceIndent(line: string, indent: number): string {
+    let i = 0;
+    while (i < indent && line[i] === ' ') {
+      i++;
+    }
+    return line.slice(i);
+  }
+
   export function findMarkdownCodeBlocks(text: string): MarkdownCodeBlock[] {
     if (!text || text === '') {
       return [];
@@ -56,46 +75,47 @@ export namespace MarkdownCodeBlocks {
 
     const lines = text.split('\n');
     const codeBlocks: MarkdownCodeBlock[] = [];
-    let currentBlock = null;
+    let currentBlock: MarkdownCodeBlock | null = null;
+    let fenceLength = 0;
+    let fenceIndent = 0;
+
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex];
-      const lineContainsMarker = line.indexOf(CODE_BLOCK_MARKER) === 0;
-      const constructingBlock = currentBlock != null;
-      // Skip this line if it is not part of any code block and doesn't contain a marker.
-      if (!lineContainsMarker && !constructingBlock) {
-        continue;
-      }
+      const fence = FENCE.exec(line);
 
-      // Check if we are already constructing a code block.
-      if (!constructingBlock) {
-        // Start constructing a new code block.
+      if (currentBlock === null) {
+        if (!fence) {
+          continue;
+        }
+
         currentBlock = new MarkdownCodeBlock(lineIndex);
+        fenceLength = fence[2].length;
+        fenceIndent = fence[1].length;
 
-        // Check whether this is a single line code block of the form ```a = 10```.
-        const firstIndex = line.indexOf(CODE_BLOCK_MARKER);
-        const lastIndex = line.lastIndexOf(CODE_BLOCK_MARKER);
-        const isSingleLine = firstIndex !== lastIndex;
-        if (isSingleLine) {
-          currentBlock.code = line.substring(
-            firstIndex + CODE_BLOCK_MARKER.length,
-            lastIndex
-          );
+        // A single line block of the form ```a = 10``` closes on the same line.
+        const rest = fence[3];
+        const closing = /(`{3,})[ \t]*$/.exec(rest);
+        if (closing && closing[1].length >= fenceLength) {
+          currentBlock.code = rest.slice(0, closing.index);
           currentBlock.endLine = lineIndex;
           codeBlocks.push(currentBlock);
           currentBlock = null;
         }
-      } else if (currentBlock) {
-        if (lineContainsMarker) {
-          // End of block, finish it up.
-          currentBlock.endLine = lineIndex - 1;
-          codeBlocks.push(currentBlock);
-          currentBlock = null;
-        } else {
-          // Append the current line.
-          currentBlock.code += line + '\n';
-        }
+      } else if (
+        fence &&
+        fence[2].length >= fenceLength &&
+        fence[3].trim() === ''
+      ) {
+        // Only a run of backticks at least as long as the opening one closes the
+        // block, so a shorter fence inside a longer one is content.
+        currentBlock.endLine = lineIndex - 1;
+        codeBlocks.push(currentBlock);
+        currentBlock = null;
+      } else {
+        currentBlock.code += stripFenceIndent(line, fenceIndent) + '\n';
       }
     }
+
     return codeBlocks;
   }
 }

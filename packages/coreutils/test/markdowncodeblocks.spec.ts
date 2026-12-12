@@ -43,3 +43,26 @@ describe('@jupyterlab/coreutils', () => {
     });
   });
 });
+
+describe('MarkdownCodeBlocks indented and longer fences', () => {
+  it('should find a block whose fence is indented by three spaces', () => {
+    const text = '   ```\n   a = 10\n   ```';
+    const blocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(text);
+    expect(blocks.length).toBe(1);
+    expect(blocks[0].code.trim()).toBe('a = 10');
+  });
+
+  it('should find a block nested in a list item', () => {
+    const text = '- a step:\n\n   ```python\n   a = 10\n   ```\n';
+    const blocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(text);
+    expect(blocks.length).toBe(1);
+    expect(blocks[0].code).toBe('a = 10\n');
+  });
+
+  it('should not mangle a four-backtick fence', () => {
+    const text = '````\n```\ninner\n```\n````';
+    const blocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(text);
+    expect(blocks.length).toBe(1);
+    expect(blocks[0].code.trim()).toBe('```\ninner\n```');
+  });
+});
