@@ -80,8 +80,9 @@ function DefaultConfigField(
   }
 
   let defaultFormData: Record<string, any>;
-  if (props.name in props.formContext.defaultFormData) {
-    defaultFormData = props.formContext.defaultFormData[props.name];
+  const { formContext } = props.registry;
+  if (props.name in formContext.defaultFormData) {
+    defaultFormData = formContext.defaultFormData[props.name];
   } else {
     defaultFormData = {};
   }
@@ -115,7 +116,7 @@ function DefaultConfigField(
         validator={validator}
         formData={{ ...defaultFormData, ...props.formData }}
         formContext={{ defaultFormData }}
-        liveValidate
+        liveValidate="onChange"
         onChange={e => {
           // Only save non-default values
           const nonDefault: Record<string, ReadonlyJSONValue> = {};
@@ -125,7 +126,7 @@ function DefaultConfigField(
               nonDefault[property] = value;
             }
           }
-          props.onChange(nonDefault);
+          props.onChange(nonDefault, props.fieldPathId.path);
         }}
         tagName="div"
         translator={translator ?? nullTranslator}

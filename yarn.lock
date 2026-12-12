@@ -1777,7 +1777,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0-rc.1
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/utils": ^6.11.1
     react: ^18.2.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
@@ -1836,8 +1836,8 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
-    "@rjsf/utils": ^5.13.4
-    "@rjsf/validator-ajv8": ^5.13.4
+    "@rjsf/utils": ^6.11.1
+    "@rjsf/validator-ajv8": ^6.11.1
     "@types/react": ^18.0.26
     react: ^18.2.0
     rimraf: ~5.0.5
@@ -1906,7 +1906,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/utils": ^6.11.1
     react: ^18.2.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
@@ -3131,7 +3131,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/utils": ^6.11.1
     react: ^18.2.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
@@ -3347,9 +3347,9 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
-    "@rjsf/core": ^5.13.4
-    "@rjsf/utils": ^5.13.4
-    "@rjsf/validator-ajv8": ^5.13.4
+    "@rjsf/core": ^6.11.1
+    "@rjsf/utils": ^6.11.1
+    "@rjsf/validator-ajv8": ^6.11.1
     "@types/jest": ^29.2.0
     "@types/react": ^18.0.26
     jest: ^29.2.0
@@ -3601,7 +3601,7 @@ __metadata:
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
     "@lumino/widgets": ^2.11.0
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/utils": ^6.11.1
     react: ^18.2.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
@@ -3970,9 +3970,9 @@ __metadata:
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
-    "@rjsf/core": ^5.13.4
-    "@rjsf/utils": ^5.13.4
-    "@rjsf/validator-ajv8": ^5.13.4
+    "@rjsf/core": ^6.11.1
+    "@rjsf/utils": ^6.11.1
+    "@rjsf/validator-ajv8": ^6.11.1
     "@types/jest": ^29.2.0
     "@types/react": ^18.0.26
     "@types/react-test-renderer": ^18.0.0
@@ -3998,7 +3998,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/utils": ^6.11.1
     "@types/jest": ^29.2.0
     ajv: ^8.12.0
     jest: ^29.2.0
@@ -4378,8 +4378,8 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/virtualdom": ^2.0.5
     "@lumino/widgets": ^2.11.0
-    "@rjsf/core": ^5.13.4
-    "@rjsf/utils": ^5.13.4
+    "@rjsf/core": ^6.11.1
+    "@rjsf/utils": ^6.11.1
     "@types/jest": ^29.2.0
     "@types/react": ^18.0.26
     jest: ^29.2.0
@@ -5067,48 +5067,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rjsf/core@npm:^5.13.4":
-  version: 5.14.3
-  resolution: "@rjsf/core@npm:5.14.3"
+"@rjsf/core@npm:^6.11.1":
+  version: 6.11.1
+  resolution: "@rjsf/core@npm:6.11.1"
   dependencies:
-    lodash: ^4.17.21
-    lodash-es: ^4.17.21
-    markdown-to-jsx: ^7.3.2
-    nanoid: ^3.3.6
-    prop-types: ^15.8.1
+    markdown-to-jsx: ^9.10.3
   peerDependencies:
-    "@rjsf/utils": ^5.12.x
-    react: ^16.14.0 || >=17
-  checksum: 9929ae7b99f1c79dc108095c3338a30fe373cd0fc6c613f65d163f7729cda2509070bb7da581ce3ad068a41ea5050f4e8417508c12e53feb41c56119082d3aac
+    "@rjsf/utils": ^6.11.1
+    react: ">=18"
+  checksum: 220674b0869fcf6e8bccfcca7f3646e621477db7ca27f65224d609bbbcfa338d5739b2ffc75501db90a4cfe26c4a4d395edde41949d42060963ce11939bab93f
   languageName: node
   linkType: hard
 
-"@rjsf/utils@npm:^5.13.4":
-  version: 5.14.3
-  resolution: "@rjsf/utils@npm:5.14.3"
+"@rjsf/utils@npm:^6.11.1":
+  version: 6.11.1
+  resolution: "@rjsf/utils@npm:6.11.1"
   dependencies:
-    json-schema-merge-allof: ^0.8.1
+    "@x0k/json-schema-merge": ^1.1.0
+    fast-equals: ^6.0.4
+    fast-uri: ^4.2.1
     jsonpointer: ^5.0.1
-    lodash: ^4.17.21
-    lodash-es: ^4.17.21
-    react-is: ^18.2.0
+    react-is: ^18.3.1
   peerDependencies:
-    react: ^16.14.0 || >=17
-  checksum: 759f85e1d205d360024e569ab04c57543cbec4af8293636ba0af0ec7797bdcb361cd0b33c176ede464f101b33eb4240b60e241537ba19edefc04b91b80e6051e
+    react: ">=18"
+  checksum: 9fb911f7ba254332809ceb484d4b90843df88410d0172bca0d7b6bb4a4c6532f603eb29456b1596daf56712a2cf318b5f06723d07a2a7d670acd6173f3336baa
   languageName: node
   linkType: hard
 
-"@rjsf/validator-ajv8@npm:^5.13.4":
-  version: 5.14.3
-  resolution: "@rjsf/validator-ajv8@npm:5.14.3"
+"@rjsf/validator-ajv8@npm:^6.11.1":
+  version: 6.11.1
+  resolution: "@rjsf/validator-ajv8@npm:6.11.1"
   dependencies:
-    ajv: ^8.12.0
+    ajv: ^8.20.0
     ajv-formats: ^2.1.1
-    lodash: ^4.17.21
-    lodash-es: ^4.17.21
   peerDependencies:
-    "@rjsf/utils": ^5.12.x
-  checksum: 8b7caa0d5a81ecffaee1a538625c93ff8fdf860d67b80e75901df62112d00479bed6987c25427b84957b4e483c80c80d91713922bdb21ae8dd440242f0e8f5e3
+    "@rjsf/utils": ^6.11.1
+  checksum: e4684df23a603475511d0b4a5aaa9f3ae366495f66800c60cdf7340d3e3737aa138c9649bfd19abe60694e7367e4cb89c23847cab2f1acdd94352f156166f850
   languageName: node
   linkType: hard
 
@@ -6180,13 +6174,12 @@ __metadata:
   linkType: hard
 
 "@types/react@npm:^18.0.26":
-  version: 18.0.28
-  resolution: "@types/react@npm:18.0.28"
+  version: 18.3.32
+  resolution: "@types/react@npm:18.3.32"
   dependencies:
     "@types/prop-types": "*"
-    "@types/scheduler": "*"
-    csstype: ^3.0.2
-  checksum: e752df961105e5127652460504785897ca6e77259e0da8f233f694f9e8f451cde7fa0709d4456ade0ff600c8ce909cfe29f9b08b9c247fa9b734e126ec53edd7
+    csstype: ^3.2.2
+  checksum: e05486d510d6740541c52c08fb92893d237f26ff3ecbd46b216b03edb1f510abba378b1a6ce2f5aab11e8a37221ffb2d6ac7b35886bcf5293dbd27c17344a0d4
   languageName: node
   linkType: hard
 
@@ -6205,13 +6198,6 @@ __metadata:
   dependencies:
     htmlparser2: ^8.0.0
   checksum: a901d55d31cd946a7fce0130cc7cf6bcf56602af9c87291be77d8149c60e7afc47c83ca74c67c2d84e6ba029fe9bbd6f14f89a8cb30fbd185766eebc5722c251
-  languageName: node
-  linkType: hard
-
-"@types/scheduler@npm:*":
-  version: 0.16.2
-  resolution: "@types/scheduler@npm:0.16.2"
-  checksum: b6b4dcfeae6deba2e06a70941860fb1435730576d3689225a421280b7742318d1548b3d22c1f66ab68e414f346a9542f29240bc955b6332c5b11e561077583bc
   languageName: node
   linkType: hard
 
@@ -6679,6 +6665,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@x0k/json-schema-merge@npm:^1.1.0":
+  version: 1.3.1
+  resolution: "@x0k/json-schema-merge@npm:1.3.1"
+  dependencies:
+    "@types/json-schema": ^7.0.15
+  checksum: 6752dbd909cb29d9d903075d824722a58a40d87a9ce67501b6b4e5895b6d684c67e1f4017e14b6da0b3907fe2ac181a96dd7ef435e2de6720a3e1d66c8df09d1
+  languageName: node
+  linkType: hard
+
 "@xmldom/xmldom@npm:^0.9.10":
   version: 0.9.12
   resolution: "@xmldom/xmldom@npm:0.9.12"
@@ -6945,7 +6940,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ajv@npm:8.20.0, ajv@npm:^8.0.0, ajv@npm:^8.0.1, ajv@npm:^8.12.0":
+"ajv@npm:8.20.0, ajv@npm:^8.0.0, ajv@npm:^8.0.1, ajv@npm:^8.12.0, ajv@npm:^8.20.0":
   version: 8.20.0
   resolution: "ajv@npm:8.20.0"
   dependencies:
@@ -7913,29 +7908,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"compute-gcd@npm:^1.2.1":
-  version: 1.2.1
-  resolution: "compute-gcd@npm:1.2.1"
-  dependencies:
-    validate.io-array: ^1.0.3
-    validate.io-function: ^1.0.2
-    validate.io-integer-array: ^1.0.0
-  checksum: 51cf33b75f7c8db5142fcb99a9d84a40260993fed8e02a7ab443834186c3ab99b3fd20b30ad9075a6a9d959d69df6da74dd3be8a59c78d9f2fe780ebda8242e1
-  languageName: node
-  linkType: hard
-
-"compute-lcm@npm:^1.1.2":
-  version: 1.1.2
-  resolution: "compute-lcm@npm:1.1.2"
-  dependencies:
-    compute-gcd: ^1.2.1
-    validate.io-array: ^1.0.3
-    validate.io-function: ^1.0.2
-    validate.io-integer-array: ^1.0.0
-  checksum: d499ab57dcb48e8d0fd233b99844a06d1cc56115602c920c586e998ebba60293731f5b6976e8a1e83ae6cbfe86716f62d9432e8d94913fed8bd8352f447dc917
-  languageName: node
-  linkType: hard
-
 "concat-map@npm:0.0.1":
   version: 0.0.1
   resolution: "concat-map@npm:0.0.1"
@@ -8228,10 +8200,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"csstype@npm:3.0.10, csstype@npm:^3.0.2":
+"csstype@npm:3.0.10":
   version: 3.0.10
   resolution: "csstype@npm:3.0.10"
   checksum: 20a8fa324f2b33ddf94aa7507d1b6ab3daa6f3cc308888dc50126585d7952f2471de69b2dbe0635d1fdc31223fef8e070842691877e725caf456e2378685a631
+  languageName: node
+  linkType: hard
+
+"csstype@npm:^3.2.2":
+  version: 3.2.4
+  resolution: "csstype@npm:3.2.4"
+  checksum: 8a7c7b6f39bf83064773e90b12dbba23bb9619637ddf71779522489780a5ce1b534323c1dda17be7bb4df5e431e09f6ec0277570ab6b70fb7714034a90a54f1d
   languageName: node
   linkType: hard
 
@@ -9698,6 +9677,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fast-equals@npm:^6.0.4":
+  version: 6.4.3
+  resolution: "fast-equals@npm:6.4.3"
+  checksum: cd9b15d0a76d4a7d5d74111a73828941786fdee4f82e2360873eac8265d626cf52cbe25a244d55f805c799592340d7a4ab0fc85b60b358c7800914da2bdd1d5b
+  languageName: node
+  linkType: hard
+
 "fast-fifo@npm:^1.2.0, fast-fifo@npm:^1.3.2":
   version: 1.3.2
   resolution: "fast-fifo@npm:1.3.2"
@@ -9743,6 +9729,13 @@ __metadata:
   version: 3.1.9
   resolution: "fast-uri@npm:3.1.9"
   checksum: 4f882cff34cb1c4099b07285e5c7a628c62ff06d91f1a5b0aeb12d8ec002080bd2095ce5eec0855949d649dd8aeeff959a6f1db0f584f29b2e3e08fbb99d37fc
+  languageName: node
+  linkType: hard
+
+"fast-uri@npm:^4.2.1":
+  version: 4.2.4
+  resolution: "fast-uri@npm:4.2.4"
+  checksum: 0237a5ac5341a2a3ef349cf56dc4c1806a9caa057e5dd4ebb541b8ed3ba807b7a9a3686c3fb4c0da6065fd4715214fb3d92135b13084fb8dd0b195176c714761
   languageName: node
   linkType: hard
 
@@ -11621,26 +11614,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"json-schema-compare@npm:^0.2.2":
-  version: 0.2.2
-  resolution: "json-schema-compare@npm:0.2.2"
-  dependencies:
-    lodash: ^4.17.4
-  checksum: dd6f2173857c8e3b77d6ebdfa05bd505bba5b08709ab46b532722f5d1c33b5fee1fc8f3c97d0c0d011db25f9f3b0baf7ab783bb5f55c32abd9f1201760e43c2c
-  languageName: node
-  linkType: hard
-
-"json-schema-merge-allof@npm:^0.8.1":
-  version: 0.8.1
-  resolution: "json-schema-merge-allof@npm:0.8.1"
-  dependencies:
-    compute-lcm: ^1.1.2
-    json-schema-compare: ^0.2.2
-    lodash: ^4.17.20
-  checksum: 82700f6ac77351959138d6b153d77375a8c29cf48d907241b85c8292dd77aabd8cb816400f2b0d17062c4ccc8893832ec4f664ab9c814927ef502e7a595ea873
-  languageName: node
-  linkType: hard
-
 "json-schema-to-typescript@npm:^15.0.0":
   version: 15.0.4
   resolution: "json-schema-to-typescript@npm:15.0.4"
@@ -12234,12 +12207,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"markdown-to-jsx@npm:^7.3.2":
-  version: 7.5.0
-  resolution: "markdown-to-jsx@npm:7.5.0"
+"markdown-to-jsx@npm:^9.10.3":
+  version: 9.11.0
+  resolution: "markdown-to-jsx@npm:9.11.0"
   peerDependencies:
-    react: ">= 0.14.0"
-  checksum: c9c6f1bfad5f2d9b1d3476eb0313ae3dffd0a9f14011c74efdd7c664fd32ee1842ef48abb16a496046f90361af49aa80a827e9d9c0bc04824a1986fdeb4d1852
+    react: ">= 16.0.0"
+    solid-js: ">=1.0.0"
+    vue: ">=3.0.0"
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-native:
+      optional: true
+    solid-js:
+      optional: true
+    vue:
+      optional: true
+  checksum: 40ca588a699d5e1c1a1bf86cd45921444e4f68774c949dcc99b186506a99168f4c3993aa56134ed8a29254714b7cbb7ac70d082bfec01c6046f18429a0648c36
   languageName: node
   linkType: hard
 
@@ -12574,7 +12558,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nanoid@npm:^3.3.20, nanoid@npm:^3.3.6":
+"nanoid@npm:^3.3.20":
   version: 3.3.20
   resolution: "nanoid@npm:3.3.20"
   bin:
@@ -13420,7 +13404,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prop-types@npm:^15.6.1, prop-types@npm:^15.8.1":
+"prop-types@npm:^15.6.1":
   version: 15.8.1
   resolution: "prop-types@npm:15.8.1"
   dependencies:
@@ -13583,10 +13567,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-is@npm:^16.12.0 || ^17.0.0 || ^18.0.0, react-is@npm:^18.0.0, react-is@npm:^18.2.0":
-  version: 18.2.0
-  resolution: "react-is@npm:18.2.0"
-  checksum: e72d0ba81b5922759e4aff17e0252bd29988f9642ed817f56b25a3e217e13eea8a7f2322af99a06edb779da12d5d636e9fda473d620df9a3da0df2a74141d53e
+"react-is@npm:^16.12.0 || ^17.0.0 || ^18.0.0, react-is@npm:^18.0.0, react-is@npm:^18.2.0, react-is@npm:^18.3.1":
+  version: 18.3.1
+  resolution: "react-is@npm:18.3.1"
+  checksum: e20fe84c86ff172fc8d898251b7cc2c43645d108bf96d0b8edf39b98f9a2cae97b40520ee7ed8ee0085ccc94736c4886294456033304151c3f94978cec03df21
   languageName: node
   linkType: hard
 
@@ -15355,46 +15339,6 @@ __metadata:
     "@types/istanbul-lib-coverage": ^2.0.1
     convert-source-map: ^1.6.0
   checksum: 2069d59ee46cf8d83b4adfd8a5c1a90834caffa9f675e4360f1157ffc8578ef0f763c8f32d128334424159bb6b01f3876acd39cd13297b2769405a9da241f8d1
-  languageName: node
-  linkType: hard
-
-"validate.io-array@npm:^1.0.3":
-  version: 1.0.6
-  resolution: "validate.io-array@npm:1.0.6"
-  checksum: 54eca83ebc702e3e46499f9d9e77287a95ae25c4e727cd2fafee29c7333b3a36cca0c5d8f090b9406262786de80750fba85e7e7ef41e20bf8cc67d5570de449b
-  languageName: node
-  linkType: hard
-
-"validate.io-function@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "validate.io-function@npm:1.0.2"
-  checksum: e4cce2479a20cb7c42e8630c777fb107059c27bc32925f769e3a73ca5fd62b4892d897b3c80227e14d5fcd1c5b7d05544e0579d63e59f14034c0052cda7f7c44
-  languageName: node
-  linkType: hard
-
-"validate.io-integer-array@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "validate.io-integer-array@npm:1.0.0"
-  dependencies:
-    validate.io-array: ^1.0.3
-    validate.io-integer: ^1.0.4
-  checksum: 5f6d7fab8df7d2bf546a05e830201768464605539c75a2c2417b632b4411a00df84b462f81eac75e1be95303e7e0ac92f244c137424739f4e15cd21c2eb52c7f
-  languageName: node
-  linkType: hard
-
-"validate.io-integer@npm:^1.0.4":
-  version: 1.0.5
-  resolution: "validate.io-integer@npm:1.0.5"
-  dependencies:
-    validate.io-number: ^1.0.3
-  checksum: 88b3f8bb5a5277a95305d64abbfc437079220ce4f57a148cc6113e7ccec03dd86b10a69d413982602aa90a62b8d516148a78716f550dcd3aff863ac1c2a7a5e6
-  languageName: node
-  linkType: hard
-
-"validate.io-number@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "validate.io-number@npm:1.0.3"
-  checksum: 42418aeb6c969efa745475154fe576809b02eccd0961aad0421b090d6e7a12d23a3e28b0d5dddd2c6347c1a6bdccb82bba5048c716131cd20207244d50e07282
   languageName: node
   linkType: hard
 

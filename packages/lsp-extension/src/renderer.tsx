@@ -241,7 +241,7 @@ function BuildSettingForm(props: ISettingFormProps): JSX.Element {
     DOMUtils.createDomID() + '-line-number-input'
   );
   return (
-    <div className="array-item">
+    <div className="rjsf-array-item">
       <div className="form-group ">
         <div className="jp-FormGroup-content">
           <div className="jp-objectFieldWrapper">
@@ -491,7 +491,7 @@ interface IProps extends FieldProps {
 class SettingRenderer extends React.Component<IProps, IState> {
   constructor(props: IProps) {
     super(props);
-    this._setting = props.formContext.settings;
+    this._setting = props.registry.formContext.settings;
     this._trans = props.translator.load('jupyterlab');
 
     const schema = this._setting.schema['definitions'] as TSchemaDict;
@@ -501,7 +501,8 @@ class SettingRenderer extends React.Component<IProps, IState> {
     this._schema = languageServerSchema['properties'] as TSchemaDict;
     const title = props.schema.title;
     const desc = props.schema.description;
-    const settings: ISettingRegistry.ISettings = props.formContext.settings;
+    const settings: ISettingRegistry.ISettings =
+      props.registry.formContext.settings;
     const compositeData = settings.get(SETTING_NAME).composite as
       | TDict
       | undefined;
@@ -615,7 +616,7 @@ class SettingRenderer extends React.Component<IProps, IState> {
         <fieldset>
           <legend>{this.state.title}</legend>
           <p className="field-description">{this.state.desc}</p>
-          <div className="field field-array field-array-of-object">
+          <div className="rjsf-field rjsf-field-array rjsf-field-array-of-object">
             {Object.entries(this.state.items).map(([hash, value], idx) => {
               return (
                 <BuildSettingForm

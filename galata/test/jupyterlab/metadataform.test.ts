@@ -281,11 +281,8 @@ test.describe('Required metadata', () => {
     // Open and get the form DOM.
     const { form, formGroup } = await getFormGroup(page);
 
-    // Error should be displayed as required field is empty.
-    await expect(formGroup.locator('.validationErrors')).not.toBeEmpty();
-    expect
-      .soft(await form.screenshot())
-      .toMatchSnapshot('metadata-required-missing.png');
+    // Live validation does not run on the first render.
+    await expect(formGroup.locator('.validationErrors')).toBeEmpty();
 
     // Relevant metadata should be empty.
     let cellMetadata = await getCellMetadata(page, 0);
@@ -294,13 +291,23 @@ test.describe('Required metadata', () => {
     // Filling the form.
     await formGroup.locator('input').fill('abc');
 
-    // Metadata should be filled, and error not displayed anymore.
+    // Metadata should be filled, and no error displayed.
     cellMetadata = await getCellMetadata(page, 0);
     expect(cellMetadata['basic-metadata']).toBe('abc');
     await expect(formGroup.locator('.validationErrors')).toBeEmpty();
-    expect(await form.screenshot()).toMatchSnapshot(
-      'metadata-required-filled.png'
-    );
+    expect
+      .soft(await form.screenshot())
+      .toMatchSnapshot('metadata-required-filled.png');
+
+    // Clearing the required field should remove the metadata and display the error.
+    await formGroup.locator('input').fill('');
+    await formGroup.locator('input').blur();
+    cellMetadata = await getCellMetadata(page, 0);
+    expect(cellMetadata['basic-metadata']).toBeUndefined();
+    await expect(formGroup.locator('.validationErrors')).not.toBeEmpty();
+    expect
+      .soft(await form.screenshot())
+      .toMatchSnapshot('metadata-required-missing.png');
   });
 });
 
