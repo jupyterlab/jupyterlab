@@ -885,7 +885,7 @@ class _AppHandler:
         # Ignore disabled extensions that are not installed
         disabled = [i for i in info["disabled"] if i.partition(":")[0] in all_exts]
         if disabled:
-            logger.info("\nDisabled extensions:")
+            logger.info("\nDisabled extensions and plugins:")
             for item in sorted(disabled):
                 # Show that all plugins will be disabled if the whole extension matches
                 if item in all_exts:
