@@ -1132,7 +1132,7 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
         }
 
         let blob: Blob;
-        let name = PathExt.basename(url);
+        let name: string | undefined;
 
         // fetch the file from the URL
         try {
@@ -1163,6 +1163,13 @@ const openUrlPlugin: JupyterFrontEndPlugin<void> = {
             trans.__('Cannot fetch'),
             reason instanceof Error ? reason : String(reason)
           );
+        }
+
+        if (!name) {
+          name = PathExt.basename(url.split(/[?#]/, 1)[0]);
+          if (name && !PathExt.extname(name)) {
+            name += Private.extensionForMimeType(app.docRegistry, blob.type);
+          }
         }
 
         // upload the content of the file to the server
@@ -2135,6 +2142,39 @@ export default plugins;
  * A namespace for private module data.
  */
 namespace Private {
+  /**
+   * Infer an extension only when the response identifies a single extension.
+   */
+  export function extensionForMimeType(
+    registry: DocumentRegistry,
+    contentType: string
+  ): string {
+    const mimeType = contentType.split(';', 1)[0].trim();
+    // Servers often use these types for many different file formats.
+    if (
+      !mimeType ||
+      mimeType === 'application/json' ||
+      mimeType === 'application/octet-stream' ||
+      mimeType === 'text/plain'
+    ) {
+      return '';
+    }
+
+    let extension = '';
+    for (const fileType of registry.fileTypes()) {
+      if (!fileType.mimeTypes.includes(mimeType)) {
+        continue;
+      }
+      for (const candidate of fileType.extensions) {
+        if (extension && extension !== candidate) {
+          return '';
+        }
+        extension = candidate;
+      }
+    }
+    return extension;
+  }
+
   /**
    * Restoration of the default file browser, set by its plugin.
    */

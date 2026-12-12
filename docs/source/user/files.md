@@ -104,6 +104,26 @@ filesystem relative path. This can be used for passing arguments to open
 files in functions called in various kernels.
 If you want to copy the filesystem absolute path, you must add the jupyterlab server config `LabServerApp.copy_absolute_path=True` and `ServerApp.root_dir = 'xxx'`.
 
+### Opening a file from a URL
+
+Choose **File → Open from URL…** and enter the file URL. JupyterLab uses the
+filename from the server's `Content-Disposition` header when available.
+Otherwise, it uses the last part of the URL path. If that name has no
+extension, JupyterLab can add one when the server's `Content-Type` identifies
+a single registered extension. For example, `application/x-ipynb+json` turns
+`123` into `123.ipynb`. Generic types such as `application/json` leave `123`
+unchanged.
+
+For a URL on another origin (a different scheme, host, or port), the server
+must allow the cross-origin request and expose the filename header to the
+browser. To share the original filename, send both headers below in addition
+to the appropriate `Access-Control-Allow-Origin` header.
+
+```http
+Content-Disposition: attachment; filename="lesson.ipynb"
+Access-Control-Expose-Headers: Content-Disposition
+```
+
 ## Creating Files and Activities
 
 (file-create-plus)=
