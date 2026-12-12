@@ -9,6 +9,9 @@
   "references": [
     {
       "path": "../rendermime-interfaces"
+    },
+    {
+      "path": "../translation"
     }
   ]
 }

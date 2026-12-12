@@ -6,6 +6,9 @@
       "path": "../rendermime-interfaces"
     },
     {
+      "path": "../translation"
+    },
+    {
       "path": "."
     },
     {

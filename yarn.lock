@@ -456,15 +456,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@codemirror/commands@npm:^6.10.2":
-  version: 6.10.2
-  resolution: "@codemirror/commands@npm:6.10.2"
+"@codemirror/commands@npm:^6.11.2":
+  version: 6.11.2
+  resolution: "@codemirror/commands@npm:6.11.2"
   dependencies:
     "@codemirror/language": ^6.0.0
-    "@codemirror/state": ^6.4.0
+    "@codemirror/state": ^6.7.0
     "@codemirror/view": ^6.27.0
     "@lezer/common": ^1.1.0
-  checksum: a58eb6a83b6c1f8780ffc2e6c3a5bff5af956faf2c6fe07382b76b7a3d76fbba5c78e95e53ec94a4a4ef7314f23dd7547272da2239e166f9938b40312dd41b59
+  checksum: f294e82f8becbb348666463daa51c6b869b6f0e1d26f5a04399ab2a22d4d4e016bbb110921ece5caaec4d1dc774da750878720ad2ade438963002fe7854376aa
   languageName: node
   linkType: hard
 
@@ -679,7 +679,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@codemirror/state@npm:^6.0.0, @codemirror/state@npm:^6.4.0, @codemirror/state@npm:^6.7.0, @codemirror/state@npm:^6.7.6":
+"@codemirror/state@npm:^6.0.0, @codemirror/state@npm:^6.7.0, @codemirror/state@npm:^6.7.6":
   version: 6.7.6
   resolution: "@codemirror/state@npm:6.7.6"
   dependencies:
@@ -1011,6 +1011,13 @@ __metadata:
     wrap-ansi: ^8.1.0
     wrap-ansi-cjs: "npm:wrap-ansi@^7.0.0"
   checksum: 4a473b9b32a7d4d3cfb7a614226e555091ff0c5a29a1734c28c72a182c2f6699b26fc6b5c2131dfd841e86b185aea714c72201d7c98c2fba5f17709333a67aeb
+  languageName: node
+  linkType: hard
+
+"@isaacs/cliui@npm:^9.0.0":
+  version: 9.0.0
+  resolution: "@isaacs/cliui@npm:9.0.0"
+  checksum: 9b80836cd9fa64099faffc3cb9c0620fd8c1106670f507378c5030daecfe9a29012a67488299e69f3273c6421da2a27ea6a1f1d7600bac01b0cbb5da8eea6277
   languageName: node
   linkType: hard
 
@@ -1408,18 +1415,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/application-extension@^4.7.0-beta.3, @jupyterlab/application-extension@workspace:packages/application-extension, @jupyterlab/application-extension@~4.7.0-beta.3":
+"@jupyterlab/application-extension@^4.7.0-rc.1, @jupyterlab/application-extension@workspace:packages/application-extension, @jupyterlab/application-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/application-extension@workspace:packages/application-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/property-inspector": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/property-inspector": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -1436,59 +1443,59 @@ __metadata:
   resolution: "@jupyterlab/application-top@workspace:dev_mode"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/application": ~4.7.0-beta.3
-    "@jupyterlab/application-extension": ~4.7.0-beta.3
-    "@jupyterlab/apputils-extension": ~4.7.0-beta.3
-    "@jupyterlab/audio-extension": ~4.7.0-beta.3
-    "@jupyterlab/cell-toolbar-extension": ~4.7.0-beta.3
-    "@jupyterlab/celltags-extension": ~4.7.0-beta.3
-    "@jupyterlab/codemirror-extension": ~4.7.0-beta.3
-    "@jupyterlab/completer-extension": ~4.7.0-beta.3
-    "@jupyterlab/console-extension": ~4.7.0-beta.3
-    "@jupyterlab/coreutils": ~6.7.0-beta.3
-    "@jupyterlab/csvviewer-extension": ~4.7.0-beta.3
-    "@jupyterlab/debugger-extension": ~4.7.0-beta.3
-    "@jupyterlab/docmanager-extension": ~4.7.0-beta.3
-    "@jupyterlab/documentsearch-extension": ~4.7.0-beta.3
-    "@jupyterlab/extensionmanager-extension": ~4.7.0-beta.3
-    "@jupyterlab/filebrowser-extension": ~4.7.0-beta.3
-    "@jupyterlab/fileeditor-extension": ~4.7.0-beta.3
-    "@jupyterlab/help-extension": ~4.7.0-beta.3
-    "@jupyterlab/htmlviewer-extension": ~4.7.0-beta.3
-    "@jupyterlab/hub-extension": ~4.7.0-beta.3
-    "@jupyterlab/imageviewer-extension": ~4.7.0-beta.3
-    "@jupyterlab/inspector-extension": ~4.7.0-beta.3
-    "@jupyterlab/javascript-extension": ~4.7.0-beta.3
-    "@jupyterlab/json-extension": ~4.7.0-beta.3
-    "@jupyterlab/launcher-extension": ~4.7.0-beta.3
-    "@jupyterlab/logconsole-extension": ~4.7.0-beta.3
-    "@jupyterlab/lsp-extension": ~4.7.0-beta.3
-    "@jupyterlab/mainmenu-extension": ~4.7.0-beta.3
-    "@jupyterlab/markdownviewer-extension": ~4.7.0-beta.3
-    "@jupyterlab/markedparser-extension": ~4.7.0-beta.3
-    "@jupyterlab/mathjax-extension": ~4.7.0-beta.3
-    "@jupyterlab/mermaid-extension": ~4.7.0-beta.3
-    "@jupyterlab/metadataform-extension": ~4.7.0-beta.3
-    "@jupyterlab/notebook-extension": ~4.7.0-beta.3
-    "@jupyterlab/pdf-extension": ~4.7.0-beta.3
-    "@jupyterlab/pluginmanager-extension": ~4.7.0-beta.3
-    "@jupyterlab/rendermime-extension": ~4.7.0-beta.3
-    "@jupyterlab/running-extension": ~4.7.0-beta.3
-    "@jupyterlab/services-extension": ~4.7.0-beta.3
-    "@jupyterlab/settingeditor-extension": ~4.7.0-beta.3
-    "@jupyterlab/shortcuts-extension": ~5.5.0-beta.3
-    "@jupyterlab/statusbar-extension": ~4.7.0-beta.3
-    "@jupyterlab/terminal-extension": ~4.7.0-beta.3
-    "@jupyterlab/theme-dark-extension": ~4.7.0-beta.3
-    "@jupyterlab/theme-dark-high-contrast-extension": ~4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ~4.7.0-beta.3
-    "@jupyterlab/toc-extension": ~6.7.0-beta.3
-    "@jupyterlab/tooltip-extension": ~4.7.0-beta.3
-    "@jupyterlab/translation-extension": ~4.7.0-beta.3
-    "@jupyterlab/ui-components-extension": ~4.7.0-beta.3
-    "@jupyterlab/vega5-extension": ~4.7.0-beta.3
-    "@jupyterlab/video-extension": ~4.7.0-beta.3
-    "@jupyterlab/workspaces-extension": ~4.7.0-beta.3
+    "@jupyterlab/application": ~4.7.0-rc.1
+    "@jupyterlab/application-extension": ~4.7.0-rc.1
+    "@jupyterlab/apputils-extension": ~4.7.0-rc.1
+    "@jupyterlab/audio-extension": ~4.7.0-rc.1
+    "@jupyterlab/cell-toolbar-extension": ~4.7.0-rc.1
+    "@jupyterlab/celltags-extension": ~4.7.0-rc.1
+    "@jupyterlab/codemirror-extension": ~4.7.0-rc.1
+    "@jupyterlab/completer-extension": ~4.7.0-rc.1
+    "@jupyterlab/console-extension": ~4.7.0-rc.1
+    "@jupyterlab/coreutils": ~6.7.0-rc.1
+    "@jupyterlab/csvviewer-extension": ~4.7.0-rc.1
+    "@jupyterlab/debugger-extension": ~4.7.0-rc.1
+    "@jupyterlab/docmanager-extension": ~4.7.0-rc.1
+    "@jupyterlab/documentsearch-extension": ~4.7.0-rc.1
+    "@jupyterlab/extensionmanager-extension": ~4.7.0-rc.1
+    "@jupyterlab/filebrowser-extension": ~4.7.0-rc.1
+    "@jupyterlab/fileeditor-extension": ~4.7.0-rc.1
+    "@jupyterlab/help-extension": ~4.7.0-rc.1
+    "@jupyterlab/htmlviewer-extension": ~4.7.0-rc.1
+    "@jupyterlab/hub-extension": ~4.7.0-rc.1
+    "@jupyterlab/imageviewer-extension": ~4.7.0-rc.1
+    "@jupyterlab/inspector-extension": ~4.7.0-rc.1
+    "@jupyterlab/javascript-extension": ~4.7.0-rc.1
+    "@jupyterlab/json-extension": ~4.7.0-rc.1
+    "@jupyterlab/launcher-extension": ~4.7.0-rc.1
+    "@jupyterlab/logconsole-extension": ~4.7.0-rc.1
+    "@jupyterlab/lsp-extension": ~4.7.0-rc.1
+    "@jupyterlab/mainmenu-extension": ~4.7.0-rc.1
+    "@jupyterlab/markdownviewer-extension": ~4.7.0-rc.1
+    "@jupyterlab/markedparser-extension": ~4.7.0-rc.1
+    "@jupyterlab/mathjax-extension": ~4.7.0-rc.1
+    "@jupyterlab/mermaid-extension": ~4.7.0-rc.1
+    "@jupyterlab/metadataform-extension": ~4.7.0-rc.1
+    "@jupyterlab/notebook-extension": ~4.7.0-rc.1
+    "@jupyterlab/pdf-extension": ~4.7.0-rc.1
+    "@jupyterlab/pluginmanager-extension": ~4.7.0-rc.1
+    "@jupyterlab/rendermime-extension": ~4.7.0-rc.1
+    "@jupyterlab/running-extension": ~4.7.0-rc.1
+    "@jupyterlab/services-extension": ~4.7.0-rc.1
+    "@jupyterlab/settingeditor-extension": ~4.7.0-rc.1
+    "@jupyterlab/shortcuts-extension": ~5.5.0-rc.1
+    "@jupyterlab/statusbar-extension": ~4.7.0-rc.1
+    "@jupyterlab/terminal-extension": ~4.7.0-rc.1
+    "@jupyterlab/theme-dark-extension": ~4.7.0-rc.1
+    "@jupyterlab/theme-dark-high-contrast-extension": ~4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ~4.7.0-rc.1
+    "@jupyterlab/toc-extension": ~6.7.0-rc.1
+    "@jupyterlab/tooltip-extension": ~4.7.0-rc.1
+    "@jupyterlab/translation-extension": ~4.7.0-rc.1
+    "@jupyterlab/ui-components-extension": ~4.7.0-rc.1
+    "@jupyterlab/vega5-extension": ~4.7.0-rc.1
+    "@jupyterlab/video-extension": ~4.7.0-rc.1
+    "@jupyterlab/workspaces-extension": ~4.7.0-rc.1
     "@module-federation/runtime-tools": ^2.0.0
     "@rsdoctor/rspack-plugin": ^1.5.16
     "@rspack/cli": ^2.0.2
@@ -1508,21 +1515,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/application@^4.7.0-beta.3, @jupyterlab/application@workspace:packages/application, @jupyterlab/application@~4.7.0-beta.3":
+"@jupyterlab/application@^4.7.0-rc.1, @jupyterlab/application@workspace:packages/application, @jupyterlab/application@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/application@workspace:packages/application"
   dependencies:
     "@fortawesome/fontawesome-free": ^5.12.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/application": ^2.4.12
     "@lumino/commands": ^2.3.4
@@ -1540,24 +1547,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/apputils-extension@^4.7.0-beta.3, @jupyterlab/apputils-extension@workspace:packages/apputils-extension, @jupyterlab/apputils-extension@~4.7.0-beta.3":
+"@jupyterlab/apputils-extension@^4.7.0-rc.1, @jupyterlab/apputils-extension@workspace:packages/apputils-extension, @jupyterlab/apputils-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/apputils-extension@workspace:packages/apputils-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
-    "@jupyterlab/workspaces": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
+    "@jupyterlab/workspaces": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -1576,20 +1583,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/apputils@^4.8.0-beta.3, @jupyterlab/apputils@workspace:packages/apputils":
+"@jupyterlab/apputils@^4.8.0-rc.1, @jupyterlab/apputils@workspace:packages/apputils":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/apputils@workspace:packages/apputils"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -1610,14 +1617,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/attachments@^4.7.0-beta.3, @jupyterlab/attachments@workspace:packages/attachments":
+"@jupyterlab/attachments@^4.7.0-rc.1, @jupyterlab/attachments@workspace:packages/attachments":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/attachments@workspace:packages/attachments"
   dependencies:
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
     rimraf: ~5.0.5
@@ -1625,16 +1632,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/audio-extension@^4.7.0-beta.3, @jupyterlab/audio-extension@workspace:packages/audio-extension, @jupyterlab/audio-extension@~4.7.0-beta.3":
+"@jupyterlab/audio-extension@^4.7.0-rc.1, @jupyterlab/audio-extension@workspace:packages/audio-extension, @jupyterlab/audio-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/audio-extension@workspace:packages/audio-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testutils": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testutils": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     "@types/webpack-env": ^1.18.0
@@ -1681,33 +1688,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/cell-toolbar-extension@^4.7.0-beta.3, @jupyterlab/cell-toolbar-extension@workspace:packages/cell-toolbar-extension, @jupyterlab/cell-toolbar-extension@~4.7.0-beta.3":
+"@jupyterlab/cell-toolbar-extension@^4.7.0-rc.1, @jupyterlab/cell-toolbar-extension@workspace:packages/cell-toolbar-extension, @jupyterlab/cell-toolbar-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/cell-toolbar-extension@workspace:packages/cell-toolbar-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cell-toolbar": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cell-toolbar": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/cell-toolbar@^4.7.0-beta.3, @jupyterlab/cell-toolbar@workspace:packages/cell-toolbar":
+"@jupyterlab/cell-toolbar@^4.7.0-rc.1, @jupyterlab/cell-toolbar@workspace:packages/cell-toolbar":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/cell-toolbar@workspace:packages/cell-toolbar"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/disposable": ^2.1.6
@@ -1720,29 +1727,29 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/cells@^4.7.0-beta.3, @jupyterlab/cells@workspace:packages/cells":
+"@jupyterlab/cells@^4.7.0-rc.1, @jupyterlab/cells@workspace:packages/cells":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/cells@workspace:packages/cells"
   dependencies:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/attachments": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/attachments": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/domutils": ^2.0.5
@@ -1761,14 +1768,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/celltags-extension@^4.7.0-beta.3, @jupyterlab/celltags-extension@workspace:packages/celltags-extension, @jupyterlab/celltags-extension@~4.7.0-beta.3":
+"@jupyterlab/celltags-extension@^4.7.0-rc.1, @jupyterlab/celltags-extension@workspace:packages/celltags-extension, @jupyterlab/celltags-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/celltags-extension@workspace:packages/celltags-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
@@ -1777,20 +1784,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/codeeditor@^4.7.0-beta.3, @jupyterlab/codeeditor@workspace:packages/codeeditor":
+"@jupyterlab/codeeditor@^4.7.0-rc.1, @jupyterlab/codeeditor@workspace:packages/codeeditor":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/codeeditor@workspace:packages/codeeditor"
   dependencies:
     "@codemirror/state": ^6.7.6
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/dragdrop": ^2.1.9
@@ -1805,11 +1812,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/codemirror-extension@^4.7.0-beta.3, @jupyterlab/codemirror-extension@workspace:packages/codemirror-extension, @jupyterlab/codemirror-extension@~4.7.0-beta.3":
+"@jupyterlab/codemirror-extension@^4.7.0-rc.1, @jupyterlab/codemirror-extension@workspace:packages/codemirror-extension, @jupyterlab/codemirror-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/codemirror-extension@workspace:packages/codemirror-extension"
   dependencies:
-    "@codemirror/commands": ^6.10.2
+    "@codemirror/commands": ^6.11.2
     "@codemirror/lang-markdown": ^6.5.0
     "@codemirror/lang-python": ^6.2.1
     "@codemirror/language": ^6.12.1
@@ -1818,15 +1825,15 @@ __metadata:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
     "@rjsf/utils": ^5.13.4
@@ -1838,12 +1845,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/codemirror@^4.7.0-beta.3, @jupyterlab/codemirror@workspace:packages/codemirror":
+"@jupyterlab/codemirror@^4.7.0-rc.1, @jupyterlab/codemirror@workspace:packages/codemirror":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/codemirror@workspace:packages/codemirror"
   dependencies:
     "@codemirror/autocomplete": ^6.20.0
-    "@codemirror/commands": ^6.10.2
+    "@codemirror/commands": ^6.11.2
     "@codemirror/lang-cpp": ^6.0.3
     "@codemirror/lang-css": ^6.3.1
     "@codemirror/lang-html": ^6.4.11
@@ -1863,12 +1870,12 @@ __metadata:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lezer/common": ^1.2.1
     "@lezer/generator": ^1.7.0
     "@lezer/highlight": ^1.2.0
@@ -1887,16 +1894,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/completer-extension@^4.7.0-beta.3, @jupyterlab/completer-extension@workspace:packages/completer-extension, @jupyterlab/completer-extension@~4.7.0-beta.3":
+"@jupyterlab/completer-extension@^4.7.0-rc.1, @jupyterlab/completer-extension@workspace:packages/completer-extension, @jupyterlab/completer-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/completer-extension@workspace:packages/completer-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@rjsf/utils": ^5.13.4
@@ -1906,7 +1913,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/completer@^4.7.0-beta.3, @jupyterlab/completer@workspace:packages/completer":
+"@jupyterlab/completer@^4.7.0-rc.1, @jupyterlab/completer@workspace:packages/completer":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/completer@workspace:packages/completer"
   dependencies:
@@ -1914,17 +1921,17 @@ __metadata:
     "@codemirror/state": ^6.7.6
     "@codemirror/view": ^6.43.15
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1939,23 +1946,23 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/console-extension@^4.7.0-beta.3, @jupyterlab/console-extension@workspace:packages/console-extension, @jupyterlab/console-extension@~4.7.0-beta.3":
+"@jupyterlab/console-extension@^4.7.0-rc.1, @jupyterlab/console-extension@workspace:packages/console-extension, @jupyterlab/console-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/console-extension@workspace:packages/console-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -1966,24 +1973,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/console@^4.7.0-beta.3, @jupyterlab/console@workspace:packages/console":
+"@jupyterlab/console@^4.7.0-rc.1, @jupyterlab/console@workspace:packages/console":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/console@workspace:packages/console"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/dragdrop": ^2.1.9
@@ -1997,7 +2004,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/core-meta@^4.7.0-beta.3, @jupyterlab/core-meta@workspace:packages/core-meta":
+"@jupyterlab/core-meta@^4.7.0-rc.1, @jupyterlab/core-meta@workspace:packages/core-meta":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/core-meta@workspace:packages/core-meta"
   languageName: unknown
@@ -2010,7 +2017,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/coreutils@^6.7.0-beta.3, @jupyterlab/coreutils@workspace:packages/coreutils, @jupyterlab/coreutils@~6.7.0-beta.3":
+"@jupyterlab/coreutils@^6.7.0-rc.1, @jupyterlab/coreutils@workspace:packages/coreutils, @jupyterlab/coreutils@~6.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/coreutils@workspace:packages/coreutils"
   dependencies:
@@ -2034,19 +2041,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/csvviewer-extension@^4.7.0-beta.3, @jupyterlab/csvviewer-extension@workspace:packages/csvviewer-extension, @jupyterlab/csvviewer-extension@~4.7.0-beta.3":
+"@jupyterlab/csvviewer-extension@^4.7.0-rc.1, @jupyterlab/csvviewer-extension@workspace:packages/csvviewer-extension, @jupyterlab/csvviewer-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/csvviewer-extension@workspace:packages/csvviewer-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/csvviewer": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/csvviewer": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/datagrid": ^2.6.0
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
@@ -2054,15 +2061,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/csvviewer@^4.7.0-beta.3, @jupyterlab/csvviewer@workspace:packages/csvviewer":
+"@jupyterlab/csvviewer@^4.7.0-rc.1, @jupyterlab/csvviewer@workspace:packages/csvviewer":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/csvviewer@workspace:packages/csvviewer"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/datagrid": ^2.6.0
     "@lumino/disposable": ^2.1.6
@@ -2078,27 +2085,27 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/debugger-extension@^4.7.0-beta.3, @jupyterlab/debugger-extension@workspace:packages/debugger-extension, @jupyterlab/debugger-extension@~4.7.0-beta.3":
+"@jupyterlab/debugger-extension@^4.7.0-rc.1, @jupyterlab/debugger-extension@workspace:packages/debugger-extension, @jupyterlab/debugger-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/debugger-extension@workspace:packages/debugger-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/debugger": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/debugger": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
@@ -2108,7 +2115,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/debugger@^4.7.0-beta.3, @jupyterlab/debugger@workspace:packages/debugger":
+"@jupyterlab/debugger@^4.7.0-rc.1, @jupyterlab/debugger@workspace:packages/debugger":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/debugger@workspace:packages/debugger"
   dependencies:
@@ -2116,24 +2123,24 @@ __metadata:
     "@codemirror/view": ^6.43.15
     "@jupyter/react-components": ^0.17.1
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2153,22 +2160,22 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/docmanager-extension@^4.7.0-beta.3, @jupyterlab/docmanager-extension@workspace:packages/docmanager-extension, @jupyterlab/docmanager-extension@~4.7.0-beta.3":
+"@jupyterlab/docmanager-extension@^4.7.0-rc.1, @jupyterlab/docmanager-extension@workspace:packages/docmanager-extension, @jupyterlab/docmanager-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/docmanager-extension@workspace:packages/docmanager-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2181,20 +2188,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/docmanager@^4.7.0-beta.3, @jupyterlab/docmanager@workspace:packages/docmanager":
+"@jupyterlab/docmanager@^4.7.0-rc.1, @jupyterlab/docmanager@workspace:packages/docmanager":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/docmanager@workspace:packages/docmanager"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -2211,21 +2218,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/docregistry@^4.7.0-beta.3, @jupyterlab/docregistry@workspace:packages/docregistry":
+"@jupyterlab/docregistry@^4.7.0-rc.1, @jupyterlab/docregistry@workspace:packages/docregistry":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/docregistry@workspace:packages/docregistry"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -2241,15 +2248,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/documentsearch-extension@^4.7.0-beta.3, @jupyterlab/documentsearch-extension@workspace:packages/documentsearch-extension, @jupyterlab/documentsearch-extension@~4.7.0-beta.3":
+"@jupyterlab/documentsearch-extension@^4.7.0-rc.1, @jupyterlab/documentsearch-extension@workspace:packages/documentsearch-extension, @jupyterlab/documentsearch-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/documentsearch-extension@workspace:packages/documentsearch-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
@@ -2257,14 +2264,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/documentsearch@^4.7.0-beta.3, @jupyterlab/documentsearch@workspace:packages/documentsearch":
+"@jupyterlab/documentsearch@^4.7.0-rc.1, @jupyterlab/documentsearch@workspace:packages/documentsearch":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/documentsearch@workspace:packages/documentsearch"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -2285,38 +2292,38 @@ __metadata:
   resolution: "@jupyterlab/example-app@workspace:examples/app"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/application-extension": ^4.7.0-beta.3
-    "@jupyterlab/apputils-extension": ^4.7.0-beta.3
-    "@jupyterlab/celltags-extension": ^4.7.0-beta.3
-    "@jupyterlab/codemirror-extension": ^4.7.0-beta.3
-    "@jupyterlab/completer-extension": ^4.7.0-beta.3
-    "@jupyterlab/console-extension": ^4.7.0-beta.3
-    "@jupyterlab/csvviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/docmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser-extension": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/help-extension": ^4.7.0-beta.3
-    "@jupyterlab/imageviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/inspector-extension": ^4.7.0-beta.3
-    "@jupyterlab/launcher-extension": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu-extension": ^4.7.0-beta.3
-    "@jupyterlab/markdownviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/mathjax-extension": ^4.7.0-beta.3
-    "@jupyterlab/metadataform-extension": ^4.7.0-beta.3
-    "@jupyterlab/notebook-extension": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-extension": ^4.7.0-beta.3
-    "@jupyterlab/running-extension": ^4.7.0-beta.3
-    "@jupyterlab/settingeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/shortcuts-extension": ^5.5.0-beta.3
-    "@jupyterlab/statusbar-extension": ^4.7.0-beta.3
-    "@jupyterlab/theme-dark-extension": ^4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/toc-extension": ^6.7.0-beta.3
-    "@jupyterlab/tooltip-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/translation-extension": ^4.7.0-beta.3
-    "@jupyterlab/ui-components-extension": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/application-extension": ^4.7.0-rc.1
+    "@jupyterlab/apputils-extension": ^4.7.0-rc.1
+    "@jupyterlab/celltags-extension": ^4.7.0-rc.1
+    "@jupyterlab/codemirror-extension": ^4.7.0-rc.1
+    "@jupyterlab/completer-extension": ^4.7.0-rc.1
+    "@jupyterlab/console-extension": ^4.7.0-rc.1
+    "@jupyterlab/csvviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/docmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser-extension": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/help-extension": ^4.7.0-rc.1
+    "@jupyterlab/imageviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/inspector-extension": ^4.7.0-rc.1
+    "@jupyterlab/launcher-extension": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu-extension": ^4.7.0-rc.1
+    "@jupyterlab/markdownviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/mathjax-extension": ^4.7.0-rc.1
+    "@jupyterlab/metadataform-extension": ^4.7.0-rc.1
+    "@jupyterlab/notebook-extension": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-extension": ^4.7.0-rc.1
+    "@jupyterlab/running-extension": ^4.7.0-rc.1
+    "@jupyterlab/settingeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/shortcuts-extension": ^5.5.0-rc.1
+    "@jupyterlab/statusbar-extension": ^4.7.0-rc.1
+    "@jupyterlab/theme-dark-extension": ^4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/toc-extension": ^6.7.0-rc.1
+    "@jupyterlab/tooltip-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/translation-extension": ^4.7.0-rc.1
+    "@jupyterlab/ui-components-extension": ^4.7.0-rc.1
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
@@ -2336,16 +2343,16 @@ __metadata:
   dependencies:
     "@jupyter/web-components": ^0.17.1
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
@@ -2364,14 +2371,14 @@ __metadata:
   dependencies:
     "@jupyter/web-components": ^0.17.1
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
@@ -2388,47 +2395,47 @@ __metadata:
   resolution: "@jupyterlab/example-federated-core@workspace:examples/federated/core_package"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/application-extension": ^4.7.0-beta.3
-    "@jupyterlab/apputils-extension": ^4.7.0-beta.3
-    "@jupyterlab/celltags-extension": ^4.7.0-beta.3
-    "@jupyterlab/codemirror-extension": ^4.7.0-beta.3
-    "@jupyterlab/completer-extension": ^4.7.0-beta.3
-    "@jupyterlab/console-extension": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/csvviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/debugger-extension": ^4.7.0-beta.3
-    "@jupyterlab/docmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch-extension": ^4.7.0-beta.3
-    "@jupyterlab/extensionmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser-extension": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/help-extension": ^4.7.0-beta.3
-    "@jupyterlab/htmlviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/hub-extension": ^4.7.0-beta.3
-    "@jupyterlab/imageviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/inspector-extension": ^4.7.0-beta.3
-    "@jupyterlab/javascript-extension": ^4.7.0-beta.3
-    "@jupyterlab/json-extension": ^4.7.0-beta.3
-    "@jupyterlab/launcher-extension": ^4.7.0-beta.3
-    "@jupyterlab/logconsole-extension": ^4.7.0-beta.3
-    "@jupyterlab/lsp-extension": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu-extension": ^4.7.0-beta.3
-    "@jupyterlab/mathjax-extension": ^4.7.0-beta.3
-    "@jupyterlab/metadataform-extension": ^4.7.0-beta.3
-    "@jupyterlab/notebook-extension": ^4.7.0-beta.3
-    "@jupyterlab/pdf-extension": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-extension": ^4.7.0-beta.3
-    "@jupyterlab/settingeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/shortcuts-extension": ^5.5.0-beta.3
-    "@jupyterlab/statusbar-extension": ^4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/toc-extension": ^6.7.0-beta.3
-    "@jupyterlab/tooltip-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/translation-extension": ^4.7.0-beta.3
-    "@jupyterlab/ui-components-extension": ^4.7.0-beta.3
-    "@jupyterlab/vega5-extension": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/application-extension": ^4.7.0-rc.1
+    "@jupyterlab/apputils-extension": ^4.7.0-rc.1
+    "@jupyterlab/celltags-extension": ^4.7.0-rc.1
+    "@jupyterlab/codemirror-extension": ^4.7.0-rc.1
+    "@jupyterlab/completer-extension": ^4.7.0-rc.1
+    "@jupyterlab/console-extension": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/csvviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/debugger-extension": ^4.7.0-rc.1
+    "@jupyterlab/docmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch-extension": ^4.7.0-rc.1
+    "@jupyterlab/extensionmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser-extension": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/help-extension": ^4.7.0-rc.1
+    "@jupyterlab/htmlviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/hub-extension": ^4.7.0-rc.1
+    "@jupyterlab/imageviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/inspector-extension": ^4.7.0-rc.1
+    "@jupyterlab/javascript-extension": ^4.7.0-rc.1
+    "@jupyterlab/json-extension": ^4.7.0-rc.1
+    "@jupyterlab/launcher-extension": ^4.7.0-rc.1
+    "@jupyterlab/logconsole-extension": ^4.7.0-rc.1
+    "@jupyterlab/lsp-extension": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu-extension": ^4.7.0-rc.1
+    "@jupyterlab/mathjax-extension": ^4.7.0-rc.1
+    "@jupyterlab/metadataform-extension": ^4.7.0-rc.1
+    "@jupyterlab/notebook-extension": ^4.7.0-rc.1
+    "@jupyterlab/pdf-extension": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-extension": ^4.7.0-rc.1
+    "@jupyterlab/settingeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/shortcuts-extension": ^5.5.0-rc.1
+    "@jupyterlab/statusbar-extension": ^4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/toc-extension": ^6.7.0-rc.1
+    "@jupyterlab/tooltip-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/translation-extension": ^4.7.0-rc.1
+    "@jupyterlab/ui-components-extension": ^4.7.0-rc.1
+    "@jupyterlab/vega5-extension": ^4.7.0-rc.1
     "@rspack/cli": ^2.0.2
     fs-extra: ^10.1.0
     glob: ~7.1.6
@@ -2444,15 +2451,15 @@ __metadata:
   resolution: "@jupyterlab/example-federated-md@workspace:examples/federated/md_package"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/example-federated-middle": ^3.6.0-beta.3
-    "@jupyterlab/markdownviewer-extension": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/example-federated-middle": ^3.6.0-rc.1
+    "@jupyterlab/markdownviewer-extension": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/example-federated-middle@^3.6.0-beta.3, @jupyterlab/example-federated-middle@workspace:examples/federated/middle_package":
+"@jupyterlab/example-federated-middle@^3.6.0-rc.1, @jupyterlab/example-federated-middle@workspace:examples/federated/middle_package":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/example-federated-middle@workspace:examples/federated/middle_package"
   dependencies:
@@ -2474,18 +2481,18 @@ __metadata:
   dependencies:
     "@codemirror/lang-markdown": ^6.5.0
     "@jupyter/web-components": ^0.17.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
@@ -2502,10 +2509,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/example-localization@workspace:examples/localization"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
@@ -2523,23 +2530,23 @@ __metadata:
     "@codemirror/lang-markdown": ^6.5.0
     "@jupyter/web-components": ^0.17.1
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/markedparser-extension": ^4.7.0-beta.3
-    "@jupyterlab/mathjax-extension": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/markedparser-extension": ^4.7.0-rc.1
+    "@jupyterlab/mathjax-extension": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
@@ -2556,8 +2563,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/example-services-browser@workspace:packages/services/examples/browser"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
@@ -2570,10 +2577,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/example-services-outputarea@workspace:packages/services/examples/typescript-browser-with-output"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     rimraf: ~5.0.5
@@ -2585,11 +2592,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/example-simple-list@workspace:packages/ui-components/examples/simple-windowed-list"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
@@ -2604,11 +2611,11 @@ __metadata:
   resolution: "@jupyterlab/example-terminal@workspace:examples/terminal"
   dependencies:
     "@jupyter/web-components": ^0.17.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/terminal": ^4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/terminal": ^4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
@@ -2620,31 +2627,31 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/extensionmanager-extension@^4.7.0-beta.3, @jupyterlab/extensionmanager-extension@workspace:packages/extensionmanager-extension, @jupyterlab/extensionmanager-extension@~4.7.0-beta.3":
+"@jupyterlab/extensionmanager-extension@^4.7.0-rc.1, @jupyterlab/extensionmanager-extension@workspace:packages/extensionmanager-extension, @jupyterlab/extensionmanager-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/extensionmanager-extension@workspace:packages/extensionmanager-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/extensionmanager": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/extensionmanager": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/extensionmanager@^4.7.0-beta.3, @jupyterlab/extensionmanager@workspace:packages/extensionmanager":
+"@jupyterlab/extensionmanager@^4.7.0-rc.1, @jupyterlab/extensionmanager@workspace:packages/extensionmanager":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/extensionmanager@workspace:packages/extensionmanager"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/polling": ^2.1.6
@@ -2662,22 +2669,22 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/filebrowser-extension@^4.7.0-beta.3, @jupyterlab/filebrowser-extension@workspace:packages/filebrowser-extension, @jupyterlab/filebrowser-extension@~4.7.0-beta.3":
+"@jupyterlab/filebrowser-extension@^4.7.0-rc.1, @jupyterlab/filebrowser-extension@workspace:packages/filebrowser-extension, @jupyterlab/filebrowser-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/filebrowser-extension@workspace:packages/filebrowser-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2689,20 +2696,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/filebrowser@^4.7.0-beta.3, @jupyterlab/filebrowser@workspace:packages/filebrowser":
+"@jupyterlab/filebrowser@^4.7.0-rc.1, @jupyterlab/filebrowser@workspace:packages/filebrowser":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/filebrowser@workspace:packages/filebrowser"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -2722,35 +2729,35 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/fileeditor-extension@^4.7.0-beta.3, @jupyterlab/fileeditor-extension@workspace:packages/fileeditor-extension, @jupyterlab/fileeditor-extension@~4.7.0-beta.3":
+"@jupyterlab/fileeditor-extension@^4.7.0-rc.1, @jupyterlab/fileeditor-extension@workspace:packages/fileeditor-extension, @jupyterlab/fileeditor-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/fileeditor-extension@workspace:packages/fileeditor-extension"
   dependencies:
-    "@codemirror/commands": ^6.10.2
+    "@codemirror/commands": ^6.11.2
     "@codemirror/search": ^6.6.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -2761,24 +2768,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/fileeditor@^4.7.0-beta.3, @jupyterlab/fileeditor@workspace:packages/fileeditor":
+"@jupyterlab/fileeditor@^4.7.0-rc.1, @jupyterlab/fileeditor@workspace:packages/fileeditor":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/fileeditor@workspace:packages/fileeditor"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
@@ -2799,15 +2806,15 @@ __metadata:
     "@fontsource/dejavu-mono": ^5.2.5
     "@fontsource/dejavu-sans": ^5.2.5
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/debugger": ^4.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/terminal": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/debugger": ^4.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/terminal": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
@@ -2820,15 +2827,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/galata@workspace:galata"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/debugger": ^4.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/debugger": ^4.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@playwright/test": ^1.65.0
     fs-extra: ^10.1.0
@@ -2842,18 +2849,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/help-extension@^4.7.0-beta.3, @jupyterlab/help-extension@workspace:packages/help-extension, @jupyterlab/help-extension@~4.7.0-beta.3":
+"@jupyterlab/help-extension@^4.7.0-rc.1, @jupyterlab/help-extension@workspace:packages/help-extension, @jupyterlab/help-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/help-extension@workspace:packages/help-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -2865,32 +2872,32 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/htmlviewer-extension@^4.7.0-beta.3, @jupyterlab/htmlviewer-extension@workspace:packages/htmlviewer-extension, @jupyterlab/htmlviewer-extension@~4.7.0-beta.3":
+"@jupyterlab/htmlviewer-extension@^4.7.0-rc.1, @jupyterlab/htmlviewer-extension@workspace:packages/htmlviewer-extension, @jupyterlab/htmlviewer-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/htmlviewer-extension@workspace:packages/htmlviewer-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/htmlviewer": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/htmlviewer": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/htmlviewer@^4.7.0-beta.3, @jupyterlab/htmlviewer@workspace:packages/htmlviewer":
+"@jupyterlab/htmlviewer@^4.7.0-rc.1, @jupyterlab/htmlviewer@workspace:packages/htmlviewer":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/htmlviewer@workspace:packages/htmlviewer"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -2900,15 +2907,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/hub-extension@^4.7.0-beta.3, @jupyterlab/hub-extension@workspace:packages/hub-extension, @jupyterlab/hub-extension@~4.7.0-beta.3":
+"@jupyterlab/hub-extension@^4.7.0-rc.1, @jupyterlab/hub-extension@workspace:packages/hub-extension, @jupyterlab/hub-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/hub-extension@workspace:packages/hub-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     rimraf: ~5.0.5
@@ -2916,28 +2923,28 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/imageviewer-extension@^4.7.0-beta.3, @jupyterlab/imageviewer-extension@workspace:packages/imageviewer-extension, @jupyterlab/imageviewer-extension@~4.7.0-beta.3":
+"@jupyterlab/imageviewer-extension@^4.7.0-rc.1, @jupyterlab/imageviewer-extension@workspace:packages/imageviewer-extension, @jupyterlab/imageviewer-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/imageviewer-extension@workspace:packages/imageviewer-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/imageviewer": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/imageviewer": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/imageviewer@^4.7.0-beta.3, @jupyterlab/imageviewer@workspace:packages/imageviewer":
+"@jupyterlab/imageviewer@^4.7.0-rc.1, @jupyterlab/imageviewer@workspace:packages/imageviewer":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/imageviewer@workspace:packages/imageviewer"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
@@ -2948,36 +2955,36 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/inspector-extension@^4.7.0-beta.3, @jupyterlab/inspector-extension@workspace:packages/inspector-extension, @jupyterlab/inspector-extension@~4.7.0-beta.3":
+"@jupyterlab/inspector-extension@^4.7.0-rc.1, @jupyterlab/inspector-extension@workspace:packages/inspector-extension, @jupyterlab/inspector-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/inspector-extension@workspace:packages/inspector-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/inspector": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/inspector": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/inspector@^4.7.0-beta.3, @jupyterlab/inspector@workspace:packages/inspector":
+"@jupyterlab/inspector@^4.7.0-rc.1, @jupyterlab/inspector@workspace:packages/inspector":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/inspector@workspace:packages/inspector"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
@@ -2990,26 +2997,26 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/javascript-extension@^4.7.0-beta.3, @jupyterlab/javascript-extension@workspace:packages/javascript-extension, @jupyterlab/javascript-extension@~4.7.0-beta.3":
+"@jupyterlab/javascript-extension@^4.7.0-rc.1, @jupyterlab/javascript-extension@workspace:packages/javascript-extension, @jupyterlab/javascript-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/javascript-extension@workspace:packages/javascript-extension"
   dependencies:
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/json-extension@^4.7.0-beta.3, @jupyterlab/json-extension@workspace:packages/json-extension, @jupyterlab/json-extension@~4.7.0-beta.3":
+"@jupyterlab/json-extension@^4.7.0-rc.1, @jupyterlab/json-extension@workspace:packages/json-extension, @jupyterlab/json-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/json-extension@workspace:packages/json-extension"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lezer/highlight": ^1.2.0
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
@@ -3024,16 +3031,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/launcher-extension@^4.7.0-beta.3, @jupyterlab/launcher-extension@workspace:packages/launcher-extension, @jupyterlab/launcher-extension@~4.7.0-beta.3":
+"@jupyterlab/launcher-extension@^4.7.0-rc.1, @jupyterlab/launcher-extension@workspace:packages/launcher-extension, @jupyterlab/launcher-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/launcher-extension@workspace:packages/launcher-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
@@ -3042,14 +3049,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/launcher@^4.7.0-beta.3, @jupyterlab/launcher@workspace:packages/launcher":
+"@jupyterlab/launcher@^4.7.0-rc.1, @jupyterlab/launcher@workspace:packages/launcher":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/launcher@workspace:packages/launcher"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -3065,20 +3072,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/logconsole-extension@^4.7.0-beta.3, @jupyterlab/logconsole-extension@workspace:packages/logconsole-extension, @jupyterlab/logconsole-extension@~4.7.0-beta.3":
+"@jupyterlab/logconsole-extension@^4.7.0-rc.1, @jupyterlab/logconsole-extension@workspace:packages/logconsole-extension, @jupyterlab/logconsole-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/logconsole-extension@workspace:packages/logconsole-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/logconsole": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/logconsole": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -3088,17 +3095,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/logconsole@^4.7.0-beta.3, @jupyterlab/logconsole@workspace:packages/logconsole":
+"@jupyterlab/logconsole@^4.7.0-rc.1, @jupyterlab/logconsole@workspace:packages/logconsole":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/logconsole@workspace:packages/logconsole"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
@@ -3111,17 +3118,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/lsp-extension@^4.7.0-beta.3, @jupyterlab/lsp-extension@workspace:packages/lsp-extension, @jupyterlab/lsp-extension@~4.7.0-beta.3":
+"@jupyterlab/lsp-extension@^4.7.0-rc.1, @jupyterlab/lsp-extension@workspace:packages/lsp-extension, @jupyterlab/lsp-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/lsp-extension@workspace:packages/lsp-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/running": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/running": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
@@ -3132,18 +3139,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/lsp@^4.7.0-beta.3, @jupyterlab/lsp@workspace:packages/lsp":
+"@jupyterlab/lsp@^4.7.0-rc.1, @jupyterlab/lsp@workspace:packages/lsp":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/lsp@workspace:packages/lsp"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
@@ -3159,20 +3166,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mainmenu-extension@^4.7.0-beta.3, @jupyterlab/mainmenu-extension@workspace:packages/mainmenu-extension, @jupyterlab/mainmenu-extension@~4.7.0-beta.3":
+"@jupyterlab/mainmenu-extension@^4.7.0-rc.1, @jupyterlab/mainmenu-extension@workspace:packages/mainmenu-extension, @jupyterlab/mainmenu-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mainmenu-extension@workspace:packages/mainmenu-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -3183,14 +3190,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mainmenu@^4.7.0-beta.3, @jupyterlab/mainmenu@workspace:packages/mainmenu":
+"@jupyterlab/mainmenu@^4.7.0-rc.1, @jupyterlab/mainmenu@workspace:packages/mainmenu":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mainmenu@workspace:packages/mainmenu"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -3202,35 +3209,35 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/markdownviewer-extension@^4.7.0-beta.3, @jupyterlab/markdownviewer-extension@workspace:packages/markdownviewer-extension, @jupyterlab/markdownviewer-extension@~4.7.0-beta.3":
+"@jupyterlab/markdownviewer-extension@^4.7.0-rc.1, @jupyterlab/markdownviewer-extension@workspace:packages/markdownviewer-extension, @jupyterlab/markdownviewer-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/markdownviewer-extension@workspace:packages/markdownviewer-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/markdownviewer": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/markdownviewer": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/markdownviewer@^4.7.0-beta.3, @jupyterlab/markdownviewer@workspace:packages/markdownviewer":
+"@jupyterlab/markdownviewer@^4.7.0-rc.1, @jupyterlab/markdownviewer@workspace:packages/markdownviewer":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/markdownviewer@workspace:packages/markdownviewer"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
@@ -3242,15 +3249,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/markedparser-extension@^4.7.0-beta.3, @jupyterlab/markedparser-extension@workspace:packages/markedparser-extension, @jupyterlab/markedparser-extension@~4.7.0-beta.3":
+"@jupyterlab/markedparser-extension@^4.7.0-rc.1, @jupyterlab/markedparser-extension@workspace:packages/markedparser-extension, @jupyterlab/markedparser-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/markedparser-extension@workspace:packages/markedparser-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/mermaid": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/mermaid": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@types/d3": ^7.4.0
     marked: ^17.0.6
@@ -3260,14 +3267,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mathjax-extension@^4.7.0-beta.3, @jupyterlab/mathjax-extension@workspace:packages/mathjax-extension, @jupyterlab/mathjax-extension@~4.7.0-beta.3":
+"@jupyterlab/mathjax-extension@^4.7.0-rc.1, @jupyterlab/mathjax-extension@workspace:packages/mathjax-extension, @jupyterlab/mathjax-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mathjax-extension@workspace:packages/mathjax-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@mathjax/mathjax-mhchem-font-extension": ^4.1.1
     "@mathjax/mathjax-tex-font": ^4.1.1
     "@mathjax/src": ^4.1.1
@@ -3278,27 +3285,27 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mermaid-extension@^4.7.0-beta.3, @jupyterlab/mermaid-extension@workspace:packages/mermaid-extension, @jupyterlab/mermaid-extension@~4.7.0-beta.3":
+"@jupyterlab/mermaid-extension@^4.7.0-rc.1, @jupyterlab/mermaid-extension@workspace:packages/mermaid-extension, @jupyterlab/mermaid-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mermaid-extension@workspace:packages/mermaid-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/mermaid": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/mermaid": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mermaid@^4.7.0-beta.3, @jupyterlab/mermaid@workspace:packages/mermaid":
+"@jupyterlab/mermaid@^4.7.0-rc.1, @jupyterlab/mermaid@workspace:packages/mermaid":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mermaid@workspace:packages/mermaid"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -3311,33 +3318,33 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/metadataform-extension@^4.7.0-beta.3, @jupyterlab/metadataform-extension@workspace:packages/metadataform-extension, @jupyterlab/metadataform-extension@~4.7.0-beta.3":
+"@jupyterlab/metadataform-extension@^4.7.0-rc.1, @jupyterlab/metadataform-extension@workspace:packages/metadataform-extension, @jupyterlab/metadataform-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/metadataform-extension@workspace:packages/metadataform-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/metadataform": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/metadataform": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/metadataform@^4.7.0-beta.3, @jupyterlab/metadataform@workspace:packages/metadataform":
+"@jupyterlab/metadataform@^4.7.0-rc.1, @jupyterlab/metadataform@workspace:packages/metadataform":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/metadataform@workspace:packages/metadataform"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
@@ -3357,108 +3364,108 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/metapackage@workspace:packages/metapackage"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/application-extension": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/apputils-extension": ^4.7.0-beta.3
-    "@jupyterlab/attachments": ^4.7.0-beta.3
-    "@jupyterlab/audio-extension": ^4.7.0-beta.3
-    "@jupyterlab/cell-toolbar": ^4.7.0-beta.3
-    "@jupyterlab/cell-toolbar-extension": ^4.7.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/celltags-extension": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/codemirror-extension": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/completer-extension": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/console-extension": ^4.7.0-beta.3
-    "@jupyterlab/core-meta": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/csvviewer": ^4.7.0-beta.3
-    "@jupyterlab/csvviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/debugger": ^4.7.0-beta.3
-    "@jupyterlab/debugger-extension": ^4.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch-extension": ^4.7.0-beta.3
-    "@jupyterlab/extensionmanager": ^4.7.0-beta.3
-    "@jupyterlab/extensionmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser-extension": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/fileeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/help-extension": ^4.7.0-beta.3
-    "@jupyterlab/htmlviewer": ^4.7.0-beta.3
-    "@jupyterlab/htmlviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/hub-extension": ^4.7.0-beta.3
-    "@jupyterlab/imageviewer": ^4.7.0-beta.3
-    "@jupyterlab/imageviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/inspector": ^4.7.0-beta.3
-    "@jupyterlab/inspector-extension": ^4.7.0-beta.3
-    "@jupyterlab/javascript-extension": ^4.7.0-beta.3
-    "@jupyterlab/json-extension": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/launcher-extension": ^4.7.0-beta.3
-    "@jupyterlab/logconsole": ^4.7.0-beta.3
-    "@jupyterlab/logconsole-extension": ^4.7.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/lsp-extension": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu-extension": ^4.7.0-beta.3
-    "@jupyterlab/markdownviewer": ^4.7.0-beta.3
-    "@jupyterlab/markdownviewer-extension": ^4.7.0-beta.3
-    "@jupyterlab/markedparser-extension": ^4.7.0-beta.3
-    "@jupyterlab/mathjax-extension": ^4.7.0-beta.3
-    "@jupyterlab/mermaid": ^4.7.0-beta.3
-    "@jupyterlab/mermaid-extension": ^4.7.0-beta.3
-    "@jupyterlab/metadataform": ^4.7.0-beta.3
-    "@jupyterlab/metadataform-extension": ^4.7.0-beta.3
-    "@jupyterlab/nbconvert-css": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/notebook-extension": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/pdf-extension": ^4.7.0-beta.3
-    "@jupyterlab/pluginmanager": ^4.7.0-beta.3
-    "@jupyterlab/pluginmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/property-inspector": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-extension": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/running": ^4.7.0-beta.3
-    "@jupyterlab/running-extension": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/services-extension": ^4.7.0-beta.3
-    "@jupyterlab/settingeditor": ^4.7.0-beta.3
-    "@jupyterlab/settingeditor-extension": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/shortcuts-extension": ^5.5.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/statusbar-extension": ^4.7.0-beta.3
-    "@jupyterlab/terminal": ^4.7.0-beta.3
-    "@jupyterlab/terminal-extension": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/theme-dark-extension": ^4.7.0-beta.3
-    "@jupyterlab/theme-dark-high-contrast-extension": ^4.7.0-beta.3
-    "@jupyterlab/theme-light-extension": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/toc-extension": ^6.7.0-beta.3
-    "@jupyterlab/tooltip": ^4.7.0-beta.3
-    "@jupyterlab/tooltip-extension": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/translation-extension": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
-    "@jupyterlab/ui-components-extension": ^4.7.0-beta.3
-    "@jupyterlab/vega5-extension": ^4.7.0-beta.3
-    "@jupyterlab/video-extension": ^4.7.0-beta.3
-    "@jupyterlab/workspaces": ^4.7.0-beta.3
-    "@jupyterlab/workspaces-extension": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/application-extension": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/apputils-extension": ^4.7.0-rc.1
+    "@jupyterlab/attachments": ^4.7.0-rc.1
+    "@jupyterlab/audio-extension": ^4.7.0-rc.1
+    "@jupyterlab/cell-toolbar": ^4.7.0-rc.1
+    "@jupyterlab/cell-toolbar-extension": ^4.7.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/celltags-extension": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/codemirror-extension": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/completer-extension": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/console-extension": ^4.7.0-rc.1
+    "@jupyterlab/core-meta": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/csvviewer": ^4.7.0-rc.1
+    "@jupyterlab/csvviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/debugger": ^4.7.0-rc.1
+    "@jupyterlab/debugger-extension": ^4.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch-extension": ^4.7.0-rc.1
+    "@jupyterlab/extensionmanager": ^4.7.0-rc.1
+    "@jupyterlab/extensionmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser-extension": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/fileeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/help-extension": ^4.7.0-rc.1
+    "@jupyterlab/htmlviewer": ^4.7.0-rc.1
+    "@jupyterlab/htmlviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/hub-extension": ^4.7.0-rc.1
+    "@jupyterlab/imageviewer": ^4.7.0-rc.1
+    "@jupyterlab/imageviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/inspector": ^4.7.0-rc.1
+    "@jupyterlab/inspector-extension": ^4.7.0-rc.1
+    "@jupyterlab/javascript-extension": ^4.7.0-rc.1
+    "@jupyterlab/json-extension": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/launcher-extension": ^4.7.0-rc.1
+    "@jupyterlab/logconsole": ^4.7.0-rc.1
+    "@jupyterlab/logconsole-extension": ^4.7.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/lsp-extension": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu-extension": ^4.7.0-rc.1
+    "@jupyterlab/markdownviewer": ^4.7.0-rc.1
+    "@jupyterlab/markdownviewer-extension": ^4.7.0-rc.1
+    "@jupyterlab/markedparser-extension": ^4.7.0-rc.1
+    "@jupyterlab/mathjax-extension": ^4.7.0-rc.1
+    "@jupyterlab/mermaid": ^4.7.0-rc.1
+    "@jupyterlab/mermaid-extension": ^4.7.0-rc.1
+    "@jupyterlab/metadataform": ^4.7.0-rc.1
+    "@jupyterlab/metadataform-extension": ^4.7.0-rc.1
+    "@jupyterlab/nbconvert-css": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/notebook-extension": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/pdf-extension": ^4.7.0-rc.1
+    "@jupyterlab/pluginmanager": ^4.7.0-rc.1
+    "@jupyterlab/pluginmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/property-inspector": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-extension": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/running": ^4.7.0-rc.1
+    "@jupyterlab/running-extension": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/services-extension": ^4.7.0-rc.1
+    "@jupyterlab/settingeditor": ^4.7.0-rc.1
+    "@jupyterlab/settingeditor-extension": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/shortcuts-extension": ^5.5.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/statusbar-extension": ^4.7.0-rc.1
+    "@jupyterlab/terminal": ^4.7.0-rc.1
+    "@jupyterlab/terminal-extension": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/theme-dark-extension": ^4.7.0-rc.1
+    "@jupyterlab/theme-dark-high-contrast-extension": ^4.7.0-rc.1
+    "@jupyterlab/theme-light-extension": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/toc-extension": ^6.7.0-rc.1
+    "@jupyterlab/tooltip": ^4.7.0-rc.1
+    "@jupyterlab/tooltip-extension": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/translation-extension": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
+    "@jupyterlab/ui-components-extension": ^4.7.0-rc.1
+    "@jupyterlab/vega5-extension": ^4.7.0-rc.1
+    "@jupyterlab/video-extension": ^4.7.0-rc.1
+    "@jupyterlab/workspaces": ^4.7.0-rc.1
+    "@jupyterlab/workspaces-extension": ^4.7.0-rc.1
     "@types/jest": ^29.2.0
     fs-extra: ^10.1.0
     jest: ^29.2.0
@@ -3473,7 +3480,7 @@ __metadata:
   resolution: "@jupyterlab/mock-consumer@workspace:jupyterlab/tests/mock_packages/interop/consumer"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/mock-token": ^4.7.0-beta.3
+    "@jupyterlab/mock-token": ^4.7.0-rc.1
   languageName: unknown
   linkType: soft
 
@@ -3482,7 +3489,7 @@ __metadata:
   resolution: "@jupyterlab/mock-extension@workspace:jupyterlab/tests/mock_packages/extension"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/launcher": ^4.7.0-beta.3
+    "@jupyterlab/launcher": ^4.7.0-rc.1
   languageName: unknown
   linkType: soft
 
@@ -3491,7 +3498,7 @@ __metadata:
   resolution: "@jupyterlab/mock-provider@workspace:jupyterlab/tests/mock_packages/interop/provider"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/mock-token": ^4.7.0-beta.3
+    "@jupyterlab/mock-token": ^4.7.0-rc.1
   languageName: unknown
   linkType: soft
 
@@ -3500,11 +3507,11 @@ __metadata:
   resolution: "@jupyterlab/mock-service-manager-extension@workspace:jupyterlab/tests/mock_packages/service-manager-extension"
   dependencies:
     "@jupyter/builder": ^1.3.1
-    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-rc.1
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/mock-token@^4.7.0-beta.3, @jupyterlab/mock-token@workspace:jupyterlab/tests/mock_packages/interop/token":
+"@jupyterlab/mock-token@^4.7.0-rc.1, @jupyterlab/mock-token@workspace:jupyterlab/tests/mock_packages/interop/token":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/mock-token@workspace:jupyterlab/tests/mock_packages/interop/token"
   dependencies:
@@ -3512,17 +3519,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/nbconvert-css@^4.7.0-beta.3, @jupyterlab/nbconvert-css@workspace:packages/nbconvert-css":
+"@jupyterlab/nbconvert-css@^4.7.0-rc.1, @jupyterlab/nbconvert-css@workspace:packages/nbconvert-css":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/nbconvert-css@workspace:packages/nbconvert-css"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
@@ -3531,11 +3538,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/nbformat@^4.7.0-beta.3, @jupyterlab/nbformat@workspace:packages/nbformat":
+"@jupyterlab/nbformat@^4.7.0-rc.1, @jupyterlab/nbformat@workspace:packages/nbformat":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/nbformat@workspace:packages/nbformat"
   dependencies:
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     jest: ^29.2.0
@@ -3553,41 +3560,41 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/notebook-extension@^4.7.0-beta.3, @jupyterlab/notebook-extension@workspace:packages/notebook-extension, @jupyterlab/notebook-extension@~4.7.0-beta.3":
+"@jupyterlab/notebook-extension@^4.7.0-rc.1, @jupyterlab/notebook-extension@workspace:packages/notebook-extension, @jupyterlab/notebook-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/notebook-extension@workspace:packages/notebook-extension"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/completer": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docmanager-extension": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/logconsole": ^4.7.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/metadataform": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/property-inspector": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/completer": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docmanager-extension": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/logconsole": ^4.7.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/metadataform": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/property-inspector": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -3602,31 +3609,31 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/notebook@^4.7.0-beta.3, @jupyterlab/notebook@workspace:packages/notebook":
+"@jupyterlab/notebook@^4.7.0-rc.1, @jupyterlab/notebook@workspace:packages/notebook":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/notebook@workspace:packages/notebook"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/cells": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/codemirror": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/lsp": ^4.7.0-beta.3
-    "@jupyterlab/markedparser-extension": ^4.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/outputarea": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/cells": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/codemirror": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/lsp": ^4.7.0-rc.1
+    "@jupyterlab/markedparser-extension": ^4.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/outputarea": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -3647,11 +3654,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/observables@^5.7.0-beta.3, @jupyterlab/observables@workspace:packages/observables":
+"@jupyterlab/observables@^5.7.0-rc.1, @jupyterlab/observables@workspace:packages/observables":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/observables@workspace:packages/observables"
   dependencies:
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -3664,18 +3671,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/outputarea@^4.7.0-beta.3, @jupyterlab/outputarea@workspace:packages/outputarea":
+"@jupyterlab/outputarea@^4.7.0-rc.1, @jupyterlab/outputarea@workspace:packages/outputarea":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/outputarea@workspace:packages/outputarea"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -3690,11 +3697,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/pdf-extension@^4.7.0-beta.3, @jupyterlab/pdf-extension@workspace:packages/pdf-extension, @jupyterlab/pdf-extension@~4.7.0-beta.3":
+"@jupyterlab/pdf-extension@^4.7.0-rc.1, @jupyterlab/pdf-extension@workspace:packages/pdf-extension, @jupyterlab/pdf-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/pdf-extension@workspace:packages/pdf-extension"
   dependencies:
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -3703,32 +3710,32 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/pluginmanager-extension@^4.7.0-beta.3, @jupyterlab/pluginmanager-extension@workspace:packages/pluginmanager-extension, @jupyterlab/pluginmanager-extension@~4.7.0-beta.3":
+"@jupyterlab/pluginmanager-extension@^4.7.0-rc.1, @jupyterlab/pluginmanager-extension@workspace:packages/pluginmanager-extension, @jupyterlab/pluginmanager-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/pluginmanager-extension@workspace:packages/pluginmanager-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/pluginmanager": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/pluginmanager": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/pluginmanager@^4.7.0-beta.3, @jupyterlab/pluginmanager@workspace:packages/pluginmanager":
+"@jupyterlab/pluginmanager@^4.7.0-rc.1, @jupyterlab/pluginmanager@workspace:packages/pluginmanager":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/pluginmanager@workspace:packages/pluginmanager"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -3740,13 +3747,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/property-inspector@^4.7.0-beta.3, @jupyterlab/property-inspector@workspace:packages/property-inspector":
+"@jupyterlab/property-inspector@^4.7.0-rc.1, @jupyterlab/property-inspector@workspace:packages/property-inspector":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/property-inspector@workspace:packages/property-inspector"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
@@ -3758,21 +3765,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/rendermime-extension@^4.7.0-beta.3, @jupyterlab/rendermime-extension@workspace:packages/rendermime-extension, @jupyterlab/rendermime-extension@~4.7.0-beta.3":
+"@jupyterlab/rendermime-extension@^4.7.0-rc.1, @jupyterlab/rendermime-extension@workspace:packages/rendermime-extension, @jupyterlab/rendermime-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/rendermime-extension@workspace:packages/rendermime-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/rendermime-interfaces@^3.15.0-beta.3, @jupyterlab/rendermime-interfaces@workspace:packages/rendermime-interfaces":
+"@jupyterlab/rendermime-interfaces@^3.15.0-rc.1, @jupyterlab/rendermime-interfaces@workspace:packages/rendermime-interfaces":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/rendermime-interfaces@workspace:packages/rendermime-interfaces"
   dependencies:
@@ -3783,18 +3790,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/rendermime@^4.7.0-beta.3, @jupyterlab/rendermime@workspace:packages/rendermime":
+"@jupyterlab/rendermime@^4.7.0-rc.1, @jupyterlab/rendermime@workspace:packages/rendermime":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/rendermime@workspace:packages/rendermime"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/signaling": ^2.1.6
@@ -3825,6 +3832,7 @@ __metadata:
     stylelint-config-standard: ^35.0.0
     stylelint-csstree-validator: ^4.0.0
     stylelint-declaration-strict-value: ^1.11.1
+    tsec: ~0.2.10
     typedoc: ~0.27.4
     typedoc-plugin-mdn-links: ^4.0.4
     typescript-eslint: ^8.0.0
@@ -3832,21 +3840,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/running-extension@^4.7.0-beta.3, @jupyterlab/running-extension@workspace:packages/running-extension, @jupyterlab/running-extension@~4.7.0-beta.3":
+"@jupyterlab/running-extension@^4.7.0-rc.1, @jupyterlab/running-extension@workspace:packages/running-extension, @jupyterlab/running-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/running-extension@workspace:packages/running-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docmanager": ^4.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/running": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docmanager": ^4.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/running": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
@@ -3857,15 +3865,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/running@^4.7.0-beta.3, @jupyterlab/running@workspace:packages/running":
+"@jupyterlab/running@^4.7.0-rc.1, @jupyterlab/running@workspace:packages/running":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/running@workspace:packages/running"
   dependencies:
     "@jupyter/react-components": ^0.17.1
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/domutils": ^2.0.5
@@ -3878,12 +3886,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/services-extension@^4.7.0-beta.3, @jupyterlab/services-extension@workspace:packages/services-extension, @jupyterlab/services-extension@~4.7.0-beta.3":
+"@jupyterlab/services-extension@^4.7.0-rc.1, @jupyterlab/services-extension@workspace:packages/services-extension, @jupyterlab/services-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/services-extension@workspace:packages/services-extension"
   dependencies:
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     rimraf: ~5.0.5
@@ -3891,17 +3899,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/services@^7.7.0-beta.3, @jupyterlab/services@workspace:packages/services":
+"@jupyterlab/services@^7.7.0-rc.1, @jupyterlab/services@workspace:packages/services":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/services@workspace:packages/services"
   dependencies:
     "@jupyter/ydoc": ^4.0.0
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
@@ -3917,22 +3925,22 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/settingeditor-extension@^4.7.0-beta.3, @jupyterlab/settingeditor-extension@workspace:packages/settingeditor-extension, @jupyterlab/settingeditor-extension@~4.7.0-beta.3":
+"@jupyterlab/settingeditor-extension@^4.7.0-rc.1, @jupyterlab/settingeditor-extension@workspace:packages/settingeditor-extension, @jupyterlab/settingeditor-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/settingeditor-extension@workspace:packages/settingeditor-extension"
   dependencies:
-    "@codemirror/commands": ^6.10.2
+    "@codemirror/commands": ^6.11.2
     "@codemirror/view": ^6.43.15
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/pluginmanager": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/settingeditor": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/pluginmanager": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/settingeditor": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/disposable": ^2.1.6
     react: ^18.2.0
     rimraf: ~5.0.5
@@ -3940,20 +3948,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/settingeditor@^4.7.0-beta.3, @jupyterlab/settingeditor@workspace:packages/settingeditor":
+"@jupyterlab/settingeditor@^4.7.0-rc.1, @jupyterlab/settingeditor@workspace:packages/settingeditor":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/settingeditor@workspace:packages/settingeditor"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/inspector": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/inspector": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -3978,14 +3986,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/settingregistry@^4.7.0-beta.3, @jupyterlab/settingregistry@workspace:packages/settingregistry":
+"@jupyterlab/settingregistry@^4.7.0-rc.1, @jupyterlab/settingregistry@workspace:packages/settingregistry":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/settingregistry@workspace:packages/settingregistry"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/nbformat": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/nbformat": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -4003,17 +4011,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/shortcuts-extension@^5.5.0-beta.3, @jupyterlab/shortcuts-extension@workspace:packages/shortcuts-extension, @jupyterlab/shortcuts-extension@~5.5.0-beta.3":
+"@jupyterlab/shortcuts-extension@^5.5.0-rc.1, @jupyterlab/shortcuts-extension@workspace:packages/shortcuts-extension, @jupyterlab/shortcuts-extension@~5.5.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/shortcuts-extension@workspace:packages/shortcuts-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -4030,11 +4038,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/statedb@^4.7.0-beta.3, @jupyterlab/statedb@workspace:packages/statedb":
+"@jupyterlab/statedb@^4.7.0-rc.1, @jupyterlab/statedb@workspace:packages/statedb":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/statedb@workspace:packages/statedb"
   dependencies:
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -4047,15 +4055,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/statusbar-extension@^4.7.0-beta.3, @jupyterlab/statusbar-extension@workspace:packages/statusbar-extension, @jupyterlab/statusbar-extension@~4.7.0-beta.3":
+"@jupyterlab/statusbar-extension@^4.7.0-rc.1, @jupyterlab/statusbar-extension@workspace:packages/statusbar-extension, @jupyterlab/statusbar-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/statusbar-extension@workspace:packages/statusbar-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@types/react": ^18.0.26
     "@types/react-dom": ^18.0.9
     rimraf: ~5.0.5
@@ -4063,13 +4071,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/statusbar@^4.7.0-beta.3, @jupyterlab/statusbar@workspace:packages/statusbar":
+"@jupyterlab/statusbar@^4.7.0-rc.1, @jupyterlab/statusbar@workspace:packages/statusbar":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/statusbar@workspace:packages/statusbar"
   dependencies:
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
@@ -4088,31 +4096,31 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/template@workspace:buildutils/template"
   dependencies:
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@types/jest": ^29.2.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/terminal-extension@^4.7.0-beta.3, @jupyterlab/terminal-extension@workspace:packages/terminal-extension, @jupyterlab/terminal-extension@~4.7.0-beta.3":
+"@jupyterlab/terminal-extension@^4.7.0-rc.1, @jupyterlab/terminal-extension@workspace:packages/terminal-extension, @jupyterlab/terminal-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/terminal-extension@workspace:packages/terminal-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/documentsearch": ^4.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/launcher": ^4.7.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/running": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/statusbar": ^4.7.0-beta.3
-    "@jupyterlab/terminal": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/documentsearch": ^4.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/launcher": ^4.7.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/running": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/statusbar": ^4.7.0-rc.1
+    "@jupyterlab/terminal": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/polling": ^2.1.6
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
@@ -4123,14 +4131,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/terminal@^4.7.0-beta.3, @jupyterlab/terminal@workspace:packages/terminal":
+"@jupyterlab/terminal@^4.7.0-rc.1, @jupyterlab/terminal@workspace:packages/terminal":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/terminal@workspace:packages/terminal"
   dependencies:
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/domutils": ^2.0.5
     "@lumino/messaging": ^2.0.5
@@ -4150,7 +4158,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/testing@^4.7.0-beta.3, @jupyterlab/testing@workspace:packages/testing":
+"@jupyterlab/testing@^4.7.0-rc.1, @jupyterlab/testing@workspace:packages/testing":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/testing@workspace:packages/testing"
   dependencies:
@@ -4158,7 +4166,7 @@ __metadata:
     "@babel/plugin-transform-dynamic-import": ^7.27.1
     "@babel/plugin-transform-export-namespace-from": ^7.27.1
     "@babel/plugin-transform-modules-commonjs": ^7.28.6
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
     "@types/jest": ^29.2.0
@@ -4177,85 +4185,85 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/testutils@^4.7.0-beta.3, @jupyterlab/testutils@workspace:testutils":
+"@jupyterlab/testutils@^4.7.0-rc.1, @jupyterlab/testutils@workspace:testutils":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/testutils@workspace:testutils"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/theme-dark-extension@^4.7.0-beta.3, @jupyterlab/theme-dark-extension@workspace:packages/theme-dark-extension, @jupyterlab/theme-dark-extension@~4.7.0-beta.3":
+"@jupyterlab/theme-dark-extension@^4.7.0-rc.1, @jupyterlab/theme-dark-extension@workspace:packages/theme-dark-extension, @jupyterlab/theme-dark-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/theme-dark-extension@workspace:packages/theme-dark-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/theme-dark-high-contrast-extension@^4.7.0-beta.3, @jupyterlab/theme-dark-high-contrast-extension@workspace:packages/theme-dark-high-contrast-extension, @jupyterlab/theme-dark-high-contrast-extension@~4.7.0-beta.3":
+"@jupyterlab/theme-dark-high-contrast-extension@^4.7.0-rc.1, @jupyterlab/theme-dark-high-contrast-extension@workspace:packages/theme-dark-high-contrast-extension, @jupyterlab/theme-dark-high-contrast-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/theme-dark-high-contrast-extension@workspace:packages/theme-dark-high-contrast-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/theme-light-extension@^4.7.0-beta.3, @jupyterlab/theme-light-extension@workspace:packages/theme-light-extension, @jupyterlab/theme-light-extension@~4.7.0-beta.3":
+"@jupyterlab/theme-light-extension@^4.7.0-rc.1, @jupyterlab/theme-light-extension@workspace:packages/theme-light-extension, @jupyterlab/theme-light-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/theme-light-extension@workspace:packages/theme-light-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/toc-extension@^6.7.0-beta.3, @jupyterlab/toc-extension@workspace:packages/toc-extension, @jupyterlab/toc-extension@~6.7.0-beta.3":
+"@jupyterlab/toc-extension@^6.7.0-rc.1, @jupyterlab/toc-extension@workspace:packages/toc-extension, @jupyterlab/toc-extension@~6.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/toc-extension@workspace:packages/toc-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/toc": ^6.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/toc": ^6.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/disposable": ^2.1.6
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/toc@^6.7.0-beta.3, @jupyterlab/toc@workspace:packages/toc":
+"@jupyterlab/toc@^6.7.0-rc.1, @jupyterlab/toc@workspace:packages/toc":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/toc@workspace:packages/toc"
   dependencies:
     "@jupyter/react-components": ^0.17.1
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
@@ -4270,20 +4278,20 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/tooltip-extension@^4.7.0-beta.3, @jupyterlab/tooltip-extension@workspace:packages/tooltip-extension, @jupyterlab/tooltip-extension@~4.7.0-beta.3":
+"@jupyterlab/tooltip-extension@^4.7.0-rc.1, @jupyterlab/tooltip-extension@workspace:packages/tooltip-extension, @jupyterlab/tooltip-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/tooltip-extension@workspace:packages/tooltip-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/console": ^4.7.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/fileeditor": ^4.7.0-beta.3
-    "@jupyterlab/notebook": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/tooltip": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/console": ^4.7.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/fileeditor": ^4.7.0-rc.1
+    "@jupyterlab/notebook": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/tooltip": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
@@ -4292,14 +4300,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/tooltip@^4.7.0-beta.3, @jupyterlab/tooltip@workspace:packages/tooltip":
+"@jupyterlab/tooltip@^4.7.0-rc.1, @jupyterlab/tooltip@workspace:packages/tooltip":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/tooltip@workspace:packages/tooltip"
   dependencies:
-    "@jupyterlab/codeeditor": ^4.7.0-beta.3
-    "@jupyterlab/rendermime": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/codeeditor": ^4.7.0-rc.1
+    "@jupyterlab/rendermime": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
@@ -4308,29 +4316,29 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/translation-extension@^4.7.0-beta.3, @jupyterlab/translation-extension@workspace:packages/translation-extension, @jupyterlab/translation-extension@~4.7.0-beta.3":
+"@jupyterlab/translation-extension@^4.7.0-rc.1, @jupyterlab/translation-extension@workspace:packages/translation-extension, @jupyterlab/translation-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/translation-extension@workspace:packages/translation-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/mainmenu": ^4.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/mainmenu": ^4.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/translation@^4.7.0-beta.3, @jupyterlab/translation@workspace:packages/translation":
+"@jupyterlab/translation@^4.7.0-rc.1, @jupyterlab/translation@workspace:packages/translation":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/translation@workspace:packages/translation"
   dependencies:
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     jest: ^29.2.0
@@ -4339,28 +4347,28 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/ui-components-extension@^4.7.0-beta.3, @jupyterlab/ui-components-extension@workspace:packages/ui-components-extension, @jupyterlab/ui-components-extension@~4.7.0-beta.3":
+"@jupyterlab/ui-components-extension@^4.7.0-rc.1, @jupyterlab/ui-components-extension@workspace:packages/ui-components-extension, @jupyterlab/ui-components-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/ui-components-extension@workspace:packages/ui-components-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/ui-components@^4.7.0-beta.3, @jupyterlab/ui-components@workspace:packages/ui-components":
+"@jupyterlab/ui-components@^4.7.0-rc.1, @jupyterlab/ui-components@workspace:packages/ui-components":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/ui-components@workspace:packages/ui-components"
   dependencies:
     "@jupyter/react-components": ^0.17.1
     "@jupyter/web-components": ^0.17.1
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/observables": ^5.7.0-beta.3
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/observables": ^5.7.0-rc.1
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/algorithm": ^2.0.5
     "@lumino/commands": ^2.3.4
     "@lumino/coreutils": ^2.2.3
@@ -4387,12 +4395,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/vega5-extension@^4.7.0-beta.3, @jupyterlab/vega5-extension@workspace:packages/vega5-extension, @jupyterlab/vega5-extension@~4.7.0-beta.3":
+"@jupyterlab/vega5-extension@^4.7.0-rc.1, @jupyterlab/vega5-extension@workspace:packages/vega5-extension, @jupyterlab/vega5-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/vega5-extension@workspace:packages/vega5-extension"
   dependencies:
-    "@jupyterlab/rendermime-interfaces": ^3.15.0-beta.3
-    "@jupyterlab/testutils": ^4.7.0-beta.3
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.1
+    "@jupyterlab/testutils": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
@@ -4407,16 +4416,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/video-extension@^4.7.0-beta.3, @jupyterlab/video-extension@workspace:packages/video-extension, @jupyterlab/video-extension@~4.7.0-beta.3":
+"@jupyterlab/video-extension@^4.7.0-rc.1, @jupyterlab/video-extension@workspace:packages/video-extension, @jupyterlab/video-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/video-extension@workspace:packages/video-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/docregistry": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testutils": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/docregistry": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testutils": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     "@types/webpack-env": ^1.18.0
@@ -4426,21 +4435,21 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/workspaces-extension@^4.7.0-beta.3, @jupyterlab/workspaces-extension@workspace:packages/workspaces-extension, @jupyterlab/workspaces-extension@~4.7.0-beta.3":
+"@jupyterlab/workspaces-extension@^4.7.0-rc.1, @jupyterlab/workspaces-extension@workspace:packages/workspaces-extension, @jupyterlab/workspaces-extension@~4.7.0-rc.1":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/workspaces-extension@workspace:packages/workspaces-extension"
   dependencies:
-    "@jupyterlab/application": ^4.7.0-beta.3
-    "@jupyterlab/apputils": ^4.8.0-beta.3
-    "@jupyterlab/coreutils": ^6.7.0-beta.3
-    "@jupyterlab/filebrowser": ^4.7.0-beta.3
-    "@jupyterlab/running": ^4.7.0-beta.3
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/settingregistry": ^4.7.0-beta.3
-    "@jupyterlab/statedb": ^4.7.0-beta.3
-    "@jupyterlab/translation": ^4.7.0-beta.3
-    "@jupyterlab/ui-components": ^4.7.0-beta.3
-    "@jupyterlab/workspaces": ^4.7.0-beta.3
+    "@jupyterlab/application": ^4.7.0-rc.1
+    "@jupyterlab/apputils": ^4.8.0-rc.1
+    "@jupyterlab/coreutils": ^6.7.0-rc.1
+    "@jupyterlab/filebrowser": ^4.7.0-rc.1
+    "@jupyterlab/running": ^4.7.0-rc.1
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/settingregistry": ^4.7.0-rc.1
+    "@jupyterlab/statedb": ^4.7.0-rc.1
+    "@jupyterlab/translation": ^4.7.0-rc.1
+    "@jupyterlab/ui-components": ^4.7.0-rc.1
+    "@jupyterlab/workspaces": ^4.7.0-rc.1
     "@types/jest": ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
@@ -4448,12 +4457,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@jupyterlab/workspaces@^4.7.0-beta.3, @jupyterlab/workspaces@workspace:packages/workspaces":
+"@jupyterlab/workspaces@^4.7.0-rc.1, @jupyterlab/workspaces@workspace:packages/workspaces":
   version: 0.0.0-use.local
   resolution: "@jupyterlab/workspaces@workspace:packages/workspaces"
   dependencies:
-    "@jupyterlab/services": ^7.7.0-beta.3
-    "@jupyterlab/testing": ^4.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-rc.1
+    "@jupyterlab/testing": ^4.7.0-rc.1
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/polling": ^2.1.6
@@ -4592,12 +4601,13 @@ __metadata:
   linkType: hard
 
 "@lezer/python@npm:^1.1.4":
-  version: 1.1.7
-  resolution: "@lezer/python@npm:1.1.14"
+  version: 1.1.19
+  resolution: "@lezer/python@npm:1.1.19"
   dependencies:
+    "@lezer/common": ^1.2.0
     "@lezer/highlight": ^1.0.0
     "@lezer/lr": ^1.0.0
-  checksum: 1608187f698e972d11b340dfdfd79e15b1359641e386e386befd37d5e5839620b45a5a39c5616792a24da29ef1d99d11ea0dad52b9617f1767e7ea6a11c2fed3
+  checksum: b0f378b9e87c6683e7cb8945bad4983d4f787ce475816d2e09cccb4af152c91a43040afa02d4724e95a1d8146e9db9c9e36e2caf91d660814b5fccf5062bbd3b
   languageName: node
   linkType: hard
 
@@ -8051,14 +8061,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:^7.0.0, cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
-  version: 7.0.6
-  resolution: "cross-spawn@npm:7.0.6"
+"cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
+  version: 7.1.2
+  resolution: "cross-spawn@npm:7.1.2"
   dependencies:
     path-key: ^3.1.0
     shebang-command: ^2.0.0
     which: ^2.0.1
-  checksum: 8d306efacaf6f3f60e0224c287664093fa9185680b2d195852ba9a863f85d02dcc737094c6e512175f8ee0161f9b87c73c6826034c2422e39de7d6569cf4503b
+  checksum: 9ec12ad4100a390e5601f71797cc8fce29ce070e143adae9b08f0bd36a8159b5f10a341d425e35e5ed1c8eb1340b1cf7efeb7eaa01ef5f69aade700d8c3ad356
   languageName: node
   linkType: hard
 
@@ -8959,14 +8969,14 @@ __metadata:
   linkType: hard
 
 "dompurify@npm:^3.3.3":
-  version: 3.4.17
-  resolution: "dompurify@npm:3.4.17"
+  version: 3.5.1
+  resolution: "dompurify@npm:3.5.1"
   dependencies:
     "@types/trusted-types": ^2.0.7
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 7db2c669f966047fc605321df29369acd8bf25265309b169eca620b79dfa30cc87142fa83b868ddca3636527e97e85afd76a583ea82b68303050218216e1c8b6
+  checksum: 90a39d715b5b30dd160777c8c5801c6fdb7123c287c5db43fa9d7fab40a650cd2796c6db63293a9c98e4b8907d8886878e9d9dfee91288ffb94be5c0e76a8b94
   languageName: node
   linkType: hard
 
@@ -9168,8 +9178,8 @@ __metadata:
   linkType: hard
 
 "engine.io@npm:~6.6.0":
-  version: 6.6.11
-  resolution: "engine.io@npm:6.6.11"
+  version: 6.6.13
+  resolution: "engine.io@npm:6.6.13"
   dependencies:
     "@types/cors": ^2.8.12
     "@types/node": ">=10.0.0"
@@ -9179,8 +9189,8 @@ __metadata:
     cors: ~2.8.5
     debug: ~4.4.1
     engine.io-parser: ~5.2.1
-    ws: ~8.21.0
-  checksum: 32f6fec67c370e13bcd153f72ffb61289be2255f5dd7c44397d0f217df8e53b6ffbd31584dc8a4a98550835e49e55d59ece60653cf7e08d327e2b4babc94ba88
+    ws: ^8.23.0
+  checksum: 933fc604d8ea47377816ec211bf87ff56c142f899fa07f241a6ca81c25f7c537b1f3566a39d0b7a39f77bdbc3e45fe38e4160c81d204a54926bcf9014cd222b5
   languageName: node
   linkType: hard
 
@@ -9884,13 +9894,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"foreground-child@npm:^3.1.0":
-  version: 3.1.1
-  resolution: "foreground-child@npm:3.1.1"
+"foreground-child@npm:^3.1.0, foreground-child@npm:^3.3.1":
+  version: 3.3.1
+  resolution: "foreground-child@npm:3.3.1"
   dependencies:
-    cross-spawn: ^7.0.0
+    cross-spawn: ^7.0.6
     signal-exit: ^4.0.1
-  checksum: 139d270bc82dc9e6f8bc045fe2aae4001dc2472157044fdfad376d0a3457f77857fa883c1c8b21b491c6caade9a926a4bed3d3d2e8d3c9202b151a4cbbd0bcd5
+  checksum: b2c1a6fc0bf0233d645d9fefdfa999abf37db1b33e5dab172b3cbfb0662b88bfbd2c9e7ab853533d199050ec6b65c03fcf078fc212d26e4990220e98c6930eef
   languageName: node
   linkType: hard
 
@@ -10142,6 +10152,22 @@ __metadata:
   bin:
     glob: dist/esm/bin.mjs
   checksum: 4f2fe2511e157b5a3f525a54092169a5f92405f24d2aed3142f4411df328baca13059f4182f1db1bf933e2c69c0bd89e57ae87edd8950cba8c7ccbe84f721cf3
+  languageName: node
+  linkType: hard
+
+"glob@npm:^11.0.3":
+  version: 11.1.0
+  resolution: "glob@npm:11.1.0"
+  dependencies:
+    foreground-child: ^3.3.1
+    jackspeak: ^4.1.1
+    minimatch: ^10.1.1
+    minipass: ^7.1.2
+    package-json-from-dist: ^1.0.0
+    path-scurry: ^2.0.0
+  bin:
+    glob: dist/esm/bin.mjs
+  checksum: 1cfbdc743db77688727411f00233404eb9c67d7c89a4ff1f8b8e60031382d4f695ecf60f279d0d45e5ba2377610572d013a858a433b45a133cf20aba6e3206e0
   languageName: node
   linkType: hard
 
@@ -10982,6 +11008,15 @@ __metadata:
     "@pkgjs/parseargs":
       optional: true
   checksum: 57d43ad11eadc98cdfe7496612f6bbb5255ea69fe51ea431162db302c2a11011642f50cfad57288bd0aea78384a0612b16e131944ad8ecd09d619041c8531b54
+  languageName: node
+  linkType: hard
+
+"jackspeak@npm:^4.1.1":
+  version: 4.2.3
+  resolution: "jackspeak@npm:4.2.3"
+  dependencies:
+    "@isaacs/cliui": ^9.0.0
+  checksum: 256c2a35b781b61a368b29cff30c901163f2726c768920d160a743429ea7ff4a02f254fa5a27ebbf6444c1a544ec45b0f46d5c6a44f6cc23b0bcd2b6b919ccb0
   languageName: node
   linkType: hard
 
@@ -12437,7 +12472,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:10.2.6, minimatch@npm:^10.2.2":
+"minimatch@npm:10.2.6, minimatch@npm:^10.0.3, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2":
   version: 10.2.6
   resolution: "minimatch@npm:10.2.6"
   dependencies:
@@ -12598,7 +12633,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "node-example@workspace:packages/services/examples/node"
   dependencies:
-    "@jupyterlab/services": ^7.7.0-beta.3
+    "@jupyterlab/services": ^7.7.0-rc.1
     rimraf: ~5.0.5
     ws: ^8.11.0
   languageName: unknown
@@ -12870,7 +12905,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"package-json-from-dist@npm:^1.0.1":
+"package-json-from-dist@npm:^1.0.0, package-json-from-dist@npm:^1.0.1":
   version: 1.0.1
   resolution: "package-json-from-dist@npm:1.0.1"
   checksum: 58ee9538f2f762988433da00e26acc788036914d57c71c246bf0be1b60cdbd77dd60b6a3e1a30465f0b248aeb80079e0b34cb6050b1dfa18c06953bb1cbc7602
@@ -13019,7 +13054,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^2.0.2":
+"path-scurry@npm:^2.0.0, path-scurry@npm:^2.0.2":
   version: 2.0.2
   resolution: "path-scurry@npm:2.0.2"
   dependencies:
@@ -14199,12 +14234,12 @@ __metadata:
   linkType: hard
 
 "socket.io-adapter@npm:~2.5.2":
-  version: 2.5.8
-  resolution: "socket.io-adapter@npm:2.5.8"
+  version: 2.5.9
+  resolution: "socket.io-adapter@npm:2.5.9"
   dependencies:
     debug: ~4.4.1
-    ws: ~8.21.0
-  checksum: 1d03c73dc160a196115efe85b9e673a413b4a80fa9363d4c46069f036d49855d7047cd558d72b06ae63dac55e4f3ade149a0c927c37faa2a7edf3b508f2ed1f9
+    ws: ^8.23.0
+  checksum: 2a6803164f2343fbf9a504e7f49dcd78e670c48aef775f1e52b037feb4c0b94882ea9ee1981d5b3d6401955879eefec65e31a8f45273f937b1f542a183a96e52
   languageName: node
   linkType: hard
 
@@ -15000,6 +15035,22 @@ __metadata:
   bin:
     ts-jest: cli.js
   checksum: 535dc42ad523cbe1e387701fb2e448518419b515c082f09b25411f0b3dd0b854cf3e8141c316d6f4b99883aeb4a4f94159cbb1edfb06d7f77ea6229fadb2e1bf
+  languageName: node
+  linkType: hard
+
+"tsec@npm:~0.2.10":
+  version: 0.2.10
+  resolution: "tsec@npm:0.2.10"
+  dependencies:
+    glob: ^11.0.3
+    minimatch: ^10.0.3
+  peerDependencies:
+    "@bazel/bazelisk": ">=1.7.5"
+    "@bazel/concatjs": ">=5.3.0"
+    typescript: ">=3.9.2 <7.0.0"
+  bin:
+    tsec: bin/tsec
+  checksum: 30b1c57713ee4937b82c6517ade1a490908608584d6834ec8c33d1024de0bf2a5b8460b7ffefc6dc10b3c04595dd24620a1a5f8fe0eace54af13f8828bb6be1e
   languageName: node
   linkType: hard
 
@@ -16187,9 +16238,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^8.11.0, ws@npm:~8.21.0":
-  version: 8.21.3
-  resolution: "ws@npm:8.21.3"
+"ws@npm:^8.11.0, ws@npm:^8.23.0":
+  version: 8.23.1
+  resolution: "ws@npm:8.23.1"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ">=5.0.2"
@@ -16198,7 +16249,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 8a28a457a997e0d63b5bc4d35344c342c68038c207013196468c35a80f7220397665739026217e836abc40ea7432483de3fee47a64abdedb4e3d0e3f332dc37b
+  checksum: 97142c56bdff86fdfd28a253c8e100f3bc0cbdd337948729f3893d071286147943a5c24b512d32e746584d1ba2465852d8f3fa285d1a17732d21c87b73bc51e4
   languageName: node
   linkType: hard
 
