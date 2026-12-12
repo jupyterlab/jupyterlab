@@ -3831,7 +3831,7 @@ __metadata:
     stylelint-config-standard: ^35.0.0
     stylelint-csstree-validator: ^4.0.0
     stylelint-declaration-strict-value: ^1.11.1
-    tsec: 0.2.9
+    tsec: ~0.2.10
     typedoc: ~0.27.4
     typedoc-plugin-mdn-links: ^4.0.4
     typescript-eslint: ^8.0.0
@@ -15030,19 +15030,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tsec@npm:0.2.9":
-  version: 0.2.9
-  resolution: "tsec@npm:0.2.9"
+"tsec@npm:~0.2.10":
+  version: 0.2.10
+  resolution: "tsec@npm:0.2.10"
   dependencies:
     glob: ^11.0.3
     minimatch: ^10.0.3
   peerDependencies:
     "@bazel/bazelisk": ">=1.7.5"
     "@bazel/concatjs": ">=5.3.0"
-    typescript: ">=3.9.2"
+    typescript: ">=3.9.2 <7.0.0"
   bin:
     tsec: bin/tsec
-  checksum: 3eeba3d0d841cb6ab9caf5a07cbf42158e8624ae07c251ba4312659629ce6885aaa1fe53d7579573e7ff93ddc0f272e0acccc9f3031e6dfa17a8f28a97ec8adc
+  checksum: 30b1c57713ee4937b82c6517ade1a490908608584d6834ec8c33d1024de0bf2a5b8460b7ffefc6dc10b3c04595dd24620a1a5f8fe0eace54af13f8828bb6be1e
   languageName: node
   linkType: hard
 
