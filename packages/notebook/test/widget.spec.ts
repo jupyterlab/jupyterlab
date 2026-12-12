@@ -1,6 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import { EditorState, StateEffect } from '@codemirror/state';
 import { CommandLinker } from '@jupyterlab/apputils';
 import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
 import {
@@ -1258,6 +1259,71 @@ describe('@jupyter/notebook', () => {
         widget.model!.fromJSON(utils.DEFAULT_CONTENT);
         widget.activeCellIndex = 1;
         expect(widget.activeCellIndex).toBe(1);
+      });
+
+      it('should only reset inactive editors with a selection', () => {
+        const widget = createActiveWidget();
+        widget.model!.fromJSON(utils.DEFAULT_CONTENT);
+
+        const selectedEditor = widget.widgets[0].editor!;
+        const emptyEditor = widget.widgets[2].editor!;
+        selectedEditor.setSelection({
+          start: { line: 0, column: 0 },
+          end: { line: 0, column: 1 }
+        });
+        const selectedEditorSpy = jest.spyOn(
+          selectedEditor,
+          'setCursorPosition'
+        );
+        const emptyEditorSpy = jest.spyOn(emptyEditor, 'setCursorPosition');
+
+        widget.activeCellIndex = 1;
+
+        expect(selectedEditorSpy).toHaveBeenCalled();
+        expect(emptyEditorSpy).not.toHaveBeenCalled();
+        expect(selectedEditor.getSelection().start).toEqual(
+          selectedEditor.getSelection().end
+        );
+      });
+
+      it('should reset inactive editors with multiple cursors', () => {
+        const widget = createActiveWidget();
+        widget.model!.fromJSON(utils.DEFAULT_CONTENT);
+
+        const editor = widget.widgets[0].editor! as CodeMirrorEditor;
+        editor.model.sharedModel.setSource('abcdef');
+        editor.editor.dispatch({
+          effects: StateEffect.appendConfig.of(
+            EditorState.allowMultipleSelections.of(true)
+          )
+        });
+        editor.setSelections([
+          {
+            start: { line: 0, column: 0 },
+            end: { line: 0, column: 0 }
+          },
+          {
+            start: { line: 0, column: 3 },
+            end: { line: 0, column: 3 }
+          }
+        ]);
+        const selections = editor.getSelections();
+        expect(selections).toHaveLength(2);
+        expect(
+          selections.every(
+            selection =>
+              selection.start.line === selection.end.line &&
+              selection.start.column === selection.end.column
+          )
+        ).toBe(true);
+        const cursorPosition = editor.getCursorPosition();
+        const setCursorPosition = jest.spyOn(editor, 'setCursorPosition');
+
+        widget.activeCellIndex = 1;
+
+        expect(setCursorPosition).toHaveBeenCalled();
+        expect(editor.getSelections()).toHaveLength(1);
+        expect(editor.getCursorPosition()).toEqual(cursorPosition);
       });
 
       it('should clamp the index to the bounds of the notebook cells', () => {
