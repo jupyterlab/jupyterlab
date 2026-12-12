@@ -908,3 +908,33 @@ test('Setting for "Show Filter Bar by Default" should work on reload', async ({
   // The filter bar should now be hidden oonce the setting is disabled
   await expect(filterBox).toBeHidden();
 });
+
+test('Toolbar items rank editing does not reorder while typing and reorders after Enter', async ({
+  page
+}) => {
+  await page.evaluate(() =>
+    window.jupyterapp.commands.execute('settingeditor:open', {
+      query: 'Cell Toolbar'
+    })
+  );
+
+  const settingsForm = page.locator('.jp-SettingsForm');
+  const rankInputs = settingsForm.locator(
+    'input[id*="_toolbar_"][id*="_rank"]'
+  );
+  const firstInput = rankInputs.first();
+  const secondInput = rankInputs.nth(1);
+
+  await secondInput.fill('1');
+  // Wait for the debounced save.
+  await settingsForm.locator('button.jp-RestoreButton').waitFor();
+
+  await expect(secondInput).toHaveValue('1');
+  await expect(secondInput).toBeFocused();
+  await expect(firstInput).toHaveValue('');
+
+  await secondInput.press('Enter');
+
+  await expect(firstInput).toHaveValue('1');
+  await expect(firstInput).toBeFocused();
+});
