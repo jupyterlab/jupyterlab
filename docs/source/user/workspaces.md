@@ -61,11 +61,9 @@ The `export` command will generate a URL for any workspace you provide as an arg
 even if the workspace does not yet exist. Visiting a URL for a nonexistent workspace will create
 a new workspace with that name.
 
-The `import` functionality validates the structure of the workspace file and
-validates the `id` field in the workspace `metadata` to make sure its URL is
-compatible with either the `workspaces_url` configuration or the `page_url`
-configuration to verify that it is a correctly named workspace or it is the
-default workspace.
+The `import` command checks the structure of the workspace file. It also checks
+that `metadata.id` is compatible with `workspaces_url` for a named workspace or
+with `page_url` for the default workspace.
 
 ## Workspace File Format
 
