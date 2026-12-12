@@ -157,7 +157,7 @@ Git remote repository URL
 
 - If you are not using a repository, leave the repository field blank. You can come back and edit the repository field in the `package.json` file later.
 - If you are using the latest version of the template, you will notice that tests are included in the template. If you don't want to include them just answer `n` to the test prompt.
-  :::
+:::
 
 List the files.
 

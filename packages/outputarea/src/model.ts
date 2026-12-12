@@ -550,13 +550,11 @@ namespace Private {
     if (text === undefined) {
       text = '';
     }
-    if (
-      !(
-        newText.includes('\b') ||
-        newText.includes('\r') ||
-        newText.includes('\n')
-      )
-    ) {
+    if (!(
+      newText.includes('\b') ||
+      newText.includes('\r') ||
+      newText.includes('\n')
+    )) {
       text =
         text.slice(0, index) + newText + text.slice(index + newText.length);
       return { text, index: index + newText.length };

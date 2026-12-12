@@ -94,13 +94,13 @@ All source code is written in
 [TypeScript](https://www.typescriptlang.org/Handbook). See the [Style
 Guide](https://github.com/jupyterlab/jupyterlab/wiki/TypeScript-Style-Guide).
 
-All non-python source code is formatted using [prettier](https://prettier.io), Python
+All non-python source code is formatted using [oxfmt](https://oxc.rs/docs/guide/usage/formatter), Python
 source code is formatted using [ruff](https://docs.astral.sh/ruff), and shell scripts
 are linted with [shellcheck](https://github.com/koalaman/shellcheck).
 When code is modified and committed, all staged files will be
 automatically formatted using pre-commit git hooks (with help from
 [pre-commit](https://github.com/pre-commit/pre-commit)). The benefit of
-using a code formatters like `prettier` and `ruff` is that it removes the topic of
+using a code formatters like `oxfmt` and `ruff` is that it removes the topic of
 code style from the conversation when reviewing pull requests, thereby
 speeding up the review process.
 
@@ -138,9 +138,9 @@ hook with `pre-commit install`, you can fix everything up using
 `pre-commit run --all-files`. You need to make the fixing commit
 yourself after that.
 
-You may also use the prettier npm script (e.g. `npm run prettier` or
-`yarn prettier` or `jlpm prettier`) to format the entire code base.
-We recommend installing a prettier extension for your code editor and
+You may also use the format npm script (e.g. `npm run format` or
+`yarn format` or `jlpm format`) to format the entire code base.
+We recommend installing an [oxfmt](https://oxc.rs/docs/guide/usage/formatter) extension for your code editor and
 configuring it to format your code with a keyboard shortcut or
 automatically on save.
 

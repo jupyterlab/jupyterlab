@@ -130,8 +130,7 @@ export class ShortcutUI
 
   /** Refresh shortcut list from loaded settings. */
   private _refreshShortcutList(
-    settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout> | null = this
-      ._settings
+    settings: ISettingRegistry.ISettings<IShortcutsSettingsLayout> | null = this._settings
   ): void {
     if (!settings || this._isMounted) {
       return;
