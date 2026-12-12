@@ -130,7 +130,7 @@
   },
   "devDependencies": {
     "@jupyter/eslint-plugin": "^1.5.0",
-    "tsec": "0.2.9",
+    "tsec": "~0.2.10",
     "typedoc": "~0.27.4",
     "typedoc-plugin-mdn-links": "^4.0.4",
     "yarn-berry-deduplicate": "6.1.3"
