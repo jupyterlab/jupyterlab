@@ -42,5 +42,35 @@ describe('@jupyterlab/coreutils', () => {
         }
       });
     });
+
+    describe('.setServerTimeOffset()', () => {
+      afterEach(() => {
+        Time.setServerTimeOffset(0);
+      });
+
+      it('should set the offset that getServerTimeOffset returns', () => {
+        Time.setServerTimeOffset(-1500);
+        expect(Time.getServerTimeOffset()).toBe(-1500);
+      });
+
+      it('should make formatHuman compare times with the server clock', () => {
+        jest.useFakeTimers();
+        try {
+          const now = Date.now();
+          const minute = 60 * 1000;
+          Time.setServerTimeOffset(10 * minute);
+          expect(Time.formatHuman(new Date(now + 10 * minute))).toBe('now');
+          expect(Time.formatHuman(new Date(now + 8 * minute))).toBe(
+            '2 minutes ago'
+          );
+          Time.setServerTimeOffset(-10 * minute);
+          expect(Time.formatHuman(new Date(now - 7 * minute))).toBe(
+            'in 3 minutes'
+          );
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+    });
   });
 });
