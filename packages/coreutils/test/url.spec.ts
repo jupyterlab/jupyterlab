@@ -149,3 +149,15 @@ describe('@jupyterlab/coreutils', () => {
     });
   });
 });
+
+describe('URLExt key encoding round trip', () => {
+  it('should round-trip a key containing &', () => {
+    const value = { 'a&b': '1' };
+    expect(URLExt.queryStringToObject(URLExt.objectToQueryString(value))).toEqual(value);
+  });
+
+  it('should round-trip a key containing =', () => {
+    const value = { 'a=b': '1' };
+    expect(URLExt.queryStringToObject(URLExt.objectToQueryString(value))).toEqual(value);
+  });
+});
