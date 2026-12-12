@@ -734,7 +734,7 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
             if (mainArea) {
               const { currentWidget, dock } = mainArea;
               if (dock) {
-                this._dockPanel.restoreLayout(dock);
+                this._restoreMainAreaLayout(dock);
               }
               if (currentWidget) {
                 this.activateById(currentWidget.id);
@@ -1326,7 +1326,7 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
       const { currentWidget, dock } = mainArea;
 
       if (dock && mode === 'multiple-document') {
-        this._dockPanel.restoreLayout(dock);
+        this._restoreMainAreaLayout(dock);
       }
       if (mode) {
         this.mode = mode;
@@ -1719,20 +1719,7 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
       ref = find(dock.widgets(), value => value.id === options!.ref!) || null;
     }
 
-    const { title } = widget;
-    // Add widget ID to tab so that we can get a handle on the tab's widget
-    // (for context menu support)
-    title.dataset = { ...title.dataset, id: widget.id };
-
-    if (title.icon instanceof LabIcon) {
-      // bind an appropriate style to the icon
-      title.icon = title.icon.bindprops({
-        stylesheet: 'mainAreaTab'
-      });
-    } else if (typeof title.icon === 'string' || !title.icon) {
-      // add some classes to help with displaying css background imgs
-      title.iconClass = classes(title.iconClass, 'jp-Icon');
-    }
+    this._prepareMainAreaTab(widget);
 
     dock.addWidget(widget, { mode, ref });
 
@@ -1746,6 +1733,39 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
 
     if (options.activate !== false) {
       dock.activateWidget(widget);
+    }
+  }
+
+  /**
+   * Restore the main dock and prepare tabs for widgets it just added.
+   */
+  private _restoreMainAreaLayout(layout: DockLayout.ILayoutConfig): void {
+    const existing = new Set(this._dockPanel.widgets());
+    this._dockPanel.restoreLayout(layout);
+    for (const widget of this._dockPanel.widgets()) {
+      if (!existing.has(widget)) {
+        this._prepareMainAreaTab(widget);
+      }
+    }
+  }
+
+  /**
+   * Apply the metadata and icon styling used by main-area tabs.
+   */
+  private _prepareMainAreaTab(widget: Widget): void {
+    const { title } = widget;
+    // Add widget ID to tab so that we can get a handle on the tab's widget
+    // (for context menu support)
+    title.dataset = { ...title.dataset, id: widget.id };
+
+    if (title.icon instanceof LabIcon) {
+      // bind an appropriate style to the icon
+      title.icon = title.icon.bindprops({
+        stylesheet: 'mainAreaTab'
+      });
+    } else if (typeof title.icon === 'string' || !title.icon) {
+      // add some classes to help with displaying css background imgs
+      title.iconClass = classes(title.iconClass, 'jp-Icon');
     }
   }
 
