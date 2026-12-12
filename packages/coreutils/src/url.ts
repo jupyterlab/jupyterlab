@@ -109,10 +109,21 @@ export namespace URLExt {
         .map(key => {
           const content = encodeURIComponent(String(value[key]));
 
-          return key + (content ? '=' + content : '');
+          return encodeURIComponent(key) + (content ? '=' + content : '');
         })
         .join('&')
     );
+  }
+
+  /**
+   * Decode a component of a query string, keeping a malformed escape as written.
+   */
+  function decodeWithFallback(value: string): string {
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
   }
 
   /**
@@ -135,11 +146,7 @@ export namespace URLExt {
           const value = i === -1 ? '' : val.slice(i + 1);
 
           if (key.length > 0) {
-            try {
-              acc[key] = decodeURIComponent(value);
-            } catch {
-              acc[key] = value;
-            }
+            acc[decodeWithFallback(key)] = decodeWithFallback(value);
           }
 
           return acc;
