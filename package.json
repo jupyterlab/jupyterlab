@@ -94,6 +94,7 @@
     "test": "npm run _each -- --include \"@jupyterlab/!(galata|template)*\" run test",
     "test:examples": "python examples/test_examples.py",
     "test:galata": "cd galata && npm run test",
+    "tsec": "tsec -p tsconfig.tsec.json",
     "update:dependency": "node buildutils/lib/update-dependency.js --yarn",
     "watch": "python scripts/watch_dev.py",
     "watch:main": "npm run watch",
@@ -130,6 +131,7 @@
   },
   "devDependencies": {
     "@jupyter/eslint-plugin": "^1.5.0",
+    "tsec": "~0.2.10",
     "typedoc": "~0.27.4",
     "typedoc-plugin-mdn-links": "^4.0.4"
   },
