@@ -118,10 +118,12 @@ export interface IKernelConnection extends IObservableDisposable {
    * #### Notes
    * Sending comm messages over subshells allows processing comms whilst
    * processing execute-request on the "main shell". This prevents blocking
-   * comm processing.
+   * comm processing, but comm handlers then run concurrently with the code
+   * executing in the main shell, which is unsafe for handlers that are not
+   * thread-safe.
    * Options are:
-   * - disabled: not using subshells
-   * - one subshell per comm-target (default)
+   * - disabled: not using subshells (default)
+   * - one subshell per comm-target
    * - one subshell per comm (can lead to issues if creating many comms)
    */
   commsOverSubshells?: CommsOverSubshells;
@@ -674,10 +676,12 @@ export namespace IKernelConnection {
      * #### Notes
      * Sending comm messages over subshells allows processing comms whilst
      * processing execute-request on the "main shell". This prevents blocking
-     * comm processing.
+     * comm processing, but comm handlers then run concurrently with the code
+     * executing in the main shell, which is unsafe for handlers that are not
+     * thread-safe.
      * Options are:
-     * - disabled: not using subshells
-     * - one subshell per comm-target (default)
+     * - disabled: not using subshells (default)
+     * - one subshell per comm-target
      * - one subshell per comm (can lead to issues if creating many comms)
      */
     commsOverSubshells?: CommsOverSubshells;
@@ -747,10 +751,12 @@ export interface IManager extends IBaseManager {
    * #### Notes
    * Sending comm messages over subshells allows processing comms whilst
    * processing execute-request on the "main shell". This prevents blocking
-   * comm processing.
+   * comm processing, but comm handlers then run concurrently with the code
+   * executing in the main shell, which is unsafe for handlers that are not
+   * thread-safe.
    * Options are:
-   * - disabled: not using subshells
-   * - one subshell per comm-target (default)
+   * - disabled: not using subshells (default)
+   * - one subshell per comm-target
    * - one subshell per comm (can lead to issues if creating many comms)
    */
   commsOverSubshells?: CommsOverSubshells;

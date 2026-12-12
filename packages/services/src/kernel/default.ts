@@ -12,7 +12,7 @@ import { Signal } from '@lumino/signaling';
 
 import { CommsOverSubshells, ServerConnection } from '..';
 
-import { CommHandler } from './comm';
+import { CommHandler, DEFAULT_COMMS_OVER_SUBSHELLS } from './comm';
 
 import type * as Kernel from './kernel';
 
@@ -61,7 +61,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
     this._username = options.username ?? '';
     this.handleComms = options.handleComms ?? true;
     this._commsOverSubshells =
-      options.commsOverSubshells ?? CommsOverSubshells.PerCommTarget;
+      options.commsOverSubshells ?? DEFAULT_COMMS_OVER_SUBSHELLS;
     this._subshellId = options.subshellId ?? null;
 
     this._createSocket();
@@ -97,10 +97,12 @@ export class KernelConnection implements Kernel.IKernelConnection {
    * #### Notes
    * Sending comm messages over subshells allows processing comms whilst
    * processing execute-request on the "main shell". This prevents blocking
-   * comm processing.
+   * comm processing, but comm handlers then run concurrently with the code
+   * executing in the main shell, which is unsafe for handlers that are not
+   * thread-safe.
    * Options are:
-   * - disabled: not using subshells
-   * - one subshell per comm-target (default)
+   * - disabled: not using subshells (default)
+   * - one subshell per comm-target
    * - one subshell per comm (can lead to issues if creating many comms)
    */
   get commsOverSubshells(): CommsOverSubshells {
@@ -1874,7 +1876,7 @@ export class KernelConnection implements Kernel.IKernelConnection {
   private _selectedProtocol: string = '';
 
   private _commsOverSubshells: CommsOverSubshells =
-    CommsOverSubshells.PerCommTarget;
+    DEFAULT_COMMS_OVER_SUBSHELLS;
 
   private _futures = new Map<
     string,
