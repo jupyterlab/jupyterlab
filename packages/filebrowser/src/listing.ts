@@ -3594,9 +3594,9 @@ export namespace DirListing {
     /**
      * Shared implementation for updating a date column element.
      *
-     * Formatting dates is expensive (0.1-0.2ms per call, so over 150 files
-     * can easily already choke the renderer), so we do the bare minimum check
-     * of comparing if an update is needed using a last update cache.
+     * Formatting and setting the dates of every file on every update adds up
+     * in large folders, so we do the bare minimum check of comparing if an
+     * update is needed using a last update cache.
      *
      * @param element - The date column element to update.
      *
@@ -3887,8 +3887,13 @@ export namespace DirListing {
      * @returns The checkbox node.
      */
     getCheckboxNode(node: HTMLElement): HTMLInputElement | null {
-      return node.querySelector(
-        `.${CHECKBOX_WRAPPER_CLASS} input[type=checkbox]`
+      // Look up the wrapper first: with the checkboxes hidden, Chrome takes
+      // about 0.7 s to match `.wrapper input` in 10,000 items, against 4 ms
+      // for this, and the listing calls it for every item on every update.
+      return (
+        node
+          .querySelector(`.${CHECKBOX_WRAPPER_CLASS}`)
+          ?.querySelector<HTMLInputElement>('input[type=checkbox]') ?? null
       );
     }
 
@@ -4131,29 +4136,35 @@ namespace Private {
       return 0;
     }
 
+    // Wokaround for Chromium invalid language code on CI, see
+    // https://github.com/jupyterlab/jupyterlab/issues/17079
+    const navigatorLanguage = navigator.language.split('@')[0];
+    const languageCode = (translator.languageCode ?? navigatorLanguage).replace(
+      '_',
+      '-'
+    );
+    const collatorOptions: Intl.CollatorOptions = {
+      numeric: sortFileNamesNaturally,
+      sensitivity: 'base'
+    };
+    // One collator for the whole sort: localeCompare() with these arguments
+    // creates one for every comparison, which takes seconds in large folders.
+    let collator: Intl.Collator;
+    try {
+      collator = new Intl.Collator(languageCode, collatorOptions);
+    } catch {
+      console.warn(
+        `Intl.Collator failed to compare names under languageCode: ${languageCode}`
+      );
+      collator = new Intl.Collator(navigatorLanguage, collatorOptions);
+    }
+
     /**
      * Compare two items by their name using `translator.languageCode`, with fallback to `navigator.language`.
      * When sortFileNamesNaturally is true, uses natural order.
      */
     function compareByName(a: Contents.IModel, b: Contents.IModel) {
-      // Wokaround for Chromium invalid language code on CI, see
-      // https://github.com/jupyterlab/jupyterlab/issues/17079
-      const navigatorLanguage = navigator.language.split('@')[0];
-      const languageCode = (
-        translator.languageCode ?? navigatorLanguage
-      ).replace('_', '-');
-      const localeOptions: Intl.CollatorOptions = {
-        numeric: sortFileNamesNaturally,
-        sensitivity: 'base'
-      };
-      try {
-        return a.name.localeCompare(b.name, languageCode, localeOptions);
-      } catch (e) {
-        console.warn(
-          `localeCompare failed to compare ${a.name} and ${b.name} under languageCode: ${languageCode}`
-        );
-        return a.name.localeCompare(b.name, navigatorLanguage, localeOptions);
-      }
+      return collator.compare(a.name, b.name);
     }
 
     function compare(

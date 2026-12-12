@@ -152,6 +152,22 @@ describe('filebrowser/listing', () => {
       });
     });
 
+    describe('#sort()', () => {
+      it('should compare names with one collator rather than one per comparison', () => {
+        // localeCompare() with options creates a collator for each comparison;
+        // the spy only counts the calls and keeps the real implementation.
+        const localeCompare = jest.spyOn(String.prototype, 'localeCompare');
+        let calls: number;
+        try {
+          dirListing.sort({ direction: 'ascending', key: 'name' });
+          calls = localeCompare.mock.calls.length;
+        } finally {
+          localeCompare.mockRestore();
+        }
+        expect(calls).toBe(0);
+      });
+    });
+
     describe('#selectItemByName()', () => {
       it('should select item in the current directory by name', async () => {
         const name = [...dirListing.sortedItems()][2].name;
