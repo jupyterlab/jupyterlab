@@ -2690,6 +2690,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
+    content-disposition: ^3.0.0
     rimraf: ~5.0.5
     typescript: ~5.9.3
   languageName: unknown
@@ -7947,6 +7948,13 @@ __metadata:
   version: 0.1.8
   resolution: "confbox@npm:0.1.8"
   checksum: 5c7718ab22cf9e35a31c21ef124156076ae8c9dc65e6463d54961caf5a1d529284485a0fdf83fd23b27329f3b75b0c8c07d2e36c699f5151a2efe903343f976a
+  languageName: node
+  linkType: hard
+
+"content-disposition@npm:^3.0.0":
+  version: 3.1.0
+  resolution: "content-disposition@npm:3.1.0"
+  checksum: b54e123b82cb7fe76128da196117a472750bd3e8c541b5be86895a54623f54c8fc5a5a62e28928e741f4f9e9b8b49dac72158105b789204565c9cbce13c16de8
   languageName: node
   linkType: hard
 
