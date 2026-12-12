@@ -153,6 +153,62 @@ test.describe('Console', () => {
   });
 });
 
+test.describe('Consoles of a notebook', () => {
+  /**
+   * Get the sorted keys of the consoles in the saved state.
+   */
+  function savedConsoles(page: IJupyterLabPageFixture): Promise<string[]> {
+    return page.evaluate(async () => {
+      const state = await (window.galata.getPlugin as any)(
+        '@jupyterlab/apputils-extension:state'
+      );
+      const { ids } = await state.list('console');
+      return (ids as string[]).sort();
+    });
+  }
+
+  test('Should restore every console of a notebook', async ({
+    page,
+    tmpPath
+  }) => {
+    const name = 'consoles.ipynb';
+    await page.notebook.createNew(name);
+    // The consoles of the notebook share its session.
+    await page.locator('text=| Idle').waitFor();
+
+    const workspaceSaved = page.waitForResponse(response => {
+      const request = response.request();
+      return (
+        request.method() === 'PUT' &&
+        /api\/workspaces/.test(request.url()) &&
+        Object.keys(request.postDataJSON().data).filter(key =>
+          key.startsWith('console:')
+        ).length === 2
+      );
+    });
+    for (let i = 0; i < 2; i++) {
+      await page.evaluate(async () => {
+        await window.jupyterapp.commands.execute('notebook:create-console');
+      });
+    }
+    await expect(page.locator('.jp-ConsolePanel')).toHaveCount(2);
+    await expect.poll(() => savedConsoles(page)).toHaveLength(2);
+    const keys = await savedConsoles(page);
+    expect(keys[0]).toBe(`console:${tmpPath}/${name}`);
+    await workspaceSaved;
+
+    // The launcher isn't shown after the reload, so don't wait for it.
+    await page.reload({ waitForIsReady: false });
+    await page.evaluate(async () => {
+      await window.jupyterapp.restored;
+    });
+
+    await expect(page.locator('.jp-ConsolePanel')).toHaveCount(2);
+    // The restored consoles keep their names, so no console is restored twice.
+    expect(await savedConsoles(page)).toEqual(keys);
+  });
+});
+
 test.describe('Console (terminal mode)', () => {
   test.use({
     mockSettings: {

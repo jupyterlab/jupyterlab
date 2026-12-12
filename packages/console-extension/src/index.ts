@@ -371,19 +371,32 @@ async function activateConsole(
     namespace: 'console'
   });
 
+  // The restoration ids of the consoles that share their path with another
+  // console (for example several consoles of one notebook): the path alone
+  // can't name them in the restored state.
+  const restoreIds = new WeakMap<ConsolePanel, string>();
+  // The consoles named by their path alone, including those not yet tracked.
+  const namedByPath = new Set<ConsolePanel>();
+
   // Handle state restoration.
   if (restorer) {
     void restorer.restore(tracker, {
       command: CommandIDs.create,
       args: widget => {
         const { path, name, kernelPreference } = widget.console.sessionContext;
+        const restoreId = restoreIds.get(widget);
         return {
           path,
           name,
-          kernelPreference: { ...kernelPreference }
+          kernelPreference: { ...kernelPreference },
+          ...(restoreId ? { restoreId } : {})
         };
       },
-      name: widget => widget.console.sessionContext.path ?? UUID.uuid4(),
+      name: widget => {
+        const path = widget.console.sessionContext.path ?? UUID.uuid4();
+        const restoreId = restoreIds.get(widget);
+        return restoreId ? `${path}:${restoreId}` : path;
+      },
       when: manager.ready
     });
   }
@@ -465,6 +478,15 @@ async function activateConsole(
      * Whether to create a subshell or main shell for this console
      */
     subshell?: boolean;
+
+    /**
+     * The id that names the console in the restored state, with its path.
+     *
+     * #### Notes
+     * When none is given, a console gets a new id if another console named by
+     * its path alone has the same path.
+     */
+    restoreId?: string;
   }
 
   /**
@@ -489,6 +511,23 @@ async function activateConsole(
       type: 'console-title',
       ...panel.title.dataset
     };
+
+    // Several consoles can share a path, so a console gets an id to tell it
+    // apart in the restored state when another console is named by the same
+    // path. The first console of a path is named by the path alone, so the
+    // states saved by earlier versions still match it.
+    const path = panel.sessionContext.path;
+    const restoreId =
+      options.restoreId ??
+      ([...namedByPath].some(other => other.sessionContext.path === path)
+        ? UUID.uuid4()
+        : null);
+    if (restoreId) {
+      restoreIds.set(panel, restoreId);
+    } else {
+      namedByPath.add(panel);
+      panel.disposed.connect(() => namedByPath.delete(panel));
+    }
 
     if (toolbarFactory) {
       setToolbar(panel, toolbarFactory);
@@ -826,6 +865,12 @@ async function activateConsole(
           insertMode: {
             type: 'string',
             description: trans.__('The tab insert mode')
+          },
+          restoreId: {
+            type: 'string',
+            description: trans.__(
+              'The id that names the console in the restored state, with its path'
+            )
           }
         }
       }
