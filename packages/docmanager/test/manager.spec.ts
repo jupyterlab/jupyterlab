@@ -131,6 +131,55 @@ describe('@jupyterlab/docmanager', () => {
       });
     });
 
+    describe('#replaceDocument()', () => {
+      it('should load a fresh context before replacing the original views', async () => {
+        const model = await services.contents.newUntitled({
+          type: 'file',
+          ext: '.txt'
+        });
+        const original = manager.open(model.path)!;
+        await original.context.ready;
+        const sibling = manager.cloneWidget(original)!;
+        const replacing = manager.replaceDocument(original);
+
+        expect(original.isDisposed).toBe(false);
+        expect(manager.findWidget(model.path)).toBe(original);
+
+        const replacement = await replacing;
+        expect(replacement.context).not.toBe(original.context);
+        expect(replacement.context.isReady).toBe(true);
+        expect(original.isDisposed).toBe(true);
+        expect(sibling.isDisposed).toBe(true);
+        expect(manager.findWidget(model.path)).toBe(replacement);
+      });
+
+      it('should keep the original view when loading fails', async () => {
+        const model = await services.contents.newUntitled({
+          type: 'file',
+          ext: '.txt'
+        });
+        const original = manager.open(model.path)!;
+        await original.context.ready;
+        const get = services.contents.get;
+        services.contents.get = async (path, options) => {
+          if (path === model.path) {
+            throw new Error('Cannot read file');
+          }
+          return get.call(services.contents, path, options);
+        };
+        try {
+          await expect(manager.replaceDocument(original)).rejects.toThrow(
+            'Cannot read file'
+          );
+          expect(original.isDisposed).toBe(false);
+          expect(manager.findWidget(model.path)).toBe(original);
+        } finally {
+          services.contents.get = get;
+          await dismissDialog();
+        }
+      });
+    });
+
     describe('#open()', () => {
       it('should open a file and return the widget used to view it', async () => {
         const model = await services.contents.newUntitled({
