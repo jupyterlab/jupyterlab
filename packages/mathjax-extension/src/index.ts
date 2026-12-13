@@ -109,7 +109,14 @@ export class MathJaxTypesetter implements ILatexTypesetter {
 
     // MathJax measures the surrounding font while rendering, so rendering
     // a node without a layout box bakes in the fallback size.
-    await Private.waitUntilVisible(node);
+    if (!(await Private.waitUntilVisible(node))) {
+      // The node was detached while waiting to become visible (e.g. an
+      // offscreen cell removed by notebook windowing). Skip this render
+      // rather than bake in the fallback size: the TeX is still in the
+      // node, and attaching it again re-typesets it through
+      // `onAfterAttach`.
+      return;
+    }
 
     await this._mathDocument.whenReady(async () => {
       this._mathDocument.options.elements = [node];
@@ -487,7 +494,7 @@ namespace Private {
         style.display === 'none' ||
         style.getPropertyValue('content-visibility') === 'hidden' ||
         element.style.contentVisibility === 'hidden' ||
-        element.style.transform === 'scale(0)' ||
+        hasZeroScale(element.style.transform) ||
         hasZeroScale(style.transform)
       ) {
         return true;
@@ -498,18 +505,43 @@ namespace Private {
   }
 
   /**
-   * Whether a computed `transform` value scales the element to zero size.
+   * Whether a `transform` value scales the element to zero size in both
+   * the X and Y directions, leaving it without a measurable layout box.
+   *
+   * Computed transforms are `matrix(...)` or `matrix3d(...)`; the inline
+   * `scale(...)`/`scale3d(...)` forms are checked too, as the computed
+   * value is not available everywhere (e.g. jsdom). Only the arguments
+   * are parsed, so the `3` in `matrix3d` is not mistaken for a value.
    */
   function hasZeroScale(transform: string): boolean {
-    const numbers = transform.match(/-?\d*\.?\d+(?:e-?\d+)?/g)?.map(Number);
-    if (!numbers) {
-      return false;
-    }
-    if (numbers.length === 6) {
-      return numbers.slice(0, 4).every(value => value === 0);
-    }
-    if (numbers.length === 16) {
-      return numbers[0] === 0 && numbers[5] === 0;
+    for (const match of transform.matchAll(/([a-zA-Z0-9]+)\(([^)]*)\)/g)) {
+      const values = match[2].split(',').map(value => parseFloat(value));
+      switch (match[1]) {
+        case 'matrix':
+          // matrix(a, b, c, d, e, f): a, b, c and d are the XY block.
+          if (values.slice(0, 4).every(value => value === 0)) {
+            return true;
+          }
+          break;
+        case 'matrix3d':
+          // Column-major; indices 0, 1, 4 and 5 are the XY block. All
+          // four must be zero: a 90 degree rotation zeroes only the
+          // diagonal, and the element is still measurable.
+          if ([0, 1, 4, 5].every(index => values[index] === 0)) {
+            return true;
+          }
+          break;
+        case 'scale':
+          if (values[0] === 0 && (values[1] ?? values[0]) === 0) {
+            return true;
+          }
+          break;
+        case 'scale3d':
+          if (values[0] === 0 && values[1] === 0) {
+            return true;
+          }
+          break;
+      }
     }
     return false;
   }
@@ -517,23 +549,28 @@ namespace Private {
   /**
    * Wait until `node` is no longer hidden (see {@link isHidden}).
    *
+   * Resolves to whether the node should be typeset: `true` once it is
+   * visible, `false` if it is detached while waiting, in which case the
+   * caller must skip rendering it without a layout box.
+   *
    * The `IntersectionObserver` reports the node once it is laid out again;
    * the `MutationObserver` reports the style and class changes which show
-   * it, including when it is still outside the viewport. A node which is
-   * not attached yet is typeset immediately: it has no layout box either
+   * it, including when it is still outside the viewport, and the removal
+   * of the node or an ancestor from the document. A node which is not
+   * attached yet is typeset immediately: it has no layout box either
    * way, and attaching it re-typesets it through `onAfterAttach`.
    */
-  export function waitUntilVisible(node: HTMLElement): Promise<void> {
+  export function waitUntilVisible(node: HTMLElement): Promise<boolean> {
     if (
       typeof IntersectionObserver === 'undefined' &&
       typeof MutationObserver === 'undefined'
     ) {
-      return Promise.resolve();
+      return Promise.resolve(true);
     }
     if (!node.isConnected || !isHidden(node)) {
-      return Promise.resolve();
+      return Promise.resolve(true);
     }
-    return new Promise<void>(resolve => {
+    return new Promise<boolean>(resolve => {
       let settled = false;
       let intersectionObserver: IntersectionObserver | undefined;
       let mutationObserver: MutationObserver | undefined;
@@ -542,7 +579,7 @@ namespace Private {
           settled = true;
           intersectionObserver?.disconnect();
           mutationObserver?.disconnect();
-          resolve();
+          resolve(node.isConnected);
         }
       };
       if (typeof IntersectionObserver !== 'undefined') {

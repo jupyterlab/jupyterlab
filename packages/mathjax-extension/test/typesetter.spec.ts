@@ -288,6 +288,28 @@ describe('@jupyterlab/mathjax-extension', () => {
           }
         },
         {
+          name: 'transform: scale3d(0, 0, 0)',
+          hide: (wrapper: HTMLElement) => {
+            // Browsers report this computed transform as `matrix3d(...)`
+            // with a zero XY block; jsdom keeps the inline form.
+            wrapper.style.transform = 'scale3d(0, 0, 0)';
+          },
+          show: (wrapper: HTMLElement) => {
+            wrapper.style.transform = '';
+          }
+        },
+        {
+          name: 'transform: matrix3d with a zero XY block',
+          hide: (wrapper: HTMLElement) => {
+            // The computed form of `scale3d(0, 0, 0)`.
+            wrapper.style.transform =
+              'matrix3d(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)';
+          },
+          show: (wrapper: HTMLElement) => {
+            wrapper.style.transform = '';
+          }
+        },
+        {
           name: 'content-visibility: hidden',
           hide: (wrapper: HTMLElement) => {
             // Set the property directly, as Lumino does; jsdom discards it
@@ -336,6 +358,44 @@ describe('@jupyterlab/mathjax-extension', () => {
           document.body.removeChild(wrapper);
         }
       );
+
+      it('should not typeset a node detached while waiting to become visible', async () => {
+        const wrapper = document.createElement('div');
+        const host = document.createElement('div');
+        host.innerHTML = '$1 + 1$';
+        wrapper.appendChild(host);
+        document.body.appendChild(wrapper);
+        wrapper.style.display = 'none';
+
+        const pending = typesetter.typeset(host);
+
+        // Wait until the typesetter is actually waiting for visibility.
+        const deadline = Date.now() + 500;
+        while (
+          FakeIntersectionObserver.instances.length === 0 &&
+          Date.now() < deadline
+        ) {
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        expect(FakeIntersectionObserver.instances).toHaveLength(1);
+        expect(host.querySelector('mjx-container')).toBeNull();
+
+        // Detaching the waiting node (as notebook windowing does with an
+        // offscreen cell) cancels the pending render instead of
+        // typesetting without a layout box.
+        document.body.removeChild(wrapper);
+        await pending;
+        expect(host.querySelector('mjx-container')).toBeNull();
+        expect(host.innerHTML).toContain('$1 + 1$');
+
+        // The TeX is still there, so typesetting after reattaching the
+        // node visibly (as `onAfterAttach` does) renders it.
+        wrapper.style.display = '';
+        document.body.appendChild(wrapper);
+        await typesetter.typeset(host);
+        expect(host.querySelector('mjx-container')).not.toBeNull();
+        document.body.removeChild(wrapper);
+      });
     });
 
     describe('#constructor()', () => {

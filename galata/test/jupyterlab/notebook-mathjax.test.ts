@@ -119,6 +119,10 @@ test.describe('Notebook MathJax in a background tab', () => {
     });
     const panels = page.locator('[role="main"] .jp-NotebookPanel:visible');
     await expect(panels).toHaveCount(2);
+    // The clone command returns before the cloned notebook has rendered
+    // its Markdown and typeset its math, so wait for all six containers
+    // (three per panel) before reading their sizes.
+    await expect(panels.locator('mjx-container')).toHaveCount(6);
     const allSizes = await panels.evaluateAll(panels =>
       panels.flatMap(panel =>
         [...panel.querySelectorAll('mjx-container')].map(
