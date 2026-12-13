@@ -8,6 +8,7 @@ import {
   ToolbarWidgetRegistry
 } from '@jupyterlab/apputils';
 import { CellBarExtension, CellToolbarTracker } from '@jupyterlab/cell-toolbar';
+import type { CodeCell } from '@jupyterlab/cells';
 import type { NotebookPanel } from '@jupyterlab/notebook';
 import { NotebookTracker } from '@jupyterlab/notebook';
 import { NBTestUtils } from '@jupyterlab/notebook/lib/testutils';
@@ -244,6 +245,100 @@ describe('@jupyterlab/cell-toolbar', () => {
 
         expect(buttonUpA.disabled).toBe(true);
         expect(buttonUpB.disabled).toBe(false);
+      });
+    });
+
+    describe('#_onActiveCellChanged()', () => {
+      // Each range stays live until garbage collection and slows down
+      // every later DOM update, so the tracker should measure with one.
+      let measuredRanges: Set<Range>;
+      let measurements: number;
+      let restoreRanges: () => void;
+
+      beforeEach(() => {
+        measuredRanges = new Set();
+        measurements = 0;
+        const shimRange = document.createRange.bind(document);
+        const fakeRange = (): Range => {
+          const range = {
+            ...shimRange(),
+            selectNode: (node: Node) => measure(range, node),
+            selectNodeContents: (node: Node) => measure(range, node),
+            getBoundingClientRect: () =>
+              ({ left: 0, right: 0, top: 0, bottom: 0, width: 0 }) as DOMRect
+          } as unknown as Range;
+          return range;
+        };
+        const measure = (range: Range, node: Node) => {
+          if (panel?.node.contains(node)) {
+            measuredRanges.add(range);
+            measurements++;
+          }
+        };
+        const createRange = jest
+          .spyOn(document, 'createRange')
+          .mockImplementation(fakeRange);
+        const OriginalRange = window.Range;
+        window.Range = function () {
+          return fakeRange();
+        } as unknown as typeof Range;
+        restoreRanges = () => {
+          createRange.mockRestore();
+          window.Range = OriginalRange;
+        };
+      });
+
+      afterEach(() => {
+        restoreRanges();
+      });
+
+      async function showActiveCellWithOutputs(
+        renderingLayout: 'default' | 'side-by-side'
+      ): Promise<void> {
+        const context = await NBTestUtils.createMockContext();
+        panel = NBTestUtils.createNotebookPanel(context);
+        NBTestUtils.populateNotebook(panel.content);
+        panel.content.renderingLayout = renderingLayout;
+        Widget.attach(panel, document.body);
+        await panel.revealed;
+        new CellBarExtension(commands, testToolbarFactory()).createNew(panel);
+
+        const codeCells = panel.content.widgets.filter(
+          cell => cell.model.type === 'code'
+        );
+        for (const cell of codeCells.slice(0, 3)) {
+          panel.content.activeCellIndex = panel.content.widgets.indexOf(cell);
+          await waitForOverlapCheck();
+        }
+        const activeCell = panel.content.activeCell as CodeCell;
+        for (let i = 0; i < 3; i++) {
+          activeCell.model.outputs.add({
+            output_type: 'display_data',
+            data: { 'text/plain': `${i}` },
+            metadata: {}
+          });
+          await waitForOverlapCheck();
+        }
+      }
+
+      async function waitForOverlapCheck(): Promise<void> {
+        await framePromise();
+        // The check runs in an idle callback, which the tests shim with a timeout.
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+
+      it('should measure the first line of code with one range', async () => {
+        await showActiveCellWithOutputs('default');
+
+        expect(measurements).toBeGreaterThanOrEqual(6);
+        expect(measuredRanges.size).toBe(1);
+      });
+
+      it('should measure outputs with one range in the side-by-side layout', async () => {
+        await showActiveCellWithOutputs('side-by-side');
+
+        expect(measurements).toBeGreaterThanOrEqual(6);
+        expect(measuredRanges.size).toBe(1);
       });
     });
   });

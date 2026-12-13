@@ -6174,7 +6174,9 @@ namespace Private {
       pdf: trans.__('PDF'),
       rst: trans.__('ReStructured Text'),
       script: trans.__('Executable Script'),
-      slides: trans.__('Reveal.js Slides')
+      slides: trans.__('Reveal.js Slides'),
+      webhtml: trans.__('WebHTML'),
+      webpdf: trans.__('WebPDF')
     };
   }
 
