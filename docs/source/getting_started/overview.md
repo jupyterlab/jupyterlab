@@ -17,13 +17,10 @@
 
 JupyterLab enables you to work with documents and activities such as
 {ref}`Jupyter notebooks <notebook>`, text editors, terminals, and custom
-components in a flexible, integrated, and extensible manner. For a demonstration
-of JupyterLab and its features, you can view this video:
+components in a flexible, integrated, and extensible manner.
 
-```{raw} html
-<div class="jp-youtube-video">
-  <iframe src="https://www.youtube-nocookie.com/embed/A5YyoCKxEOU?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} workspace-tour
+
 ```
 
 You can {ref}`arrange <interface>` multiple documents and activities side by side in the

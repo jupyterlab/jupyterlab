@@ -14,36 +14,30 @@ text file in the kernel interactively.
 
 (create-console)=
 
-Right-click on a document and select “Create Console for Editor”:
+Right-click on a document and select “Create Console for Editor”.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/JS2mhCD3rwE?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} editor-console
+
 ```
 
 (send-code)=
 
 Once the code console is open, send a single line of code or select a
 block of code and send it to the code console by hitting
-`Shift Enter`:
+`Shift Enter`.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/ODevllc9PXw?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} send-code
+
 ```
 
 (run-markdown)=
 
 In a Markdown document, `Shift Enter` will automatically detect if the
 cursor is within a code block, and run the entire block if there is no
-selection:
+selection.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/Kz3e7SgqTnI?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} run-markdown
+
 ```
 
 _Any_ text file (Markdown, Python, R, LaTeX, C++, etc.) in a text file
