@@ -11,15 +11,14 @@ import { ILabShell } from '@jupyterlab/application';
 import type { ISessionContext } from '@jupyterlab/apputils';
 import {
   IKernelStatusModel,
+  IRunningSessionsStatusModel,
   ISessionContextDialogs,
   KernelStatus,
   RunningSessions,
   SessionContextDialogs
 } from '@jupyterlab/apputils';
-import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { IStatusBar } from '@jupyterlab/statusbar';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
-import type { IDisposable } from '@lumino/disposable';
 import type { Title, Widget } from '@lumino/widgets';
 import type { KeyboardEvent } from 'react';
 
@@ -136,22 +135,18 @@ export const kernelStatus: JupyterFrontEndPlugin<IKernelStatusModel> = {
  * A plugin providing running terminals and sessions information
  * to the status bar.
  */
-export const runningSessionsStatus: JupyterFrontEndPlugin<void> = {
-  id: '@jupyterlab/apputils-extension:running-sessions-status',
-  description: 'Add the running sessions and terminals status bar item.',
-  autoStart: true,
-  requires: [IStatusBar, ITranslator],
-  optional: [ISettingRegistry],
-  activate: (
-    app: JupyterFrontEnd,
-    statusBar: IStatusBar,
-    translator: ITranslator,
-    settingRegistry: ISettingRegistry | null
-  ) => {
-    const createStatusItem = (options: {
-      showKernels: boolean;
-      showTerminals?: boolean;
-    }) => {
+export const runningSessionsStatus: JupyterFrontEndPlugin<IRunningSessionsStatusModel> =
+  {
+    id: '@jupyterlab/apputils-extension:running-sessions-status',
+    description: 'Add the running sessions and terminals status bar item.',
+    autoStart: true,
+    provides: IRunningSessionsStatusModel,
+    requires: [IStatusBar, ITranslator],
+    activate: (
+      app: JupyterFrontEnd,
+      statusBar: IStatusBar,
+      translator: ITranslator
+    ): IRunningSessionsStatusModel => {
       const item = new RunningSessions({
         onClick: () => app.shell.activateById('jp-running-sessions'),
         onKeyDown: (event: KeyboardEvent<HTMLImageElement>) => {
@@ -166,8 +161,7 @@ export const runningSessionsStatus: JupyterFrontEndPlugin<void> = {
           }
         },
         serviceManager: app.serviceManager,
-        translator,
-        ...options
+        translator
       });
 
       item.model.sessions = Array.from(
@@ -177,84 +171,15 @@ export const runningSessionsStatus: JupyterFrontEndPlugin<void> = {
         app.serviceManager.terminals.running()
       ).length;
 
-      return item;
-    };
-
-    const registerItem = (options: {
-      showKernels: boolean;
-      showTerminals?: boolean;
-    }) => {
-      const item = createStatusItem(options);
-      return statusBar.registerStatusItem(runningSessionsStatus.id, {
+      statusBar.registerStatusItem(runningSessionsStatus.id, {
         item,
         align: 'left',
-        rank: 0
+        rank: 0,
+        isActive: () =>
+          item.model.showKernels || item.model.showTerminals !== false,
+        activeStateChanged: item.model.stateChanged
       });
-    };
 
-    if (settingRegistry) {
-      let disposable: IDisposable;
-      const onSettingsUpdated = (
-        kernelSettings?: ISettingRegistry.ISettings,
-        terminalsSettings?: ISettingRegistry.ISettings
-      ): void => {
-        const showTerminalsMap = {
-          'if-any': undefined,
-          never: false,
-          always: true
-        };
-        const showKernels =
-          (kernelSettings?.get('showStatusBarItem').composite as
-            | boolean
-            | undefined) ?? true;
-        const showTerminals =
-          showTerminalsMap[
-            (terminalsSettings?.get('showStatusBarItem').composite as
-              | 'if-any'
-              | 'never'
-              | 'always'
-              | undefined) ?? 'if-any'
-          ];
-
-        disposable?.dispose();
-        if (showKernels || showTerminals !== false) {
-          disposable = registerItem({
-            showKernels,
-            showTerminals
-          });
-        }
-      };
-
-      const kernelsPluginId = '@jupyterlab/apputils-extension:kernels-settings';
-      const terminalPluginId = '@jupyterlab/terminal-extension:plugin';
-
-      void Promise.all([
-        // Settings may be missing if the respective plugins are not enabled/included.
-        kernelsPluginId in settingRegistry.plugins
-          ? settingRegistry.load(kernelsPluginId).catch(() => undefined)
-          : Promise.resolve(undefined),
-        terminalPluginId in settingRegistry.plugins
-          ? settingRegistry.load(terminalPluginId).catch(() => undefined)
-          : Promise.resolve(undefined)
-      ]).then(([kernelSettings, terminalSettings]) => {
-        onSettingsUpdated(kernelSettings, terminalSettings);
-        if (kernelSettings) {
-          kernelSettings.changed.connect(settings => {
-            kernelSettings = settings;
-            onSettingsUpdated(kernelSettings, terminalSettings);
-          });
-        }
-        if (terminalSettings) {
-          terminalSettings.changed.connect(settings => {
-            terminalSettings = settings;
-            onSettingsUpdated(kernelSettings, terminalSettings);
-          });
-        }
-      });
-    } else {
-      registerItem({
-        showKernels: true
-      });
+      return item.model;
     }
-  }
-};
+  };

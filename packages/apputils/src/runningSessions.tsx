@@ -19,6 +19,7 @@ import {
 import type { KeyboardEvent } from 'react';
 import React from 'react';
 import { GroupItem, TextItem } from '@jupyterlab/statusbar';
+import type { IRunningSessionsStatusModel } from './tokens';
 
 /**
  * Half spacing between subitems in a status item, in pixels.
@@ -99,9 +100,9 @@ namespace RunningSessionsComponent {
     /**
      * Whether to show terminals.
      *
-     * The default is true if one or more terminals are open, false otherwise.
+     * `'if-any'` (default) shows terminals only if one or more terminals are open.
      */
-    showTerminals?: boolean;
+    showTerminals?: boolean | 'if-any';
   }
 }
 
@@ -118,8 +119,8 @@ export class RunningSessions extends VDomRenderer<RunningSessions.Model> {
     this._handleClick = opts.onClick;
     this._handleKeyDown = opts.onKeyDown;
     this.translator = opts.translator || nullTranslator;
-    this._showKernels = opts.showKernels;
-    this._showTerminals = opts.showTerminals;
+    this.model.showKernels = opts.showKernels ?? true;
+    this.model.showTerminals = opts.showTerminals ?? 'if-any';
     this._trans = this.translator.load('jupyterlab');
 
     this._serviceManager.sessions.runningChanged.connect(
@@ -155,14 +156,19 @@ export class RunningSessions extends VDomRenderer<RunningSessions.Model> {
     // This ensures the tooltip displays correctly when hovering over the widget
     this.node.title = caption;
 
+    const showTerminals =
+      this.model.showTerminals === 'if-any'
+        ? this.model.terminals > 0
+        : this.model.showTerminals;
+
     return (
       <RunningSessionsComponent
         sessions={this.model.sessions}
         terminals={this.model.terminals}
         handleClick={this._handleClick}
         handleKeyDown={this._handleKeyDown}
-        showKernels={this._showKernels}
-        showTerminals={this._showTerminals}
+        showKernels={this.model.showKernels}
+        showTerminals={showTerminals}
       />
     );
   }
@@ -208,8 +214,6 @@ export class RunningSessions extends VDomRenderer<RunningSessions.Model> {
   private _handleClick: () => void;
   private _handleKeyDown: (event: KeyboardEvent<HTMLImageElement>) => void;
   private _serviceManager: ServiceManager.IManager;
-  private _showKernels?: boolean;
-  private _showTerminals?: boolean;
 }
 
 /**
@@ -219,7 +223,37 @@ export namespace RunningSessions {
   /**
    * A VDomModel for the RunningSessions status item.
    */
-  export class Model extends VDomModel {
+  export class Model extends VDomModel implements IRunningSessionsStatusModel {
+    /**
+     * Whether to show kernels, true by default.
+     */
+    get showKernels(): boolean {
+      return this._showKernels;
+    }
+    set showKernels(showKernels: boolean) {
+      const oldShowKernels = this._showKernels;
+      this._showKernels = showKernels;
+
+      if (oldShowKernels !== this._showKernels) {
+        this.stateChanged.emit(void 0);
+      }
+    }
+
+    /**
+     * Whether to show terminals, `'if-any'` by default.
+     */
+    get showTerminals(): boolean | 'if-any' {
+      return this._showTerminals;
+    }
+    set showTerminals(showTerminals: boolean | 'if-any') {
+      const oldShowTerminals = this._showTerminals;
+      this._showTerminals = showTerminals;
+
+      if (oldShowTerminals !== this._showTerminals) {
+        this.stateChanged.emit(void 0);
+      }
+    }
+
     /**
      * The number of active kernel sessions.
      */
@@ -252,6 +286,8 @@ export namespace RunningSessions {
 
     private _terminals: number = 0;
     private _sessions: number = 0;
+    private _showKernels: boolean = true;
+    private _showTerminals: boolean | 'if-any' = 'if-any';
   }
 
   /**
@@ -288,8 +324,8 @@ export namespace RunningSessions {
     /**
      * Whether to show terminals.
      *
-     * The default is true if one or more terminals are open, false otherwise.
+     * `'if-any'` (default) shows terminals only if one or more terminals are open.
      */
-    showTerminals?: boolean;
+    showTerminals?: boolean | 'if-any';
   }
 }

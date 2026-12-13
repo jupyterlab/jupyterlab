@@ -18,6 +18,7 @@ import {
   Dialog,
   ICommandPalette,
   IMovableSectionRegistry,
+  IRunningSessionsStatusModel,
   ISanitizer,
   ISessionContextDialogs,
   ISplashScreen,
@@ -912,26 +913,37 @@ export const kernelSettings: JupyterFrontEndPlugin<void> = {
   description: 'Reserves the name for kernel settings.',
   autoStart: true,
   requires: [ISettingRegistry],
-  optional: [IKernelManager],
+  optional: [IKernelManager, IRunningSessionsStatusModel],
   activate: async (
     _app: JupyterFrontEnd,
     settingRegistry: ISettingRegistry,
-    kernelManager: Kernel.IManager | null
+    kernelManager: Kernel.IManager | null,
+    runningSessionsStatusModel: IRunningSessionsStatusModel | null
   ) => {
-    void settingRegistry.load(kernelSettings.id);
+    const settings = await settingRegistry.load(kernelSettings.id);
     // override Kernel Info's timeout setting
     if (kernelManager === null || !('kernelInfoTimeout' in kernelManager)) {
       console.warn(
         `The kernel manager does not support the kernelInfoTimeout property.`
       );
     } else {
-      const settings = await settingRegistry.load(kernelSettings.id);
       const patchKernelInfoTimeout = () => {
         kernelManager.kernelInfoTimeout = settings.get('kernelInfoTimeout')
           .composite as number;
       };
       patchKernelInfoTimeout();
       settings.changed.connect(patchKernelInfoTimeout);
+    }
+
+    if (runningSessionsStatusModel) {
+      const updateStatusBar = () => {
+        runningSessionsStatusModel.showKernels =
+          (settings.get('showStatusBarItem').composite as
+            | boolean
+            | undefined) ?? true;
+      };
+      updateStatusBar();
+      settings.changed.connect(updateStatusBar);
     }
   }
 };
