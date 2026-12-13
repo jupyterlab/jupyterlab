@@ -2441,13 +2441,11 @@ def _validate_compatibility(
 def _is_disabled(name: str, disabled: dict[str, bool] | None = None) -> bool:
     """Test whether the package is disabled."""
     disabled = disabled or {}
-    for pattern, value in disabled.items():
+    for extension, value in disabled.items():
         # skip packages explicitly marked as not disabled
         if value is False:
             continue
-        if name == pattern:
-            return True
-        if re.compile(pattern).match(name) is not None:
+        if name == extension:
             return True
     return False
 
