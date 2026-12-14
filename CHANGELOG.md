@@ -1015,6 +1015,32 @@ To ease code migration to JupyterLab 4, developers should review the [migration 
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 4.7.0rc2
+
+([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.7.0rc1...1e08870a4d34a92541e10586c45ba4a654f987d9))
+
+### Maintenance and upkeep improvements
+
+- Update the export menu snapshot and export labels for nbconvert 7.18 [#20824](https://github.com/jupyterlab/jupyterlab/pull/20824) ([@jtpio](https://github.com/jtpio), [@krassowski](https://github.com/krassowski))
+- Fix flaky timeout in the conditional breakpoint debugger test [#20818](https://github.com/jupyterlab/jupyterlab/pull/20818) ([@krassowski](https://github.com/krassowski), [@Darshan808](https://github.com/Darshan808))
+- Drop `tar` and `yarn-berry-deduplicate` from the lockfiles [#20757](https://github.com/jupyterlab/jupyterlab/pull/20757) ([@krassowski](https://github.com/krassowski), [@jasongrout](https://github.com/jasongrout))
+- Add static checks for Trusted Types sinks [#20692](https://github.com/jupyterlab/jupyterlab/pull/20692) ([@Darshan808](https://github.com/Darshan808), [@Yann-P](https://github.com/Yann-P), [@krassowski](https://github.com/krassowski))
+
+### Documentation improvements
+
+- Fix heading nesting in the command docs [#20829](https://github.com/jupyterlab/jupyterlab/pull/20829) ([@krassowski](https://github.com/krassowski), [@jtpio](https://github.com/jtpio))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-12-10&to=2026-12-14&type=c))
+
+@Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-12-10..2026-12-14&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajasongrout+updated%3A2026-12-10..2026-12-14&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-12-10..2026-12-14&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-12-10..2026-12-14&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYann-P+updated%3A2026-12-10..2026-12-14&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 4.7.0rc1
 
 ([Full Changelog](https://github.com/jupyterlab/jupyterlab/compare/v4.7.0rc0...07ed39c333c15c3852a3ea458e1af2200aeceb2e))
@@ -1064,8 +1090,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyterlab/jupyterlab/graphs/contributors?from=2026-12-03&to=2026-12-10&type=c))
 
 @Aryapatel-007 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AAryapatel-007+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Darshan808 ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3ADarshan808+updated%3A2026-12-03..2026-12-10&type=Issues)) | @GobinathMaruthalingam ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AGobinathMaruthalingam+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Gurshaan-Gill ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AGurshaan-Gill+updated%3A2026-12-03..2026-12-10&type=Issues)) | @HaudinFlorence ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AHaudinFlorence+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jarrodmillman ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajarrodmillman+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jasongrout ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajasongrout+updated%3A2026-12-03..2026-12-10&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ajtpio+updated%3A2026-12-03..2026-12-10&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Akrassowski+updated%3A2026-12-03..2026-12-10&type=Issues)) | @r0c0y ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3Ar0c0y+updated%3A2026-12-03..2026-12-10&type=Issues)) | @s-4-m-a-n ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3As-4-m-a-n+updated%3A2026-12-03..2026-12-10&type=Issues)) | @ShaanGS ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AShaanGS+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYann-P+updated%3A2026-12-03..2026-12-10&type=Issues)) | @Yash990-bit ([activity](https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab+involves%3AYash990-bit+updated%3A2026-12-03..2026-12-10&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 4.7.0rc0
 
