@@ -661,7 +661,15 @@ async def test_pypi_manager_install_blocks_policy_denial_before_pip():
     run_mock.assert_not_called()
 
 
-async def test_pypi_manager_install_reads_package_json_from_sdist():
+@pytest.mark.parametrize(
+    "requested_name, report_name",
+    (
+        ("test-extension", "test-extension"),
+        ("test-extension", "test_extension"),
+        ("Test.Extension", "test--extension"),
+    ),
+)
+async def test_pypi_manager_install_reads_package_json_from_sdist(requested_name, report_name):
     download_url = "https://example.com/test-extension-1.0.0.tar.gz"
     package_json = {
         "jupyterlab": {
@@ -683,7 +691,7 @@ async def test_pypi_manager_install_reads_package_json_from_sdist():
     dry_run_report = {
         "install": [
             {
-                "metadata": {"name": "test-extension"},
+                "metadata": {"name": report_name},
                 "download_info": {"url": download_url},
             }
         ]
@@ -701,7 +709,7 @@ async def test_pypi_manager_install_reads_package_json_from_sdist():
     )
 
     with patch("jupyterlab.extensions.pypi.run", side_effect=run_side_effect):
-        result = await manager.install("test-extension")
+        result = await manager.install(requested_name)
 
     assert result == ActionResult(status="ok", needs_restart=["frontend", "kernel", "server"])
     manager._httpx_client.get.assert_awaited_once_with(download_url)
