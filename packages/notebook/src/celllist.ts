@@ -18,6 +18,7 @@ import type {
 } from '@jupyter/ydoc';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
+import { hasUserTrust } from './usertrust';
 
 /**
  * A cell list object that supports undo/redo.
@@ -94,6 +95,9 @@ export class CellList {
   }
 
   private _insertCells(index: number, cells: Array<ISharedCell>) {
+    // Unlike code cells, the other cells do not store their trust: they get
+    // the trust the user granted to the notebook.
+    const trusted = hasUserTrust(this.model);
     cells.forEach(sharedModel => {
       let cellModel: CellModel;
       switch (sharedModel.cell_type) {
@@ -105,13 +109,15 @@ export class CellList {
         }
         case 'markdown': {
           cellModel = new MarkdownCellModel({
-            sharedModel: sharedModel as ISharedMarkdownCell
+            sharedModel: sharedModel as ISharedMarkdownCell,
+            trusted
           });
           break;
         }
         default: {
           cellModel = new RawCellModel({
-            sharedModel: sharedModel as ISharedRawCell
+            sharedModel: sharedModel as ISharedRawCell,
+            trusted
           });
         }
       }

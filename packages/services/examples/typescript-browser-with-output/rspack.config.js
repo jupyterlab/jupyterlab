@@ -26,8 +26,7 @@ module.exports = {
       { test: /\.txt$/, type: 'asset/source' },
       {
         test: /\.js$/,
-        use: ['source-map-loader'],
-        enforce: 'pre',
+        extractSourceMap: true,
         exclude: /node_modules/
       },
       { test: /\.(jpg|png|gif)$/, type: 'asset/resource' },

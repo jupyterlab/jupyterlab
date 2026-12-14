@@ -411,6 +411,21 @@ describe('metadataform/form simple', () => {
     expect(model.getMetadata('cell-metadata')).toBe('edited');
   });
 
+  it('should enable the form when the notebook leaves view-only mode', async () => {
+    const content = tracker.currentWidget!.content;
+    content.viewOnly = true;
+    const metadataForm = await buildVisibleForm();
+
+    content.viewOnly = false;
+    await sleep(100);
+    await metadataForm.form!.renderPromise;
+
+    const input = metadataForm.node.querySelector<HTMLInputElement>(
+      'input[id$="_/cell-metadata"]'
+    )!;
+    expect(input.disabled).toBe(false);
+  });
+
   it('should not log an error when added to an expanded section', () => {
     notebookTools.addSection({ sectionName: 'expanded' });
     Widget.attach(notebookTools, document.body);

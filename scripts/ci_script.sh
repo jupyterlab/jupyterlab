@@ -99,7 +99,8 @@ if [[ $GROUP == lint ]]; then
     # Lint our files.
     jlpm prettier:check || (echo 'Please run `jlpm prettier` locally and push changes' && exit 1)
     jlpm eslint:check || (echo 'Please run `jlpm eslint` locally and push changes' && exit 1)
-    jlpm eslint:check:typed || (echo echo 'Please run `jlpm eslint:typed` locally and push changes' && exit 1)
+    jlpm eslint:check:typed || (echo 'Please run `jlpm eslint:typed` locally and push changes' && exit 1)
+    jlpm tsec || (echo 'Please run `jlpm tsec` locally and push changes' && exit 1)
     jlpm stylelint:check || (echo 'Please run `jlpm stylelint` locally and push changes' && exit 1)
     jlpm shellcheck || (echo 'Please run `jlpm shellcheck` locally and push changes' && exit 1)
 
