@@ -120,7 +120,7 @@ function ListEntry(props: ListEntry.IProperties): React.ReactElement {
               )}
               onClick={() =>
                 window.open(
-                  'https://jupyterlab.readthedocs.io/en/latest/user/extensions.html'
+                  'https://jupyterlab.readthedocs.io/en/stable/user/extensions.html'
                 )
               }
             />
@@ -442,7 +442,7 @@ activate this feature?`)
 from external web services. Do you want to allow these external requests?`)}
           <br />
           <a
-            href="https://jupyterlab.readthedocs.io/en/latest/privacy_policies.html"
+            href="https://jupyterlab.readthedocs.io/en/stable/privacy_policies.html"
             target="_blank"
             rel="noreferrer"
           >

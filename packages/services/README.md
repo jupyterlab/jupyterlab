@@ -2,7 +2,7 @@
 
 JavaScript client for the Jupyter services REST APIs
 
-[API Docs](https://jupyterlab.readthedocs.io/en/latest/api/modules/services.html)
+[API Docs](https://jupyterlab.readthedocs.io/en/stable/api/modules/services.html)
 
 [REST API Docs](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/jupyter-server/jupyter_server/main/jupyter_server/services/api/api.yaml)
 
@@ -28,7 +28,7 @@ conda install jupyter-server # jupyter-server 2.0+ is recommended
 
 **Prerequisites**
 
-See the [building instructions for JupyterLab](https://github.com/jupyterlab/jupyterlab/blob/main/CONTRIBUTING.md), which
+See the [building instructions for JupyterLab](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/CONTRIBUTING.md), which
 will build this module as part of the build process.
 
 **Rebuild**
@@ -91,13 +91,13 @@ jupyter lab
 
 Follow the package install instructions first.
 
-See [`examples/browser`](https://github.com/jupyterlab/jupyterlab/tree/main/packages/services/examples/browser) for an example of using Rspack to bundle the library.
+See [`examples/browser`](https://github.com/jupyterlab/jupyterlab/tree/4.7.x/packages/services/examples/browser) for an example of using Rspack to bundle the library.
 
 ## Usage from Node.js
 
 Follow the package install instructions first.
 
-See [`examples/node`](https://github.com/jupyterlab/jupyterlab/tree/main/packages/services/examples/node) for an example of using an ES5 node script.
+See [`examples/node`](https://github.com/jupyterlab/jupyterlab/tree/4.7.x/packages/services/examples/node) for an example of using an ES5 node script.
 
 ## Usage Examples
 
@@ -105,12 +105,12 @@ See [`examples/node`](https://github.com/jupyterlab/jupyterlab/tree/main/package
 TypeScript. Here are some examples of using parts of this package. See the
 other `examples` subdirectories for more examples.
 
-- [Comms](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/comm.ts)
-- [Config](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/config.ts)
-- [Contents](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/contents.ts)
-- [Kernel](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/kernel.ts)
-- [Session](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/session.ts)
-- [Terminal](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/examples/browser/src/terminal.ts)
+- [Comms](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/comm.ts)
+- [Config](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/config.ts)
+- [Contents](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/contents.ts)
+- [Kernel](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/kernel.ts)
+- [Session](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/session.ts)
+- [Terminal](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/examples/browser/src/terminal.ts)
 
 ## Overview
 
@@ -223,6 +223,6 @@ a user-friendly kernel name and status.
 
 Here is a diagram that provides an overview of the different components:
 
-![architecture-diagram](https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/packages/services/architecture.png)
+![architecture-diagram](https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/packages/services/architecture.png)
 
-_The diagram can be edited on [diagrams.net](https://diagrams.net) by importing the [source](https://github.com/jupyterlab/jupyterlab/blob/main/packages/services/architecture.xml)_.
+_The diagram can be edited on [diagrams.net](https://diagrams.net) by importing the [source](https://github.com/jupyterlab/jupyterlab/blob/4.7.x/packages/services/architecture.xml)_.
