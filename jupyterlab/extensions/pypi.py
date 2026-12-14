@@ -454,6 +454,14 @@ class PyPIExtensionManager(ExtensionManager):
             return super()._get_installed_version(data)
         return self.get_semver_version(installed.version)
 
+    @override
+    async def _get_installed_latest_version(self, extension: ExtensionPackage) -> str | None:
+        name = self.get_normalized_name(extension)
+        # Anyone can register a name on PyPI that no installed package has.
+        if not _is_installed(name):
+            return None
+        return await self.get_latest_version(name)
+
     @observe("rpc_request_throttling")
     def _warn_rpc_request_throttling(self, _change: object) -> None:
         self.log.warning(

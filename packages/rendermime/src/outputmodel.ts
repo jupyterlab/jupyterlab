@@ -327,7 +327,15 @@ namespace Private {
   ): Required<Omit<MimeModel.IOptions, 'callback'>> {
     const data = getData(options.value);
     const metadata = getMetadata(options.value);
-    const trusted = !!options.trusted;
+    // The notebook signer does not check `update_display_data` outputs, so
+    // they must never be trusted.
+    const isDisplayUpdate = nbformat.isDisplayUpdate(options.value);
+    if (isDisplayUpdate && options.trusted) {
+      console.warn(
+        'Output type "update_display_data" is not valid in a notebook; rendering the output as untrusted.'
+      );
+    }
+    const trusted = !!options.trusted && !isDisplayUpdate;
     return { data, metadata, trusted };
   }
 

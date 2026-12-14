@@ -408,7 +408,10 @@ export namespace RenderMimeRegistry {
     async getDownloadUrl(urlPath: string): Promise<string> {
       if (this.isLocal(urlPath)) {
         // decode url->path before passing to contents api
-        return this._contents.getDownloadUrl(decodeURIComponent(urlPath));
+        const path = decodeURIComponent(urlPath);
+        // Escaped parent segments (`..%2F`) stop at the drive root, like plain ones.
+        const resolved = this._contents.resolvePath(path, '');
+        return this._contents.getDownloadUrl(resolved);
       }
       return urlPath;
     }

@@ -399,10 +399,30 @@ async def test_pypi_manager_looks_up_the_python_package_of_an_extension(
 
     await manager._get_installed_extensions()
 
-    assert [call.args[0] for call in get_latest_version.await_args_list] == [
-        "jupyterlab-lsp",
-        "jupyter-matplotlib",
-    ]
+    assert [call.args[0] for call in get_latest_version.await_args_list] == ["jupyterlab-lsp"]
+
+
+async def test_pypi_manager_looks_up_an_npm_derived_name_only_if_that_package_is_installed(
+    monkeypatch, federated_extensions, python_packages
+):
+    federated_extensions(
+        {
+            "anywidget": {"version": "0.9.18", "jupyterlab": {}, "install": {}},
+            "@jupyter-notebook/lab-extension": {
+                "version": "7.6.5",
+                "jupyterlab": {},
+                "install": {},
+            },
+        }
+    )
+    python_packages({"anywidget": "0.9.18"})
+    manager = PyPIExtensionManager()
+    get_latest_version = AsyncMock(return_value=None)
+    monkeypatch.setattr(manager, "get_latest_version", get_latest_version)
+
+    await manager._get_installed_extensions()
+
+    assert [call.args[0] for call in get_latest_version.await_args_list] == ["anywidget"]
 
 
 async def test_pypi_manager_reports_the_python_package_version_of_an_extension(

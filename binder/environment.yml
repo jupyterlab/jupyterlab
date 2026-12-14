@@ -23,7 +23,7 @@ dependencies:
   - jupyter_core
   - jupyter_server >=2.19.0,<3
   - jupyter-lsp >=2.0.0
-  - jupyterlab_server >=2.19.0,<3
+  - jupyterlab_server >=2.29.0,<3
   - notebook-shim >=0.2
   - packaging
   - tornado >=6.2.0
