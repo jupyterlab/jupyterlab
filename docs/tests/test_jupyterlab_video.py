@@ -13,13 +13,18 @@ from sphinx.testing.util import SphinxTestApp
 
 
 class VideoTests(TestCase):
-    def build(self, clips: dict | None = None, error: Exception | None = None) -> tuple[str, str]:
+    def build(
+        self,
+        clips: dict | None = None,
+        error: Exception | None = None,
+        root: str = "https://example.org/casts",
+    ) -> tuple[str, str]:
         source = Path(self.enterContext(TemporaryDirectory()))
         extensions = Path(__file__).resolve().parents[1] / "source" / "_ext"
         (source / "conf.py").write_text(
             f"import sys\nsys.path.insert(0, {str(extensions)!r})\n"
             "extensions = ['myst_parser', 'jupyterlab_video']\n"
-            "jupyterlab_screencasts = 'https://example.org/casts'\n"
+            f"jupyterlab_screencasts = {root!r}\n"
             "jupyterlab_screencast_version = '4.8'\n"
         )
         (source / "index.md").write_text("# Files\n\n```{jupyterlab-video} open-file\n```\n")
@@ -30,7 +35,10 @@ class VideoTests(TestCase):
             app = SphinxTestApp(srcdir=source)
             self.addCleanup(app.cleanup)
             app.build()
-        get.assert_called_once_with("https://example.org/casts/versions/4.8.json", timeout=15)
+        if root:
+            get.assert_called_once_with(f"{root}/versions/4.8.json", timeout=15)
+        else:
+            get.assert_not_called()
         return (app.outdir / "index.html").read_text(), app.warning.getvalue()
 
     def test_redirected_manifest_reuses_older_recording(self) -> None:
@@ -44,6 +52,11 @@ class VideoTests(TestCase):
     def test_unavailable_manifest(self) -> None:
         html, warnings = self.build(error=requests.Timeout("unreachable"))
         self.assertIn("Cannot load screencast manifest", warnings)
+        self.assertNotIn("<video ", html)
+
+    def test_disabled(self) -> None:
+        html, warnings = self.build(root="")
+        self.assertEqual(warnings, "")
         self.assertNotIn("<video ", html)
 
     def test_unknown_clip(self) -> None:
