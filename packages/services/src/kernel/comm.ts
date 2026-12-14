@@ -38,12 +38,7 @@ export class CommHandler extends DisposableDelegate implements Kernel.IComm {
     this._target = target;
     this._kernel = kernel;
 
-    // Clean subshell ids upon restart
-    this._kernel.statusChanged.connect(() => {
-      if (this._kernel.status === 'restarting') {
-        this._cleanSubshells();
-      }
-    });
+    this._kernel.statusChanged.connect(this._onStatusChanged, this);
 
     this.commsOverSubshells =
       commsOverSubshells ?? CommsOverSubshells.PerCommTarget;
@@ -275,9 +270,19 @@ export class CommHandler extends DisposableDelegate implements Kernel.IComm {
   }
 
   dispose(): void {
+    this._kernel.statusChanged.disconnect(this._onStatusChanged, this);
     void this._maybeCloseSubshell(this._commsOverSubshells);
 
     super.dispose();
+  }
+
+  private _onStatusChanged(
+    _: Kernel.IKernelConnection,
+    status: Kernel.Status
+  ): void {
+    if (status === 'restarting') {
+      this._cleanSubshells();
+    }
   }
 
   private _cleanSubshells() {
