@@ -12,7 +12,10 @@ describe('LaTeXTableOfContentsModel', () => {
       ['section', 'Results'],
       ['subsection', 'Results'],
       ['subsubsection', 'Results'],
-      ['section', String.raw`Results with \textbf{nested {groups}}`],
+      ['section*', 'Results'],
+      ['subsection*', 'Results'],
+      ['subsubsection*', 'Results'],
+      ['section', String.raw`Results ending with \\`],
       ['section', String.raw`Results with \{escaped\} braces`]
     ])(
       'should exclude trailing commands from %s{%s}',
