@@ -10,6 +10,7 @@ import {
 import { StateDB } from '@jupyterlab/statedb';
 import { signalToPromise } from '@jupyterlab/testing';
 import type { JSONObject } from '@lumino/coreutils';
+import { JSONExt } from '@lumino/coreutils';
 import * as json5 from 'json5';
 
 class TestConnector extends StateDB {
@@ -191,6 +192,51 @@ describe('@jupyterlab/settingregistry', () => {
 
         expect(() => validator.validateData(plugin)).not.toThrow();
         expect(plugin.data.composite.bar).toBe('baz');
+      });
+
+      it('should validate against the current schema of a plugin', () => {
+        const id = 'foo';
+        const validator = new DefaultSchemaValidator();
+        const plugin = (
+          schema: ISettingRegistry.ISchema,
+          raw: string
+        ): ISettingRegistry.IPlugin => ({
+          id,
+          data: { composite: {}, user: {} },
+          raw,
+          schema,
+          version: 'test'
+        });
+        const before: ISettingRegistry.ISchema = {
+          additionalProperties: false,
+          properties: { bar: { type: 'string', default: 'baz' } },
+          type: 'object'
+        };
+        // A schema transform can change the schema of a plugin after it was
+        // first validated.
+        const after: ISettingRegistry.ISchema = {
+          additionalProperties: false,
+          properties: { qux: { type: 'number', default: 1 } },
+          type: 'object'
+        };
+        expect(validator.validateData(plugin(before, '{}'))).toBe(null);
+
+        expect(validator.validateData(plugin(after, '{ "qux": 2 }'))).toBe(
+          null
+        );
+        expect(
+          validator.validateData(plugin(after, '{ "bar": "baz" }'))
+        ).not.toBe(null);
+        const populated = plugin(after, '{}');
+        expect(validator.validateData(populated)).toBe(null);
+        expect(populated.data.composite).toEqual({ qux: 1 });
+
+        // An equal copy of the schema validates the same way.
+        expect(
+          validator.validateData(
+            plugin(JSONExt.deepCopy(after), '{ "qux": 3 }')
+          )
+        ).toBe(null);
       });
     });
   });
