@@ -124,6 +124,52 @@ test.describe('General Tests', () => {
   });
 });
 
+for (const logoutAvailable of [false, true]) {
+  test.describe(`Logout available: ${logoutAvailable}`, () => {
+    test.use({
+      mockPageConfig: logoutAvailable
+        ? { logoutAvailable: true, quitButton: false }
+        : { quitButton: true }
+    });
+
+    test('Log Out and Shut Down follow separate server options', async ({
+      page
+    }) => {
+      expect
+        .soft(await page.getOption('logoutAvailable'))
+        .toBe(String(logoutAvailable));
+
+      const commands = await page.evaluate(() => {
+        const { commands } = window.jupyterapp;
+        return {
+          logout: {
+            visible: commands.isVisible('filemenu:logout'),
+            enabled: commands.isEnabled('filemenu:logout')
+          },
+          shutdown: {
+            visible: commands.isVisible('filemenu:shutdown'),
+            enabled: commands.isEnabled('filemenu:shutdown')
+          }
+        };
+      });
+
+      expect.soft(commands).toEqual({
+        logout: { visible: logoutAvailable, enabled: logoutAvailable },
+        shutdown: { visible: !logoutAvailable, enabled: !logoutAvailable }
+      });
+
+      const fileMenu = await page.menu.openLocator('File');
+      expect(fileMenu).not.toBeNull();
+      await expect(
+        fileMenu!.getByRole('menuitem', { name: 'Log Out', exact: true })
+      ).toHaveCount(Number(logoutAvailable));
+      await expect(
+        fileMenu!.getByRole('menuitem', { name: 'Shut Down', exact: true })
+      ).toHaveCount(Number(!logoutAvailable));
+    });
+  });
+}
+
 const EXPECTED_MISSING_COMMANDS_MAINMENU = ['hub:control-panel', 'hub:logout'];
 
 test('Main menu definition must target an valid command', async ({ page }) => {
