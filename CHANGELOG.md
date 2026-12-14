@@ -10,7 +10,7 @@ JupyterLab 4.7 is in beta, so the features described below can still change befo
 
 JupyterLab 4.7 includes a number of new features (described below), bug fixes, and enhancements.
 This release is compatible with extensions supporting JupyterLab 4.0.
-Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-6-to-4-7) which lists deprecations and changes to the public API.
+Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-6-to-4-7) which lists deprecations and changes to the public API.
 
 JupyterLab 4.7 requires Python 3.11 or newer, and supports Python 3.15.
 
@@ -19,49 +19,49 @@ JupyterLab 4.7 requires Python 3.11 or newer, and supports Python 3.15.
 Notebooks opened from files that are not writable can now be shown in view-only mode: enable "Open read-only notebooks in view-only mode" in Settings → Settings Editor → Notebook. They can then be read, searched and copied, but not edited or run, and no kernel starts for them. To run the code, use File → Save Notebook As… to save a copy.
 
 <img alt="A notebook in view-only mode whose toolbar shows only the copy button, a disabled cell type selector, the read-only indicator and No Kernel"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-view-only-notebook.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-view-only-notebook.png"
 class="jp-screenshot">
 
 Read-only cells can now show a lock icon in the cell toolbar, and clicking the icon offers to make the cell editable. To show it, enable "Show lock icon for read-only cells" in Settings → Settings Editor → Notebook.
 
 <img alt="A notebook exercise with an editable cell that defines mean() and a read-only test cell below it, whose cell toolbar starts with a lock icon and has a greyed-out delete button"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-cell-lock-icon.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-cell-lock-icon.png"
 class="jp-screenshot">
 
 Read-only Markdown cells now stay rendered when you double-click them or press <kbd>Enter</kbd>. The "Show editor for read-only Markdown cells" setting brings back the read-only editor.
 
-Notebooks can now be [locked to their kernel](https://jupyterlab.readthedocs.io/en/latest/user/notebook.html#locking-the-kernel), so that the kernel is not changed by mistake: check "Lock kernel choice" in the Select Kernel dialog, or set "Notebook kernel" to "Locked" in the Common Tools section of the Property Inspector.
+Notebooks can now be [locked to their kernel](https://jupyterlab.readthedocs.io/en/stable/user/notebook.html#locking-the-kernel), so that the kernel is not changed by mistake: check "Lock kernel choice" in the Select Kernel dialog, or set "Notebook kernel" to "Locked" in the Common Tools section of the Property Inspector.
 
 Kernel locking is experimental: the name and meaning of the `kernel_lock` metadata field may change, depending on the discussion in [jupyter/nbformat#433](https://github.com/jupyter/nbformat/issues/433).
 
 The help that IPython shows for `object?` and `object??` can now open in a panel at the bottom of the window, as in the classic notebook, instead of in the cell output. Enable "Show Help in Bottom Panel" in the Notebook settings; it applies to code consoles too.
 
 <img alt="A notebook with the signature and the docstring of statistics.median shown in a Help panel below it"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-help-bottom-panel.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-help-bottom-panel.png"
 class="jp-screenshot">
 
-The Common Tools section of the Property Inspector now shows the ID of the active cell, with buttons to copy the ID or a [link to the cell](https://jupyterlab.readthedocs.io/en/latest/user/notebook.html#working-with-cells).
+The Common Tools section of the Property Inspector now shows the ID of the active cell, with buttons to copy the ID or a [link to the cell](https://jupyterlab.readthedocs.io/en/stable/user/notebook.html#working-with-cells).
 
 <img alt="The Common Tools section of the Property Inspector with the Cell ID field, and the copy and link buttons next to it"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-cell-id.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-cell-id.png"
 class="jp-screenshot">
 
 The text box that `input()` opens below a running cell now has the same style as the text inputs of ipywidgets.
 
 <img alt="A cell running input() with the question and a bordered text box below it"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-stdin.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-stdin.png"
 class="jp-screenshot">
 
 Right-clicking an image, such as a plot in a cell output, now offers "Copy Image".
 
 <img alt="The context menu of a plot in a cell output, with Copy Image below Copy Output to Clipboard"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-copy-image.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-copy-image.png"
 class="jp-screenshot">
 
 Undoing the deletion of a cell that finished running in the meantime now brings the cell back as it was when you deleted it. A notification offers to show the outputs that arrived since.
 
 <img alt="An animation of a running cell that is deleted, restored with Undo Cell Operation after it finished, and then given the outputs printed in the meantime by the Show new outputs button of a notification"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-undo-deleted-running-cell.gif"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-undo-deleted-running-cell.gif"
 class="jp-screenshot">
 
 These smaller changes also improve notebooks:
@@ -83,10 +83,10 @@ These smaller changes also improve notebooks:
 
 ### Command palette
 
-While its search field is empty, the command palette now lists, at the top, the commands that you [recently ran from it](https://jupyterlab.readthedocs.io/en/latest/user/commands.html#recent-commands). The "Maximum Number of Recently Used Commands" setting of the Command Palette sets how many it keeps (5 by default, 0 turns the list off), and the "Clear Recently Used Commands" command clears the list.
+While its search field is empty, the command palette now lists, at the top, the commands that you [recently ran from it](https://jupyterlab.readthedocs.io/en/stable/user/commands.html#recent-commands). The "Maximum Number of Recently Used Commands" setting of the Command Palette sets how many it keeps (5 by default, 0 turns the list off), and the "Clear Recently Used Commands" command clears the list.
 
 <img alt="The command palette with Restart Kernel, Clear Outputs of All Cells and Show Line Numbers at the top, each with a recently used badge"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-command-palette-recent.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-command-palette-recent.png"
 class="jp-screenshot">
 
 ### Performance
@@ -94,7 +94,7 @@ class="jp-screenshot">
 Large and streamed text outputs, such as Python logging messages, now render faster. In the recording below, 1,000 log lines with links take 0.6 s to show, against 5.8 s in JupyterLab 4.6. In very large outputs, the links can appear shortly after the text. Text selected in a streamed output now stays selected when new text arrives. Disabling the "Incremental autolinking" setting of the HTML Sanitizer turns the new rendering off.
 
 <img alt="An animation comparing JupyterLab 4.6 and 4.7 on a cell that logs 1,000 lines with links and updates a progress line: 4.7 shows all of them after 0.6 s, 4.6 after 5.8 s"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-streamed-output.gif"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-streamed-output.gif"
 class="jp-screenshot">
 
 These changes also make JupyterLab faster:
@@ -108,10 +108,10 @@ These changes also make JupyterLab faster:
 
 ### Interface customization
 
-The sections of sidebar panels, such as the Running panel, the Debugger and the Extension Manager, can now be [reordered](https://jupyterlab.readthedocs.io/en/latest/user/interface_customization.html#reorder-accordion-sections). Right-click a section header, select "Enable Section Reordering" and drag a section by its handle. The entry applies to all panels at once. Sections moved to the File Browser now show their handles only while reordering is enabled, instead of always. The order, collapsed state and size of the sections are saved in the workspace.
+The sections of sidebar panels, such as the Running panel, the Debugger and the Extension Manager, can now be [reordered](https://jupyterlab.readthedocs.io/en/stable/user/interface_customization.html#reorder-accordion-sections). Right-click a section header, select "Enable Section Reordering" and drag a section by its handle. The entry applies to all panels at once. Sections moved to the File Browser now show their handles only while reordering is enabled, instead of always. The order, collapsed state and size of the sections are saved in the workspace.
 
 <img alt="An animation of the Running panel: Enable Section Reordering is selected in the context menu of the Kernels header, and the Terminals section is dragged by its handle above the Kernels section"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-reorder-sections.gif"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-reorder-sections.gif"
 class="jp-screenshot">
 
 The toolbar of the current notebook can now be hidden with View → Appearance → Show Toolbar. The choice is not saved, so the toolbar shows again after a reload.
@@ -119,7 +119,7 @@ The toolbar of the current notebook can now be hidden with View → Appearance �
 Panels of the main area can now be resized in both directions at once by dragging the point where a vertical and a horizontal handle meet. The pointer shows a move cursor there. The handles between main area panels are also easier to grab with the mouse: 8 px wide instead of 5 px.
 
 <img alt="An animation of three files in the main area: the pointer moves to the point where the handle between the two columns meets the handle of the right column, shows a move cursor, and drags that point up and to the left, so all three files change size"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-resize-junction.gif"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-resize-junction.gif"
 class="jp-screenshot">
 
 ### Debugger and console improvements
@@ -127,15 +127,15 @@ class="jp-screenshot">
 The Kernel Sources panel now shows the modules as a tree grouped by package, with "Open" and "Copy Path" in the context menu. The new "Hide the kernel's own sources" setting of the Debugger, off by default and on in the picture, hides the modules that the kernel loads for itself, such as IPython and debugpy.
 
 <img alt="The Kernel Sources panel of the debugger with the kernel's own sources hidden, listing the dateutil, numpy and pandas packages, with pandas expanded into its subpackages"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-kernel-sources-tree.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-kernel-sources-tree.png"
 class="jp-screenshot">
 
 Completions in the Debug Console are now faster, work in kernels for other languages and no longer suggest IPython magics. While the debugger is paused, variables and attributes of the paused program are completed only when you press <kbd>Tab</kbd>, also in notebooks, because completing an attribute can run code in the paused program.
 
-Code consoles can now be renamed: right-click the console tab and select ["Rename Console…"](https://jupyterlab.readthedocs.io/en/latest/user/code_console.html#rename-console).
+Code consoles can now be renamed: right-click the console tab and select ["Rename Console…"](https://jupyterlab.readthedocs.io/en/stable/user/code_console.html#rename-console).
 
 <img alt="The context menu of a console tab with the Rename Console entry"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-rename-console.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-rename-console.png"
 class="jp-screenshot">
 
 ### Markdown and math
@@ -143,7 +143,7 @@ class="jp-screenshot">
 A Markdown Preview can now be searched with <kbd>Ctrl</kbd> + <kbd>F</kbd> (<kbd>Cmd</kbd> + <kbd>F</kbd> on macOS), and its context menu can copy the selected text. "Show Markdown Preview" is now in the command palette when a Markdown file is open in the editor.
 
 <img alt="A Markdown Preview with the search box showing 1/4 matches of the word data highlighted in the text"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-markdown-preview-search.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-markdown-preview-search.png"
 class="jp-screenshot">
 
 In rendered Markdown, a link to a folder now opens the folder in the file browser instead of showing an error, and a link to a missing file now shows a dialog instead of doing nothing.
@@ -155,20 +155,20 @@ Mermaid diagrams are now redrawn when you switch between a light and a dark them
 Math is now rendered with MathJax 4.1. In display math, `\\` starts a new line again, as before JupyterLab 4.0. Long inline formulas wrap at the edge of the cell, and punctuation after inline math stays on its line. A `\require` of a package that JupyterLab does not include no longer stops the other formulas from rendering.
 
 <img alt="A rendered Markdown cell with two equations on separate lines, and a long inline polynomial that wraps onto a second line"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-mathjax-4.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-mathjax-4.png"
 class="jp-screenshot">
 
 The search now highlights matches inside rendered formulas, such as `sin` or `10`, in a Markdown Preview and in cell outputs.
 
 <img alt="A Markdown Preview with the search box showing 1/3 for sin, and sin highlighted in three rendered formulas"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-mathjax-search.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-mathjax-search.png"
 class="jp-screenshot">
 
 "MathJax Copy Latex" in the context menu of a formula now copies that formula, instead of the formula rendered last.
 
 ### File browser enhancements
 
-- "Paste" (<kbd>Ctrl</kbd> + <kbd>V</kbd>) now [pastes into the selected folder](https://jupyterlab.readthedocs.io/en/latest/user/files.html#file-copy-paste), or into the folder that the file browser shows when no folder is selected. Press <kbd>Escape</kbd> or click below the files to clear the selection.
+- "Paste" (<kbd>Ctrl</kbd> + <kbd>V</kbd>) now [pastes into the selected folder](https://jupyterlab.readthedocs.io/en/stable/user/files.html#file-copy-paste), or into the folder that the file browser shows when no folder is selected. Press <kbd>Escape</kbd> or click below the files to clear the selection.
 - <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd> now opens the file browser and moves the focus into it, instead of showing or hiding it.
 - The breadcrumb of the preferred directory now shows the home icon when the preferred directory is your home directory.
 - Confirmation dialogs opened from a file picker, such as the Import Workspace dialog, now show on top of it.
@@ -178,10 +178,10 @@ class="jp-screenshot">
 The CSV viewer can now recognize comment lines: select "hash" in the new "Comment" selector of the toolbar, and lines starting with `#` are shown in italics instead of being read as the header or as data. The search now shows the number of matches and the current match.
 
 <img alt="A CSV file whose three comment lines are shown in italics across the rows without a row number, and the search box showing 2/5 for Oslo"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-csv-viewer.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-csv-viewer.png"
 class="jp-screenshot">
 
-The new ["Default delimiter"](https://jupyterlab.readthedocs.io/en/latest/user/file_formats.html#view-csv) setting of the CSV Viewer sets the delimiter for opening files, for example `;`. The number of columns now comes from the widest of the first 500 rows, so longer rows are shown in full. Go to Line now scrolls to the correct row, and editing the file in another tab keeps the column widths.
+The new ["Default delimiter"](https://jupyterlab.readthedocs.io/en/stable/user/file_formats.html#view-csv) setting of the CSV Viewer sets the delimiter for opening files, for example `;`. The number of columns now comes from the widest of the first 500 rows, so longer rows are shown in full. Go to Line now scrolls to the correct row, and editing the file in another tab keeps the column widths.
 
 On Linux and Windows, <kbd>Shift</kbd> + mouse wheel now scrolls the CSV viewer sideways. A selection dragged past the right edge now scrolls to the last column.
 
@@ -189,18 +189,18 @@ On Linux and Windows, <kbd>Shift</kbd> + mouse wheel now scrolls the CSV viewer 
 
 The terminal now uses xterm.js 6. Without WebGL, it falls back to the DOM renderer, because xterm.js 6 no longer includes the canvas renderer.
 
-[Hyperlinks](https://jupyterlab.readthedocs.io/en/latest/user/terminal.html#terminal-links) that programs print with the OSC 8 escape sequence now ask for confirmation in a JupyterLab dialog instead of the browser's own prompt, and open only `http` and `https` targets. Right-clicking a link offers "Copy Link Address".
+[Hyperlinks](https://jupyterlab.readthedocs.io/en/stable/user/terminal.html#terminal-links) that programs print with the OSC 8 escape sequence now ask for confirmation in a JupyterLab dialog instead of the browser's own prompt, and open only `http` and `https` targets. Right-clicking a link offers "Copy Link Address".
 
-The Running panel now shows the [titles](https://jupyterlab.readthedocs.io/en/latest/user/terminal.html#terminal-titles) that the shell or a program sets for a terminal, as the tabs do, and keeps them when the tab is closed or the page is reloaded.
+The Running panel now shows the [titles](https://jupyterlab.readthedocs.io/en/stable/user/terminal.html#terminal-titles) that the shell or a program sets for a terminal, as the tabs do, and keeps them when the tab is closed or the page is reloaded.
 
 <img alt="A terminal running train.py, which shows its progress in the terminal title; the Running panel lists the terminal as Training: epoch 3/10 under Open Tabs and Terminals, as the tab does"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.7-terminal-title-running.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.7-terminal-title-running.png"
 class="jp-screenshot">
 
 ### Keyboard shortcuts
 
-- <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>8</kbd> (<kbd>Cmd</kbd> + <kbd>Option</kbd> on macOS) [switch to the tab](https://jupyterlab.readthedocs.io/en/latest/user/interface.html#switching-tabs-by-index) at that position, and <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>9</kbd> switches to the last tab. On Windows keyboard layouts such as German or French, where <kbd>AltGr</kbd> and a digit type a character, these keys type that character instead.
-- In R editors, <kbd>Alt</kbd> + <kbd>-</kbd> inserts `<-` and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> inserts `%>%` (<kbd>Option</kbd> + <kbd>-</kbd> and <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> on macOS). When an R editor is active, these shortcuts take priority over your other shortcuts bound to the same keys. The documentation shows how to [insert `|>` instead](https://jupyterlab.readthedocs.io/en/latest/user/interface.html#shortcuts-for-r-operators).
+- <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>1</kbd> to <kbd>8</kbd> (<kbd>Cmd</kbd> + <kbd>Option</kbd> on macOS) [switch to the tab](https://jupyterlab.readthedocs.io/en/stable/user/interface.html#switching-tabs-by-index) at that position, and <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>9</kbd> switches to the last tab. On Windows keyboard layouts such as German or French, where <kbd>AltGr</kbd> and a digit type a character, these keys type that character instead.
+- In R editors, <kbd>Alt</kbd> + <kbd>-</kbd> inserts `<-` and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> inserts `%>%` (<kbd>Option</kbd> + <kbd>-</kbd> and <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> on macOS). When an R editor is active, these shortcuts take priority over your other shortcuts bound to the same keys. The documentation shows how to [insert `|>` instead](https://jupyterlab.readthedocs.io/en/stable/user/interface.html#shortcuts-for-r-operators).
 - <kbd>Alt</kbd> + <kbd>W</kbd> (Close Tab) and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Q</kbd> (Close and Shut Down) now also work when the focus is in a sidebar or the status bar. Customized shortcuts for these commands are updated so that they work there too.
 - When no shortcut uses <kbd>Tab</kbd>, for example after you disable the completer shortcuts, <kbd>Tab</kbd> now inserts a tab or indents the line instead of moving the focus out of the editor.
 
@@ -216,8 +216,8 @@ class="jp-screenshot">
 ### Server and deployment
 
 - JupyterLab now stops at startup when `jupyter_lab_config.py` or `jupyter_config.py` has an error, instead of starting without that file. Invalid `LabApp` options in `jupyter_server_config.py` stop it too, while a syntax error in that file still only skips the file. To keep the old behavior, set `LabApp.raise_config_file_errors` to `False` on the command line or in `jupyter_server_config.py`. With the JupyterLab server extension, the new check also applies to `jupyter server`, `jupyter notebook` and JupyterHub single-user servers.
-- A `/lab/tree/` URL can choose the viewer of the file with the [`open-with` parameter](https://jupyterlab.readthedocs.io/en/latest/user/urls.html#url-tree), for example `/lab/tree/notebook.ipynb?open-with=json`.
-- JupyterLab now checks the [authorizer](https://jupyterlab.readthedocs.io/en/latest/user/directories.html#authorization) of Jupyter Server for the resources whose names start with `jupyterlab:`, such as `jupyterlab:settings` and `jupyterlab:extensions`. A custom authorizer that denies unknown resources must now allow them, or JupyterLab shows a blank page.
+- A `/lab/tree/` URL can choose the viewer of the file with the [`open-with` parameter](https://jupyterlab.readthedocs.io/en/stable/user/urls.html#url-tree), for example `/lab/tree/notebook.ipynb?open-with=json`.
+- JupyterLab now checks the [authorizer](https://jupyterlab.readthedocs.io/en/stable/user/directories.html#authorization) of Jupyter Server for the resources whose names start with `jupyterlab:`, such as `jupyterlab:settings` and `jupyterlab:extensions`. A custom authorizer that denies unknown resources must now allow them, or JupyterLab shows a blank page.
 - A package name in `disabledExtensions` now disables all plugins of the package, including those whose ID does not start with the package name, and a browser console warning names each of them. To disable only some of them, list their plugin IDs instead of the package name.
 - JupyterLab now starts in browsers or frames where `window.localStorage` is not available, such as sandboxed frames.
 
@@ -238,46 +238,46 @@ class="jp-screenshot">
 
 JupyterLab 4.6 includes a number of new features (described below), bug fixes, and enhancements.
 This release is compatible with extensions supporting JupyterLab 4.0.
-Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-5-to-4-6) which lists deprecations and changes to the public API.
+Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-5-to-4-6) which lists deprecations and changes to the public API.
 
 ### Layout and interface customization
 
-The activity bar can now be positioned at the top or bottom of the interface, in addition to the default left and right placement. The setting is available under Settings → Interface → [Activity Bar Position](https://jupyterlab.readthedocs.io/en/latest/user/interface_customization.html#activity-bar-position).
+The activity bar can now be positioned at the top or bottom of the interface, in addition to the default left and right placement. The setting is available under Settings → Interface → [Activity Bar Position](https://jupyterlab.readthedocs.io/en/stable/user/interface_customization.html#activity-bar-position).
 
 <img alt="JupyterLab with the activity bar icons placed at the bottom of the left sidebar"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-activity-bar-bottom.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-activity-bar-bottom.png"
 class="jp-screenshot">
 
-Sections of accordion sidebars can now be [moved between panels](https://jupyterlab.readthedocs.io/en/latest/user/interface_customization.html#move-accordion-sections-between-panels) via a context menu. Right-clicking a section header shows a "Move To" menu. The placement and collapsed state of moved sections are persisted across sessions.
+Sections of accordion sidebars can now be [moved between panels](https://jupyterlab.readthedocs.io/en/stable/user/interface_customization.html#move-accordion-sections-between-panels) via a context menu. Right-clicking a section header shows a "Move To" menu. The placement and collapsed state of moved sections are persisted across sessions.
 
 <img alt="The 'Move To File Browser' context menu entry on Open Tabs section of Running panel"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-move-to-file-browser.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-move-to-file-browser.png"
 class="jp-screenshot">
 
 <img alt="Open Tabs section moved into the file browser"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-open-tabs-in-file-browser.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-open-tabs-in-file-browser.png"
 class="jp-screenshot">
 
-The sidebar panels themselves can be [moved between areas](https://jupyterlab.readthedocs.io/en/latest/user/interface_customization.html#move-open-widgets). Right-clicking a sidebar shows submenu with options to move it to the main area, a different sidebar, or the down area.
+The sidebar panels themselves can be [moved between areas](https://jupyterlab.readthedocs.io/en/stable/user/interface_customization.html#move-open-widgets). Right-clicking a sidebar shows submenu with options to move it to the main area, a different sidebar, or the down area.
 
 <img alt="The 'Move Widget To' context menu submenu, showing options to move a section to the main area, left sidebar, right sidebar, or down area."
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-move-sidebar-submenu.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-move-sidebar-submenu.png"
 class="jp-screenshot">
 
 <img alt="The File Browser moved into the main area."
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-filebrowser-in-mainarea.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-filebrowser-in-mainarea.png"
 class="jp-screenshot">
 
 Tabs can now be split in four directions using the "Split Tab" context menu item (or the command palette), which adds split left, right, up, and down options.
 
 <img alt="Split tab context menu"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-split-tab-menu.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-split-tab-menu.png"
 class="jp-screenshot">
 
 Individual panels can be zoomed in or out using <kbd>Ctrl</kbd> + mouse wheel (when "Enable Ctrl+ Scroll Zoom" is turned on in Settings → Interface) or via the command palette, without affecting other panels.
 
 <img alt="Zoom on ctrl + scroll setting"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-ctrl-scroll-zoom.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-ctrl-scroll-zoom.png"
 class="jp-screenshot">
 
 ### Performance
@@ -286,74 +286,74 @@ Panel resizing is now more responsive; the width of individual widgets inside re
 
 ### Notebook improvements
 
-Two new navigation commands, "Select previous last modified cell" and "Select next last modified cell", allow jumping back and forward through recently edited cells. The commands are accessible from the Command Palette and as buttons in the [Table Of Contents](https://jupyterlab.readthedocs.io/en/latest/user/toc.html) toolbar when a notebook is active.
+Two new navigation commands, "Select previous last modified cell" and "Select next last modified cell", allow jumping back and forward through recently edited cells. The commands are accessible from the Command Palette and as buttons in the [Table Of Contents](https://jupyterlab.readthedocs.io/en/stable/user/toc.html) toolbar when a notebook is active.
 
 <img alt="Select next previous last modified cell button in ToC"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-select-last-modified-cell.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-select-last-modified-cell.png"
 class="jp-screenshot">
 
 Copy, cut, and paste text commands have been added to the notebook context menu. This feature requires permission to access clipboard to work reliably and may not work in Firefox depending on version and additional restrictions.
 
 <img alt="Copy, cut and paste in context menu"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-copy-cut-paste-in-menu.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-copy-cut-paste-in-menu.png"
 class="jp-screenshot">
 
-The cell toolbar delete button now shows a confirmation dialog to prevent accidental deletion. The "Do not ask me again" checkbox is available and the preference is persisted in [Cell Toolbar](https://jupyterlab.readthedocs.io/en/latest/user/notebook.html#cell-toolbar) settings. The standard keyboard shortcut (<kbd>D</kbd>, <kbd>D</kbd>) is unaffected.
+The cell toolbar delete button now shows a confirmation dialog to prevent accidental deletion. The "Do not ask me again" checkbox is available and the preference is persisted in [Cell Toolbar](https://jupyterlab.readthedocs.io/en/stable/user/notebook.html#cell-toolbar) settings. The standard keyboard shortcut (<kbd>D</kbd>, <kbd>D</kbd>) is unaffected.
 
 <img alt="Delete Cell dialog asking Are you sure you want to delete this cell? with Do not ask me again checkbox"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-cell-toolbar-confirmation.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-cell-toolbar-confirmation.png"
 class="jp-screenshot">
 
-A new ["Paste code cells without output"](https://jupyterlab.readthedocs.io/en/latest/user/notebook.html#paste-code-cells-without-output) setting strips outputs and execution counts from code cells when pasting, producing clean cells without the output which may be stale or untrusted.
+A new ["Paste code cells without output"](https://jupyterlab.readthedocs.io/en/stable/user/notebook.html#paste-code-cells-without-output) setting strips outputs and execution counts from code cells when pasting, producing clean cells without the output which may be stale or untrusted.
 
 <img alt="Setting to paste code cells without outputs"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-paste-without-output.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-paste-without-output.png"
 class="jp-screenshot">
 
 Pressing <kbd>Ctrl</kbd> + <kbd>B</kbd> (<kbd>Cmd</kbd> + <kbd>B</kbd> on macOS) in a markdown cell wraps the selected text in bold formatting.
 
-When exporting a notebook as HTML via [File → Save and Export Notebook As → HTML](https://jupyterlab.readthedocs.io/en/latest/user/export.html), a dialog now asks whether to sanitize the HTML output before download.
+When exporting a notebook as HTML via [File → Save and Export Notebook As → HTML](https://jupyterlab.readthedocs.io/en/stable/user/export.html), a dialog now asks whether to sanitize the HTML output before download.
 
 ### File browser enhancements
 
 A new "Date Created" column has been added to the file browser, showing when files were created. The column can be toggled via Settings → File Browser → "Show date created column" or by right-clicking the column header. The latest `jupyter-server` (`v2.18`+) is required for accurate values across operating systems.
 
 <img alt="File listing sorted by creation date"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-date-created.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-date-created.png"
 class="jp-screenshot">
 
-The breadcrumb bar now supports [direct path editing](https://jupyterlab.readthedocs.io/en/latest/user/files.html#editable-breadcrumbs) with tab-completion. Clicking the area behind breadcrumbs (highlighted on hover), or using the Command Palette, opens an editable text field where pressing Tab completes the longest common prefix of matching subdirectories.
+The breadcrumb bar now supports [direct path editing](https://jupyterlab.readthedocs.io/en/stable/user/files.html#editable-breadcrumbs) with tab-completion. Clicking the area behind breadcrumbs (highlighted on hover), or using the Command Palette, opens an editable text field where pressing Tab completes the longest common prefix of matching subdirectories.
 
 <img alt="The file browser showing an editable breadcrumb input field with a completion dropdown listing subdirectory names"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-breadcrumbs-editable.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-breadcrumbs-editable.png"
 class="jp-screenshot">
 
 A new "Open in Terminal" option in the file browser context menu opens a terminal navigated to the selected directory. When multiple directories are selected, one terminal is opened per directory.
 
 <img alt="Open in Terminal context menu option over selected directory"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-open-in-terminal.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-open-in-terminal.png"
 class="jp-screenshot">
 
-Additional file browser improvements include: a configurable [file name sort order](https://jupyterlab.readthedocs.io/en/latest/user/files.html#file-name-sort-order), persistence of the sort state across sessions, automatic clearing of the file filter when changing directories, and a loading animation during file browser refresh.
+Additional file browser improvements include: a configurable [file name sort order](https://jupyterlab.readthedocs.io/en/stable/user/files.html#file-name-sort-order), persistence of the sort state across sessions, automatic clearing of the file filter when changing directories, and a loading animation during file browser refresh.
 
 ### Debugger improvements
 
-The debugger Sources panel has been moved out of the debugger sidebar; the Sources now open as read-only editors in the main area, keeping the sidebar uncluttered while you [explore the code state](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html#explore-the-code-state). The previous behavior can be restored by disabling the "Show Sources in Main Area" setting in the Debugger settings.
+The debugger Sources panel has been moved out of the debugger sidebar; the Sources now open as read-only editors in the main area, keeping the sidebar uncluttered while you [explore the code state](https://jupyterlab.readthedocs.io/en/stable/user/debugger.html#explore-the-code-state). The previous behavior can be restored by disabling the "Show Sources in Main Area" setting in the Debugger settings.
 
 <img alt="Read-only source from debugger displayed in the main area"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-debugger-source-in-main-panel.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-debugger-source-in-main-panel.png"
 class="jp-screenshot">
 
 An overlay with continue/step in/stop buttons has been added easing the control of the debugger steps:
 
 <img alt="The debugger overlay"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-debugger-overlay.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-debugger-overlay.png"
 class="jp-screenshot">
 
 The Kernel Sources filter bar has been moved to the toolbar and now supports live filtering, making it easier to search through kernel source files while debugging.
 
 <img alt="Kernel sources filter in the debugger sidebar toolbar"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-kernel-sources-filter.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-kernel-sources-filter.png"
 class="jp-screenshot">
 
 The refresh button for sources list was removed - the sources will now update automatically after each code execution.
@@ -378,7 +378,7 @@ Focus indicators have been improved across the interface, including the status b
 Shortcuts can now be added from the UI shortcut editor for any command (previously this required writing JSON in Advanced Settings Editor).
 
 <img alt="Shortcut editor"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-shortcut-editor.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-shortcut-editor.png"
 class="jp-screenshot">
 
 "Find and Replace" has been added to the Edit menu with the keyboard shortcut <kbd>Ctrl</kbd> + <kbd>H</kbd> (<kbd>Cmd</kbd> + <kbd>H</kbd> on macOS).
@@ -392,7 +392,7 @@ Pressing <kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd>, <kbd>5</kbd> an
 Language packs can now be installed directly from within JupyterLab by selecting "Install more languages..." at the bottom of the Settings → Language menu. This opens the Extension Manager pre-filled with a search for available language pack extensions.
 
 <img alt="Install more languages entry in Languages menu"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-install-more-languages.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-install-more-languages.png"
 class="jp-screenshot">
 
 ### Terminal enhancements
@@ -401,10 +401,10 @@ Pressing <kbd>Shift</kbd>+<kbd>Enter</kbd> in the terminal now inserts a newline
 
 ### Inline completion enhancements
 
-[Inline completion suggestions](https://jupyterlab.readthedocs.io/en/latest/user/completer.html#inline-completer) can now be rendered with syntax highlighting that matches the active editor language. This can be enabled in Settings → Inline Completer → "Ghost text syntax highlighting".
+[Inline completion suggestions](https://jupyterlab.readthedocs.io/en/stable/user/completer.html#inline-completer) can now be rendered with syntax highlighting that matches the active editor language. This can be enabled in Settings → Inline Completer → "Ghost text syntax highlighting".
 
 <img alt="A code cell showing ghost text with syntax-highlighted completion, with the variable name in one color and the assignment in another"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.6-ghost-text-highlighting.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.6-ghost-text-highlighting.png"
 class="jp-screenshot">
 
 Ghost text is now also shown for all active cursors in a multi-cursor editing session.
@@ -420,7 +420,7 @@ Ghost text is now also shown for all active cursors in a multi-cursor editing se
 
 JupyterLab 4.5 includes a number of new features (described below), bug fixes, and enhancements.
 This release is compatible with extensions supporting JupyterLab 4.0.
-Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-4-to-4-5) which lists deprecations and changes to the public API.
+Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-4-to-4-5) which lists deprecations and changes to the public API.
 
 ### Performance and windowing
 
@@ -437,7 +437,7 @@ and users can now open notebooks without starting a kernel, via the `Open With`
 context menu option.
 
 <img alt="File browser context menu with 'Open With → Notebook (No Kernel)' option"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.5-open-with-no-kernel.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.5-open-with-no-kernel.png"
 class="jp-screenshot">
 
 Markdown support has been expanded for using grid and flex based layouts and the
@@ -464,7 +464,7 @@ helping users relate breakpoints, call stacks and source code to the cells they 
 from.
 
 <img alt="Debugger panels with reference to execution counts and paused indicator as well as console evaluation"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.5-debugger-console.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.5-debugger-console.png"
 class="jp-screenshot">
 
 For the Log Console, users can now configure the default log level via settings,
@@ -476,7 +476,7 @@ The terminal now includes search functionality, with search highlights that adap
 theme changes.
 
 <img alt="Terminal panel showing the search bar with highlighted matches"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.5-terminal-search.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.5-terminal-search.png"
 class="jp-screenshot">
 
 ### Media and content support
@@ -485,7 +485,7 @@ JupyterLab now includes built-in audio and video viewers, allowing users to open
 audio and video files directly from within JupyterLab.
 
 <img alt="Video file opened in a JupyterLab tab"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.5-media-support.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.5-media-support.png"
 class="jp-screenshot">
 
 ### File browser enhancements
@@ -501,7 +501,7 @@ Users can now configure file browser breadcrumbs through the settings editor
 options `breadcrumbsLeftItems` and `breadcrumbsRightItems`.
 
 <img alt="File browser with the New menu expanded showing options to create Python, R, and Julia files; breadcrumb bar displayed above file list"
-src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.5-filebrowser-newfiles-breadcrumbs.png"
+src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.5-filebrowser-newfiles-breadcrumbs.png"
 class="jp-screenshot">
 
 Updates to file dialogs and navigation have addressed column spacing,
@@ -539,7 +539,7 @@ Keyboard navigation and tab order in the status bar has also been improved.
 
 JupyterLab 4.4 includes a number of new features (described below), bug fixes, and enhancements.
 This release is compatible with extensions supporting JupyterLab 4.0.
-Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-3-to-4-4) which lists deprecations and changes to the public API.
+Extension authors are encouraged to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-3-to-4-4) which lists deprecations and changes to the public API.
 
 ### Code console improvements
 
@@ -553,7 +553,7 @@ The console toolbar now includes buttons to:
 - Clear the cells
 - Switch the kernel
 
-<img alt="The option to change console prompt position is available under the three dots button in the console toolbar, which is the last toolbar button" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.4-console.png" class="jp-screenshot">
+<img alt="The option to change console prompt position is available under the three dots button in the console toolbar, which is the last toolbar button" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.4-console.png" class="jp-screenshot">
 
 Additional settings for console behavior have been added:
 - Clear Code Content on Execute (enabled by default) – When disabled, the code submitted for execution remains in the code editor, allowing for further edits.
@@ -563,21 +563,21 @@ Additional settings for console behavior have been added:
 Toggling all the three new settings transforms the console into an interactive editor
 resembling an ephemeral notebook with a single cell.
 
-<img alt="Toggling all the three new settings transforms the console into a single cell" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.4-console-singlecell.png" class="jp-screenshot">
+<img alt="Toggling all the three new settings transforms the console into a single cell" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.4-console-singlecell.png" class="jp-screenshot">
 
 ### Settings import and export
 
 Settings can now be exported to `overrides.json` from the Settings Editor,
 which can be used to pre-configure defaults in deployments or to restore settings.
 
-<img alt="The Import and Export buttons in the Settings Editor are the first two items in the toolbar panel" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.4-settings-import-export.png" class="jp-screenshot">
+<img alt="The Import and Export buttons in the Settings Editor are the first two items in the toolbar panel" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.4-settings-import-export.png" class="jp-screenshot">
 
 ### Workspace indicator
 
 An opt-in workspace indicator is displayed on the top bar (next to the menu bar). It can be enabled
 in the Settings → View → Appearance → Show Workspace Indicator.
 
-<img alt="The workspace indicator in the open state" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.4-workspace-indicator.png" class="jp-screenshot">
+<img alt="The workspace indicator in the open state" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.4-workspace-indicator.png" class="jp-screenshot">
 
 ### Support for collaboration without `RTC:` drive
 
@@ -605,7 +605,7 @@ over a notebook using a kernel supporting subshells
 and select "New Subshell Console for Notebook".
 A new console panel will open allowing access to variables from the main session.
 
-<img alt="The subshell console" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.4-subshells.png" class="jp-screenshot">
+<img alt="The subshell console" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.4-subshells.png" class="jp-screenshot">
 
 JupyterLab can automatically create subshells for comm messages if kernels support this feature.
 This enables concurrent execution of `ipywidgets` callbacks without requiring a user action.
@@ -630,7 +630,7 @@ in "Running Terminals and Kernels" (code name `showStatusBarItem`).
 
 JupyterLab 4.3 includes a number of new features (described below), bug fixes, and enhancements.
 This release is compatible with extensions supporting JupyterLab 4.0.
-Extension authors are recommended to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-2-to-4-3) which lists deprecations and changes to the public API.
+Extension authors are recommended to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-2-to-4-3) which lists deprecations and changes to the public API.
 
 ### Minimap
 
@@ -642,7 +642,7 @@ The virtual scrollbar now acts as a minimap and exposes information on whether a
 - is markdown/code (`[ ]`/`[*]`/`[1]` for code, nothing for markdown)
 - how much text/code it contains
 
-<img alt="The minimap view" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.3-minimap.png" class="jp-screenshot">
+<img alt="The minimap view" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.3-minimap.png" class="jp-screenshot">
 
 To enable the minimap, click on the hamburger icon (≡) which appears in the notebook's toolbar. If you do not see the hamburger icon, go to Settings → Notebook → Windowing mode and choose "full".
 
@@ -660,7 +660,7 @@ The file browser now:
 - supports navigation with a single click (opt-in)
 - has the file filter collapsed by default (funnel icon), increasing the space available
 
-<img alt="The file browser with resize handle and filter funnel icon" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.3-filebrowser.png" class="jp-screenshot">
+<img alt="The file browser with resize handle and filter funnel icon" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.3-filebrowser.png" class="jp-screenshot">
 
 ### Server-side execution and collaboration
 
@@ -691,21 +691,21 @@ In this release both the list and tree view show the kernel identifier stub.
 
 A new toolbar button was added in the kernel allowing to shut down unused kernels (kernels with no widget attached).
 
-<img alt="List view of the kernels in the sidebar, with the clear Shut Down Unused kernels button focused" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.3-kernels-sidebar.png" class="jp-screenshot">
+<img alt="List view of the kernels in the sidebar, with the clear Shut Down Unused kernels button focused" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.3-kernels-sidebar.png" class="jp-screenshot">
 
 The following dialog windows can now be dismissed or silenced:
 - the "Server Connection Error" dialog now has an option to dismiss it for the duration of the session,
 - the "Restart Kernel?" dialog now has an option to not ask again. This preference is persisted in settings ( `skipKernelRestartDialog`),
 
-<img alt="The new options added in the server/session dialog windows" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.3-dialogs.png" class="jp-screenshot">
+<img alt="The new options added in the server/session dialog windows" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.3-dialogs.png" class="jp-screenshot">
 
 ## v4.2
 
 ### Workspaces UI
 
-It is now possible to switch and manage [workspaces](https://jupyterlab.readthedocs.io/en/latest/user/workspaces.html) from within JupyterLab.
+It is now possible to switch and manage [workspaces](https://jupyterlab.readthedocs.io/en/stable/user/workspaces.html) from within JupyterLab.
 
-<img alt="A context menu opened over the sidebar with workspaces list. The menu has options to manage the workspace over which it was opened - clone, rename, reset, delete, export, and import." src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-workspaces-sidebar.png" class="jp-screenshot">
+<img alt="A context menu opened over the sidebar with workspaces list. The menu has options to manage the workspace over which it was opened - clone, rename, reset, delete, export, and import." src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-workspaces-sidebar.png" class="jp-screenshot">
 
 ### Recently opened/closed files
 
@@ -715,19 +715,19 @@ Users are now able to:
 
 - re-open recently used files from the main menu:
 
-   <img alt="An 'Open Recent' sub-menu in the 'File' menu allowing to re-open recently used files" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-recent-submenu.png" class="jp-screenshot">
+   <img alt="An 'Open Recent' sub-menu in the 'File' menu allowing to re-open recently used files" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-recent-submenu.png" class="jp-screenshot">
 
 - re-open recently closed files from the sidebar:
 
-   <img alt="A new 'Recently Closed' section in the 'Running' sidebar" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-recent-sidebar.png" class="jp-screenshot">
+   <img alt="A new 'Recently Closed' section in the 'Running' sidebar" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-recent-sidebar.png" class="jp-screenshot">
 
 - quickly jump to open tabs/recently closed files by using a new searchable modal dialog (press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> to open the dialog, or click on the \[↗\] icon in the sidebar):
 
-   <img alt="A modal dialog for quickly jumping to open/closed files" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-recent-modal.png" class="jp-screenshot">
+   <img alt="A modal dialog for quickly jumping to open/closed files" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-recent-modal.png" class="jp-screenshot">
 
 ### Full notebook windowing mode by default
 
-Notebooks in the `full` windowing mode only render the visible cells, significantly improving the performance of the application. One limitation of `full` mode is that the search function in your browser may produce false negatives; using the [JupyterLab search function](https://jupyterlab.readthedocs.io/en/latest/user/interface.html#searching) is recommended. To revert to the behaviour from JupyterLab 4.1, go to Settings → Settings Editor → Notebook, scroll to "Windowing mode", and choose `defer`.
+Notebooks in the `full` windowing mode only render the visible cells, significantly improving the performance of the application. One limitation of `full` mode is that the search function in your browser may produce false negatives; using the [JupyterLab search function](https://jupyterlab.readthedocs.io/en/stable/user/interface.html#searching) is recommended. To revert to the behaviour from JupyterLab 4.1, go to Settings → Settings Editor → Notebook, scroll to "Windowing mode", and choose `defer`.
 
 ### Improved Shortcuts Editor
 
@@ -737,14 +737,14 @@ Among the numerous improvements and bug fixes for the keyboard shortcuts editor:
 - shortcuts are correctly sorted when using a language pack,
 - shortcuts with different arguments are now correctly displayed as individual entries.
 
-<img alt="A context menu opened over a keybinding in the Keyboard Shortcuts setting panel within the Settings widget" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-delete-shortcut.png" class="jp-screenshot">
+<img alt="A context menu opened over a keybinding in the Keyboard Shortcuts setting panel within the Settings widget" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-delete-shortcut.png" class="jp-screenshot">
 
 ### Dark high contrast theme
 
 A new theme, JupyterLab Dark High Contrast, which is intended to benefit users with the need for higher contrast, following the WCAG AAA accessibility standard for color contrast.
 To select this theme, from the menu bar, choose Settings → Theme → JupyterLab Dark High Contrast. Please provide feedback and suggestions on further improvements to this theme.
 
-<img alt="A dark high contrast theme" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.2-dark-high-contrast.png" class="jp-screenshot">
+<img alt="A dark high contrast theme" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.2-dark-high-contrast.png" class="jp-screenshot">
 
 ### Keyboard shortcuts improvements
 
@@ -755,7 +755,7 @@ Following feedback from users, implementation of certain shortcuts was moved fro
 
 ## v4.1
 
-JupyterLab 4.1 includes a number of new features (described below), bug fixes, and enhancements for extension developers. This release is compatible with extensions supporting JupyterLab 4.0. Extension authors are recommended to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-4-0-to-4-1) which lists deprecations and changes to the public API.
+JupyterLab 4.1 includes a number of new features (described below), bug fixes, and enhancements for extension developers. This release is compatible with extensions supporting JupyterLab 4.0. Extension authors are recommended to consult the [Extension Migration Guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-4-0-to-4-1) which lists deprecations and changes to the public API.
 
 ### Custom CSS
 
@@ -764,7 +764,7 @@ Themes are the recommended way for customizing the JupyterLab look and feel,
 while custom CSS is intended for minor personal adjustments.
 
 To opt in, start JupyterLab with the `--custom-css` flag.
-The location of the `custom.css` file is documented in the section on [customizing the user interface](https://jupyterlab.readthedocs.io/en/latest/user/interface_customization.html#custom-css).
+The location of the `custom.css` file is documented in the section on [customizing the user interface](https://jupyterlab.readthedocs.io/en/stable/user/interface_customization.html#custom-css).
 
 ```{note}
 `custom.css` is also available in Jupyter Notebook;
@@ -792,7 +792,7 @@ C -->|Two| E[Result 2]
 
 which renders as:
 
-<img alt="Rendered Mermaid diagram going from left to right with modern look; the diagram contains blueish square node with text Hard pointing to round square node with text Round; over the arrow connecting the two nodes there is a word Text; the second node further connects to a rhombus-shaped node with text Decision which then connects to two further nodes, Result 1 and Result 2." src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.1-merimad-diagram.png" class="jp-screenshot">
+<img alt="Rendered Mermaid diagram going from left to right with modern look; the diagram contains blueish square node with text Hard pointing to round square node with text Round; over the arrow connecting the two nodes there is a word Text; the second node further connects to a rhombus-shaped node with text Decision which then connects to two further nodes, Result 1 and Result 2." src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.1-merimad-diagram.png" class="jp-screenshot">
 
 ### Inline completer
 
@@ -801,7 +801,7 @@ allowing generative AI models to provide multi-line completions.
 The suggestions are provided by plugins implementing the ``IInlineCompletionProvider`` API;
 by default a single provider which uses kernel history is available.
 
-<img alt="In a code cell with `def fac` content a ghost text containing a suggestion representing further code of factorial function is shown; over the code cell there is a floating widget allowing to accept the suggestion and iterate between alternative suggestions" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.1-inline-completer.png" class="jp-screenshot">
+<img alt="In a code cell with `def fac` content a ghost text containing a suggestion representing further code of factorial function is shown; over the code cell there is a floating widget allowing to accept the suggestion and iterate between alternative suggestions" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.1-inline-completer.png" class="jp-screenshot">
 
 The suggestions can be invoked as-you-type or manually using a configurable shortcut (by default <kbd>Alt</kbd> + <kbd>\\</kbd>).
 The default keyboard shortcuts are displayed in the small widget shown when hovering over the ghost suggestion:
@@ -847,14 +847,14 @@ Paths to code files detected in tracebacks returned by kernels on execution erro
 These links will open the corresponding file for editing, if it is in the Jupyter root directory,
 or they will open a read-only preview if the file is outside of the root directory and the active kernel supports the debugger.
 
-<img alt="A link to the file with definition of imported module is shown in the traceback" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.1-traceback-links.png" class="jp-screenshot">
+<img alt="A link to the file with definition of imported module is shown in the traceback" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.1-traceback-links.png" class="jp-screenshot">
 
 ### Error indicator in the table of contents
 
 When a cell fails during execution, an error indicator will be displayed by the corresponding heading,
 increasing awareness of the notebook state and enabling users to quickly navigate to the cell which requires attention.
 
-<img alt="Error indicator in the shape of a triangle with exclamation sign (using ⚠ UTF character) shown next to one of the headings in the table of contents panel" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.1-toc-error-indicator.png" class="jp-screenshot">
+<img alt="Error indicator in the shape of a triangle with exclamation sign (using ⚠ UTF character) shown next to one of the headings in the table of contents panel" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.1-toc-error-indicator.png" class="jp-screenshot">
 
 ### Plugin Manager
 
@@ -862,18 +862,18 @@ Individual plugins can now be disabled or enabled from a new Plugin Manager user
 Each extension is composed of one or more plugins, and plugins form the basis of JupyterLab itself,
 thus the plugin manager enables more extensive customization of the JupyterLab experience.
 
-<img alt="An example search result in the plugin extension listing" src="https://jupyterlab.readthedocs.io/en/latest/_images/plugin-manager-search-notebook.png" class="jp-screenshot">
+<img alt="An example search result in the plugin extension listing" src="https://jupyterlab.readthedocs.io/en/stable/_images/plugin-manager-search-notebook.png" class="jp-screenshot">
 
-This feature is intended for advanced users and is documented in depth in the [documentation](https://jupyterlab.readthedocs.io/en/latest/user/extensions.html#managing-plugins-with-plugin-manager).
+This feature is intended for advanced users and is documented in depth in the [documentation](https://jupyterlab.readthedocs.io/en/stable/user/extensions.html#managing-plugins-with-plugin-manager).
 
-Administrators may want to [lock specific plugins](https://jupyterlab.readthedocs.io/en/latest/user/extensions.html#locking-and-unlocking-plugins) if they are required for any reason; this will prevent users from disabling the plugins via Plugin Manager and remote API calls. The Plugin Manager itself can be [disabled using the CLI](https://jupyterlab.readthedocs.io/en/latest/user/extensions.html#enabling-and-disabling-extensions).
+Administrators may want to [lock specific plugins](https://jupyterlab.readthedocs.io/en/stable/user/extensions.html#locking-and-unlocking-plugins) if they are required for any reason; this will prevent users from disabling the plugins via Plugin Manager and remote API calls. The Plugin Manager itself can be [disabled using the CLI](https://jupyterlab.readthedocs.io/en/stable/user/extensions.html#enabling-and-disabling-extensions).
 
 ### Virtual scrollbar for notebook in windowed mode
 
 The windowed notebook received an optional scrollbar delineating the active cell and selected cells.
 Users can jump to a specific cell.
 
-<img alt="Virtual scrollbar shown on the right side of notebook" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/docs/source/getting_started/changelog_assets/4.1-virtual-scrollbar.png" class="jp-screenshot">
+<img alt="Virtual scrollbar shown on the right side of notebook" src="https://raw.githubusercontent.com/jupyterlab/jupyterlab/4.7.x/docs/source/getting_started/changelog_assets/4.1-virtual-scrollbar.png" class="jp-screenshot">
 
 To enable the virtual scrollbar, go to Settings → Notebook → Windowing mode, choose "full", and click on the hamburger icon (≡) which appears in the notebook's toolbar.
 
@@ -935,7 +935,7 @@ Developers can now provide editor extensions, like themes and programming langua
 #### New extension manager
 
 Starting with JupyterLab 3, extensions can be installed via Python packages
-(or other providers of [prebuilt extensions](https://jupyterlab.readthedocs.io/en/latest/extension/extension_dev.html#prebuilt-extensions)).
+(or other providers of [prebuilt extensions](https://jupyterlab.readthedocs.io/en/stable/extension/extension_dev.html#prebuilt-extensions)).
 
 In JupyterLab 4, building on this feature, the Extension Manager now includes extensions from [pypi.org](https://pypi.org/search/?c=Framework+%3A%3A+Jupyter+%3A%3A+JupyterLab).
 This removes the build step from installation of extension when using Extension Manager.
@@ -1009,7 +1009,7 @@ Here are the main tool updates that will benefit extension authors and developer
 
 We recommend using Node.js v18 or newer, because older versions will reach end of life in 2023 or earlier (see [Node release schedule](https://github.com/nodejs/release#release-schedule)).
 
-To ease code migration to JupyterLab 4, developers should review the [migration guide](https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html). A few existing extensions have already been migrated and can be used as examples:
+To ease code migration to JupyterLab 4, developers should review the [migration guide](https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html). A few existing extensions have already been migrated and can be used as examples:
 - the [JupyterLab Extensions by Examples](https://github.com/jupyterlab/extension-examples/pull/232)
 - the [Jupyter MIME type renderers](https://github.com/jupyterlab/jupyter-renderers/pull/296)
 
@@ -6663,9 +6663,9 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 
 JupyterLab 4 is released! :tada:
 
-Check out the new features, improvements and bug fixes: https://jupyterlab.readthedocs.io/en/latest/getting_started/changelog.html#v4-0
+Check out the new features, improvements and bug fixes: https://jupyterlab.readthedocs.io/en/stable/getting_started/changelog.html#v4-0
 
-For extension authors, there is a migration guide available to help you migrate your extensions to JupyterLab 4: https://jupyterlab.readthedocs.io/en/latest/extension/extension_migration.html#jupyterlab-3-x-to-4-x
+For extension authors, there is a migration guide available to help you migrate your extensions to JupyterLab 4: https://jupyterlab.readthedocs.io/en/stable/extension/extension_migration.html#jupyterlab-3-x-to-4-x
 
 ______________________________________________________________________
 
