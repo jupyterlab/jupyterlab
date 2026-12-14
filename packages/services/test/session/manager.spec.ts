@@ -6,6 +6,7 @@ import { UUID } from '@lumino/coreutils';
 import type { Session } from '../../src';
 import {
   CommsOverSubshells,
+  KernelAPI,
   KernelManager,
   ServerConnection,
   SessionAPI,
@@ -239,6 +240,32 @@ describe('session/manager', () => {
         const emission = testEmission(session1.disposed);
         await session0.shutdown();
         await expect(emission).resolves.not.toThrow();
+      });
+    });
+
+    describe('#stopIfNeeded()', () => {
+      it('should shut down the session of a path', async () => {
+        const temp = await startNew(manager);
+        await manager.stopIfNeeded(temp.path);
+        const running = await SessionAPI.listRunning();
+        expect(running.find(s => s.id === temp.id)).toBeUndefined();
+      });
+
+      it('should not shut down a kernel used by another session', async () => {
+        const kernelId = session.kernel!.id;
+        // As "Use Kernel from Other Session" does.
+        const other = await startNew(manager);
+        await other.changeKernel({ id: kernelId });
+        expect(other.kernel!.id).toBe(kernelId);
+
+        await manager.stopIfNeeded(other.path);
+
+        const kernels = await KernelAPI.listRunning();
+        expect(kernels.some(k => k.id === kernelId)).toBe(true);
+        const running = await SessionAPI.listRunning();
+        expect(running.find(s => s.id === session.id)?.kernel?.id).toBe(
+          kernelId
+        );
       });
     });
   });

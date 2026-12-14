@@ -205,8 +205,17 @@ export class SessionManager extends BaseManager implements Session.IManager {
     try {
       const sessions = await this._sessionAPIClient.listRunning();
       const matches = sessions.filter(value => value.path === path);
-      if (matches.length === 1) {
-        const id = matches[0].id;
+      if (matches.length !== 1) {
+        return;
+      }
+      const { id, kernel } = matches[0];
+      // Shutting down a session also shuts down its kernel on the server.
+      const shared =
+        !!kernel &&
+        sessions.some(
+          value => value.id !== id && value.kernel?.id === kernel.id
+        );
+      if (!shared) {
         await this.shutdown(id);
       }
     } catch (error) {
