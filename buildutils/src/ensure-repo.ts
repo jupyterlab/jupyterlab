@@ -35,7 +35,7 @@ type CoreData = Map<string, any>;
 const URL_CONFIG = {
   source: 'main',
   target: '4.6.x',
-  rtdVersion: 'stable'
+  rtdVersion: '4.6.x'
 };
 
 // Data to ignore.
