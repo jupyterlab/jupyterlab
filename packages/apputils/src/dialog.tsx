@@ -338,7 +338,9 @@ export class Dialog<T> extends Widget {
     document.removeEventListener('focus', this, true);
     document.removeEventListener('mousedown', this, true);
     document.removeEventListener('input', this, true);
-    this._original.focus();
+    // Without scrolling: the element can be out of view by now, such as a
+    // notebook's active cell after the notebook was scrolled.
+    this._original.focus({ preventScroll: true });
   }
 
   /**
@@ -1051,10 +1053,9 @@ export namespace Dialog {
       footer.addClass('jp-Dialog-footer');
       if (checkbox) {
         footer.node.appendChild(checkbox);
-        footer.node.insertAdjacentHTML(
-          'beforeend',
-          '<div class="jp-Dialog-spacer"></div>'
-        );
+        const spacer = document.createElement('div');
+        spacer.className = 'jp-Dialog-spacer';
+        footer.node.append(spacer);
       }
       const footerButton = document.createElement('div');
       footerButton.classList.add('jp-Dialog-footerButtons');

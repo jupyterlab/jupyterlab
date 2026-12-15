@@ -6,18 +6,130 @@ name: "Pull Request Labeler"
 # Never checkout the PR and run ANY local code on it.
 #####
 
-on:
-- pull_request_target
+on: # zizmor: ignore[dangerous-triggers] labels and review requests only; no checkout or code execution
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
 
-permissions:
-  pull-requests: write
+permissions: {}
 
 jobs:
   triage:
     name: Update PR Labels
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # read .github/labeler.yml
+      pull-requests: write # set labels
+    outputs:
+      all-labels: ${{ steps.labeler.outputs.all-labels }}
+      new-labels: ${{ steps.labeler.outputs.new-labels }}
     steps:
-    - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+    - id: labeler
+      # sync-labels would remove a label that a person has just added
+      if: github.event.action != 'labeled'
+      uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
       with:
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
         sync-labels: true
+
+  # Labels set with GITHUB_TOKEN start no workflow run, so the review jobs follow the labeler here
+  find-reviewers:
+    name: Find reviewers for the new labels
+    needs: triage
+    # A closed PR still gets labels, for example from the backport bot
+    if: >-
+      github.repository == 'jupyterlab/jupyterlab'
+      && github.event.pull_request.state == 'open'
+      && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    # A failure must not fail the workflow run that All Green waits for
+    continue-on-error: true
+    permissions:
+      contents: read # read .github/labeler.yml and .github/label-reviewers.yml
+      pull-requests: read # read the requested reviewers and the reviews
+    outputs:
+      reviewers: ${{ steps.find.outputs.reviewers }}
+    steps:
+    - id: find
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ACTION: ${{ github.event.action }}
+        PR: ${{ github.event.pull_request.number }}
+        AUTHOR: ${{ github.event.pull_request.user.login }}
+        LABEL: ${{ github.event.label.name }}
+        PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        ALL_LABELS: ${{ needs.triage.outputs.all-labels }}
+        NEW_LABELS: ${{ needs.triage.outputs.new-labels }}
+      run: |
+        set -euo pipefail
+
+        api="repos/${GITHUB_REPOSITORY}"
+
+        # GITHUB_SHA is the base branch commit, so a pull request's edits to these files do not apply
+        read_base_branch_file() {
+          gh api "${api}/contents/$1?ref=${GITHUB_SHA}" \
+            --header 'Accept: application/vnd.github.raw+json' |
+            yq --output-format=json '.'
+        }
+
+        # A draft gets no requests, so marking it ready requests the reviewers of every label
+        case "${ACTION}" in
+          labeled) added="${LABEL}" all="${PR_LABELS}" ;;
+          opened | ready_for_review) added="${ALL_LABELS}" all="${ALL_LABELS}" ;;
+          *) added="${NEW_LABELS}" all="${ALL_LABELS}" ;;
+        esac
+        labels=$(tr ',' '\n' <<< "${added}")
+
+        # Lumino updates and most lint updates have more than 10 pkg: labels
+        packages=$(tr ',' '\n' <<< "${all}" | grep --count '^pkg:' || true)
+        if (( packages > 10 )); then
+          labeler_labels=$(read_base_branch_file .github/labeler.yml | jq --raw-output 'keys[]')
+          labels=$(
+            grep --invert-match --line-regexp --fixed-strings \
+              --file=<(echo "${labeler_labels}") <<< "${labels}" || true
+          )
+        fi
+
+        reviewers_by_label=$(read_base_branch_file .github/label-reviewers.yml)
+        reviewers=$(
+          jq --raw-input --raw-output --argjson reviewers "${reviewers_by_label}" \
+            '$reviewers[.] // [] | .[]' <<< "${labels}" |
+            sort --unique --ignore-case
+        )
+
+        # The author cannot be requested, and earlier reviewers are not asked again
+        requested=$(gh api "${api}/pulls/${PR}/requested_reviewers" --jq '.users[].login')
+        reviewed=$(gh api --paginate "${api}/pulls/${PR}/reviews" --jq '.[].user.login')
+        skip=$(printf '%s\n' "${AUTHOR}" "${requested}" "${reviewed}")
+        reviewers=$(
+          grep --invert-match --ignore-case --line-regexp --fixed-strings \
+            --file=<(echo "${skip}") <<< "${reviewers}" || true
+        )
+
+        echo "reviewers=$(paste --serial --delimiters=' ' <<< "${reviewers}")" >> "${GITHUB_OUTPUT}"
+
+  # Keep this the only review job with a token that can write
+  request-reviews:
+    name: Request reviews
+    needs: find-reviewers
+    if: needs.find-reviewers.outputs.reviewers != ''
+    runs-on: ubuntu-latest
+    # A failure must not fail the workflow run that All Green waits for
+    continue-on-error: true
+    permissions:
+      pull-requests: write # request reviews
+    steps:
+    - env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        REVIEWERS: ${{ needs.find-reviewers.outputs.reviewers }}
+      run: |
+        set -euo pipefail
+
+        read -r -a reviewers <<< "${REVIEWERS}"
+        for reviewer in "${reviewers[@]}"; do
+          echo "Requesting a review from ${reviewer}"
+          # One request per person, so that an account without access does not stop the others
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pulls/${PR}/requested_reviewers" \
+            --raw-field "reviewers[]=${reviewer}" --silent ||
+            echo "::warning::Could not request a review from ${reviewer}"
+        done

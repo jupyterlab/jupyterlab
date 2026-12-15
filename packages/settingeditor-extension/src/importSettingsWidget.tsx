@@ -15,7 +15,13 @@ namespace ImportSettings {
    * The props for the ImportSettings component.
    */
   export interface IOptions {
-    importedSettings: string[];
+    /**
+     * The settings of each section of the imported file, by plugin id.
+     */
+    importedSettings: Record<string, unknown>;
+    /**
+     * Called with the ids of the sections selected for import.
+     */
     handleImport: (settings: string[]) => void;
     translator: ITranslator;
   }
@@ -32,17 +38,31 @@ namespace ImportSettings {
 const SettingsImport = (props: ImportSettings.IOptions): JSX.Element => {
   const trans = props.translator.load('jupyterlab');
   const [checkedStates, setCheckedStates] = useState<Record<string, boolean>>(
-    props.importedSettings.reduce(
-      (acc, key) => {
-        acc[key] = true;
-        return acc;
-      },
-      {} as Record<string, boolean>
-    )
+    () =>
+      Object.keys(props.importedSettings).reduce(
+        (acc, key) => {
+          // Settings can run code, so each section must be selected explicitly.
+          acc[key] = false;
+          return acc;
+        },
+        {} as Record<string, boolean>
+      )
   );
 
   const handleCheckboxChange = (key: string, isChecked: boolean) => {
     const updatedStates = { ...checkedStates, [key]: isChecked };
+    setCheckedStates(updatedStates);
+  };
+
+  const states = Object.values(checkedStates);
+  const allChecked = states.length > 0 && states.every(Boolean);
+  const someChecked = states.some(Boolean);
+
+  const handleSelectAll = (isChecked: boolean) => {
+    const updatedStates: Record<string, boolean> = {};
+    for (const key of Object.keys(checkedStates)) {
+      updatedStates[key] = isChecked;
+    }
     setCheckedStates(updatedStates);
   };
 
@@ -54,26 +74,58 @@ const SettingsImport = (props: ImportSettings.IOptions): JSX.Element => {
         </span>
         <button
           className="jp-Button jp-mod-styled jp-mod-accept"
+          disabled={!someChecked}
           onClick={() => {
             props.handleImport(
-              Object.keys(checkedStates).filter(key => !checkedStates[key])
+              Object.keys(checkedStates).filter(key => checkedStates[key])
             );
           }}
         >
           {trans.__('Import')}
         </button>
       </div>
+      <div className="jp-SettingsImport-warning">
+        {trans.__(
+          'Settings can make JupyterLab run code, for example through keyboard shortcuts, menus, toolbar buttons or extensions. Select a section only if you trust the author of the file.'
+        )}
+      </div>
+      <label className="jp-SettingsImport-itemLabel jp-SettingsImport-selectAll">
+        <span className="jp-SettingsImport-itemKey">
+          {trans.__('Select all')}
+        </span>
+        <input
+          type="checkbox"
+          checked={allChecked}
+          ref={input => {
+            if (input) {
+              input.indeterminate = someChecked && !allChecked;
+            }
+          }}
+          onChange={e => handleSelectAll(e.target.checked)}
+          className="jp-SettingsImport-checkbox"
+        />
+      </label>
       <div className="jp-SettingsImport-list">
-        {props.importedSettings.map(key => (
-          <label key={key} className="jp-SettingsImport-item">
-            <span className="jp-SettingsImport-itemKey">{key}</span>
-            <input
-              type="checkbox"
-              checked={checkedStates[key]}
-              onChange={e => handleCheckboxChange(key, e.target.checked)}
-              className="jp-SettingsImport-checkbox"
-            />
-          </label>
+        {Object.entries(props.importedSettings).map(([key, settings]) => (
+          <div key={key} className="jp-SettingsImport-item">
+            <label className="jp-SettingsImport-itemLabel">
+              <span className="jp-SettingsImport-itemKey">{key}</span>
+              <input
+                type="checkbox"
+                checked={checkedStates[key]}
+                onChange={e => handleCheckboxChange(key, e.target.checked)}
+                className="jp-SettingsImport-checkbox"
+              />
+            </label>
+            <details className="jp-SettingsImport-itemDetails">
+              <summary className="jp-SettingsImport-itemSummary">
+                {trans.__('Settings')}
+              </summary>
+              <pre className="jp-SettingsImport-itemValue">
+                {JSON.stringify(settings, undefined, 2)}
+              </pre>
+            </details>
+          </div>
         ))}
       </div>
     </div>
@@ -87,8 +139,8 @@ export class ImportSettingsWidget extends ReactWidget {
   /**
    * Constructs a new ImportSettingsWidget.
    *
-   * @param importedSettings - The settings to display.
-   * @param handleImport - A callback for handling imports.
+   * @param importedSettings - The settings to display, by section.
+   * @param handleImport - A callback called with the selected sections.
    */
   constructor(options: ImportSettings.IOptions) {
     const { importedSettings, handleImport, translator } = options;
@@ -109,7 +161,7 @@ export class ImportSettingsWidget extends ReactWidget {
     );
   }
 
-  private importedSettings: string[];
+  private importedSettings: Record<string, unknown>;
   private handleImport: (settings: string[]) => void;
   private translator: ITranslator;
 }

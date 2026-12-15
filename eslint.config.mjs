@@ -7,11 +7,10 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import js from '@eslint/js';
 import globals from 'globals';
 import jestPlugin from 'eslint-plugin-jest';
-import reactPlugin from 'eslint-plugin-react';
 import tsdocPlugin from 'eslint-plugin-tsdoc';
 import regexpPlugin from 'eslint-plugin-regexp';
 import playwrightPlugin from 'eslint-plugin-playwright';
-import prettierPluginRecommended from 'eslint-plugin-prettier/recommended';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import tseslint from 'typescript-eslint';
 import * as jsoncParser from 'jsonc-eslint-parser';
 import jupyterPlugin from '@jupyter/eslint-plugin';
@@ -25,6 +24,26 @@ const LONG_LIVED_TYPES = [
   'SessionContext',
   'IKernelConnection',
   'KernelConnection'
+];
+
+// React props that reach Trusted Types sinks. tsec checks the DOM APIs but
+// cannot see these props.
+const REACT_SINK_PROPS = [
+  {
+    selector: "JSXAttribute[name.name='srcDoc']",
+    message:
+      'srcdoc is a Trusted Types sink, and React 18 converts a TrustedHTML value to a string. Load the frame from a URL.'
+  },
+  {
+    selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+    message:
+      'dangerouslySetInnerHTML assigns innerHTML, a Trusted Types sink. Render React elements instead.'
+  },
+  {
+    selector: "Property[key.name='dangerouslySetInnerHTML']",
+    message:
+      'dangerouslySetInnerHTML assigns innerHTML, a Trusted Types sink. Render React elements instead.'
+  }
 ];
 
 // Filter globals to remove any with leading/trailing whitespace
@@ -144,6 +163,7 @@ export default defineConfig([
             'execution_state',
             'extension_data',
             'extension_name',
+            'extension_version',
             'file_extension',
             'file_size',
             'hash_algorithm',
@@ -219,7 +239,6 @@ export default defineConfig([
     plugins: {
       '@typescript-eslint': tseslint.plugin,
       jest: jestPlugin,
-      react: reactPlugin,
       jupyter: jupyterPlugin,
       tsdoc: tsdocPlugin
     },
@@ -271,9 +290,7 @@ export default defineConfig([
             '@xterm/addon-*',
             'marked',
             'marked-gfm-heading-id',
-            'marked-mangle',
             '@mathjax/*',
-            'regexp-match-indices',
             'vega-embed'
           ],
           allowedPackages: [
@@ -401,6 +418,7 @@ export default defineConfig([
             'execution_state',
             'extension_data',
             'extension_name',
+            'extension_version',
             'file_extension',
             'file_size',
             'hash_algorithm',
@@ -466,7 +484,6 @@ export default defineConfig([
       curly: ['error', 'all'],
       eqeqeq: 'error',
       'prefer-arrow-callback': 'error',
-      'react/prop-types': 'warn',
 
       'sort-imports': [
         'error',
@@ -478,12 +495,6 @@ export default defineConfig([
           allowSeparatedGroups: false
         }
       ]
-    },
-
-    settings: {
-      react: {
-        version: 'detect'
-      }
     }
   },
   {
@@ -606,6 +617,19 @@ export default defineConfig([
     }
   },
   {
+    files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx'],
+    ignores: [
+      '**/*.spec.ts',
+      '**/*.spec.tsx',
+      'packages/*/src/testutils.ts',
+      'packages/testing/src/**'
+    ],
+    rules: {
+      // galata/test/** sets its own no-restricted-syntax; the file globs must not overlap.
+      'no-restricted-syntax': ['error', ...REACT_SINK_PROPS]
+    }
+  },
+  {
     files: ['**/schema/*.json'],
     languageOptions: { parser: jsoncParser },
     plugins: { jupyter: jupyterPlugin },
@@ -613,7 +637,7 @@ export default defineConfig([
       'jupyter/no-schema-enum': 'error'
     }
   },
-  prettierPluginRecommended,
+  eslintConfigPrettier,
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {

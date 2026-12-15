@@ -232,10 +232,8 @@
   line-height: var(--jp-content-line-height);
 }
 
-/* Left-justify outputs.*/
 .jp-OutputArea-output.jp-RenderedLatex {
   padding: var(--jp-code-padding);
-  text-align: left;
 }
 
 /*-----------------------------------------------------------------------------
@@ -250,6 +248,15 @@
 
   /* Give a bit more R padding on Markdown text to keep line lengths reasonable */
   padding-right: 20px;
+}
+
+/*
+ * Sanitized HTML keeps class names, so keep what page styles fix to the viewport inside it.
+ * Widgets only, because pages exported by nbconvert reuse these class names without sanitizing.
+ */
+.lm-Widget.jp-RenderedHTML:not(.jp-mod-trusted),
+.lm-Widget.jp-RenderedMarkdown:not(.jp-mod-trusted) {
+  contain: layout;
 }
 
 .jp-RenderedHTMLCommon em {

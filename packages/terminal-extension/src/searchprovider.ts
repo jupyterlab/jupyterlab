@@ -14,7 +14,6 @@ import type {
   ISearchDecorationOptions,
   ISearchOptions
 } from '@xterm/addon-search';
-import Color from 'color';
 
 // The type for which isApplicable returns true
 export type TerminalWidget = MainAreaWidget<Terminal>;
@@ -180,17 +179,19 @@ export class TerminalSearchProvider extends SearchProvider<TerminalWidget> {
    * @returns Color string of form '#rrggbb'
    */
   private _colorToRRGGBB(color: string, backgroundColor: string): string {
-    try {
-      let converted = Color(color);
-      const alpha = converted.alpha();
-      if (alpha < 1) {
-        converted = converted.mix(Color(backgroundColor), alpha);
-      }
-      return converted.hex();
-    } catch (e) {
-      // Return a valid color rather than propagate exception.
+    const foreground = Private.parseColor(color);
+    if (!foreground) {
+      // The search addon needs a valid color.
       return '#888888';
     }
+    if (foreground.alpha === 1) {
+      return Private.toHex(foreground);
+    }
+    const background = Private.parseColor(backgroundColor);
+    if (!background) {
+      return '#888888';
+    }
+    return Private.toHex(Private.mix(background, foreground, foreground.alpha));
   }
 
   private _next(): void {
@@ -273,4 +274,119 @@ export class TerminalSearchProvider extends SearchProvider<TerminalWidget> {
   private _currentMatchIndex: number | null = null;
   private _matchesCount: number | null = null;
   private _searchDecorationOptions?: ISearchDecorationOptions;
+}
+
+/**
+ * A namespace for private data.
+ */
+namespace Private {
+  /**
+   * A color as red, green, blue and alpha channels.
+   */
+  export interface IRGBA {
+    /**
+     * The red channel, from 0 to 255.
+     */
+    red: number;
+
+    /**
+     * The green channel, from 0 to 255.
+     */
+    green: number;
+
+    /**
+     * The blue channel, from 0 to 255.
+     */
+    blue: number;
+
+    /**
+     * The alpha channel, from 0 (transparent) to 1 (opaque).
+     */
+    alpha: number;
+  }
+
+  /**
+   * Parse a CSS color with the browser.
+   *
+   * Keep in sync with `parseColor()` in `@jupyterlab/terminal`.
+   *
+   * @param color - The CSS color, such as the value of a theme variable.
+   * @returns The color in sRGB, or `null` when the browser does not accept it.
+   */
+  export function parseColor(color: string): IRGBA | null {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) {
+      return null;
+    }
+    // A canvas keeps its previous fill style when given an invalid color.
+    context.fillStyle = '#000000';
+    context.fillStyle = color;
+    let parsed = context.fillStyle;
+    context.fillStyle = '#ffffff';
+    context.fillStyle = color;
+    if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
+      return null;
+    }
+    // Chromium and WebKit read back colors such as `oklch()` in their own
+    // syntax, and a mix in sRGB as `color(srgb r g b / a)`.
+    if (!parsed.startsWith('#') && !parsed.startsWith('rgba(')) {
+      context.fillStyle = `color-mix(in srgb, ${parsed}, ${parsed})`;
+      parsed = context.fillStyle as string;
+    }
+    // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
+    if (parsed.startsWith('#')) {
+      const value = parseInt(parsed.slice(1), 16);
+      return {
+        red: (value >> 16) & 255,
+        green: (value >> 8) & 255,
+        blue: value & 255,
+        alpha: 1
+      };
+    }
+    if (parsed.startsWith('rgba(')) {
+      const channels = parsed.slice('rgba('.length, -1).split(',');
+      const [red, green, blue, alpha] = channels.map(Number);
+      return { red, green, blue, alpha };
+    }
+    if (!parsed.startsWith('color(srgb ')) {
+      return null;
+    }
+    // Channels go from 0 to 1 and can be outside the sRGB gamut; `none` is 0.
+    const toByte = (channel: string) =>
+      Math.round(Math.min(Math.max(Number(channel) || 0, 0), 1) * 255);
+    const [channels, alpha = '1'] = parsed
+      .slice('color(srgb '.length, -1)
+      .split(' / ');
+    const [red, green, blue] = channels.split(' ').map(toByte);
+    return { red, green, blue, alpha: Number(alpha) || 0 };
+  }
+
+  /**
+   * Mix two colors with the Sass formula, as the `color` package did.
+   *
+   * `weight` is the share of the first color, adjusted by the difference of
+   * the alphas, see https://github.com/sass/libsass/blob/0e6b4a2850092356aa3ece07c6b249f0221caced/functions.cpp#L209
+   */
+  export function mix(first: IRGBA, second: IRGBA, weight: number): IRGBA {
+    const w = 2 * weight - 1;
+    const a = first.alpha - second.alpha;
+    const firstWeight = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2;
+    const secondWeight = 1 - firstWeight;
+    return {
+      red: firstWeight * first.red + secondWeight * second.red,
+      green: firstWeight * first.green + secondWeight * second.green,
+      blue: firstWeight * first.blue + secondWeight * second.blue,
+      alpha: first.alpha * weight + second.alpha * (1 - weight)
+    };
+  }
+
+  /**
+   * Format the red, green and blue of a color as `#RRGGBB`.
+   */
+  export function toHex(color: IRGBA): string {
+    const hex = [color.red, color.green, color.blue].map(channel =>
+      Math.round(channel).toString(16).padStart(2, '0')
+    );
+    return `#${hex.join('').toUpperCase()}`;
+  }
 }

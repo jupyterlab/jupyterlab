@@ -52,8 +52,22 @@ else
 fi
 # Keep OPTIONAL_DEPENDENCIES handling in sync with scripts/ci_install.ps1.
 
+# Only the lint job type checks `.d.ts` files: the other jobs build only to run tests.
+if [[ $GROUP != lint ]]; then
+    node scripts/ci_skip_lib_check.js
+fi
+
+# The Jest tests of a package need the packages they load, not the application.
+if [[ $GROUP == js-* ]]; then
+    export SKIP_JUPYTER_BUILDER=1
+fi
+
 # Show a verbose install if the install fails, for debugging
 uv pip install --system -e "${SPEC}" || uv pip install --verbose --system -e "${SPEC}"
+
+if [[ $GROUP == js-* ]]; then
+    jlpm install
+fi
 
 node -p process.versions
 jlpm config

@@ -14,6 +14,8 @@ permissions:
 jobs:
 
   check_release:
+    # The changelog and npm checks need the tags and repository URL of jupyterlab/jupyterlab
+    if: github.repository == 'jupyterlab/jupyterlab'
     runs-on: ubuntu-latest
     env:
       YARN_ENABLE_GLOBAL_CACHE: "1"
@@ -24,10 +26,10 @@ jobs:
           persist-credentials: false
 
       - name: Base Setup
-        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@b9d5c28489f8b460cef48868f303b97c20f8fe1b # v1.1.2
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0
 
       - name: Check Release
-        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@22aa25e85d4813f996f30ba5ba8a9a82be495a94 # v1.12.0
+        uses: jupyter-server/jupyter_releaser/.github/actions/check-release@775577b212f5ee64df550745ae3d80a2d2691379 # v1.12.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version_spec: next

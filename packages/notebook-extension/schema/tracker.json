@@ -812,6 +812,13 @@
       "default": 50,
       "tags": ["performance"]
     },
+    "scrolledOutputMaxHeight": {
+      "title": "Scrolled output max height",
+      "description": "The default maximum height of cell outputs when scrolling is enabled. Accepts a CSS length, such as 24em, 400px or 50vh. Manually resized outputs keep their custom height.",
+      "type": "string",
+      "pattern": "^(?:0|(?:[0-9]+|[0-9]*\\.[0-9]+)(?:px|em|rem|vw|vh|vmin|vmax|ch|ex|cm|mm|in|pt|pc))$",
+      "default": "24em"
+    },
     "scrollHeadingToTop": {
       "title": "Scroll heading to top",
       "description": "Whether to scroll heading to the document top when selecting it in the table of contents.",
@@ -827,6 +834,12 @@
     "showEditorForReadOnlyMarkdown": {
       "title": "Show editor for read-only Markdown cells",
       "description": "Should an editor be shown for read-only markdown",
+      "type": "boolean",
+      "default": false
+    },
+    "openReadOnlyInViewOnlyMode": {
+      "title": "Open read-only notebooks in view-only mode",
+      "description": "Whether notebooks from files that are not writable open in view-only mode, in which cells cannot be edited or run. Otherwise they can be edited and run, and the changes can be saved to a new file with Save As.",
       "type": "boolean",
       "default": false
     },
@@ -918,13 +931,15 @@
       "title": "Use system clipboard for copy/cut/paste of cells",
       "description": "Whether to use the system clipboard for copy/cut/paste of cells. When enabled, cell contents are copied to the system clipboard, allowing copy/cut/paste between different notebook tabs or browser windows.",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "tags": ["security"]
     },
     "pasteCodeCellsWithoutOutput": {
       "title": "Paste code cells without output",
       "description": "When enabled, pasting code cells will only paste the cell content, not the outputs.",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "tags": ["security"]
     },
     "preserveDeletableOnCopy": {
       "title": "Preserve `deletable` cell metadata of copied cells",

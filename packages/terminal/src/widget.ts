@@ -19,9 +19,9 @@ import type {
 } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import type { SearchAddon } from '@xterm/addon-search';
+import type { Unicode11Addon } from '@xterm/addon-unicode11';
 import type { WebLinksAddon } from '@xterm/addon-web-links';
 import type { WebglAddon } from '@xterm/addon-webgl';
-import Color from 'color';
 import { ITerminal } from '.';
 
 /**
@@ -81,7 +81,8 @@ export class Terminal extends Widget implements ITerminal.ITerminal {
     const { theme, ...other } = this._options;
     const xtermOptions = {
       theme: Private.getXTermTheme(theme),
-      allowProposedApi: true, // To support xtermjs SearchAddon coloring.
+      // To support xtermjs SearchAddon coloring and the Unicode 11 addon.
+      allowProposedApi: true,
       // Handle OSC 8 escape-sequence hyperlinks.
       linkHandler: {
         activate: (event: MouseEvent, uri: string) => {
@@ -809,12 +810,8 @@ namespace Private {
     const background = bodyStyle.getPropertyValue('--jp-layout-color0').trim();
 
     let activeMatchBackground = '#ffee58'; // md-yellow-400 for light mode background
-    try {
-      if (Color(background).isDark()) {
-        activeMatchBackground = '#F57F17'; // md-yellow-900 for dark mode background
-      }
-    } catch (e) {
-      // Use the light mode default.
+    if (isDark(background)) {
+      activeMatchBackground = '#F57F17'; // md-yellow-900 for dark mode background
     }
 
     return {
@@ -847,6 +844,124 @@ namespace Private {
         return inheritTheme();
     }
   }
+
+  /**
+   * Whether a CSS color is dark.
+   *
+   * A color that the browser rejects counts as light.
+   */
+  function isDark(color: string): boolean {
+    // Drop this fallback and `parseColor()` once LTS versions of browsers
+    // support `contrast-color()`.
+    if (!CSS.supports('color', 'contrast-color(white)')) {
+      return isDarkByLuma(color);
+    }
+    const probe = document.createElement('div');
+    probe.style.color = `contrast-color(${color})`;
+    if (!probe.style.color) {
+      return false;
+    }
+    document.body.appendChild(probe);
+    // `contrast-color()` gives white for a dark color.
+    const dark = getComputedStyle(probe).color === 'rgb(255, 255, 255)';
+    probe.remove();
+    return dark;
+  }
+
+  /**
+   * Whether a CSS color is dark, by its Rec. 709 luma.
+   *
+   * A color that `parseColor()` rejects counts as light.
+   */
+  function isDarkByLuma(color: string): boolean {
+    const rgba = parseColor(color);
+    if (!rgba) {
+      return false;
+    }
+    const { red, green, blue } = rgba;
+    return (red * 2126 + green * 7152 + blue * 722) / 10000 < 128;
+  }
+
+  /**
+   * A color as red, green, blue and alpha channels.
+   */
+  interface IRGBA {
+    /**
+     * The red channel, from 0 to 255.
+     */
+    red: number;
+
+    /**
+     * The green channel, from 0 to 255.
+     */
+    green: number;
+
+    /**
+     * The blue channel, from 0 to 255.
+     */
+    blue: number;
+
+    /**
+     * The alpha channel, from 0 (transparent) to 1 (opaque).
+     */
+    alpha: number;
+  }
+
+  /**
+   * Parse a CSS color with the browser.
+   *
+   * Keep in sync with `parseColor()` in `@jupyterlab/terminal-extension`.
+   *
+   * @param color - The CSS color, such as the value of a theme variable.
+   * @returns The color in sRGB, or `null` when the browser does not accept it.
+   */
+  function parseColor(color: string): IRGBA | null {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) {
+      return null;
+    }
+    // A canvas keeps its previous fill style when given an invalid color.
+    context.fillStyle = '#000000';
+    context.fillStyle = color;
+    let parsed = context.fillStyle;
+    context.fillStyle = '#ffffff';
+    context.fillStyle = color;
+    if (typeof parsed !== 'string' || context.fillStyle !== parsed) {
+      return null;
+    }
+    // Chromium and WebKit read back colors such as `oklch()` in their own
+    // syntax, and a mix in sRGB as `color(srgb r g b / a)`.
+    if (!parsed.startsWith('#') && !parsed.startsWith('rgba(')) {
+      context.fillStyle = `color-mix(in srgb, ${parsed}, ${parsed})`;
+      parsed = context.fillStyle as string;
+    }
+    // Opaque colors read back as `#rrggbb`, others as `rgba(r, g, b, a)`.
+    if (parsed.startsWith('#')) {
+      const value = parseInt(parsed.slice(1), 16);
+      return {
+        red: (value >> 16) & 255,
+        green: (value >> 8) & 255,
+        blue: value & 255,
+        alpha: 1
+      };
+    }
+    if (parsed.startsWith('rgba(')) {
+      const channels = parsed.slice('rgba('.length, -1).split(',');
+      const [red, green, blue, alpha] = channels.map(Number);
+      return { red, green, blue, alpha };
+    }
+    if (!parsed.startsWith('color(srgb ')) {
+      return null;
+    }
+    // Channels go from 0 to 1 and can be outside the sRGB gamut; `none` is 0.
+    const toByte = (channel: string) =>
+      Math.round(Math.min(Math.max(Number(channel) || 0, 0), 1) * 255);
+    const [channels, alpha = '1'] = parsed
+      .slice('color(srgb '.length, -1)
+      .split(' / ');
+    const [red, green, blue] = channels.split(' ').map(toByte);
+    return { red, green, blue, alpha: Number(alpha) || 0 };
+  }
 }
 
 /**
@@ -857,6 +972,7 @@ namespace Private {
   let FitAddon_: typeof FitAddon;
   let WeblinksAddon_: typeof WebLinksAddon;
   let SearchAddon_: typeof SearchAddon;
+  let Unicode11Addon_: typeof Unicode11Addon;
   let WebglAddon_: typeof WebglAddon | undefined;
   let initPromise: Promise<void> | undefined;
 
@@ -887,18 +1003,19 @@ namespace Private {
    * Load the xterm.js modules, at most once.
    */
   async function initialize(): Promise<void> {
-    const [xterm_, fitAddon_, weblinksAddon_, searchAddon_] = await Promise.all(
-      [
+    const [xterm_, fitAddon_, weblinksAddon_, searchAddon_, unicode11Addon_] =
+      await Promise.all([
         import('@xterm/xterm'),
         import('@xterm/addon-fit'),
         import('@xterm/addon-web-links'),
-        import('@xterm/addon-search')
-      ]
-    );
+        import('@xterm/addon-search'),
+        import('@xterm/addon-unicode11')
+      ]);
     Xterm_ = xterm_.Terminal;
     FitAddon_ = fitAddon_.FitAddon;
     WeblinksAddon_ = weblinksAddon_.WebLinksAddon;
     SearchAddon_ = searchAddon_.SearchAddon;
+    Unicode11Addon_ = unicode11Addon_.Unicode11Addon;
     if (hasWebGL2Context()) {
       try {
         const webglAddon_ = await import('@xterm/addon-webgl');
@@ -976,6 +1093,8 @@ namespace Private {
       })
     );
     term.loadAddon(searchAddon);
+    term.loadAddon(new Unicode11Addon_());
+    term.unicode.activeVersion = '11';
     return [term, fitAddon, searchAddon];
   }
 

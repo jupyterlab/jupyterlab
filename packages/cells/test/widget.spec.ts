@@ -33,6 +33,7 @@ import {
   sleep
 } from '@jupyterlab/testing';
 import { WindowedList, WindowedListModel } from '@jupyterlab/ui-components';
+import { PromiseDelegate } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
 import { MessageLoop } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
@@ -1243,6 +1244,50 @@ describe('cells/widget', () => {
           '\nTest\nString\n.\n'
         );
       });
+
+      it('should attach a pasted image once when the clipboard has several items', async () => {
+        const model = new MarkdownCellModel({
+          sharedModel: createStandaloneCell({
+            cell_type: 'markdown'
+          }) as YMarkdownCell
+        });
+        const widget = new MarkdownCell({
+          model,
+          rendermime,
+          contentFactory,
+          placeholder: false
+        });
+        widget.initializeState();
+        document.body.appendChild(widget.node);
+        // Copying an image on Linux typically puts both an HTML
+        // representation and the image file itself on the clipboard.
+        // jsdom's FileReader rejects Node's `File`, so use a named `Blob`.
+        const image = Object.assign(
+          new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' }),
+          { name: 'image.png' }
+        );
+        const clipboardData = new DataTransfer();
+        // Browsers give an empty string for text that is not on the clipboard.
+        clipboardData.setData('text/plain', '');
+        clipboardData.setData('text/uri-list', '');
+        Object.defineProperty(clipboardData, 'items', {
+          value: [
+            { kind: 'string', type: 'text/html', getAsString: () => undefined },
+            { kind: 'file', type: 'image/png', getAsFile: () => image }
+          ]
+        });
+        const attached = signalToPromise(widget.model.attachments.changed);
+        const event = new ClipboardEvent('paste', { clipboardData });
+        widget.editor!.host.querySelector('.cm-content')!.dispatchEvent(event);
+        await attached;
+        // Let any duplicate file read settle before checking.
+        await sleep(100);
+
+        expect(widget.model.attachments.keys).toHaveLength(1);
+        expect(
+          widget.model.sharedModel.getSource().match(/attachment:/g)
+        ).toHaveLength(1);
+      });
     });
 
     describe('#getHeadings()', () => {
@@ -1294,6 +1339,89 @@ describe('cells/widget', () => {
         widget.model.sharedModel.setSource('# Price');
         await widget.getHeadings();
         expect(calls[calls.length - 1]).toEqual(['# Price', mathParseOptions]);
+      });
+    });
+
+    describe('#waitForRendering()', () => {
+      const createCell = (render: (source: string) => Promise<string>) => {
+        const model = new MarkdownCellModel();
+        model.sharedModel.setSource('Rendered text');
+        const widget = new MarkdownCell({
+          model,
+          rendermime: rendermime.clone({ markdownParser: { render } }),
+          contentFactory,
+          placeholder: true
+        });
+        widget.initializeState();
+        Widget.attach(widget, document.body);
+        return widget;
+      };
+
+      const trackDone = (promise: Promise<void>) => {
+        const state = { isDone: false };
+        void promise.then(() => {
+          state.isDone = true;
+        });
+        return state;
+      };
+
+      it('should render a cell which was a placeholder', async () => {
+        const rendering = new PromiseDelegate<void>();
+        const render = jest.fn(async (source: string) => {
+          await rendering.promise;
+          return source;
+        });
+        const widget = createCell(render);
+
+        const waiting = widget.waitForRendering();
+        const state = trackDone(waiting);
+        await framePromise();
+        expect(render).toHaveBeenCalledTimes(1);
+        expect(state.isDone).toBe(false);
+
+        rendering.resolve();
+        await waiting;
+
+        const output = widget.node.querySelector('.jp-MarkdownOutput');
+        expect(output?.textContent).toContain('Rendered text');
+        widget.dispose();
+      });
+
+      it('should wait for a rendering already in progress', async () => {
+        const rendering = new PromiseDelegate<void>();
+        const render = jest.fn(async (source: string) => {
+          await rendering.promise;
+          return source;
+        });
+        const widget = createCell(render);
+        await widget.ready;
+        MessageLoop.sendMessage(widget, Widget.Msg.UpdateRequest);
+        expect(render).toHaveBeenCalledTimes(1);
+
+        const waiting = widget.waitForRendering();
+        const state = trackDone(waiting);
+        await framePromise();
+        expect(render).toHaveBeenCalledTimes(1);
+        expect(state.isDone).toBe(false);
+
+        rendering.resolve();
+        await waiting;
+        widget.dispose();
+      });
+
+      it('should not render while the editor is shown', async () => {
+        const render = jest.fn(async (source: string) => source);
+        const widget = createCell(render);
+        await widget.ready;
+        widget.rendered = false;
+        render.mockClear();
+        const showEditor = jest.spyOn(widget.inputArea!, 'showEditor');
+
+        await widget.waitForRendering();
+
+        expect(render).not.toHaveBeenCalled();
+        expect(showEditor).not.toHaveBeenCalled();
+        widget.dispose();
       });
     });
 
