@@ -15,6 +15,9 @@ describe('LaTeXTableOfContentsModel', () => {
       ['section*', 'Results'],
       ['subsection*', 'Results'],
       ['subsubsection*', 'Results'],
+      ['section*', String.raw`The $\mathbb{R}^n$ case`],
+      ['subsubsection*', String.raw`Using \texttt{numpy} arrays`],
+      ['section', String.raw`Results with \textbf{nested {groups}}`],
       ['section', String.raw`Results ending with \\`],
       ['section', String.raw`Results with \{escaped\} braces`]
     ])(
