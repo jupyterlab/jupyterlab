@@ -101,10 +101,7 @@ function updateCoreMode(skipAssets: boolean = false): void {
     lock: path.join(staging, 'yarn.lock'),
     cwd: staging
   });
-  utils.run('jlpm yarn-berry-deduplicate --strategy fewerHighest', {
-    cwd: staging
-  });
-  utils.run('jlpm', { cwd: staging });
+  utils.run('jlpm dedupe --strategy fewerHighest', { cwd: staging });
 
   // Build the core assets.
   utils.run('jlpm build:prod:release', { cwd: staging });
