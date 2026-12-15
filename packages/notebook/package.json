@@ -49,7 +49,6 @@
     "@jupyterlab/docregistry": "^4.7.0",
     "@jupyterlab/documentsearch": "^4.7.0",
     "@jupyterlab/lsp": "^4.7.0",
-    "@jupyterlab/markedparser-extension": "^4.7.0",
     "@jupyterlab/nbformat": "^4.7.0",
     "@jupyterlab/observables": "^5.7.0",
     "@jupyterlab/outputarea": "^4.7.0",
@@ -72,6 +71,7 @@
     "@lumino/signaling": "^2.1.6",
     "@lumino/virtualdom": "^2.0.5",
     "@lumino/widgets": "^2.11.0",
+    "marked": "^17.0.6",
     "react": "^18.2.0"
   },
   "devDependencies": {
