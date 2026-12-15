@@ -1320,6 +1320,8 @@ export class DirListing extends Widget {
       content.appendChild(node);
     }
 
+    // The items have no checkboxes while the checkbox column is hidden.
+    const showFileCheckboxes = !this._hiddenColumns.has('is_selected');
     nodes.forEach((node, i) => {
       // Remove extra classes from the nodes.
       node.classList.remove(SELECTED_CLASS);
@@ -1327,9 +1329,11 @@ export class DirListing extends Widget {
       node.classList.remove(CUT_CLASS);
 
       // Uncheck each file checkbox
-      const checkbox = renderer.getCheckboxNode(node);
-      if (checkbox) {
-        checkbox.checked = false;
+      if (showFileCheckboxes) {
+        const checkbox = renderer.getCheckboxNode(node);
+        if (checkbox) {
+          checkbox.checked = false;
+        }
       }
 
       // Handle `tabIndex` & `role`
