@@ -34,8 +34,7 @@ const LATEX_LEVELS: { [label: string]: number } = {
 /**
  * Regular expression to create the outline
  */
-const SECTIONS =
-  /^\s*\\(section|subsection|subsubsection)\*?\{((?:\\.|[^\\}])+)\}/;
+const SECTIONS = /^\s*\\(section|subsection|subsubsection)\*?\{/;
 
 /**
  * Table of content model for LaTeX files.
@@ -83,6 +82,25 @@ export class LaTeXTableOfContentsModel extends TableOfContentsModel<
     for (let i = 0; i < lines.length; i++) {
       const match = lines[i].match(SECTIONS);
       if (match) {
+        const start = match[0].length;
+        let end = start;
+        let depth = 1;
+        for (; end < lines[i].length; end++) {
+          const character = lines[i][end];
+          if (character === '\\') {
+            end++;
+          } else if (character === '{') {
+            depth++;
+          } else if (character === '}') {
+            depth--;
+            if (depth === 0) {
+              break;
+            }
+          }
+        }
+        if (depth !== 0 || end === start) {
+          continue;
+        }
         const level = LATEX_LEVELS[match[1]];
         if (level <= this.configuration.maximalDepth) {
           const prefix = TableOfContentsUtils.getPrefix(
@@ -99,7 +117,7 @@ export class LaTeXTableOfContentsModel extends TableOfContentsModel<
           previousLevel = level;
 
           headings.push({
-            text: match[2],
+            text: lines[i].slice(start, end),
             prefix: prefix,
             level,
             line: i
