@@ -12,7 +12,7 @@ import {
   showDialog,
   SystemClipboard
 } from '@jupyterlab/apputils';
-import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
+import type { Cell, ICellModel, ICodeCellModel } from '@jupyterlab/cells';
 import {
   CodeCell,
   CodeCellModel,
@@ -28,16 +28,18 @@ import type { ISharedAttachmentsCell } from '@jupyter/ydoc';
 import type { YNotebook } from '@jupyter/ydoc';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
-import { every, findIndex } from '@lumino/algorithm';
+import { ArrayExt, every, findIndex } from '@lumino/algorithm';
 import type { JSONObject } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import * as React from 'react';
 import { runCell as defaultRunCell } from './cellexecutor';
+import type { INotebookModel } from './model';
 import type { Notebook, StaticNotebook } from './widget';
 import type { NotebookWindowedLayout } from './windowing';
 import type { INotebookCellExecutor } from './tokens';
+import { setUserTrust } from './usertrust';
 
 /**
  * The mimetype used for Jupyter cell data.
@@ -1544,6 +1546,9 @@ export namespace NotebookActions {
       interactionValues = Private.stripCodeCellOutputs(storedCells);
     }
 
+    if (!isLocal && notebook.model) {
+      setUserTrust(notebook.model.sharedModel, false);
+    }
     addCells(notebook, mode, values, true, interactionValues);
     void focusActiveCell(notebook);
   }
@@ -1562,7 +1567,7 @@ export namespace NotebookActions {
    * @param options - Optional. Set `preserveMetadata: true` to keep the metadata of duplicated cells.
    *
    * #### Notes
-   * The last pasted cell becomes the active cell.
+   * The copy of the last visible cell becomes the active cell.
    * This is a no-op if there is no cell data on the clipboard.
    * This action can be undone.
    */
@@ -1571,13 +1576,21 @@ export namespace NotebookActions {
     mode: 'below' | 'belowSelected' | 'above' | 'replace' = 'below',
     options?: { preserveMetadata?: boolean }
   ): void {
-    const values = Private.selectedCells(notebook, options?.preserveMetadata);
+    const cells = Private.selectedCellWidgets(notebook);
 
-    if (!values || values.length === 0) {
+    if (cells.length === 0) {
       return;
     }
 
-    addCells(notebook, mode, values, false); // Cells not from the clipboard
+    // Copies of hidden cells are hidden too, so activate the last visible copy.
+    addCells(
+      notebook,
+      mode,
+      Private.cellsToJSON(cells, options?.preserveMetadata),
+      false, // Cells not from the clipboard
+      undefined,
+      ArrayExt.findLastIndex(cells, cell => !cell.isHidden)
+    );
   }
 
   /**
@@ -1597,8 +1610,10 @@ export namespace NotebookActions {
    *
    * @param clipboardInteractionValues — The cells to use for clipboard signal comparison.
    *
+   * @param activeIndex - The index in `values` of the cell to activate.
+   *
    * #### Notes
-   * The last added cell becomes the active cell.
+   * The last added cell becomes the active cell, unless `activeIndex` is given.
    * This is a no-op if values is an empty array.
    * This action can be undone.
    */
@@ -1608,9 +1623,10 @@ export namespace NotebookActions {
     mode: 'below' | 'belowSelected' | 'above' | 'replace' = 'below',
     values: nbformat.IBaseCell[],
     cellsFromClipboard: boolean = false,
-    clipboardInteractionValues: nbformat.IBaseCell[] = values
+    clipboardInteractionValues: nbformat.IBaseCell[] = values,
+    activeIndex: number = values.length - 1
   ): void {
-    if (!notebook.model || !notebook.activeCell) {
+    if (!notebook.model || !notebook.activeCell || values.length === 0) {
       return;
     }
 
@@ -1620,7 +1636,6 @@ export namespace NotebookActions {
     notebook.mode = 'command';
 
     let index = 0;
-    const prevActiveCellIndex = notebook.activeCellIndex;
 
     model.sharedModel.transact(() => {
       // Set the starting index of the paste operation depending upon the mode.
@@ -1684,6 +1699,8 @@ export namespace NotebookActions {
             }
           });
 
+          index = toDelete[0] ?? notebook.activeCellIndex;
+
           // If cells are not deletable, we may not have anything to delete.
           if (toDelete.length > 0) {
             // Delete the cells as one undo event.
@@ -1691,7 +1708,6 @@ export namespace NotebookActions {
               model.sharedModel.deleteCell(i);
             });
           }
-          index = toDelete[0];
           break;
         }
         default:
@@ -1712,7 +1728,7 @@ export namespace NotebookActions {
       );
     });
 
-    notebook.activeCellIndex = prevActiveCellIndex + values.length;
+    notebook.activeCellIndex = index + activeIndex;
     notebook.deselectAll();
     if (cellsFromClipboard) {
       notebook.recordCellClipboardInteraction(
@@ -1737,6 +1753,7 @@ export namespace NotebookActions {
     }
 
     const state = Private.getState(notebook);
+    const restoreActiveCell = Private.rememberActiveCell(notebook, state);
     const trans = notebook.translator.load('jupyterlab');
     notebook.mode = 'command';
 
@@ -1810,8 +1827,9 @@ export namespace NotebookActions {
       }
     });
 
+    const activeCellMoved = restoreActiveCell();
     notebook.deselectAll();
-    void Private.handleState(notebook, state);
+    void Private.handleState(notebook, state, activeCellMoved);
   }
 
   /**
@@ -1828,6 +1846,7 @@ export namespace NotebookActions {
     }
 
     const state = Private.getState(notebook);
+    const restoreActiveCell = Private.rememberActiveCell(notebook, state);
     const redoExecutions = Private.captureRedoExecutions(notebook);
     const undoManager = (notebook.model.sharedModel as YNotebook).undoManager;
     const redoItem = undoManager.redoStack[undoManager.redoStack.length - 1];
@@ -1850,8 +1869,9 @@ export namespace NotebookActions {
         executionCaptureSource
       );
     }
+    const activeCellMoved = restoreActiveCell();
     notebook.deselectAll();
-    void Private.handleState(notebook, state);
+    void Private.handleState(notebook, state, activeCellMoved);
   }
 
   /**
@@ -2459,7 +2479,10 @@ export namespace NotebookActions {
       // Defer until subCell's asynchronous heading parsing is complete
       if (subCellHeadingInfo.headingLevel === -1 && !isHeadingResolved) {
         requestAnimationFrame(() => {
-          setHeadingCollapse(cell, collapsing, notebook);
+          // A later call may have set the other state in the meantime.
+          if (cell.headingCollapsed === collapsing) {
+            setHeadingCollapse(cell, collapsing, notebook);
+          }
         });
         break;
       }
@@ -2587,7 +2610,11 @@ export namespace NotebookActions {
     }
     // Do nothing if already trusted.
 
-    const trusted = every(notebook.model.cells, cell => cell.trusted);
+    const model = notebook.model;
+    const trusted = every(
+      model.cells,
+      cell => cell.trusted || !Private.isTrustedWithNotebook(model, cell)
+    );
     // FIXME
     const trustMessage = (
       <p>
@@ -2612,6 +2639,10 @@ export namespace NotebookActions {
     );
 
     if (trusted) {
+      // Set before the dialog: a reload while it is open resets the trust.
+      if (!model.collaborative) {
+        setUserTrust(model.sharedModel, true);
+      }
       return showDialog({
         body: trans.__('Notebook is already trusted'),
         buttons: [Dialog.okButton()]
@@ -2631,8 +2662,13 @@ export namespace NotebookActions {
     }).then(result => {
       if (result.button.accept) {
         if (notebook.model) {
+          if (!notebook.model.collaborative) {
+            setUserTrust(notebook.model.sharedModel, true);
+          }
           for (const cell of notebook.model.cells) {
-            cell.trusted = true;
+            if (Private.isTrustedWithNotebook(notebook.model, cell)) {
+              cell.trusted = true;
+            }
           }
         }
         return { trusted: true };
@@ -2732,6 +2768,19 @@ export function setCellExecutor(executor: INotebookCellExecutor): void {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * Whether trusting a notebook trusts one of its cells.
+   *
+   * Other users can change a collaborative notebook at any time, so trusting
+   * it does not trust its Markdown and raw cells.
+   */
+  export function isTrustedWithNotebook(
+    notebook: INotebookModel,
+    cell: ICellModel
+  ): boolean {
+    return !notebook.collaborative || cell.type === 'code';
+  }
+
   /** Key used to store cell execution state in Y.js undo stack item metadata. */
   export const CELL_EXECUTION_META_KEY = Symbol('cellExecutionState');
   /** Key used to store the action kind that captured execution context. */
@@ -3308,6 +3357,36 @@ namespace Private {
   }
 
   /**
+   * Remember the active cell before an undo or redo. The returned function
+   * activates that cell again if the undo or redo replaced it with a new
+   * widget, and returns whether the cell moved.
+   */
+  export function rememberActiveCell(
+    notebook: Notebook,
+    state: IState
+  ): () => boolean {
+    const { activeCell, activeCellIndex } = notebook;
+    const { activeCellId } = state;
+    // Two cells share an id when a cut cell is pasted after undoing the cut
+    const isIdShared = notebook.widgets.some(
+      cell => cell !== activeCell && cell.model.id === activeCellId
+    );
+    return () => {
+      if (isIdShared || notebook.activeCell?.model.id === activeCellId) {
+        return false;
+      }
+      const index = notebook.widgets.findIndex(
+        cell => cell.model.id === activeCellId
+      );
+      if (index === -1) {
+        return false;
+      }
+      notebook.activeCellIndex = index;
+      return index !== activeCellIndex;
+    };
+  }
+
+  /**
    * Handle the state of a widget after running an action.
    */
   export async function handleState(
@@ -3599,6 +3678,14 @@ namespace Private {
     notebook: Notebook,
     preserveMetadata: boolean = false
   ): nbformat.ICell[] {
+    return cellsToJSON(selectedCellWidgets(notebook), preserveMetadata);
+  }
+
+  /**
+   * Get the selected or active cell widgets, with the hidden cells of the
+   * collapsed headings among them.
+   */
+  export function selectedCellWidgets(notebook: Notebook): Cell[] {
     const cellsToInclude = new Set<Cell>();
 
     // Collect all selected/active cells and expand collapsed sections
@@ -3622,7 +3709,20 @@ namespace Private {
       }
     }
 
-    return Array.from(cellsToInclude)
+    return Array.from(cellsToInclude);
+  }
+
+  /**
+   * Convert cell widgets to cell data.
+   *
+   * @param cells - The cell widgets.
+   * @param preserveMetadata - Whether to preserve the `deletable` metadata.
+   */
+  export function cellsToJSON(
+    cells: Cell[],
+    preserveMetadata: boolean = false
+  ): nbformat.ICell[] {
+    return cells
       .map(cell => cell.model.toJSON())
       .map(cellJSON => {
         if (

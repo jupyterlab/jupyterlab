@@ -855,7 +855,8 @@ test.describe('Notebook Search', () => {
     await page.locator('text=1/21').waitFor();
 
     const cell = await page.notebook.getCellLocator(5);
-    await cell!.click();
+    // A click on the cell can land before Firefox renders its content
+    await cell!.locator('.jp-InputArea-editor').click();
     await page.keyboard.press('Escape');
     await cell!.scrollIntoViewIfNeeded();
 

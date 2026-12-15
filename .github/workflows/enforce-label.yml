@@ -1,12 +1,7 @@
 name: Enforce PR label
 
-#####
-# This workflow is triggered by pull_request_target event.
-# Never checkout the PR and run ANY local code on it.
-#####
-
-on: # zizmor: ignore[dangerous-triggers] safe label enforcement; no checkout or code execution
-  pull_request_target:
+on:
+  pull_request:
     types: [labeled, unlabeled, opened, edited, synchronize]
 jobs:
   enforce-label:
@@ -15,4 +10,4 @@ jobs:
       pull-requests: write
     steps:
       - name: enforce-triage-label
-        uses: jupyterlab/maintainer-tools/.github/actions/enforce-label@b9d5c28489f8b460cef48868f303b97c20f8fe1b # v1.1.2
+        uses: jupyterlab/maintainer-tools/.github/actions/enforce-label@671111fac0b243881046be79ceaec7f7072f7089 # v1.3.0

@@ -167,7 +167,7 @@ export class NotebookSearchProvider extends SearchProvider<NotebookPanel> {
    * the replace option.
    */
   get isReadOnly(): boolean {
-    return this.widget?.content.model?.readOnly ?? false;
+    return this.widget?.content.viewOnly ?? false;
   }
 
   /**

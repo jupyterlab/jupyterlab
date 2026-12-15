@@ -21,6 +21,7 @@ import { JSONExt } from '@lumino/coreutils';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import { CellList } from './celllist';
+import { setUserTrust } from './usertrust';
 
 /**
  * The definition of a model object for a notebook widget.
@@ -374,11 +375,15 @@ close the notebook without saving it.`,
     }
 
     // Ensure there is at least one cell
-    if ((copy.cells?.length ?? 0) === 0) {
+    const isEmpty = (copy.cells?.length ?? 0) === 0;
+    if (isEmpty) {
       copy['cells'] = [
         { cell_type: 'code', source: '', metadata: { trusted: true } }
       ];
     }
+    // A notebook loaded without cells has no content to distrust, unless other
+    // users can add content to it.
+    setUserTrust(this.sharedModel, isEmpty && !this.collaborative);
     this.sharedModel.setSource(copy as JSONValue);
 
     this._ensureMetadata();

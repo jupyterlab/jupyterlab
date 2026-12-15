@@ -49,6 +49,9 @@ import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import type { Title, Widget } from '@lumino/widgets';
 import { Menu } from '@lumino/widgets';
+// The plugin activates at startup and registers the search provider at once,
+// so the module is needed before the application starts.
+// eslint-disable-next-line jupyter/prefer-lazy-imports
 import { TerminalSearchProvider } from './searchprovider';
 
 /**

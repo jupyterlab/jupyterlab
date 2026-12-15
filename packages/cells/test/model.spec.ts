@@ -148,6 +148,46 @@ describe('cells/model', () => {
         expect(other.trusted).toBe(true);
       });
 
+      it('should only be initialized from the metadata of code cells', () => {
+        const metadata = { trusted: true };
+        const code = new CodeCellModel({
+          sharedModel: createStandaloneCell({
+            cell_type: 'code',
+            metadata
+          }) as YCodeCell
+        });
+        expect(code.trusted).toBe(true);
+        const markdown = new MarkdownCellModel({
+          sharedModel: createStandaloneCell({
+            cell_type: 'markdown',
+            metadata
+          }) as YMarkdownCell
+        });
+        expect(markdown.trusted).toBe(false);
+        const raw = new RawCellModel({
+          sharedModel: createStandaloneCell({
+            cell_type: 'raw',
+            metadata
+          }) as YRawCell
+        });
+        expect(raw.trusted).toBe(false);
+      });
+
+      it.each([CodeCellModel, MarkdownCellModel, RawCellModel])(
+        'should emit the `stateChanged` signal for %p',
+        CellModelType => {
+          const model = new CellModelType();
+          const changes: IChangedArgs<any>[] = [];
+          model.stateChanged.connect((_, args) => {
+            changes.push(args);
+          });
+          model.trusted = true;
+          expect(changes).toEqual([
+            { name: 'trusted', oldValue: false, newValue: true }
+          ]);
+        }
+      );
+
       it('should update the trusted state of the output models', () => {
         const model = new CodeCellModel();
         model.outputs.add(DEFAULT_OUTPUTS[0]);

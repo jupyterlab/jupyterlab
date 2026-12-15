@@ -112,6 +112,34 @@ async function hoverOverLink(
   return position;
 }
 
+/**
+ * Type text into the focused terminal, waiting for the shell to echo each
+ * character outside ASCII before the next key.
+ *
+ * Playwright types these characters in Firefox as compositions, and xterm.js
+ * drops a composition when a key arrives before its timers run. Drop the wait
+ * once the xterm.js release in use fixes
+ * https://github.com/xtermjs/xterm.js/issues/6250.
+ *
+ * @param page - Playwright page (provided by galata fixture)
+ * @param terminalBody - Locator that matches the terminal body
+ * @param text - Text to type
+ */
+async function typeInTerminal(
+  page: Page,
+  terminalBody: Locator,
+  text: string
+): Promise<void> {
+  let typed = '';
+  for (const character of text) {
+    await page.keyboard.type(character);
+    typed += character;
+    if (character.charCodeAt(0) > 0x7f) {
+      await expect(terminalBody).toContainText(typed);
+    }
+  }
+}
+
 test.describe('Terminal', () => {
   test.beforeEach(async ({ page }) => {
     await page.evaluate(() => document.fonts.load('12px "DejaVu Mono"'));
@@ -469,6 +497,50 @@ test.describe('Terminal', () => {
 
       await page.keyboard.press('End');
       await expect.poll(sliderTop).toBeGreaterThan(pageUpPosition);
+    });
+  });
+
+  test.describe('Emoji', () => {
+    test('should give emoji two cells when printing and editing', async ({
+      page
+    }) => {
+      const terminal = page.locator(TERMINAL_SELECTOR);
+      await waitForTerminal(page);
+      const terminalBody = terminal.locator('.jp-Terminal-body:visible');
+
+      await terminal.locator('.xterm-screen').click();
+      await expect(terminal.locator(TERMINAL_INPUT_SELECTOR)).toBeFocused();
+      await typeInTerminal(page, terminalBody, 'echo a😀🚀🌍b');
+      await page.keyboard.press('Enter');
+      // The text appears once in the command and once in its output.
+      await expect(terminalBody).toContainText(/a😀🚀🌍b.*a😀🚀🌍b/s);
+
+      await typeInTerminal(page, terminalBody, 'echo c🍕🎉🥳d');
+      for (let i = 0; i < 2; i++) {
+        await page.keyboard.press('ArrowLeft');
+      }
+      await page.keyboard.press('Backspace');
+      await page.keyboard.type('X');
+      await expect(terminalBody).toContainText('echo c🍕X🥳d');
+
+      // Crop the screenshot below the last line of text.
+      const terminalBox = await terminal.boundingBox();
+      const lineBox = await terminalBody
+        .getByText('echo c🍕X🥳d')
+        .boundingBox();
+      if (!terminalBox || !lineBox) {
+        throw new Error('Could not get the position of the terminal text');
+      }
+      expect(
+        await page.screenshot({
+          clip: {
+            x: terminalBox.x,
+            y: terminalBox.y,
+            width: terminalBox.width,
+            height: lineBox.y + lineBox.height + 8 - terminalBox.y
+          }
+        })
+      ).toMatchSnapshot('unicode-emoji.png');
     });
   });
 });

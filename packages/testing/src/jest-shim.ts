@@ -216,6 +216,18 @@ if (typeof CSS === 'undefined') {
     value.replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g, '\\$&');
 }
 
+// jsdom has no CSS.supports(): answer with what its style parser accepts.
+if (typeof CSS.supports === 'undefined') {
+  (CSS as any).supports = (property: string, value?: string) => {
+    if (value === undefined) {
+      return false;
+    }
+    const style = document.createElement('div').style;
+    style.setProperty(property, value);
+    return style.getPropertyValue(property) !== '';
+  };
+}
+
 if ((window as any).requestIdleCallback === undefined) {
   // On Safari, requestIdleCallback is not available, so we use replacement functions for `idleCallbacks`
   // See: https://developer.mozilla.org/en-US/docs/Web/API/Background_Tasks_API#falling_back_to_settimeout

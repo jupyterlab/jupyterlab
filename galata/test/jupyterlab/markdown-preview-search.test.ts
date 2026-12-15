@@ -46,6 +46,9 @@ test('Search the rendered markdown', async ({ page }) => {
 test('Populate search box with text selected in the preview', async ({
   page
 }) => {
+  // The viewer is visible before its markdown renders, so wait for the text.
+  await expect(page.locator('.jp-MarkdownViewer')).toContainText(SEARCH_TEXT);
+
   // Select the first occurrence in the rendered markdown.
   await page.locator('.jp-MarkdownViewer').evaluate((element, searchText) => {
     const walker = document.createTreeWalker(

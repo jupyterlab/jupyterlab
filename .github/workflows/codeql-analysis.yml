@@ -13,13 +13,22 @@ on:
     branches: [main]
   schedule:
     - cron: '0 8 * * 3'
+  workflow_dispatch:
 
 permissions:
   security-events:
     write
+  actions: read
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   analyze:
+    # Skip pushes to main when saving runner time, see skipped-tests.yml
+    if: ${{ vars.CI_SAVE_RUNNER_TIME != 'true' || github.event_name != 'push' }}
     name: Analyze
     runs-on: ubuntu-latest
 
@@ -70,4 +79,56 @@ jobs:
     #   make release
 
     - name: Perform CodeQL Analysis
+      id: analyze
       uses: github/codeql-action/analyze@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v3
+      with:
+        # Code scanning needs GitHub Code Security in private forks
+        upload: ${{ github.repository == 'jupyterlab/jupyterlab' && 'always' || 'never' }}
+        upload-database: ${{ github.repository == 'jupyterlab/jupyterlab' }}
+
+    - name: Annotate CodeQL results
+      if: github.repository != 'jupyterlab/jupyterlab'
+      shell: python
+      env:
+        SARIF_OUTPUT: ${{ steps.analyze.outputs.sarif-output }}
+      run: |
+        import json, os, sys
+        from pathlib import Path
+
+        def escape_data(text):
+            return text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+        def escape_property(text):
+            return escape_data(text).replace(':', '%3A').replace(',', '%2C')
+
+        critical, other = [], []
+        for sarif_file in Path(os.environ['SARIF_OUTPUT']).glob('*.sarif'):
+            for run in json.loads(sarif_file.read_text())['runs']:
+                tool = run['tool']
+                rules = {}
+                for component in [tool['driver'], *tool.get('extensions', [])]:
+                    for rule in component.get('rules', []):
+                        rules[rule['id']] = rule
+                for result in run['results']:
+                    rule_id = result['ruleId']
+                    rule = rules.get(rule_id, {})
+                    level = result.get('level') or rule.get('defaultConfiguration', {}).get('level')
+                    command = {'error': 'error', 'note': 'notice'}.get(level, 'warning')
+                    severity = float(rule.get('properties', {}).get('security-severity', 0))
+                    location = result['locations'][0]['physicalLocation']
+                    path = location['artifactLocation']['uri']
+                    line = location.get('region', {}).get('startLine', 1)
+                    file, title = escape_property(path), escape_property(rule_id)
+                    message = escape_data(f"{path}:{line}: {result['message']['text']}")
+                    annotation = f'file={file},line={line},title={title}::{message}'
+                    # Code scanning uses the CVSS scale, where 9.0 and above is critical
+                    if severity >= 9.0:
+                        critical.append(f'::error {annotation}')
+                    else:
+                        other.append(f'::{command} {annotation}')
+
+        # Critical results go first, because the runner shows only 10 annotations of each type
+        for annotation in critical + other:
+            print(annotation)
+        if critical:
+            sys.exit(f'{len(critical)} CodeQL results have a critical security severity')

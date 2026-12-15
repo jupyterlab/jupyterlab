@@ -34,6 +34,7 @@ import type { YNotebook } from '@jupyter/ydoc';
 import {
   acceptDialog,
   dismissDialog,
+  framePromise,
   JupyterServer,
   signalToPromise,
   sleep,
@@ -1137,6 +1138,33 @@ describe('@jupyterlab/notebook', () => {
         // Selection should remain unchanged
         expect(widget.selectedCells.length).toBe(initialSelectedCount);
         expect(widget.isSelected(widget.widgets[3])).toBe(true);
+      });
+    });
+
+    describe('#setHeadingCollapse()', () => {
+      it('should not collapse a heading again after it was expanded', async () => {
+        widget.model!.fromJSON({
+          cells: [
+            { cell_type: 'markdown', source: '# Heading', metadata: {} },
+            { cell_type: 'markdown', source: 'Text', metadata: {} }
+          ],
+          metadata: {},
+          nbformat: 4,
+          nbformat_minor: 5
+        });
+        const [heading, child] = widget.widgets as MarkdownCell[];
+        jest
+          .spyOn(heading, 'headingInfo', 'get')
+          .mockReturnValue({ text: 'Heading', level: 1 });
+        // The child has no parsed headings yet, so the collapse is retried.
+        NotebookActions.setHeadingCollapse(heading, true, widget);
+        jest.spyOn(child, 'headingsResolved', 'get').mockReturnValue(true);
+        NotebookActions.setHeadingCollapse(heading, false, widget);
+
+        await framePromise();
+
+        expect(heading.headingCollapsed).toBe(false);
+        expect(child.isHidden).toBe(false);
       });
     });
 
@@ -2855,6 +2883,31 @@ describe('@jupyterlab/notebook', () => {
           false
         );
       });
+
+      it('should activate the last added cell when duplicating above', () => {
+        widget.activeCellIndex = 1;
+        NotebookActions.duplicate(widget, 'above');
+        expect(widget.activeCellIndex).toBe(1);
+      });
+
+      it('should activate the last added cell when duplicating with mode replace', () => {
+        widget.activeCellIndex = 1;
+        widget.select(widget.widgets[2]);
+        NotebookActions.duplicate(widget, 'replace');
+        expect(widget.activeCellIndex).toBe(2);
+      });
+
+      it('should activate the copied heading when duplicating a collapsed heading', () => {
+        const heading = widget.widgets[1] as MarkdownCell;
+        heading.numberChildNodes = 2;
+        heading.headingCollapsed = true;
+        widget.widgets[2].setHidden(true);
+        widget.widgets[3].setHidden(true);
+        widget.activeCellIndex = 1;
+        NotebookActions.duplicate(widget, 'below');
+        // The heading and its 2 hidden children are inserted at index 4.
+        expect(widget.activeCellIndex).toBe(4);
+      });
     });
 
     describe('#paste()', () => {
@@ -3009,6 +3062,35 @@ describe('@jupyterlab/notebook', () => {
         expect(signals.length).toBe(1);
         expect(signals[0].cellCount).toBe(1);
         expect(signals[0].previousInteraction).toBeNull();
+      });
+
+      it('should activate the last added cell when pasting above', () => {
+        const source = widget.activeCell!.model.sharedModel.getSource();
+        NotebookActions.copy(widget);
+        widget.activeCellIndex = 1;
+        NotebookActions.paste(widget, 'above');
+        expect(widget.activeCellIndex).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(source);
+      });
+
+      it('should activate the last added cell when pasting with mode replace', () => {
+        const source = widget.activeCell!.model.sharedModel.getSource();
+        NotebookActions.copy(widget);
+        widget.activeCellIndex = 1;
+        widget.select(widget.widgets[2]);
+        NotebookActions.paste(widget, 'replace');
+        expect(widget.activeCellIndex).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(source);
+      });
+
+      it('should activate the last added cell when pasting below a collapsed heading', () => {
+        NotebookActions.copy(widget);
+        const heading = widget.widgets[1] as MarkdownCell;
+        heading.numberChildNodes = 2;
+        heading.headingCollapsed = true;
+        widget.activeCellIndex = 1;
+        NotebookActions.paste(widget, 'below');
+        expect(widget.activeCellIndex).toBe(4);
       });
     });
 
@@ -3205,6 +3287,23 @@ describe('@jupyterlab/notebook', () => {
         expect(pastedCell.model.executionCount).toBeNull();
         expect(window.__clipboardTrustPoc).toBe(0);
       });
+
+      it('should not trust cells pasted from a system clipboard in a trusted notebook', async () => {
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        setExternalSystemClipboardData(JUPYTER_CELL_MIME, [
+          { cell_type: 'markdown', metadata: {}, source: 'markdown' }
+        ]);
+
+        await NotebookActions.pasteFromSystemClipboard(widget);
+        NotebookActions.moveDown(widget);
+
+        const pastedCell = widget.activeCell!;
+        expect(pastedCell).toBeInstanceOf(MarkdownCell);
+        expect(pastedCell.model.sharedModel.getSource()).toBe('markdown');
+        expect(pastedCell.model.trusted).toBe(false);
+      });
     });
 
     describe('#undo()', () => {
@@ -3261,6 +3360,50 @@ describe('@jupyterlab/notebook', () => {
         widget.mode = 'edit';
         NotebookActions.undo(widget);
         expect(widget.mode).toBe('command');
+      });
+
+      it.each([0, 3])(
+        'should keep cell %i active without scrolling when its type change is undone',
+        index => {
+          widget.activeCellIndex = index;
+          const id = widget.activeCell!.model.id;
+          NotebookActions.changeCellType(widget, 'markdown');
+          const scrollSpy = mockScrollToItem();
+          NotebookActions.undo(widget);
+          expect(widget.activeCellIndex).toBe(index);
+          expect(widget.activeCell!.model.id).toBe(id);
+          expect(scrollSpy).not.toHaveBeenCalled();
+        }
+      );
+
+      it('should keep a moved cell active and scroll to it when the move is undone', () => {
+        widget.activeCellIndex = 3;
+        const id = widget.activeCell!.model.id;
+        NotebookActions.moveDown(widget);
+        const scrollSpy = mockScrollToItem();
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(3);
+        expect(widget.activeCell!.model.id).toBe(id);
+        expect(scrollSpy).toHaveBeenCalledTimes(1);
+        expect(scrollSpy.mock.calls[0][0]).toBe(3);
+      });
+
+      it('should activate the cell above when an insertion is undone', () => {
+        widget.activeCellIndex = 3;
+        NotebookActions.insertBelow(widget);
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(3);
+      });
+
+      it('should not activate another cell with the same id', () => {
+        // A cut cell pasted after undoing the cut keeps its id
+        widget.activeCellIndex = 3;
+        NotebookActions.cut(widget);
+        NotebookActions.undo(widget);
+        widget.activeCellIndex = 5;
+        NotebookActions.paste(widget, 'below');
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(5);
       });
 
       it('should be a no-op if there is no model', () => {
@@ -4272,6 +4415,17 @@ describe('@jupyterlab/notebook', () => {
         expect(widget.mode).toBe('command');
       });
 
+      it('should keep a moved cell active when the move is redone', () => {
+        widget.activeCellIndex = 3;
+        const id = widget.activeCell!.model.id;
+        NotebookActions.moveDown(widget);
+        NotebookActions.undo(widget);
+        widget.activeCellIndex = 3;
+        NotebookActions.redo(widget);
+        expect(widget.activeCellIndex).toBe(4);
+        expect(widget.activeCell!.model.id).toBe(id);
+      });
+
       it('should be a no-op if there is no model', () => {
         NotebookActions.undo(widget);
         widget.model = null;
@@ -4622,6 +4776,89 @@ describe('@jupyterlab/notebook', () => {
         const promise = NotebookActions.trust(widget);
         await acceptDialog();
         await expect(promise).resolves.toEqual({ trusted: true });
+      });
+
+      it('should trust the cells created after the user trusted the notebook', async () => {
+        const model = widget.model!;
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        // Changing the type of a cell and moving it recreate its model
+        NotebookActions.insertBelow(widget);
+        NotebookActions.changeCellType(widget, 'markdown');
+        NotebookActions.moveUp(widget);
+        expect(Array.from(model.cells).every(cell => cell.trusted)).toBe(true);
+      });
+
+      it('should trust the cells created after reporting the notebook as already trusted', async () => {
+        const model = widget.model!;
+        for (const cell of model.cells) {
+          cell.trusted = true;
+        }
+        const promise = NotebookActions.trust(widget);
+        await acceptDialog();
+        await expect(promise).resolves.toEqual({ trusted: true });
+        model.sharedModel.insertCell(0, { cell_type: 'markdown' });
+        expect(model.cells.get(0).trusted).toBe(true);
+      });
+
+      it('should not trust the cells restored in a notebook the user did not trust', () => {
+        const model = widget.model!;
+        for (const cell of model.cells) {
+          if (cell.type === 'code') {
+            cell.trusted = true;
+          }
+        }
+        widget.activeCellIndex = 1;
+        expect(widget.activeCell).toBeInstanceOf(MarkdownCell);
+        NotebookActions.deleteCells(widget);
+        NotebookActions.undo(widget);
+        expect(model.cells.get(1).type).toBe('markdown');
+        expect(model.cells.get(1).trusted).toBe(false);
+      });
+
+      describe('collaborative notebook', () => {
+        let model: NotebookModel;
+
+        beforeEach(() => {
+          model = new NotebookModel({ collaborationEnabled: true });
+          model.fromJSON(utils.DEFAULT_CONTENT);
+          widget.model = model;
+        });
+
+        it('should trust only the code cells', async () => {
+          const promise = NotebookActions.trust(widget);
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+          const cells = Array.from(model.cells);
+          expect(cells.some(cell => cell.type !== 'code')).toBe(true);
+          for (const cell of cells) {
+            expect(cell.trusted).toBe(cell.type === 'code');
+          }
+        });
+
+        it('should not trust the cells created after the user trusted the notebook', async () => {
+          const promise = NotebookActions.trust(widget);
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+          model.sharedModel.insertCell(0, { cell_type: 'markdown' });
+          expect(model.cells.get(0).trusted).toBe(false);
+        });
+
+        it('should be trusted if all code cells are trusted', async () => {
+          for (const cell of model.cells) {
+            if (cell.type === 'code') {
+              cell.trusted = true;
+            }
+          }
+          const promise = NotebookActions.trust(widget);
+          await waitForDialog();
+          expect(document.querySelector('.jp-Dialog-body')!.textContent).toBe(
+            'Notebook is already trusted'
+          );
+          await acceptDialog();
+          await expect(promise).resolves.toEqual({ trusted: true });
+        });
       });
     });
   });
