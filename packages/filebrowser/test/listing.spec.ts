@@ -168,6 +168,29 @@ describe('filebrowser/listing', () => {
       });
     });
 
+    describe('#onUpdateRequest()', () => {
+      it('should not look up the item checkboxes while the checkbox column is hidden', async () => {
+        dirListing.setColumnVisibility('is_selected', false);
+        dirListing.update();
+        await signalToPromise(dirListing.updated);
+        const getCheckboxNode = jest.spyOn(
+          dirListing.renderer,
+          'getCheckboxNode'
+        );
+        let itemCalls: number;
+        try {
+          dirListing.update();
+          await signalToPromise(dirListing.updated);
+          itemCalls = getCheckboxNode.mock.calls.filter(
+            ([node]) => node !== dirListing.headerNode
+          ).length;
+        } finally {
+          getCheckboxNode.mockRestore();
+        }
+        expect(itemCalls).toBe(0);
+      });
+    });
+
     describe('#selectItemByName()', () => {
       it('should select item in the current directory by name', async () => {
         const name = [...dirListing.sortedItems()][2].name;
