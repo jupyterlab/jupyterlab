@@ -331,11 +331,27 @@ export function run(
  * A field of a range that matches several versions is an array of values.
  */
 export function npmView(spec: string, fields: string[]): unknown {
-  const output = run(
-    `npm view "${spec}" ${fields.join(' ')} --json --prefer-online`,
-    { stdio: 'pipe' },
-    true
-  );
+  const args = ['view', spec, ...fields, '--json', '--prefer-online'];
+  const options = { encoding: 'utf8', stdio: 'pipe' } as const;
+  let output: string;
+  if (process.platform === 'win32') {
+    // Node starts npm.cmd only through a shell, so run the script it wraps.
+    const npmCli = path.join(
+      path.dirname(process.execPath),
+      'node_modules',
+      'npm',
+      'bin',
+      'npm-cli.js'
+    );
+    output = childProcess.execFileSync(
+      process.execPath,
+      [npmCli, ...args],
+      options
+    );
+  } else {
+    output = childProcess.execFileSync('npm', args, options);
+  }
+  output = output.trim();
   return output ? JSON.parse(output) : undefined;
 }
 
