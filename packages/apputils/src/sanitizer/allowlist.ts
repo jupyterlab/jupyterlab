@@ -16,26 +16,6 @@ const DEFAULT_ALLOWED_SCHEMES: readonly string[] = [
 ];
 
 /**
- * The settings that the allowlist depends on.
- */
-export interface IAllowlistSettings {
-  /**
-   * The URL schemes to allow, or `DEFAULT_ALLOWED_SCHEMES` if undefined.
-   */
-  allowedSchemes?: readonly string[];
-
-  /**
-   * Whether to allow `name` and `id` attributes.
-   */
-  allowNamedProperties: boolean;
-
-  /**
-   * Whether to allow command linker attributes.
-   */
-  allowCommandLinker: boolean;
-}
-
-/**
  * The HTML that the sanitizer allows, independent of the library that
  * enforces it.
  */
@@ -110,267 +90,292 @@ export interface IAllowlist {
 }
 
 /**
- * Build the allowlist for the given settings.
+ * The namespace for building the allowlist.
  */
-export function buildAllowlist(settings: IAllowlistSettings): IAllowlist {
-  const name = settings.allowNamedProperties ? ['name'] : [];
-  const commandLinker = settings.allowCommandLinker
-    ? ['data-commandlinker-args', 'data-commandlinker-command']
-    : [];
-  const allowedSchemes = settings.allowedSchemes ?? DEFAULT_ALLOWED_SCHEMES;
+export namespace Allowlist {
+  /**
+   * The settings that the allowlist depends on.
+   */
+  export interface ISettings {
+    /**
+     * The URL schemes to allow, or `DEFAULT_ALLOWED_SCHEMES` if undefined.
+     */
+    allowedSchemes?: readonly string[];
 
-  return {
-    elements: ELEMENTS,
-    globalAttributes: GLOBAL_ATTRIBUTES,
-    // Extracted from Google Caja.
-    // See https://github.com/jupyterlab/jupyterlab/issues/1812#issuecomment-285848435
-    elementAttributes: {
-      // 'rel' and 'target' were *not* allowed by Google Caja
-      a: [
-        'accesskey',
-        'coords',
-        'href',
-        'hreflang',
-        ...name,
-        'rel',
-        'shape',
-        'tabindex',
-        'target',
-        'type'
-      ],
-      area: [
-        'accesskey',
-        'alt',
-        'coords',
-        'href',
-        'nohref',
-        'shape',
-        'tabindex'
-      ],
-      // 'autoplay' was *not* allowed by Google Caja
-      audio: [
-        'autoplay',
-        'controls',
-        'loop',
-        'mediagroup',
-        'muted',
-        'preload',
-        'src'
-      ],
-      blockquote: ['cite'],
-      br: ['clear'],
-      button: [
-        'accesskey',
-        ...commandLinker,
-        'disabled',
-        ...name,
-        'tabindex',
-        'type',
-        'value'
-      ],
-      canvas: ['height', 'width'],
-      caption: ['align'],
-      col: ['align', 'char', 'charoff', 'span', 'valign', 'width'],
-      colgroup: ['align', 'char', 'charoff', 'span', 'valign', 'width'],
-      command: [
-        'checked',
-        'command',
-        'disabled',
-        'icon',
-        'label',
-        'radiogroup',
-        'type'
-      ],
-      data: ['value'],
-      del: ['cite', 'datetime'],
-      details: ['open'],
-      dir: ['compact'],
-      div: ['align'],
-      dl: ['compact'],
-      fieldset: ['disabled'],
-      font: ['color', 'face', 'size'],
-      form: [
-        'accept',
-        'autocomplete',
-        'enctype',
-        'method',
-        ...name,
-        'novalidate'
-      ],
-      h1: ['align'],
-      h2: ['align'],
-      h3: ['align'],
-      h4: ['align'],
-      h5: ['align'],
-      h6: ['align'],
-      hr: ['align', 'noshade', 'size', 'width'],
-      iframe: [
-        'align',
-        'frameborder',
-        'height',
-        'marginheight',
-        'marginwidth',
-        'width'
-      ],
-      img: [
-        'align',
-        'alt',
-        'border',
-        'height',
-        'hspace',
-        'ismap',
-        ...name,
-        'src',
-        'usemap',
-        'vspace',
-        'width'
-      ],
-      input: [
-        'accept',
-        'accesskey',
-        'align',
-        'alt',
-        'autocomplete',
-        'checked',
-        'disabled',
-        'inputmode',
-        'ismap',
-        'list',
-        'max',
-        'maxlength',
-        'min',
-        'multiple',
-        ...name,
-        'placeholder',
-        'readonly',
-        'required',
-        'size',
-        'src',
-        'step',
-        'tabindex',
-        'type',
-        'usemap',
-        'value'
-      ],
-      ins: ['cite', 'datetime'],
-      label: ['accesskey', 'for'],
-      legend: ['accesskey', 'align'],
-      li: ['type', 'value'],
-      map: name,
-      menu: ['compact', 'label', 'type'],
-      meter: ['high', 'low', 'max', 'min', 'value'],
-      ol: ['compact', 'reversed', 'start', 'type'],
-      optgroup: ['disabled', 'label'],
-      option: ['disabled', 'label', 'selected', 'value'],
-      output: ['for', ...name],
-      p: ['align'],
-      pre: ['width'],
-      progress: ['max', 'min', 'value'],
-      q: ['cite'],
-      select: [
-        'autocomplete',
-        'disabled',
-        'multiple',
-        ...name,
-        'required',
-        'size',
-        'tabindex'
-      ],
-      source: ['type'],
-      table: [
-        'align',
-        'bgcolor',
-        'border',
-        'cellpadding',
-        'cellspacing',
-        'frame',
-        'rules',
-        'summary',
-        'width'
-      ],
-      tbody: ['align', 'char', 'charoff', 'valign'],
-      td: [
-        'abbr',
-        'align',
-        'axis',
-        'bgcolor',
-        'char',
-        'charoff',
-        'colspan',
-        'headers',
-        'height',
-        'nowrap',
-        'rowspan',
-        'scope',
-        'valign',
-        'width'
-      ],
-      textarea: [
-        'accesskey',
-        'autocomplete',
-        'cols',
-        'disabled',
-        'inputmode',
-        ...name,
-        'placeholder',
-        'readonly',
-        'required',
-        'rows',
-        'tabindex',
-        'wrap'
-      ],
-      tfoot: ['align', 'char', 'charoff', 'valign'],
-      th: [
-        'abbr',
-        'align',
-        'axis',
-        'bgcolor',
-        'char',
-        'charoff',
-        'colspan',
-        'headers',
-        'height',
-        'nowrap',
-        'rowspan',
-        'scope',
-        'valign',
-        'width'
-      ],
-      thead: ['align', 'char', 'charoff', 'valign'],
-      tr: ['align', 'bgcolor', 'char', 'charoff', 'valign'],
-      track: ['default', 'kind', 'label', 'srclang'],
-      ul: ['compact', 'type'],
-      video: [
-        'autoplay',
-        'controls',
-        'height',
-        'loop',
-        'mediagroup',
-        'muted',
-        'poster',
-        'preload',
-        'src',
-        'width'
-      ]
-    },
-    classNames: CLASS_NAMES,
-    deprecatedClassNames: DEPRECATED_RESERVED_CLASS_NAMES,
-    cssProperties: CSS_PROPERTIES,
-    allowedSchemes,
-    extraSchemesByElement: {
-      // Allow 'attachment:' img src (used for markdown cell attachments).
-      img: ['attachment']
-    },
-    // 'src' is not checked, so that it can hold embedded (image) data, which
-    // is no longer deemed to be a threat.
-    // See https://github.com/jupyterlab/jupyterlab/issues/5183
-    urlAttributes: ['href', 'cite'],
-    transforms: {
-      anchorRel: 'nofollow',
-      disableInputs: true,
-      renameIdToDataJupyterId: !settings.allowNamedProperties
-    }
-  };
+    /**
+     * Whether to allow `name` and `id` attributes.
+     */
+    allowNamedProperties: boolean;
+
+    /**
+     * Whether to allow command linker attributes.
+     */
+    allowCommandLinker: boolean;
+  }
+
+  /**
+   * Build the allowlist for the given settings.
+   */
+  export function build(settings: ISettings): IAllowlist {
+    const name = settings.allowNamedProperties ? ['name'] : [];
+    const commandLinker = settings.allowCommandLinker
+      ? ['data-commandlinker-args', 'data-commandlinker-command']
+      : [];
+    const allowedSchemes = settings.allowedSchemes ?? DEFAULT_ALLOWED_SCHEMES;
+
+    return {
+      elements: ELEMENTS,
+      globalAttributes: GLOBAL_ATTRIBUTES,
+      // Extracted from Google Caja.
+      // See https://github.com/jupyterlab/jupyterlab/issues/1812#issuecomment-285848435
+      elementAttributes: {
+        // 'rel' and 'target' were *not* allowed by Google Caja
+        a: [
+          'accesskey',
+          'coords',
+          'href',
+          'hreflang',
+          ...name,
+          'rel',
+          'shape',
+          'tabindex',
+          'target',
+          'type'
+        ],
+        area: [
+          'accesskey',
+          'alt',
+          'coords',
+          'href',
+          'nohref',
+          'shape',
+          'tabindex'
+        ],
+        // 'autoplay' was *not* allowed by Google Caja
+        audio: [
+          'autoplay',
+          'controls',
+          'loop',
+          'mediagroup',
+          'muted',
+          'preload',
+          'src'
+        ],
+        blockquote: ['cite'],
+        br: ['clear'],
+        button: [
+          'accesskey',
+          ...commandLinker,
+          'disabled',
+          ...name,
+          'tabindex',
+          'type',
+          'value'
+        ],
+        canvas: ['height', 'width'],
+        caption: ['align'],
+        col: ['align', 'char', 'charoff', 'span', 'valign', 'width'],
+        colgroup: ['align', 'char', 'charoff', 'span', 'valign', 'width'],
+        command: [
+          'checked',
+          'command',
+          'disabled',
+          'icon',
+          'label',
+          'radiogroup',
+          'type'
+        ],
+        data: ['value'],
+        del: ['cite', 'datetime'],
+        details: ['open'],
+        dir: ['compact'],
+        div: ['align'],
+        dl: ['compact'],
+        fieldset: ['disabled'],
+        font: ['color', 'face', 'size'],
+        form: [
+          'accept',
+          'autocomplete',
+          'enctype',
+          'method',
+          ...name,
+          'novalidate'
+        ],
+        h1: ['align'],
+        h2: ['align'],
+        h3: ['align'],
+        h4: ['align'],
+        h5: ['align'],
+        h6: ['align'],
+        hr: ['align', 'noshade', 'size', 'width'],
+        iframe: [
+          'align',
+          'frameborder',
+          'height',
+          'marginheight',
+          'marginwidth',
+          'width'
+        ],
+        img: [
+          'align',
+          'alt',
+          'border',
+          'height',
+          'hspace',
+          'ismap',
+          ...name,
+          'src',
+          'usemap',
+          'vspace',
+          'width'
+        ],
+        input: [
+          'accept',
+          'accesskey',
+          'align',
+          'alt',
+          'autocomplete',
+          'checked',
+          'disabled',
+          'inputmode',
+          'ismap',
+          'list',
+          'max',
+          'maxlength',
+          'min',
+          'multiple',
+          ...name,
+          'placeholder',
+          'readonly',
+          'required',
+          'size',
+          'src',
+          'step',
+          'tabindex',
+          'type',
+          'usemap',
+          'value'
+        ],
+        ins: ['cite', 'datetime'],
+        label: ['accesskey', 'for'],
+        legend: ['accesskey', 'align'],
+        li: ['type', 'value'],
+        map: name,
+        menu: ['compact', 'label', 'type'],
+        meter: ['high', 'low', 'max', 'min', 'value'],
+        ol: ['compact', 'reversed', 'start', 'type'],
+        optgroup: ['disabled', 'label'],
+        option: ['disabled', 'label', 'selected', 'value'],
+        output: ['for', ...name],
+        p: ['align'],
+        pre: ['width'],
+        progress: ['max', 'min', 'value'],
+        q: ['cite'],
+        select: [
+          'autocomplete',
+          'disabled',
+          'multiple',
+          ...name,
+          'required',
+          'size',
+          'tabindex'
+        ],
+        source: ['type'],
+        table: [
+          'align',
+          'bgcolor',
+          'border',
+          'cellpadding',
+          'cellspacing',
+          'frame',
+          'rules',
+          'summary',
+          'width'
+        ],
+        tbody: ['align', 'char', 'charoff', 'valign'],
+        td: [
+          'abbr',
+          'align',
+          'axis',
+          'bgcolor',
+          'char',
+          'charoff',
+          'colspan',
+          'headers',
+          'height',
+          'nowrap',
+          'rowspan',
+          'scope',
+          'valign',
+          'width'
+        ],
+        textarea: [
+          'accesskey',
+          'autocomplete',
+          'cols',
+          'disabled',
+          'inputmode',
+          ...name,
+          'placeholder',
+          'readonly',
+          'required',
+          'rows',
+          'tabindex',
+          'wrap'
+        ],
+        tfoot: ['align', 'char', 'charoff', 'valign'],
+        th: [
+          'abbr',
+          'align',
+          'axis',
+          'bgcolor',
+          'char',
+          'charoff',
+          'colspan',
+          'headers',
+          'height',
+          'nowrap',
+          'rowspan',
+          'scope',
+          'valign',
+          'width'
+        ],
+        thead: ['align', 'char', 'charoff', 'valign'],
+        tr: ['align', 'bgcolor', 'char', 'charoff', 'valign'],
+        track: ['default', 'kind', 'label', 'srclang'],
+        ul: ['compact', 'type'],
+        video: [
+          'autoplay',
+          'controls',
+          'height',
+          'loop',
+          'mediagroup',
+          'muted',
+          'poster',
+          'preload',
+          'src',
+          'width'
+        ]
+      },
+      classNames: CLASS_NAMES,
+      deprecatedClassNames: DEPRECATED_RESERVED_CLASS_NAMES,
+      cssProperties: CSS_PROPERTIES,
+      allowedSchemes,
+      extraSchemesByElement: {
+        // Allow 'attachment:' img src (used for markdown cell attachments).
+        img: ['attachment']
+      },
+      // 'src' is not checked, so that it can hold embedded (image) data, which
+      // is no longer deemed to be a threat.
+      // See https://github.com/jupyterlab/jupyterlab/issues/5183
+      urlAttributes: ['href', 'cite'],
+      transforms: {
+        anchorRel: 'nofollow',
+        disableInputs: true,
+        renameIdToDataJupyterId: !settings.allowNamedProperties
+      }
+    };
+  }
 }
 
 /**

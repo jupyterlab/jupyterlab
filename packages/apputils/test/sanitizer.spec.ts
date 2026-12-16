@@ -2,8 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { Sanitizer } from '@jupyterlab/apputils';
-import { buildAllowlist } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
-import type { IAllowlistSettings } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
+import { Allowlist } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
 import sanitize from 'sanitize-html';
 const sanitizer = new Sanitizer();
@@ -124,7 +123,7 @@ function mapValues<T, U>(
 /**
  * The allowlist settings of a new sanitizer.
  */
-const DEFAULT_SETTINGS: IAllowlistSettings = {
+const DEFAULT_SETTINGS: Allowlist.ISettings = {
   allowNamedProperties: false,
   allowCommandLinker: true
 };
@@ -727,21 +726,22 @@ describe('Sanitizer', () => {
   });
 });
 
-describe('buildAllowlist()', () => {
+describe('Allowlist', () => {
   it('should allow the sanitize-html default schemes when none are set', () => {
-    expect(buildAllowlist(DEFAULT_SETTINGS).allowedSchemes).toEqual(
+    expect(Allowlist.build(DEFAULT_SETTINGS).allowedSchemes).toEqual(
       sanitize.defaults.allowedSchemes
     );
   });
 
   it('should allow no schemes when given an empty list', () => {
     expect(
-      buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: [] }).allowedSchemes
+      Allowlist.build({ ...DEFAULT_SETTINGS, allowedSchemes: [] })
+        .allowedSchemes
     ).toEqual([]);
   });
 
   it('should not repeat global attributes in the attributes of an element', () => {
-    const allowlist = buildAllowlist(DEFAULT_SETTINGS);
+    const allowlist = Allowlist.build(DEFAULT_SETTINGS);
     const repeated = Object.entries(allowlist.elementAttributes).flatMap(
       ([element, attributes]) =>
         attributes
@@ -754,7 +754,7 @@ describe('buildAllowlist()', () => {
 
 describe('toLegacyOptions()', () => {
   it('should return copies of the allowlist arrays', () => {
-    const allowlist = buildAllowlist(DEFAULT_SETTINGS);
+    const allowlist = Allowlist.build(DEFAULT_SETTINGS);
     const allowlistArrays = collectArrays(allowlist);
     const optionArrays = collectArrays(toLegacyOptions(allowlist));
     expect(optionArrays).toContainEqual(allowlist.elements);

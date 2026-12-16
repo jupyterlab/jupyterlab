@@ -3,7 +3,7 @@
 
 import sanitize from 'sanitize-html';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
-import { buildAllowlist } from './allowlist';
+import { Allowlist } from './allowlist';
 import { toLegacyOptions } from './legacy';
 
 /**
@@ -129,7 +129,7 @@ export class Sanitizer implements IRenderMime.ISanitizer {
   private _options: sanitize.IOptions;
   private _generateOptions = (): sanitize.IOptions =>
     toLegacyOptions(
-      buildAllowlist({
+      Allowlist.build({
         allowedSchemes: this._customAllowedSchemes,
         allowNamedProperties: this._allowNamedProperties,
         allowCommandLinker: this._allowCommandLinker
