@@ -51,7 +51,8 @@ export interface IAllowlist {
   readonly globalAttributes: readonly string[];
 
   /**
-   * The attributes allowed on given elements, besides the global ones.
+   * The attributes allowed on given elements, besides the global ones. The
+   * Sanitizer API rejects a configuration that lists an attribute in both.
    */
   readonly elementAttributes: Readonly<Record<string, readonly string[]>>;
 
@@ -156,7 +157,6 @@ export function buildAllowlist(settings: IAllowlistSettings): IAllowlist {
         'preload',
         'src'
       ],
-      bdo: ['dir'],
       blockquote: ['cite'],
       br: ['clear'],
       button: [

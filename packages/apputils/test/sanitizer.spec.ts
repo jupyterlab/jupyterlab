@@ -736,6 +736,17 @@ describe('buildAllowlist()', () => {
       buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: [] }).allowedSchemes
     ).toEqual([]);
   });
+
+  it('should not repeat global attributes in the attributes of an element', () => {
+    const allowlist = buildAllowlist(DEFAULT_SETTINGS);
+    const repeated = Object.entries(allowlist.elementAttributes).flatMap(
+      ([element, attributes]) =>
+        attributes
+          .filter(name => allowlist.globalAttributes.includes(name))
+          .map(name => `${element}[${name}]`)
+    );
+    expect(repeated).toEqual([]);
+  });
 });
 
 describe('toLegacyOptions()', () => {
