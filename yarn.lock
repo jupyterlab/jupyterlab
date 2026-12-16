@@ -2744,6 +2744,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@jupyterlab/fileeditor@workspace:packages/fileeditor"
   dependencies:
+    "@codemirror/lang-python": ^6.2.1
     "@jupyter/ydoc": ^4.0.0
     "@jupyterlab/apputils": ^4.8.0
     "@jupyterlab/codeeditor": ^4.7.0
