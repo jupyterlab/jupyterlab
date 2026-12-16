@@ -243,7 +243,7 @@ if [[ $GROUP == usage ]]; then
     cat labextensions | grep "@jupyterlab/console-extension (all plugins)"
     sudo $JUPYTER_BIN labextension enable @jupyterlab/console-extension --level system --debug
     sudo $JUPYTER_BIN labextension list 1>labextensions 2>&1 --debug
-    ! cat labextensions | grep -L "@jupyterlab/console-extension (all plugins)"
+    grep -q "@jupyterlab/console-extension (all plugins)" labextensions && exit 1
 
     # Test locking at higher level
     jupyter labextension enable @jupyterlab/notebook-extension --level sys_prefix
