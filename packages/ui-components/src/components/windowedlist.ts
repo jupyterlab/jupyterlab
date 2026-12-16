@@ -157,7 +157,10 @@ export abstract class WindowedListModel implements WindowedList.IModel {
    * The overlap threshold used to decide whether to scroll down to an item
    * below the viewport (smart mode). If the item overlap with the viewport
    * is greater or equal this threshold the item is considered sufficiently
-   * visible and will not be scrolled to. The value is the number of pixels
+   * visible and will not be scrolled to. The same threshold applies to an
+   * item taller than the viewport that crosses the top edge of the viewport:
+   * if the part of it shown below the top edge is greater or equal this
+   * threshold, it is not scrolled to. The value is the number of pixels
    * in overlap if greater than one, or otherwise a fraction of item height.
    * By default the item is scrolled to if not full visible in the viewport.
    */
@@ -383,7 +386,8 @@ export abstract class WindowedListModel implements WindowedList.IModel {
    *
    * An item is considered significantly visible if:
    *  - it overlaps with the viewport by the amount specified by `scrollDownThreshold` when below the viewport
-   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport.
+   *  - it exceeds the viewport by the amount less than specified by `scrollUpThreshold` when above the viewport,
+   *    or, for an item taller than the viewport, it overlaps with the viewport by the amount specified by `scrollDownThreshold`.
    *
    * @param index Item index
    * @param align Where to align the item in the viewport
@@ -455,11 +459,15 @@ export abstract class WindowedListModel implements WindowedList.IModel {
 
       const visiblePartBottom = bottomEdge - itemTop;
       const hiddenPartTop = topEdge - itemTop;
+      const visiblePartTop = itemBottom - topEdge;
 
       if (
         isFullyWithinViewport ||
         (crossingBottomEdge && visiblePartBottom >= scrollDownThreshold) ||
-        (crossingTopEdge && hiddenPartTop < scrollUpThreshold)
+        (crossingTopEdge &&
+          (hiddenPartTop < scrollUpThreshold ||
+            (itemMetadata.size > size &&
+              visiblePartTop >= scrollDownThreshold)))
       ) {
         return currentOffset;
       } else if (edgeLessThanOneViewportAway) {
@@ -1121,7 +1129,7 @@ export class WindowedList<
       this.viewModel.scrollOffset = scrollOffset;
       this._scrollUpdateWasRequested = true;
 
-      // Scroll will happen in udpate() routine
+      // Scroll will happen in update() routine
       this.update();
     } else {
       // No further scrolling will happen
@@ -1680,6 +1688,18 @@ export class WindowedList<
           toAdd.push(widget);
         }
       }
+
+      // Only the items above the window set its position, so compute it first
+      const top =
+        this.viewModel.windowingActive && stopIndex >= 0
+          ? this.viewModel.getSpan(startIndex, startIndex)[0]
+          : 0;
+      // A layout read while the window ends higher makes the browser scroll up
+      const addsItemsAbove = toAdd.indexOf(this.layout.widgets[0]) > 0;
+      if (this.viewModel.windowingActive && stopIndex >= 0 && !addsItemsAbove) {
+        this._viewport.style.transform = `translateY(${top}px)`;
+      }
+
       const nWidgets = this.layout.widgets.length;
       // Remove not needed widgets
       for (let itemIdx = nWidgets - 1; itemIdx >= 0; itemIdx--) {
@@ -1706,14 +1726,17 @@ export class WindowedList<
 
       if (this.viewModel.windowingActive) {
         if (stopIndex >= 0) {
+          // Items added above the window go in before it moves up
+          if (addsItemsAbove) {
+            this._viewport.style.transform = `translateY(${top}px)`;
+          }
+
           // Read this value after creating the cells.
           // So their actual sizes are taken into account
           this._updateTotalSize();
 
-          // Update position of window container
-          let [top, _minHeight] = this.viewModel.getSpan(startIndex, stopIndex);
-
-          this._viewport.style.transform = `translateY(${top}px)`;
+          // Measure the new items at their new position
+          this.viewModel.getSpan(startIndex, stopIndex);
         } else {
           // Update inner container height
           this._innerElement.style.height = `0px`;

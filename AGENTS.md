@@ -57,6 +57,8 @@ We welcome contributions made with AI and expect them to be of the highest quali
 - **Do**: Install the pre-commit hooks with `pre-commit install --hook-type pre-commit --hook-type pre-push`, and do not skip them with `--no-verify`
 - **Do**: Also run `jlpm eslint:base --config eslint.config.typecheck.mjs <changed .ts and .tsx files>`. CI checks this config and pre-commit does not. ESLint warnings fail neither of them
 - **Don't**: Add ESLint warnings, or `eslint-disable` comments that suppress them; existing warnings in the files you change can stay
+- **Do**: Also run `jlpm tsec`, which reports DOM injection sinks. CI fails on its findings and pre-commit does not run it
+- **Don't**: Add a tsec finding. Use a DOM API that is not a sink instead, such as `textContent`, `createElement` or the `src` property on a non-script element. Do not add entries to `tsec-exemptions.json` without a maintainer's agreement
 
 ## Tests
 
