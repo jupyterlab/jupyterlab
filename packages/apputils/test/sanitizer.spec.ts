@@ -2,10 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { Sanitizer } from '@jupyterlab/apputils';
-import {
-  buildAllowlist,
-  DEFAULT_ALLOWED_SCHEMES
-} from '@jupyterlab/apputils/lib/sanitizer/allowlist';
+import { buildAllowlist } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import type { IAllowlistSettings } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
 import sanitize from 'sanitize-html';
@@ -731,6 +728,12 @@ describe('Sanitizer', () => {
 });
 
 describe('buildAllowlist()', () => {
+  it('should allow the sanitize-html default schemes when none are set', () => {
+    expect(buildAllowlist(DEFAULT_SETTINGS).allowedSchemes).toEqual(
+      sanitize.defaults.allowedSchemes
+    );
+  });
+
   it('should allow no schemes when given an empty list', () => {
     expect(
       buildAllowlist({ ...DEFAULT_SETTINGS, allowedSchemes: [] }).allowedSchemes
@@ -758,11 +761,5 @@ describe('toLegacyOptions()', () => {
     expect(
       optionArrays.filter(array => allowlistArrays.includes(array))
     ).toEqual([]);
-  });
-});
-
-describe('DEFAULT_ALLOWED_SCHEMES', () => {
-  it('should equal the sanitize-html default schemes', () => {
-    expect(DEFAULT_ALLOWED_SCHEMES).toEqual(sanitize.defaults.allowedSchemes);
   });
 });

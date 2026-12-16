@@ -7,7 +7,7 @@ import { CssProp } from './css';
  * The URL schemes allowed when no custom schemes are set: the sanitize-html
  * defaults.
  */
-export const DEFAULT_ALLOWED_SCHEMES: readonly string[] = [
+const DEFAULT_ALLOWED_SCHEMES: readonly string[] = [
   'http',
   'https',
   'ftp',
