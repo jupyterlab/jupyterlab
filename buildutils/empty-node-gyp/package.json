@@ -1,0 +1,6 @@
+{
+  "name": "node-gyp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stands in for node-gyp, which Yarn adds as a dependency of fsevents. Install scripts are disabled, so node-gyp never runs."
+}
