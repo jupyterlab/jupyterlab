@@ -35,24 +35,33 @@ export namespace Clipboard {
    *
    * #### Notes
    * This can only be called in response to a user input event.
+   *
+   * Plain text is written with the asynchronous Clipboard API when it is
+   * available, falling back to a `copy` event otherwise. `MimeData` always
+   * uses the `copy` event, as the Clipboard API cannot carry arbitrary
+   * mime types.
    */
   export function copyToSystem(clipboardData: ClipboardData): void {
-    const node = document.body;
-    const handler = (event: ClipboardEvent) => {
-      const data =
-        event.clipboardData || (window as ClipboardWindow).clipboardData!;
-      if (typeof clipboardData === 'string') {
-        data.setData('text', clipboardData);
-      } else {
-        (clipboardData as MimeData).types().map((mimeType: string) => {
-          data.setData(mimeType, clipboardData.getData(mimeType));
-        });
-      }
-      event.preventDefault();
-      node.removeEventListener('copy', handler);
-    };
-    node.addEventListener('copy', handler);
-    generateEvent(node);
+    if (typeof clipboardData === 'string' && navigator.clipboard?.writeText) {
+      const request = ++Private.copyRequest;
+      // Initiate the write synchronously so it stays within the user
+      // gesture; only the fallback runs asynchronously.
+      navigator.clipboard.writeText(clipboardData).catch(reason => {
+        console.warn('Failed to write data to clipboard:', reason);
+        // Best effort: user activation may have expired by now. Skip the
+        // fallback if a newer copy superseded this one, so stale text
+        // cannot overwrite it.
+        if (request === Private.copyRequest) {
+          try {
+            Private.copyWithEvent(clipboardData);
+          } catch (fallbackReason) {
+            console.warn('Failed to copy data to clipboard:', fallbackReason);
+          }
+        }
+      });
+      return;
+    }
+    Private.copyWithEvent(clipboardData);
   }
 
   /**
@@ -175,6 +184,33 @@ export namespace SystemClipboard {
  * The namespace for module private data.
  */
 namespace Private {
+  /**
+   * Counter of plain-text copy requests, used to drop stale fallbacks.
+   */
+  export let copyRequest = 0;
+
+  /**
+   * Copy data to the system clipboard by generating a `copy` event.
+   */
+  export function copyWithEvent(clipboardData: ClipboardData): void {
+    const node = document.body;
+    const handler = (event: ClipboardEvent) => {
+      const data =
+        event.clipboardData || (window as ClipboardWindow).clipboardData!;
+      if (typeof clipboardData === 'string') {
+        data.setData('text', clipboardData);
+      } else {
+        (clipboardData as MimeData).types().map((mimeType: string) => {
+          data.setData(mimeType, clipboardData.getData(mimeType));
+        });
+      }
+      event.preventDefault();
+      node.removeEventListener('copy', handler);
+    };
+    node.addEventListener('copy', handler);
+    Clipboard.generateEvent(node);
+  }
+
   /**
    * The mimetype used for Jupyter cell data.
    */
