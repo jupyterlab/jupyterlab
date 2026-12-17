@@ -66,7 +66,7 @@ mermaid_version = "latest"
 
 # Pin the screencasts independently of the documentation release.
 jupyterlab_screencast_version = "4.7"
-jupyterlab_screencasts = "https://jtpio.github.io/jupyterlab-screencasts"
+jupyterlab_screencasts = "https://jupyterlab.github.io/jupyterlab-media"
 
 SPELLING_BUILD_ENABLED = os.environ.get("JUPYTERLAB_SPELLING_BUILD") == "1"
 
