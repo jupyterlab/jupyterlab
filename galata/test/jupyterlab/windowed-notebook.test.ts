@@ -30,6 +30,14 @@ test.beforeEach(async ({ page, tmpPath }) => {
   );
 });
 
+// The notebook grows as its cells get measured, so the wheels can stop short of the end
+async function scrollUntilVisible(page: IJupyterLabPageFixture, cell: Locator) {
+  await expect(async () => {
+    await page.mouse.wheel(0, 3000);
+    await expect(cell).toBeVisible({ timeout: 500 });
+  }).toPass();
+}
+
 async function getInnerHeight(panel: Locator) {
   return parseInt(
     await panel
@@ -554,6 +562,11 @@ test('should display cells below on scrolling after inserting a cell on top', as
   const firstCell = notebook.locator('.jp-Cell[data-windowed-list-index="1"]');
   const lastCell = notebook.locator('.jp-Cell[data-windowed-list-index="18"]');
   await firstCell.waitFor();
+  // Background rendering attaches cells for a frame while it measures them
+  await page.waitForFunction(() => {
+    const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
+    return panel.content.widgets.every(cell => !cell.isPlaceholder());
+  });
 
   const bbox = (await notebook.boundingBox())!;
 
@@ -562,6 +575,7 @@ test('should display cells below on scrolling after inserting a cell on top', as
   // Needs to be two separate mouse wheel events.
   await page.mouse.wheel(0, 3000);
   await page.mouse.wheel(0, 3000);
+  await scrollUntilVisible(page, lastCell);
 
   // Scroll down to reveal last cell to ensure these all items have been measured...
   await Promise.all([
@@ -586,6 +600,7 @@ test('should display cells below on scrolling after inserting a cell on top', as
   await page.mouse.move(bbox.x + bbox.width / 2, bbox.y + bbox.height / 2);
   await page.mouse.wheel(0, 3000);
   await page.mouse.wheel(0, 3000);
+  await scrollUntilVisible(page, lastCell);
 
   // Scroll down again.
   await Promise.all([

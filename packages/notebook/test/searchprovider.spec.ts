@@ -264,6 +264,26 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#isReadOnly', () => {
+      it('should be true in view-only mode', () => {
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: true
+        };
+        context.model.readOnly = true;
+        expect(provider.isReadOnly).toBe(true);
+      });
+
+      it('should be false for a read-only model outside view-only mode', () => {
+        panel.content.notebookConfig = {
+          ...panel.content.notebookConfig,
+          openReadOnlyInViewOnlyMode: false
+        };
+        context.model.readOnly = true;
+        expect(provider.isReadOnly).toBe(false);
+      });
+    });
+
     describe('#replaceableMatchesCount', () => {
       it('should count only matches which can be replaced', async () => {
         panel.model!.sharedModel.deleteCellRange(0, panel.model!.cells.length);

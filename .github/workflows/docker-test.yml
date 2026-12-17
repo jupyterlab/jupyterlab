@@ -14,7 +14,11 @@ permissions:
 jobs:
   docker:
     name: Docker Dev Container
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]')) }}
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
+        (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]'))
+      }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,4 +36,4 @@ jobs:
           bash ./docker/start.sh dev-detach
 
       - name: Wait for JupyterLab
-        run: npx wait-on@7.2.0 http-get://localhost:8888/lab -t 360000
+        run: timeout 360 bash -c 'until curl -sfL -o /dev/null http://localhost:8888/lab; do sleep 2; done'

@@ -216,3 +216,35 @@ test.describe('Notebook Markdown Math', () => {
     expect(clipped.equals(unclipped)).toBe(true);
   });
 });
+
+test.describe('Notebook Markdown Containment', () => {
+  test('Keep fixed content of a Markdown cell inside the cell', async ({
+    page
+  }) => {
+    // Stands for an extension style sheet that sanitized HTML can match by class name.
+    await page.addStyleTag({
+      content: '.galata-fixed { position: fixed; inset: 0; }'
+    });
+    await page.notebook.createNew();
+    await page.notebook.setCell(
+      0,
+      'markdown',
+      '<div class="galata-fixed">Fixed box</div>'
+    );
+    await page.notebook.runCell(0);
+
+    const box = page.locator('.jp-MarkdownOutput .galata-fixed');
+    await expect(box).toBeAttached();
+    const inside = await box.evaluate(node => {
+      const inner = node.getBoundingClientRect();
+      const outer = node.closest('.jp-MarkdownCell')!.getBoundingClientRect();
+      return (
+        inner.top >= outer.top &&
+        inner.left >= outer.left &&
+        inner.bottom <= outer.bottom &&
+        inner.right <= outer.right
+      );
+    });
+    expect(inside).toBe(true);
+  });
+});
