@@ -53,6 +53,16 @@ describe('@jupyterlab/coreutils', () => {
         expect(Time.getServerTimeOffset()).toBe(-1500);
       });
 
+      it('should not change how formatHuman compares browser times', () => {
+        jest.useFakeTimers();
+        try {
+          Time.setServerTimeOffset(10 * 60 * 1000);
+          expect(Time.formatHuman(new Date())).toBe('now');
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
       it('should make formatHuman compare times with the server clock', () => {
         jest.useFakeTimers();
         try {
