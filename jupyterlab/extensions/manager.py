@@ -653,7 +653,7 @@ class ExtensionManager(PluginManager):
         if get_latest_version:
             installed_pkgs = [pkg for pkg in extensions.values() if pkg.installed]
             results = await asyncio.gather(
-                *(self.get_latest_version(self.get_normalized_name(pkg)) for pkg in installed_pkgs),
+                *(self._get_installed_latest_version(pkg) for pkg in installed_pkgs),
                 return_exceptions=True,
             )
             for pkg, result in zip(installed_pkgs, results, strict=True):
@@ -703,6 +703,16 @@ class ExtensionManager(PluginManager):
             The installed version
         """
         return ExtensionManager.get_semver_version(data["version"])
+
+    async def _get_installed_latest_version(self, extension: ExtensionPackage) -> str | None:
+        """Get the latest available version of an installed extension.
+
+        Args:
+            extension: The installed extension
+        Returns:
+            The latest version; None if unknown
+        """
+        return await self.get_latest_version(self.get_normalized_name(extension))
 
     def _get_companion(self, data: dict) -> str | None:
         companion = None

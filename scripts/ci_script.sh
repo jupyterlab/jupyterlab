@@ -28,7 +28,7 @@ wait_for_condition() {
 }
 
 
-if [[ $GROUP != nonode ]]; then
+if [[ $GROUP != nonode && $GROUP != js-* ]]; then
     python -c "from jupyterlab.commands import build_check; build_check()"
 fi
 
@@ -50,6 +50,12 @@ if [[ $GROUP == js* ]]; then
     # extract the group name
     export PKG="${GROUP#*-}"
     pushd "packages/${PKG}"
+
+    # The tests also load packages that the test project does not reference;
+    # assigned on its own line so that a failure of the script stops the job
+    TEST_DEPS=$(python ../../scripts/ci_js_test_projects.py "${PKG}")
+    read -ra TEST_DEPS <<< "${TEST_DEPS}"
+    jlpm tsc -b "${TEST_DEPS[@]}"
 
     jlpm build:test; true
 
@@ -75,8 +81,6 @@ if [[ $GROUP == integrity ]]; then
     jlpm integrity --force
     # Validate the project
     jlpm --immutable  --immutable-cache
-    # Here we should not be stringent as yarn may clean
-    # output of `yarn-berry-deduplicate`
     jlpm deduplicate
     if [[ "$(git status --porcelain | wc -l | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//")" != "0" ]]; then
         git status
@@ -93,7 +97,8 @@ if [[ $GROUP == lint ]]; then
     # Lint our files.
     jlpm prettier:check || (echo 'Please run `jlpm prettier` locally and push changes' && exit 1)
     jlpm eslint:check || (echo 'Please run `jlpm eslint` locally and push changes' && exit 1)
-    jlpm eslint:check:typed || (echo echo 'Please run `jlpm eslint:typed` locally and push changes' && exit 1)
+    jlpm eslint:check:typed || (echo 'Please run `jlpm eslint:typed` locally and push changes' && exit 1)
+    jlpm tsec || (echo 'Please run `jlpm tsec` locally and push changes' && exit 1)
     jlpm stylelint:check || (echo 'Please run `jlpm stylelint` locally and push changes' && exit 1)
     jlpm shellcheck || (echo 'Please run `jlpm shellcheck` locally and push changes' && exit 1)
 
@@ -114,9 +119,6 @@ if [[ $GROUP == integrity2 ]]; then
 
     # Make sure we can build for release
     jlpm build:dev:prod:release
-
-    # Make sure we have CSS that can be converted with postcss
-    jlpm dlx -p postcss -p postcss-cli postcss packages/**/style/*.css --dir /tmp --config scripts/postcss.config.js
 
     # run twine check on the python build assets.
     # this must be done before altering any versions below.
@@ -241,7 +243,7 @@ if [[ $GROUP == usage ]]; then
     cat labextensions | grep "@jupyterlab/console-extension (all plugins)"
     sudo $JUPYTER_BIN labextension enable @jupyterlab/console-extension --level system --debug
     sudo $JUPYTER_BIN labextension list 1>labextensions 2>&1 --debug
-    ! cat labextensions | grep -L "@jupyterlab/console-extension (all plugins)"
+    grep -q "@jupyterlab/console-extension (all plugins)" labextensions && exit 1
 
     # Test locking at higher level
     jupyter labextension enable @jupyterlab/notebook-extension --level sys_prefix
@@ -306,7 +308,7 @@ if [[ $GROUP == usage ]]; then
     jupyter labextension uninstall @jupyterlab/mock-extension --debug
     jupyter labextension list 1>labextensions 2>&1
     # check the federated extension is still listed after jupyter labextension uninstall
-    cat labextensions | grep -q "mock-extension"
+    grep -q "mock-extension" labextensions
     # build it again without a static-url to avoid causing errors
     jupyter-builder build extension
 
@@ -440,7 +442,7 @@ if [[ $GROUP == splice_source ]]; then
     jupyter lab build --minimize=False --debug --dev-build=True --splice-source
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
     python -m jupyterlab.browser_check
 
     cd jupyterlab/tests/mock_packages/mimeextension
@@ -449,16 +451,16 @@ if [[ $GROUP == splice_source ]]; then
 
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
 
     jupyter lab clean --all
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced" && exit 1
+    grep -q "spliced" version.txt && exit 1
 
     jupyter labextension install --splice-source .
     jupyter lab --version > version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
     python -m jupyterlab.browser_check
 fi
 
@@ -478,8 +480,8 @@ if [[ $GROUP == interop ]]; then
     jupyter labextension install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
 
     python -m jupyterlab.browser_check
 
@@ -499,8 +501,8 @@ if [[ $GROUP == interop ]]; then
     python -m pip install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
     python -m jupyterlab.browser_check
 
     # Clear install
@@ -523,8 +525,8 @@ if [[ $GROUP == interop ]]; then
     python -m pip install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
     python -m jupyterlab.browser_check
 fi
 

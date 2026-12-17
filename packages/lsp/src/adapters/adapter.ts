@@ -1,8 +1,6 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import mergeWith from 'lodash.mergewith';
-
 import { Dialog, showDialog } from '@jupyterlab/apputils';
 import type {
   DocumentRegistry,
@@ -16,6 +14,7 @@ import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 
 import type { ClientCapabilities, LanguageIdentifier } from '../lsp';
+import { mergeJSON } from '../merge';
 import type { IVirtualPosition } from '../positioning';
 import type {
   Document,
@@ -710,7 +709,7 @@ export abstract class WidgetLSPAdapter<
         }
       }
     };
-    capabilities = mergeWith(
+    capabilities = mergeJSON(
       capabilities,
       this.options.featureManager.clientCapabilities()
     );

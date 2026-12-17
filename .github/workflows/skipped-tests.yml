@@ -1,0 +1,46 @@
+# Starts the tests skipped to save runner time (CI_SAVE_RUNNER_TIME) on the branch it runs on
+name: Tests Skipped to Save Runner Time
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    name: Start the skipped tests
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start workflow runs
+      contents: read # compare the branch with the default branch
+    steps:
+      - name: Start the workflows on the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          failed=()
+          start() {
+            gh workflow run "$@" --repo "${GITHUB_REPOSITORY}" --ref "${BRANCH}" ||
+              { echo "::error::Could not start $1"; failed+=("$1"); }
+          }
+          if [[ "${BRANCH}" == "${DEFAULT_BRANCH}" ]]; then
+            # Pushes to the default branch are tested only when they change dependencies
+            for workflow in galata.yml linuxjs-tests.yml linuxtests.yml codeql-analysis.yml check-external-links.yml; do
+              start "${workflow}"
+            done
+          else
+            # The pull request tests the merge with the default branch, so the branch must contain it
+            behind=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${GITHUB_SHA}" --jq .behind_by)
+            if (( behind > 0 )); then
+              echo "::error::${BRANCH} is ${behind} commit(s) behind ${DEFAULT_BRANCH}. Merge ${DEFAULT_BRANCH} into it, then start this workflow again."
+              exit 1
+            fi
+            # The pull request ran the main jobs
+            start galata.yml -f jobs=skipped
+            start linuxtests.yml -f jobs=skipped
+          fi
+          start macostests.yml
+          start windowstests.yml
+          (( ${#failed[@]} == 0 ))

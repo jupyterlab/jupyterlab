@@ -3,9 +3,9 @@
 
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
-import mergeWith from 'lodash.mergewith';
 
 import type { ClientCapabilities } from './lsp';
+import { mergeJSON } from './merge';
 import type { IFeature, ILSPFeatureManager } from './tokens';
 import type { EditorAdapter } from './adapters/editorAdapter';
 
@@ -51,7 +51,7 @@ export class FeatureManager implements ILSPFeatureManager {
       if (!feature.capabilities) {
         continue;
       }
-      capabilities = mergeWith(capabilities, feature.capabilities);
+      capabilities = mergeJSON(capabilities, feature.capabilities);
     }
     return capabilities;
   }
