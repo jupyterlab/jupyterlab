@@ -1611,7 +1611,10 @@ namespace Private {
     const date = new Date(checkpoint.last_modified);
     lastCheckpointDate.style.textAlign = 'center';
     lastCheckpointDate.textContent =
-      Time.format(date) + ' (' + Time.formatHuman(date) + ')';
+      Time.format(date) +
+      ' (' +
+      Time.formatHuman(date, 'long', { serverTime: true }) +
+      ')';
 
     lastCheckpointMessage.appendChild(lastCheckpointText);
     lastCheckpointMessage.appendChild(lastCheckpointDate);
@@ -1632,7 +1635,9 @@ namespace Private {
     const indexSeparator = '.';
     const items = checkpoints.map((checkpoint, index) => {
       const isoDate = Time.format(checkpoint.last_modified);
-      const humanDate = Time.formatHuman(checkpoint.last_modified);
+      const humanDate = Time.formatHuman(checkpoint.last_modified, 'long', {
+        serverTime: true
+      });
       return `${index}${indexSeparator} ${isoDate} (${humanDate})`;
     });
 

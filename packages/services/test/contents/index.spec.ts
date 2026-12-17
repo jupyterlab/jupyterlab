@@ -36,6 +36,13 @@ const DEFAULT_CP: Contents.ICheckpointModel = {
 const MINUTE = 60 * 1000;
 
 /**
+ * Format a time stamped by the server's clock relative to the server's time.
+ */
+function formatServerTime(date: Date): string {
+  return Time.formatHuman(date, 'long', { serverTime: true });
+}
+
+/**
  * A response of a server whose clock is `offset` milliseconds ahead of the
  * browser's.
  */
@@ -951,8 +958,8 @@ describe('drive', () => {
       // Times stamped by the server's clock, away from the boundaries of the
       // units, as the estimate is good to about half a second
       const now = Date.now() + 10 * MINUTE;
-      expect(Time.formatHuman(new Date(now))).toBe('now');
-      expect(Time.formatHuman(new Date(now - 2.5 * MINUTE))).toBe(
+      expect(formatServerTime(new Date(now))).toBe('now');
+      expect(formatServerTime(new Date(now - 2.5 * MINUTE))).toBe(
         '2 minutes ago'
       );
     });
@@ -966,7 +973,7 @@ describe('drive', () => {
       });
       await drive.get('/foo', { type: 'directory' });
       await drive.get('/foo', { type: 'directory' });
-      expect(Time.formatHuman(new Date(Date.now() + 5 * MINUTE))).toBe('now');
+      expect(formatServerTime(new Date(Date.now() + 5 * MINUTE))).toBe('now');
     });
 
     it('should keep the correction after a response without a Date header', async () => {
@@ -978,7 +985,7 @@ describe('drive', () => {
       });
       await drive.get('/foo', { type: 'directory' });
       await drive.get('/foo', { type: 'directory' });
-      expect(Time.formatHuman(new Date(Date.now() + 10 * MINUTE))).toBe('now');
+      expect(formatServerTime(new Date(Date.now() + 10 * MINUTE))).toBe('now');
     });
 
     it('should warn once when the server clock is more than a minute off', async () => {
@@ -1288,7 +1295,7 @@ describe('drive', () => {
         ])
       });
       await drive.save('/foo', { type: 'file', name: 'test' });
-      expect(Time.formatHuman(new Date(Date.now() - 10 * MINUTE))).toBe('now');
+      expect(formatServerTime(new Date(Date.now() - 10 * MINUTE))).toBe('now');
     });
   });
 

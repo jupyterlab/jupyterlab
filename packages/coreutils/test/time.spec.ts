@@ -63,20 +63,23 @@ describe('@jupyterlab/coreutils', () => {
         }
       });
 
-      it('should make formatHuman compare times with the server clock', () => {
+      it('should make formatHuman compare server times with the server clock', () => {
         jest.useFakeTimers();
         try {
           const now = Date.now();
           const minute = 60 * 1000;
+          const options = { serverTime: true };
           Time.setServerTimeOffset(10 * minute);
-          expect(Time.formatHuman(new Date(now + 10 * minute))).toBe('now');
-          expect(Time.formatHuman(new Date(now + 8 * minute))).toBe(
-            '2 minutes ago'
-          );
+          expect(
+            Time.formatHuman(new Date(now + 10 * minute), 'long', options)
+          ).toBe('now');
+          expect(
+            Time.formatHuman(new Date(now + 8 * minute), 'long', options)
+          ).toBe('2 minutes ago');
           Time.setServerTimeOffset(-10 * minute);
-          expect(Time.formatHuman(new Date(now - 7 * minute))).toBe(
-            'in 3 minutes'
-          );
+          expect(
+            Time.formatHuman(new Date(now - 7 * minute), 'long', options)
+          ).toBe('in 3 minutes');
         } finally {
           jest.useRealTimers();
         }

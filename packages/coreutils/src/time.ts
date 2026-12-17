@@ -25,27 +25,40 @@ export namespace Time {
   let serverTimeOffset = 0;
 
   /**
+   * The options for `formatHuman()`.
+   */
+  export interface IFormatHumanOptions {
+    /**
+     * Whether the value was stamped by the server's clock, such as the time a
+     * file was modified. It is then compared with the server's current time,
+     * as estimated with `setServerTimeOffset()`. Defaults to false.
+     */
+    serverTime?: boolean;
+  }
+
+  /**
    * Convert a timestring to a human readable string (e.g. 'two minutes ago').
    *
    * @param value - The date timestring or date object.
    *
-   * @returns A formatted date.
+   * @param format - The style of the relative time.
    *
-   * #### Notes
-   * The value is compared with the server's current time, as estimated with
-   * `setServerTimeOffset()`, since the times shown this way, such as when a
-   * file was modified, are stamped by the server's clock.
+   * @param options - Pass `serverTime: true` for a time from the server.
+   *
+   * @returns A formatted date.
    */
   export function formatHuman(
     value: string | Date,
-    format: HumanStyle = 'long'
+    format: HumanStyle = 'long',
+    options: IFormatHumanOptions = {}
   ): string {
     const lang = document.documentElement.lang || 'en';
     const formatter = new Intl.RelativeTimeFormat(lang, {
       numeric: 'auto',
       style: format
     });
-    const delta = new Date(value).getTime() - (Date.now() + serverTimeOffset);
+    const offset = options.serverTime ? serverTimeOffset : 0;
+    const delta = new Date(value).getTime() - (Date.now() + offset);
     for (let unit of UNITS) {
       const amount = Math.trunc(delta / unit.milliseconds);
       if (amount === 0) {
@@ -72,8 +85,9 @@ export namespace Time {
    *   milliseconds.
    *
    * #### Notes
-   * The default drive sets it from the responses of the server, so that a
-   * file saved a moment ago reads "now" even if the two clocks differ.
+   * The default drive sets it from the responses of the server. `formatHuman()`
+   * applies it to times passed with `serverTime: true`, so that a file saved a
+   * moment ago reads "now" even if the two clocks differ.
    */
   export function setServerTimeOffset(offset: number): void {
     serverTimeOffset = offset;
