@@ -519,7 +519,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
             }
           })
         );
-        await Printing.printInPlace(this);
+        await Printing.printContent(this.node);
       } finally {
         if (windowingActive && !this.isDisposed) {
           this.viewModel.windowingActive = true;

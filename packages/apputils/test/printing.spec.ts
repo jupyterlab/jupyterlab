@@ -39,12 +39,12 @@ const interceptSettings = async (
 };
 
 describe('@jupyterlab/apputils', () => {
-  describe('Printing.printInPlace', () => {
+  describe('Printing.printContent', () => {
     afterEach(() => {
       jest.restoreAllMocks();
     });
 
-    it('should mark the widget and its ancestors only while printing', async () => {
+    it('should mark an element and its ancestors only while printing', async () => {
       const panel = new Panel();
       const widget = new Widget();
       const sibling = new Widget();
@@ -58,7 +58,7 @@ describe('@jupyterlab/apputils', () => {
         window.dispatchEvent(new Event('afterprint'));
       });
 
-      await Printing.printInPlace(widget);
+      await Printing.printContent(widget.node);
 
       expect(print).toHaveBeenCalledTimes(1);
       expect(marked).toEqual([
@@ -69,6 +69,17 @@ describe('@jupyterlab/apputils', () => {
       expect(document.querySelector('.jp-mod-printAncestor')).toBeNull();
       expect(widget.hasClass('jp-mod-printTarget')).toBe(false);
       panel.dispose();
+    });
+
+    it('should print an HTML string in an iframe', () => {
+      const print = jest.spyOn(window, 'print').mockImplementation();
+
+      void Printing.printContent('<p>Printed</p>');
+
+      const iframe = document.body.querySelector('iframe');
+      expect(iframe?.srcdoc).toBe('<p>Printed</p>');
+      expect(print).not.toHaveBeenCalled();
+      iframe?.remove();
     });
   });
 
