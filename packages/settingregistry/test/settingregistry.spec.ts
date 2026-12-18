@@ -192,6 +192,264 @@ describe('@jupyterlab/settingregistry', () => {
         expect(() => validator.validateData(plugin)).not.toThrow();
         expect(plugin.data.composite.bar).toBe('baz');
       });
+
+      const validate = (schema: ISettingRegistry.ISchema, raw: string) => {
+        const data = { composite: {}, user: {} };
+        const plugin = { id: 'foo', data, raw, schema, version: 'test' };
+        const errors = new DefaultSchemaValidator().validateData(plugin);
+        return { errors, ...plugin.data };
+      };
+
+      it('should fill defaults in nested objects', () => {
+        const { errors, composite } = validate(
+          {
+            type: 'object',
+            properties: {
+              created: {
+                type: 'object',
+                default: {},
+                properties: { a: { default: 1 } }
+              },
+              given: { type: 'object', properties: { b: { default: 2 } } }
+            }
+          },
+          '{ "given": {} }'
+        );
+
+        expect(errors).toBe(null);
+        expect(composite).toEqual({ created: { a: 1 }, given: { b: 2 } });
+      });
+
+      it('should fill defaults through `$ref` and `allOf`', () => {
+        const { errors, composite } = validate(
+          {
+            type: 'object',
+            definitions: {
+              item: { type: 'object', properties: { a: { default: 1 } } }
+            },
+            properties: {
+              referenced: { $ref: '#/definitions/item', default: {} }
+            },
+            allOf: [{ properties: { combined: { default: 2 } } }]
+          },
+          '{}'
+        );
+
+        expect(errors).toBe(null);
+        expect(composite).toEqual({ referenced: { a: 1 }, combined: 2 });
+      });
+
+      it('should fill defaults in `additionalProperties` and `patternProperties`', () => {
+        const { errors, composite } = validate(
+          {
+            type: 'object',
+            patternProperties: {
+              '^x-': { type: 'object', properties: { a: { default: 1 } } }
+            },
+            additionalProperties: {
+              type: 'object',
+              properties: { b: { default: 2 } }
+            }
+          },
+          '{ "x-one": {}, "other": {} }'
+        );
+
+        expect(errors).toBe(null);
+        expect(composite).toEqual({ 'x-one': { a: 1 }, other: { b: 2 } });
+      });
+
+      it('should fill defaults in tuple `items`', () => {
+        const { errors, composite } = validate(
+          {
+            type: 'object',
+            properties: {
+              tuple: {
+                type: 'array',
+                items: [
+                  { default: 1 },
+                  {
+                    type: 'object',
+                    default: {},
+                    properties: { a: { default: 2 } }
+                  }
+                ],
+                additionalItems: { properties: { b: { default: 3 } } }
+              }
+            }
+          },
+          '{ "tuple": [0, {}, {}] }'
+        );
+
+        expect(errors).toBe(null);
+        expect(composite).toEqual({ tuple: [0, { a: 2 }, { b: 3 }] });
+      });
+
+      it('should not fill defaults in `oneOf` or `anyOf`', () => {
+        const { errors, composite } = validate(
+          {
+            type: 'object',
+            oneOf: [{ properties: { a: { default: 1 } } }],
+            anyOf: [{ properties: { b: { default: 2 } } }]
+          },
+          '{}'
+        );
+
+        expect(errors).toBe(null);
+        expect(composite).toEqual({});
+      });
+
+      it('should not change the user data or the schema', () => {
+        const schema: ISettingRegistry.ISchema = {
+          type: 'object',
+          properties: {
+            nested: {
+              type: 'object',
+              default: {},
+              properties: { a: { default: 1 } }
+            }
+          }
+        };
+        const original = JSON.parse(JSON.stringify(schema));
+        const { errors, composite, user } = validate(schema, '{ "b": 2 }');
+
+        expect(errors).toBe(null);
+        expect(user).toEqual({ b: 2 });
+        expect(composite).toEqual({ b: 2, nested: { a: 1 } });
+        expect(schema).toEqual(original);
+        expect(Object.getOwnPropertyNames(schema)).toEqual(Object.keys(schema));
+        expect(schema.properties!.nested.default).toEqual({});
+      });
+
+      it('should report a type error once, without the errors around it', () => {
+        const { errors } = validate(
+          { type: 'object', properties: { bar: { type: 'string' } } },
+          '{ "bar": 1 }'
+        );
+
+        expect(errors).toEqual([
+          {
+            instancePath: '/bar',
+            keyword: 'type',
+            message: 'Instance type "number" is invalid. Expected "string".',
+            schemaPath: '#/properties/bar/type'
+          }
+        ]);
+      });
+
+      it('should name a nested unknown property in `params.additionalProperty`', () => {
+        const { errors } = validate(
+          {
+            type: 'object',
+            properties: {
+              outer: {
+                type: 'object',
+                properties: { known: { type: 'string' } },
+                additionalProperties: false
+              }
+            }
+          },
+          '{ "outer": { "known": "a", "unknown/key": 1 } }'
+        );
+
+        expect(errors).toEqual([
+          {
+            instancePath: '/outer',
+            keyword: 'additionalProperties',
+            message:
+              'Property "unknown/key" does not match additional properties schema.',
+            params: { additionalProperty: 'unknown/key' },
+            schemaPath: '#/properties/outer/additionalProperties'
+          }
+        ]);
+      });
+
+      it('should report a missing required property', () => {
+        const { errors } = validate(
+          { type: 'object', required: ['bar'] },
+          '{}'
+        );
+
+        expect(errors).toEqual([
+          {
+            instancePath: '',
+            keyword: 'required',
+            message: 'Instance does not have required property "bar".',
+            schemaPath: '#/required'
+          }
+        ]);
+      });
+
+      it('should report an error reached through `$ref`', () => {
+        const { errors } = validate(
+          {
+            type: 'object',
+            definitions: {
+              item: {
+                type: 'object',
+                properties: { count: { type: 'number' } }
+              }
+            },
+            properties: { item: { $ref: '#/definitions/item' } }
+          },
+          '{ "item": { "count": "one" } }'
+        );
+
+        expect(errors).toEqual([
+          {
+            instancePath: '/item/count',
+            keyword: 'type',
+            message: 'Instance type "string" is invalid. Expected "number".',
+            schemaPath: '#/properties/item/$ref/properties/count/type'
+          }
+        ]);
+      });
+
+      it('should return errors for a schema that is not a valid JSON schema', () => {
+        const { errors } = validate(
+          { type: 'object', properties: { bar: { minimum: 'one' } } },
+          '{}'
+        );
+
+        expect(errors).toEqual([
+          {
+            instancePath: '/properties/bar/minimum',
+            keyword: 'type',
+            message: 'Instance type "string" is invalid. Expected "number".',
+            schemaPath:
+              '#/properties/properties/additionalProperties/$ref/properties/minimum/type'
+          }
+        ]);
+      });
+
+      it('should ignore `format`', () => {
+        const { errors } = validate(
+          {
+            type: 'object',
+            properties: { email: { type: 'string', format: 'email' } }
+          },
+          '{ "email": "not an email" }'
+        );
+
+        expect(errors).toBe(null);
+      });
+
+      it('should keep a property named `format`', () => {
+        const schema: ISettingRegistry.ISchema = {
+          type: 'object',
+          properties: { format: { type: 'string' } },
+          additionalProperties: false
+        };
+
+        expect(validate(schema, '{ "format": "a" }').errors).toBe(null);
+        expect(validate(schema, '{ "format": 1 }').errors).toEqual([
+          {
+            instancePath: '/format',
+            keyword: 'type',
+            message: 'Instance type "number" is invalid. Expected "string".',
+            schemaPath: '#/properties/format/type'
+          }
+        ]);
+      });
     });
   });
 
