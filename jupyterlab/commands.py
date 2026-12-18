@@ -1758,7 +1758,15 @@ class _AppHandler:
         core_data = self.info["core_data"]
         seen = set()
         for name, data in self.info["federated_extensions"].items():
-            deps = data["dependencies"]
+            # A package set to `false` in `sharedPackages` is private to the extension, not shared.
+            shared = data["jupyterlab"].get("sharedPackages")
+            if not isinstance(shared, dict):
+                shared = {}
+            deps = {
+                dep: version
+                for dep, version in data["dependencies"].items()
+                if shared.get(dep) is not False
+            }
             compat[name] = _validate_compatibility(name, deps, core_data)
             seen.add(name)
         for name, data in self.info["extensions"].items():
