@@ -77,7 +77,9 @@ describe('jupyter.services - Comm', () => {
       });
 
       it('should not spawn a subshell by default', () => {
+        expect(echoKernel.commsOverSubshells).toBe(CommsOverSubshells.Disabled);
         const comm = echoKernel.createComm('test') as CommHandler;
+        expect(comm.commsOverSubshells).toBe(CommsOverSubshells.Disabled);
         expect(comm.subshellId).toBeNull();
 
         comm.dispose();
