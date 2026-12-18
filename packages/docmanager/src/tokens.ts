@@ -350,6 +350,16 @@ export interface IDocumentManager extends IDisposable {
   ): IDocumentWidget | undefined;
 
   /**
+   * Load a fresh context for a managed widget and replace its document views
+   * once the new context is ready. If loading fails, the original views remain
+   * open. Calling this method authorizes discarding the old context's edits.
+   */
+  replaceDocument(
+    widget: Widget,
+    options?: DocumentRegistry.IOpenOptions
+  ): Promise<IDocumentWidget>;
+
+  /**
    * Open a file and return the widget used to view it.
    * Reveals an already existing editor.
    *
