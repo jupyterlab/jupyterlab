@@ -19,10 +19,6 @@ JupyterLab enables you to work with documents and activities such as
 {ref}`Jupyter notebooks <notebook>`, text editors, terminals, and custom
 components in a flexible, integrated, and extensible manner.
 
-```{jupyterlab-video} workspace-tour
-
-```
-
 You can {ref}`arrange <interface>` multiple documents and activities side by side in the
 work area using tabs and splitters. Documents and activities integrate with each
 other, enabling new workflows for interactive computing, for example:
@@ -40,6 +36,12 @@ other, enabling new workflows for interactive computing, for example:
 - Multiple views of documents with different editors or viewers enable live
   editing of documents reflected in other viewers. For example, it is easy to
   have live preview of {ref}`markdown`, {ref}`csv`, or {ref}`vega-lite` documents.
+
+The following tour opens a data file and a notebook side by side, then runs a cell.
+
+```{jupyterlab-video} workspace-tour
+
+```
 
 JupyterLab also offers a unified model for viewing and handling data formats.
 JupyterLab understands many file formats (images, CSV, JSON, Markdown, PDF,
