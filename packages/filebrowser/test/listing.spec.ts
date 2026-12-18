@@ -152,6 +152,45 @@ describe('filebrowser/listing', () => {
       });
     });
 
+    describe('#sort()', () => {
+      it('should compare names with one collator rather than one per comparison', () => {
+        // localeCompare() with options creates a collator for each comparison;
+        // the spy only counts the calls and keeps the real implementation.
+        const localeCompare = jest.spyOn(String.prototype, 'localeCompare');
+        let calls: number;
+        try {
+          dirListing.sort({ direction: 'ascending', key: 'name' });
+          calls = localeCompare.mock.calls.length;
+        } finally {
+          localeCompare.mockRestore();
+        }
+        expect(calls).toBe(0);
+      });
+    });
+
+    describe('#onUpdateRequest()', () => {
+      it('should not look up the item checkboxes while the checkbox column is hidden', async () => {
+        dirListing.setColumnVisibility('is_selected', false);
+        dirListing.update();
+        await signalToPromise(dirListing.updated);
+        const getCheckboxNode = jest.spyOn(
+          dirListing.renderer,
+          'getCheckboxNode'
+        );
+        let itemCalls: number;
+        try {
+          dirListing.update();
+          await signalToPromise(dirListing.updated);
+          itemCalls = getCheckboxNode.mock.calls.filter(
+            ([node]) => node !== dirListing.headerNode
+          ).length;
+        } finally {
+          getCheckboxNode.mockRestore();
+        }
+        expect(itemCalls).toBe(0);
+      });
+    });
+
     describe('#selectItemByName()', () => {
       it('should select item in the current directory by name', async () => {
         const name = [...dirListing.sortedItems()][2].name;
