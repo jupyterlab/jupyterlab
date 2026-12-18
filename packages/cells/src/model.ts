@@ -242,7 +242,12 @@ export abstract class CellModel extends CodeEditor.Model implements ICellModel {
       ...others
     });
     this.standaloneModel = typeof options.sharedModel === 'undefined';
-    this.trusted = !!this.getMetadata('trusted') || !!options.trusted;
+    // The trusted metadata is only valid on code cells: this is the only cell
+    // type for which the server overrides it according to the signature.
+    this.trusted =
+      (this.sharedModel.cell_type === 'code' &&
+        !!this.getMetadata('trusted')) ||
+      !!options.trusted;
 
     this.sharedModel.changed.connect(this.onGenericChange, this);
     this.sharedModel.metadataChanged.connect(this._onMetadataChanged, this);
@@ -322,13 +327,17 @@ export abstract class CellModel extends CodeEditor.Model implements ICellModel {
   /**
    * Handle a change to the trusted state.
    *
-   * The default implementation is a no-op.
+   * The default implementation emits the `stateChanged` signal.
    */
   onTrustedChanged(
     trusted: CellModel,
     args: ObservableValue.IChangedArgs
   ): void {
-    /* no-op */
+    this.stateChanged.emit({
+      name: 'trusted',
+      oldValue: args.oldValue as boolean,
+      newValue: args.newValue as boolean
+    });
   }
 
   /**

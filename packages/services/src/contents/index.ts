@@ -1303,9 +1303,12 @@ export class Drive implements Contents.IDrive {
    *
    * The returned URL may include a query parameter.
    */
-  getDownloadUrl(localPath: string): Promise<string> {
+  async getDownloadUrl(localPath: string): Promise<string> {
     const baseUrl = this.serverSettings.baseUrl;
-    let url = URLExt.join(baseUrl, FILES_URL, URLExt.encodeParts(localPath));
+    let url = Private.joinUrl(
+      URLExt.join(baseUrl, FILES_URL),
+      URLExt.encodeParts(localPath)
+    );
     let cookie = '';
     try {
       cookie = document.cookie;
@@ -1318,7 +1321,7 @@ export class Drive implements Contents.IDrive {
       fullUrl.searchParams.append('_xsrf', xsrfTokenMatch[1]);
       url = fullUrl.toString();
     }
-    return Promise.resolve(url);
+    return url;
   }
 
   /**
@@ -1634,7 +1637,7 @@ export class Drive implements Contents.IDrive {
   private _getUrl(...args: string[]): string {
     const parts = args.map(path => URLExt.encodeParts(path));
     const baseUrl = this.serverSettings.baseUrl;
-    return URLExt.join(baseUrl, this._apiEndpoint, ...parts);
+    return Private.joinUrl(URLExt.join(baseUrl, this._apiEndpoint), ...parts);
   }
 
   private _restContentProvider: RestContentProvider;
@@ -1712,6 +1715,24 @@ namespace Private {
       extension = `.${extension}`;
     }
     return extension;
+  }
+
+  /**
+   * Join encoded path parts onto the url of a contents endpoint.
+   *
+   * Throws an error if the joined url resolves outside of that endpoint
+   * (e.g. a path containing `..`), as the other services do for their ids.
+   */
+  export function joinUrl(endpointUrl: string, ...parts: string[]): string {
+    // `URLExt.join` collapses repeated slashes, so at most one trails.
+    const base = endpointUrl.endsWith('/')
+      ? endpointUrl.slice(0, -1)
+      : endpointUrl;
+    const result = URLExt.join(endpointUrl, ...parts);
+    if (result !== base && !result.startsWith(`${base}/`)) {
+      throw new Error('Can only be used for contents requests');
+    }
+    return result;
   }
 
   /**
@@ -2014,7 +2035,10 @@ export class RestContentProvider implements IContentProvider {
   private _getUrl(...args: string[]): string {
     const parts = args.map(path => URLExt.encodeParts(path));
     const baseUrl = this._options.serverSettings.baseUrl;
-    return URLExt.join(baseUrl, this._options.apiEndpoint, ...parts);
+    return Private.joinUrl(
+      URLExt.join(baseUrl, this._options.apiEndpoint),
+      ...parts
+    );
   }
 
   private _options: RestContentProvider.IOptions;

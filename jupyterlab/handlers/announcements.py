@@ -13,6 +13,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from jupyter_server.auth.decorator import authorized
 from jupyter_server.base.handlers import APIHandler
 from jupyterlab_server.translation_utils import translator
 from packaging.version import parse
@@ -23,6 +24,7 @@ from jupyterlab._version import __version__
 if TYPE_CHECKING:
     import logging
 
+AUTH_RESOURCE = "jupyterlab:announcements"
 ISO8601_FORMAT = "%Y-%m-%dT%H:%M:%S%z"
 JUPYTERLAB_LAST_RELEASE_URL = "https://pypi.org/pypi/jupyterlab/json"
 JUPYTERLAB_RELEASE_URL = "https://github.com/jupyterlab/jupyterlab/releases/tag/v"
@@ -158,6 +160,8 @@ class CheckForUpdateHandler(APIHandler):
         update_check: The class checking for a new version
     """
 
+    auth_resource = AUTH_RESOURCE
+
     def initialize(
         self,
         update_checker: CheckForUpdateABC | None = None,
@@ -169,6 +173,7 @@ class CheckForUpdateHandler(APIHandler):
         self.update_checker.logger = self.log
 
     @web.authenticated
+    @authorized
     async def get(self):
         """Check for updates.
         Response:
@@ -204,6 +209,8 @@ class NewsHandler(APIHandler):
         news_url: The Atom feed to fetch for news
     """
 
+    auth_resource = AUTH_RESOURCE
+
     def initialize(
         self,
         news_url: str | None = None,
@@ -212,6 +219,7 @@ class NewsHandler(APIHandler):
         self.news_url = news_url
 
     @web.authenticated
+    @authorized
     async def get(self) -> None:
         """Get the news.
 

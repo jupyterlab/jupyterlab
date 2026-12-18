@@ -150,6 +150,13 @@ To lint shell scripts directly, run:
 jlpm run shellcheck
 ```
 
+To check the packages for DOM injection sinks with
+[tsec](https://github.com/google/tsec), run:
+
+```bash
+jlpm tsec
+```
+
 ## Submitting a Pull Request Contribution
 
 Generally, an issue should be opened describing a piece of proposed work
@@ -234,6 +241,10 @@ furthers the goals of the Jupyter project.
 
 - Issues should be unique; triage is the best time to identify duplicates.
 - Bugs represent valid expectations for use of Jupyter products and services.
+- The work benefits someone. A user benefits when they can hit the problem
+  with actions they really do. A maintainer, an extension developer or an
+  operator (who runs JupyterLab for others) benefits when their work gets
+  easier, faster or safer.
 - Expectations for security, performance, accessibility, and localization match
   generally-accepted norms in the community that uses Jupyter products.
 - The issue represents work that one developer can commit to owning, even if
