@@ -529,4 +529,28 @@
   .jp-Notebook .jp-Cell .jp-InputPrompt {
     float: none;
   }
+
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-outer,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-inner,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-viewport {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    contain: none !important;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-Notebook-cell {
+    content-visibility: visible !important;
+    contain: none !important;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-outer::after,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-scrollbar,
+  .jp-Notebook.jp-mod-printTarget .jp-Notebook-footer,
+  .jp-Notebook.jp-mod-printTarget .jp-cell-toolbar,
+  .jp-Notebook.jp-mod-printTarget .jp-cell-menu {
+    display: none !important;
+  }
 }

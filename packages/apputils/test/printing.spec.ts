@@ -5,6 +5,7 @@
 
 import { ServerConnection } from '@jupyterlab/services';
 import { Printing } from '@jupyterlab/apputils';
+import { Panel, Widget } from '@lumino/widgets';
 
 const interceptSettings = async (
   callback: () => Promise<void>
@@ -38,6 +39,39 @@ const interceptSettings = async (
 };
 
 describe('@jupyterlab/apputils', () => {
+  describe('Printing.printInPlace', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should mark the widget and its ancestors only while printing', async () => {
+      const panel = new Panel();
+      const widget = new Widget();
+      const sibling = new Widget();
+      panel.addWidget(widget);
+      panel.addWidget(sibling);
+      Widget.attach(panel, document.body);
+      const marked: Element[] = [];
+      const print = jest.spyOn(window, 'print').mockImplementation(() => {
+        marked.push(...document.querySelectorAll('.jp-mod-printAncestor'));
+        expect(widget.hasClass('jp-mod-printTarget')).toBe(true);
+        window.dispatchEvent(new Event('afterprint'));
+      });
+
+      await Printing.printInPlace(widget);
+
+      expect(print).toHaveBeenCalledTimes(1);
+      expect(marked).toEqual([
+        document.documentElement,
+        document.body,
+        panel.node
+      ]);
+      expect(document.querySelector('.jp-mod-printAncestor')).toBeNull();
+      expect(widget.hasClass('jp-mod-printTarget')).toBe(false);
+      panel.dispose();
+    });
+  });
+
   describe('Printing.printURL', () => {
     it('should use custom server settings when provided', async () => {
       const customBaseUrl = 'http://custom-server:8888/';

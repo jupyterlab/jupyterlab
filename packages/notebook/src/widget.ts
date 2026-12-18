@@ -2,7 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { DOMUtils } from '@jupyterlab/apputils';
+import { DOMUtils, Printing } from '@jupyterlab/apputils';
 import type {
   ICellModel,
   ICodeCellModel,
@@ -27,6 +27,7 @@ import { JSONExt, MimeData } from '@lumino/coreutils';
 import { ElementExt } from '@lumino/domutils';
 import { Drag } from '@lumino/dragdrop';
 import type { Message } from '@lumino/messaging';
+import { MessageLoop } from '@lumino/messaging';
 import { AttachedProperty } from '@lumino/properties';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
@@ -494,6 +495,38 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
         });
       }
     }
+  }
+
+  /**
+   * Returns a function that prints the notebook as rendered, with every cell.
+   */
+  [Printing.symbol](): Printing.OptionalAsyncThunk {
+    return async (): Promise<void> => {
+      const windowingActive = this.viewModel.windowingActive;
+      const scrollTop = this.outerNode.scrollTop;
+      if (windowingActive) {
+        this.viewModel.windowingActive = false;
+        MessageLoop.sendMessage(this, Widget.Msg.UpdateRequest);
+      }
+      try {
+        await Promise.all(
+          this.cellsArray.map(async (cell, index) => {
+            if (cell.isPlaceholder()) {
+              await this._updateForDeferMode(cell, index);
+            }
+            if (cell instanceof MarkdownCell) {
+              await cell.waitForRendering();
+            }
+          })
+        );
+        await Printing.printInPlace(this);
+      } finally {
+        if (windowingActive && !this.isDisposed) {
+          this.viewModel.windowingActive = true;
+          this.outerNode.scrollTop = scrollTop;
+        }
+      }
+    };
   }
 
   /**

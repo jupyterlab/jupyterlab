@@ -13,8 +13,19 @@ import type { Widget } from '@lumino/widgets';
  * One way of printing is to use the `printWidget` function, which creates a hidden iframe
  * and copies the DOM nodes from your widget to that iframe and printing just that iframe.
  *
- * Another way to print is to use the `printURL` function, which takes a URL and prints that page.
+ * Another way to print is to use the `printInPlace` function, which prints the widget
+ * in the page with the page styles, hiding everything else.
  */
+
+/**
+ * The class added to the ancestors of a widget printed in place.
+ */
+const PRINT_ANCESTOR_CLASS = 'jp-mod-printAncestor';
+
+/**
+ * The class added to a widget printed in place.
+ */
+const PRINT_TARGET_CLASS = 'jp-mod-printTarget';
 
 export namespace Printing {
   /**
@@ -67,10 +78,44 @@ export namespace Printing {
   }
 
   /**
+   * Prints a widget where it is, hiding the rest of the page with print styles.
+   *
+   * Unlike `printWidget`, the printout keeps the page styles, and the
+   * content of canvases and frames, so it matches the screen.
+   */
+  export function printInPlace(widget: Widget): Promise<void> {
+    const ancestors: HTMLElement[] = [];
+    for (
+      let node = widget.node.parentElement;
+      node !== null;
+      node = node.parentElement
+    ) {
+      node.classList.add(PRINT_ANCESTOR_CLASS);
+      ancestors.push(node);
+    }
+    widget.node.classList.add(PRINT_TARGET_CLASS);
+
+    return new Promise<void>(resolve => {
+      const cleanUp = () => {
+        window.removeEventListener('afterprint', cleanUp);
+        for (const node of ancestors) {
+          node.classList.remove(PRINT_ANCESTOR_CLASS);
+        }
+        widget.node.classList.remove(PRINT_TARGET_CLASS);
+        resolve();
+      };
+      window.addEventListener('afterprint', cleanUp);
+      window.print();
+    });
+  }
+
+  /**
    * Prints a URL by loading it into an iframe.
    *
    * @param url URL to load into an iframe.
    * @param serverSettings The server settings to use for the request.
+   *
+   * @deprecated since v4.8, use `printInPlace` to print what JupyterLab renders.
    */
   export async function printURL(
     url: string,

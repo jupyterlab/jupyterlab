@@ -1,0 +1,33 @@
+/*-----------------------------------------------------------------------------
+| Copyright (c) Jupyter Development Team.
+| Distributed under the terms of the Modified BSD License.
+|----------------------------------------------------------------------------*/
+
+/* Lay out a widget printed in place, and its ancestors, as a document flow */
+@media print {
+  .jp-mod-printAncestor,
+  .jp-mod-printTarget {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    contain: none !important;
+  }
+
+  .jp-mod-printAncestor {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: none !important;
+  }
+
+  .jp-mod-printAncestor > :not(.jp-mod-printAncestor, .jp-mod-printTarget) {
+    display: none !important;
+  }
+}

@@ -1,10 +1,9 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 import type { ISessionContext } from '@jupyterlab/apputils';
-import { Dialog, Printing, showDialog } from '@jupyterlab/apputils';
+import { Dialog, showDialog } from '@jupyterlab/apputils';
 import { isMarkdownCellModel } from '@jupyterlab/cells';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
-import { PageConfig } from '@jupyterlab/coreutils';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { DocumentWidget } from '@jupyterlab/docregistry';
 import type * as nbformat from '@jupyterlab/nbformat';
@@ -194,26 +193,6 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   dispose(): void {
     this.content.dispose();
     super.dispose();
-  }
-
-  /**
-   * Prints the notebook by converting to HTML with nbconvert.
-   */
-  [Printing.symbol]() {
-    return async (): Promise<void> => {
-      // Save before generating HTML
-      if (this.context.model.dirty && !this.context.model.readOnly) {
-        await this.context.save();
-      }
-
-      await Printing.printURL(
-        PageConfig.getNBConvertURL({
-          format: 'html',
-          download: false,
-          path: this.context.path
-        })
-      );
-    };
   }
 
   /**
