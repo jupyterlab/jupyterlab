@@ -14,6 +14,7 @@
   "@jupyterlab/apputils:IKernelStatusModel": "A service to register kernel session provider to the kernel status indicator.",
   "@jupyterlab/apputils:ILicensesClient": "A service for fetching licenses.",
   "@jupyterlab/apputils:IMovableSectionRegistry": "A registry for panels that can exchange moveable sections.",
+  "@jupyterlab/apputils:IRunningSessionsStatusModel": "A model allowing to configure running sessions statusbar content.",
   "@jupyterlab/apputils:ISanitizer": "A service for sanitizing HTML strings.",
   "@jupyterlab/apputils:ISessionContextDialogs": "A service for handling the session dialogs.",
   "@jupyterlab/apputils:ISplashScreen": "A service for the splash screen for the application.\n  Use this if you want to show the splash screen for your own purposes.",

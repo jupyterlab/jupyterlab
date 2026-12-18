@@ -13,6 +13,7 @@ import { ILayoutRestorer } from '@jupyterlab/application';
 import {
   Clipboard,
   ICommandPalette,
+  IRunningSessionsStatusModel,
   IThemeManager,
   MainAreaWidget,
   showErrorMessage,
@@ -112,7 +113,8 @@ const plugin: JupyterFrontEndPlugin<ITerminalTracker> = {
     IThemeManager,
     IRunningSessionManagers,
     ISearchProviderRegistry,
-    IStatusBar
+    IStatusBar,
+    IRunningSessionsStatusModel
   ],
   autoStart: true
 };
@@ -200,7 +202,8 @@ function activate(
   themeManager: IThemeManager | null,
   runningSessionManagers: IRunningSessionManagers | null,
   searchRegistry: ISearchProviderRegistry | null,
-  statusBar: IStatusBar | null
+  statusBar: IStatusBar | null,
+  runningSessionsStatusModel: IRunningSessionsStatusModel | null
 ): ITerminalTracker {
   const trans = translator.load('jupyterlab');
   const { serviceManager, commands } = app;
@@ -261,6 +264,21 @@ function activate(
         Object.assign(options, { [key]: value });
       }
     });
+    if (runningSessionsStatusModel) {
+      const showTerminalsMap = {
+        'if-any': 'if-any',
+        never: false,
+        always: true
+      } as const;
+      runningSessionsStatusModel.showTerminals =
+        showTerminalsMap[
+          (settings.get('showStatusBarItem').composite as
+            | 'if-any'
+            | 'never'
+            | 'always'
+            | undefined) ?? 'if-any'
+        ];
+    }
   }
 
   /**

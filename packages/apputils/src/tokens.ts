@@ -73,6 +73,33 @@ export interface IKernelStatusModel {
 }
 
 /**
+ * The running session status indicator model.
+ */
+export const IRunningSessionsStatusModel =
+  new Token<IRunningSessionsStatusModel>(
+    '@jupyterlab/apputils:IRunningSessionsStatusModel',
+    'A model allowing to configure running sessions statusbar content.'
+  );
+
+/**
+ * The running session status indicator model.
+ */
+export interface IRunningSessionsStatusModel {
+  /**
+   * Whether to show kernels, true by default.
+   */
+  showKernels: boolean;
+
+  /**
+   * Whether to show terminals.
+   *
+   * `'if-any'` shows terminals only when one or more terminals are open.
+   * Defaults to `'if-any'`.
+   */
+  showTerminals: boolean | 'if-any';
+}
+
+/**
  * The license client for fetching licenses.
  */
 export const ILicensesClient = new Token<ILicensesClient>(
