@@ -5,14 +5,42 @@
 
 import type { IEditorHeading } from '@jupyterlab/fileeditor';
 import { PythonTableOfContentsModel } from '@jupyterlab/fileeditor';
-import { signalToPromise } from '@jupyterlab/testing';
 
 describe('@jupyterlab/fileeditor', () => {
   describe('PythonTableOfContentsModel', () => {
-    describe('#getHeadings', () => {
+    describe('#getHeadings()', () => {
       it.each<[string, IEditorHeading[]]>([
         ['', []],
         ['a = 2', []],
+        ...['"""', "'''", 'r"""', 'b"""', 'f"""'].map<
+          [string, IEditorHeading[]]
+        >(quote => [
+          [
+            `${quote}Example usage:`,
+            'class Example:',
+            '    def sample(self):',
+            '        pass',
+            'async def example():',
+            'import pathlib',
+            'from pathlib import Path',
+            quote.slice(-3),
+            'def actual_function():',
+            '    return 42'
+          ].join('\n'),
+          [{ text: 'def actual_function():', level: 1, line: 8 }]
+        ]),
+        [
+          'class Actual:\n    """Example:\n        def fake():\n    """\n    def method(self):\n        pass',
+          [
+            { text: 'class Actual:', level: 1, line: 0 },
+            { text: 'def method(self):', level: 2, line: 4 }
+          ]
+        ],
+        ['"""Unfinished docstring\ndef example():', []],
+        [
+          '# """ in a comment\ntext = \'"""\'\ndef actual_function():\n    pass',
+          [{ text: 'def actual_function():', level: 1, line: 2 }]
+        ],
         [
           'def f(a, b):',
           [
@@ -140,21 +168,15 @@ describe('@jupyterlab/fileeditor', () => {
           } as any
         } as any);
 
-        const newHeadings = signalToPromise(model.headingsChanged);
-        model.isActive = true; // This will trigger refresh
-        if (headers.length > 0) {
-          // If text has no associated headings the new computed headings
-          // are gonna be empty. So the signal won't be emitted.
-          await newHeadings;
-        } else {
-          await model.refresh();
-        }
+        jest.spyOn(model, 'isActive', 'get').mockReturnValue(true);
+        await model.refresh();
         const headings = model.headings;
 
         expect(headings).toHaveLength(headers.length);
         for (let i = 0; i < headers.length; i++) {
           expect(headings[i]).toEqual(headers[i]);
         }
+        model.dispose();
       });
     });
   });
