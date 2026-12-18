@@ -155,9 +155,14 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     const key = Private.schemaKey(plugin.id);
     const validate = this._validator.getSchema(key);
     const compose = this._composer.getSchema(key);
+    // A schema transform can change the schema of a plugin after it was added.
+    const added = this._schemas.get(key);
+    const changed =
+      added !== plugin.schema &&
+      !JSONExt.deepEqual(added ?? null, plugin.schema);
 
-    // If the schemas do not exist, add them to the validator and continue.
-    if (!validate || !compose) {
+    // If the schemas do not exist or changed, add them and continue.
+    if (!validate || !compose || changed) {
       if (plugin.schema.type !== 'object') {
         const keyword = 'schema';
         const message =
@@ -254,10 +259,12 @@ export class DefaultSchemaValidator implements ISchemaValidator {
     // Add schema to the validator and composer.
     composer.addSchema(schema, key);
     validator.addSchema(schema, key);
+    this._schemas.set(key, schema);
 
     return null;
   }
 
+  private _schemas = new Map<string, ISettingRegistry.ISchema>();
   private _composer: Ajv = new Ajv({
     useDefaults: true,
     ...AJV_DEFAULT_OPTIONS
