@@ -87,6 +87,43 @@ test.describe('Kernel without debugger support', () => {
   });
 });
 
+test.describe('Kernel with debugger support registered after startup', () => {
+  test.use({ autoGoto: false });
+
+  test('Debugger panel should be added', async ({ page }) => {
+    let supportsDebugger = false;
+    await page.route(/\/api\/kernelspecs(\?.*)?$/, async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (!supportsDebugger) {
+        const kernelspecs: Record<
+          string,
+          { spec: { metadata?: Record<string, unknown> } }
+        > = json.kernelspecs;
+        for (const kernelspec of Object.values(kernelspecs)) {
+          kernelspec.spec.metadata = {
+            ...kernelspec.spec.metadata,
+            debugger: false
+          };
+        }
+      }
+      await route.fulfill({ response, json });
+    });
+
+    await page.goto();
+    const debuggerTab = page.sidebar.getTabLocator('jp-debugger-sidebar');
+    await expect(debuggerTab).toHaveCount(0);
+
+    supportsDebugger = true;
+    // JupyterLite refreshes the specs when an extension registers a kernel.
+    await page.evaluate(() =>
+      window.jupyterapp.serviceManager.kernelspecs.refreshSpecs()
+    );
+
+    await expect(debuggerTab).toHaveCount(1);
+  });
+});
+
 /* Parametrized tests : tests depending on showSourcesInMainArea setting */
 for (const c of showSourcesCases) {
   test.describe(`Debugger – ${c.name}`, () => {
