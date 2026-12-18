@@ -1170,6 +1170,37 @@ describe('LabShell', () => {
       expect(shell.mode).toBe('multiple-document');
     });
 
+    it('should set tab metadata for a widget restored directly into the main area', async () => {
+      const restorer = new LayoutRestorer({
+        connector: new StateDB(),
+        first: Promise.resolve<void>(void 0),
+        registry: new CommandRegistry()
+      });
+      const widget = new Widget();
+      widget.id = 'restored-main-widget';
+      widget.title.dataset = { custom: 'preserved' };
+      restorer.add(widget, 'restore-main-widget');
+
+      await restorer.restored;
+      await restorer.save({
+        ...shell.saveLayout(),
+        mainArea: {
+          currentWidget: widget,
+          dock: {
+            main: { type: 'tab-area', widgets: [widget], currentIndex: 0 }
+          }
+        }
+      });
+      await shell.restoreLayout('multiple-document', restorer);
+
+      expect(Array.from(shell.widgets('main'))).toEqual([widget]);
+      expect(widget.title.dataset).toEqual({
+        custom: 'preserved',
+        id: widget.id
+      });
+      expect(widget.title.iconClass.split(' ')).toContain('jp-Icon');
+    });
+
     it('should restore widgets moved to the right sidebar', async () => {
       const restorer = new LayoutRestorer({
         connector: new StateDB(),
