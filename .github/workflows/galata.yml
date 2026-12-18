@@ -164,7 +164,7 @@ jobs:
       - name: Get demo folder
         if: ${{ matrix.project == 'documentation' }}
         run: |
-          echo "DEMO_DIR=$PWD" >> $GITHUB_ENV
+          echo "JUPYTERLAB_GALATA_ROOT_DIR=$PWD" >> $GITHUB_ENV
         working-directory: demo
 
       - name: Base Setup
@@ -205,21 +205,6 @@ jobs:
           bash ./scripts/ci_install.sh
         working-directory: core
 
-      - name: Launch JupyterLab
-        run: |
-          set -ex
-          cd core/galata
-          # "Install dependencies" has built dev mode. Skip the dev build check: its yarn
-          # install rewrites node_modules/.yarn-state.yml while the next steps run jlpm.
-          if [[ "${{ matrix.project }}" == "documentation" ]]; then
-            JUPYTERLAB_GALATA_ROOT_DIR="${DEMO_DIR}" PYTHONWARNINGS=ignore \
-              jupyter lab --config jupyter_server_test_config.py --extensions-in-dev-mode --custom-css --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
-          elif [[ "${{ matrix.project }}" == "csp" ]]; then
-            jupyter lab --config jupyter_server_csp_test_config.py --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
-          else
-            jlpm start --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
-          fi
-
       - name: Install browser
         run: |
           set -ex
@@ -232,9 +217,6 @@ jobs:
           set -ex
           cd core/galata
           jlpm build
-
-      - name: Wait for JupyterLab
-        run: timeout 360 bash -c 'until curl -f http://localhost:8888/lab > /dev/null 2>&1; do sleep 1; done'
 
       - name: Test
         env:
@@ -338,8 +320,10 @@ jobs:
             echo "No Trusted Types records in this shard"
             exit 0
           fi
-          # The server from "Launch JupyterLab" is still running; the script fetches
-          # the bundles from it to read their source maps. source-map is in yarn.lock.
+          # The script fetches the bundles from the server to read their source maps, and
+          # Playwright has stopped the server of the tests. source-map is in yarn.lock.
+          jlpm start --skip-dev-build > /dev/null 2>&1 &
+          timeout 120 bash -c 'until curl -f http://localhost:8888/lab > /dev/null 2>&1; do sleep 1; done'
           node tt-aggregate.mjs tt-violations --json > "tt-sites-${SHARD_NUMBER}.json"
 
       - name: Upload Trusted Types violations
@@ -374,11 +358,6 @@ jobs:
             core/galata/blob-report-modified
           retention-days: 1
           compression-level: 1
-
-      - name: Print JupyterLab logs
-        if: ${{ always() }}
-        run: |
-          cat /tmp/jupyterlab_server.log
 
   examples:
     name: Example Tests
