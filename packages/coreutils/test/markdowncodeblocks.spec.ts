@@ -1,4 +1,3 @@
-
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
@@ -65,8 +64,7 @@ describe('@jupyterlab/coreutils', () => {
       });
 
       it('should find an empty block without a closing fence', () => {
-        const codeblocks =
-          MarkdownCodeBlocks.findMarkdownCodeBlocks('```\n');
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks('```\n');
 
         expect(codeblocks.length).toBe(1);
         expect(codeblocks[0].startLine).toBe(0);
