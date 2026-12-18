@@ -874,3 +874,21 @@ def test_labextension_list_skips_config_file_errors(jp_environ, jp_config_dir):
     )
 
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("name", "disabled", "expected"),
+    [
+        ("@scope/my-extension", {"@scope/my-extension": True}, True),
+        ("@scope/my-extension", {"@scope/other-extension": True}, False),
+        ("@scope/my-extension", {".*": True}, False),
+        ("@scope/my-extension", {"@scope/.*": True}, False),
+        ("@scope/my-extension", {"@scope/my-extension:plugin": True}, False),
+        ("foo+bar", {"foo+bar": True}, True),
+        ("@scope/my-extension", {"@scope/my-extension": False}, False),
+        ("@scope/my-extension", {}, False),
+        ("@scope/my-extension", None, False),
+    ],
+)
+def test_is_disabled(name, disabled, expected):
+    assert commands._is_disabled(name, disabled) is expected
