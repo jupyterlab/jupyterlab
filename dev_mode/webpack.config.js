@@ -6,8 +6,6 @@
 const path = require('path');
 const fs = require('fs-extra');
 const Handlebars = require('handlebars');
-// Rspack's HtmlRspackPlugin rejects the Jinja text that partial.html puts in <head>
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 const rspack = require('@rspack/core');
 const merge = require('webpack-merge').default;
 const baseConfig = require('@jupyter/builder/lib/webpack.config.base');
@@ -237,6 +235,28 @@ for (let pkg of jlab.singletonPackages) {
   shared[pkg].singleton = true;
 }
 
+// HtmlRspackPlugin rejects the Jinja text of partial.html as invalid HTML,
+// so the partial replaces a comment of the template once the HTML is ready.
+// The comment starts with `!` because the minifier keeps such comments.
+const PARTIAL_PLACEHOLDER = '<!--! partial.html -->';
+const partial = fs.readFileSync(
+  path.join(__dirname, 'templates', 'partial.html'),
+  'utf8'
+);
+
+class InsertPartialPlugin {
+  apply(compiler) {
+    compiler.hooks.compilation.tap('InsertPartialPlugin', compilation => {
+      rspack.HtmlRspackPlugin.getCompilationHooks(
+        compilation
+      ).beforeEmit.tapPromise('InsertPartialPlugin', async data => {
+        data.html = data.html.replace(PARTIAL_PLACEHOLDER, () => partial);
+        return data;
+      });
+    });
+  }
+}
+
 const plugins = [
   new WPPlugin.NowatchDuplicatePackageCheckerPlugin({
     verbose: true,
@@ -247,17 +267,11 @@ const plugins = [
       );
     }
   }),
-  new HtmlWebpackPlugin({
-    chunksSortMode: 'none',
+  new rspack.HtmlRspackPlugin({
     template: path.join(__dirname, 'templates', 'template.html'),
-    templateParameters: {
-      partial: fs.readFileSync(
-        path.join(__dirname, 'templates', 'partial.html'),
-        'utf8'
-      )
-    },
     title: jlab.name || 'JupyterLab'
   }),
+  new InsertPartialPlugin(),
   // custom plugin for ignoring files during a `--watch` build
   new WPPlugin.FilterWatchIgnorePlugin(ignored),
   // custom plugin that copies the assets to the static directory

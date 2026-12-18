@@ -991,20 +991,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/cliui@npm:^8.0.2":
-  version: 8.0.2
-  resolution: "@isaacs/cliui@npm:8.0.2"
-  dependencies:
-    string-width: ^5.1.2
-    string-width-cjs: "npm:string-width@^4.2.0"
-    strip-ansi: ^7.0.1
-    strip-ansi-cjs: "npm:strip-ansi@^6.0.1"
-    wrap-ansi: ^8.1.0
-    wrap-ansi-cjs: "npm:wrap-ansi@^7.0.0"
-  checksum: 4a473b9b32a7d4d3cfb7a614226e555091ff0c5a29a1734c28c72a182c2f6699b26fc6b5c2131dfd841e86b185aea714c72201d7c98c2fba5f17709333a67aeb
-  languageName: node
-  linkType: hard
-
 "@isaacs/cliui@npm:^9.0.0":
   version: 9.0.0
   resolution: "@isaacs/cliui@npm:9.0.0"
@@ -1289,16 +1275,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jridgewell/source-map@npm:^0.3.3":
-  version: 0.3.6
-  resolution: "@jridgewell/source-map@npm:0.3.6"
-  dependencies:
-    "@jridgewell/gen-mapping": ^0.3.5
-    "@jridgewell/trace-mapping": ^0.3.25
-  checksum: c9dc7d899397df95e3c9ec287b93c0b56f8e4453cd20743e2b9c8e779b1949bc3cccf6c01bb302779e46560eb45f62ea38d19fedd25370d814734268450a9f30
-  languageName: node
-  linkType: hard
-
 "@jridgewell/sourcemap-codec@npm:^1.4.14, @jridgewell/sourcemap-codec@npm:^1.5.0":
   version: 1.5.5
   resolution: "@jridgewell/sourcemap-codec@npm:1.5.5"
@@ -1306,7 +1282,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jridgewell/trace-mapping@npm:^0.3.12, @jridgewell/trace-mapping@npm:^0.3.15, @jridgewell/trace-mapping@npm:^0.3.24, @jridgewell/trace-mapping@npm:^0.3.25, @jridgewell/trace-mapping@npm:^0.3.28":
+"@jridgewell/trace-mapping@npm:^0.3.12, @jridgewell/trace-mapping@npm:^0.3.15, @jridgewell/trace-mapping@npm:^0.3.24, @jridgewell/trace-mapping@npm:^0.3.28":
   version: 0.3.31
   resolution: "@jridgewell/trace-mapping@npm:0.3.31"
   dependencies:
@@ -1415,7 +1391,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1486,10 +1462,9 @@ __metadata:
     duplicate-package-checker-webpack-plugin: ^3.0.0
     fs-extra: ^10.1.0
     handlebars: ^4.7.8
-    html-webpack-plugin: ^5.5.0
     license-webpack-plugin: ^4.0.2
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ^4.0.0
     webpack-bundle-analyzer: ^4.8.0
     webpack-merge: ^5.8.0
@@ -1523,7 +1498,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1559,7 +1534,7 @@ __metadata:
     react: ^18.2.0
     react-dom: ^18.2.0
     react-toastify: ^9.0.8
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1592,7 +1567,7 @@ __metadata:
     "@types/sanitize-html": ^2.11.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     sanitize-html: ~2.18.1
     typescript: ~5.9.3
   languageName: unknown
@@ -1608,7 +1583,7 @@ __metadata:
     "@jupyterlab/rendermime-interfaces": ^3.15.0
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1627,7 +1602,7 @@ __metadata:
     "@types/jest": ^29.2.0
     "@types/webpack-env": ^1.18.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1643,17 +1618,13 @@ __metadata:
     "@types/prettier": ~2.6.0
     "@yarnpkg/parsers": ^3.0.0
     commander: ^9.4.1
-    crypto: ~1.0.1
     dependency-graph: ^0.11.0
     fs-extra: ^10.1.0
     glob: ~7.1.6
     micromatch: ^4.0.2
     minimatch: ~3.1.4
-    os: ~0.1.1
-    package-json: ^7.0.0
     prettier: ^3.8.1
-    process: ^0.11.10
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     semver: ^7.5.2
     sort-package-json: ~1.53.1
     typescript: ~5.9.3
@@ -1677,7 +1648,7 @@ __metadata:
     "@jupyterlab/cell-toolbar": ^4.7.0
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1702,7 +1673,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1743,7 +1714,7 @@ __metadata:
     "@types/react": ^18.0.26
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1759,7 +1730,7 @@ __metadata:
     "@lumino/algorithm": ^2.0.5
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1787,7 +1758,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1820,7 +1791,7 @@ __metadata:
     "@rjsf/validator-ajv8": ^5.13.4
     "@types/react": ^18.0.26
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1868,7 +1839,7 @@ __metadata:
     "@plutojl/lang-julia": ^1.2.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
     yjs: ^13.5.40
   languageName: unknown
@@ -1888,7 +1859,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1921,7 +1892,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1948,7 +1919,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/properties": ^2.0.5
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -1979,7 +1950,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2007,7 +1978,7 @@ __metadata:
     jest-environment-jsdom: ^29.3.0
     jest-junit: ^17.0.0
     path-browserify: ^1.0.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     ts-jest: ^29.1.0
     typescript: ~5.9.3
     url-parse: ~1.5.4
@@ -2029,7 +2000,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@lumino/datagrid": ^2.6.0
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2053,7 +2024,7 @@ __metadata:
     csv-spectrum: ^1.0.0
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2083,7 +2054,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     "@types/react-dom": ^18.0.9
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2128,7 +2099,7 @@ __metadata:
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2156,7 +2127,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2186,7 +2157,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2216,7 +2187,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2232,7 +2203,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@lumino/commands": ^2.3.4
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2255,7 +2226,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2305,7 +2276,7 @@ __metadata:
     mini-svg-data-uri: ^1.4.4
     react: ^18.2.0
     react-dom: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
   languageName: unknown
   linkType: soft
@@ -2332,7 +2303,7 @@ __metadata:
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2357,7 +2328,7 @@ __metadata:
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2414,7 +2385,7 @@ __metadata:
     glob: ~7.1.6
     handlebars: ^4.7.8
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     webpack-merge: ^5.8.0
   languageName: unknown
   linkType: soft
@@ -2428,7 +2399,7 @@ __metadata:
     "@jupyterlab/example-federated-middle": ^3.6.0
     "@jupyterlab/markdownviewer-extension": ^4.7.0
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
   languageName: unknown
   linkType: soft
 
@@ -2438,7 +2409,7 @@ __metadata:
   dependencies:
     "@jupyter/builder": ^1.3.1
     "@lumino/coreutils": ^2.2.3
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
   languageName: unknown
   linkType: soft
 
@@ -2472,7 +2443,7 @@ __metadata:
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2490,7 +2461,7 @@ __metadata:
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2526,7 +2497,7 @@ __metadata:
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2541,7 +2512,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2556,7 +2527,7 @@ __metadata:
     "@jupyterlab/services": ^7.7.0
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2574,7 +2545,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@rspack/cli": ^2.0.2
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2594,7 +2565,7 @@ __metadata:
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
     mini-svg-data-uri: ^1.4.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-loader: ~3.3.1
     typescript: ~5.9.3
   languageName: unknown
@@ -2610,7 +2581,7 @@ __metadata:
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2636,7 +2607,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     react-paginate: ^6.3.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     semver: ^7.5.2
     typescript: ~5.9.3
   languageName: unknown
@@ -2663,7 +2634,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2696,7 +2667,7 @@ __metadata:
     jest: ^29.2.0
     jest-environment-jsdom: ^29.3.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2735,7 +2706,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2765,7 +2736,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2790,7 +2761,7 @@ __metadata:
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/signaling": ^2.1.6
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2812,8 +2783,7 @@ __metadata:
     "@playwright/test": ^1.65.0
     fs-extra: ^10.1.0
     json5: ^2.2.3
-    path: ~0.12.7
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
     vega: ^5.20.0
     vega-lite: ^5.6.1
@@ -2839,7 +2809,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2856,7 +2826,7 @@ __metadata:
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2874,7 +2844,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2890,7 +2860,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2904,7 +2874,7 @@ __metadata:
     "@jupyterlab/docregistry": ^4.7.0
     "@jupyterlab/imageviewer": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2922,7 +2892,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2940,7 +2910,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2964,7 +2934,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2975,7 +2945,7 @@ __metadata:
   dependencies:
     "@jupyterlab/rendermime": ^4.7.0
     "@jupyterlab/rendermime-interfaces": ^3.15.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -2997,7 +2967,7 @@ __metadata:
     "@types/react-dom": ^18.0.9
     react: ^18.2.0
     react-dom: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     style-mod: ^4.0.0
     typescript: ~5.9.3
   languageName: unknown
@@ -3016,7 +2986,7 @@ __metadata:
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3039,7 +3009,7 @@ __metadata:
     "@types/react": ^18.0.26
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3062,7 +3032,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3085,7 +3055,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3106,7 +3076,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3130,7 +3100,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     json-schema-to-typescript: ^15.0.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
     vscode-jsonrpc: ^8.2.0
     vscode-languageserver-protocol: ^3.17.0
@@ -3157,7 +3127,7 @@ __metadata:
     "@lumino/disposable": ^2.1.6
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3176,7 +3146,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3194,7 +3164,7 @@ __metadata:
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/toc": ^6.7.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3216,7 +3186,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3234,7 +3204,7 @@ __metadata:
     "@types/d3": ^7.4.0
     marked: ^17.0.6
     marked-gfm-heading-id: ^4.1.4
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3252,7 +3222,7 @@ __metadata:
     "@mathjax/src": ^4.1.1
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3266,7 +3236,7 @@ __metadata:
     "@jupyterlab/mermaid": ^4.7.0
     "@jupyterlab/rendermime-interfaces": ^3.15.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3285,7 +3255,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     mermaid: ^11.15.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3301,7 +3271,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
     "@lumino/coreutils": ^2.2.3
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3327,7 +3297,7 @@ __metadata:
     "@types/react": ^18.0.26
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3442,7 +3412,7 @@ __metadata:
     fs-extra: ^10.1.0
     jest: ^29.2.0
     json-to-html: ~0.1.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3505,7 +3475,7 @@ __metadata:
     "@rspack/cli": ^2.0.2
     "@rspack/core": ^2.0.2
     css-loader: ^6.7.1
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
   languageName: unknown
   linkType: soft
 
@@ -3517,7 +3487,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3566,7 +3536,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@rjsf/utils": ^5.13.4
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3584,7 +3554,6 @@ __metadata:
     "@jupyterlab/docregistry": ^4.7.0
     "@jupyterlab/documentsearch": ^4.7.0
     "@jupyterlab/lsp": ^4.7.0
-    "@jupyterlab/markedparser-extension": ^4.7.0
     "@jupyterlab/nbformat": ^4.7.0
     "@jupyterlab/observables": ^5.7.0
     "@jupyterlab/outputarea": ^4.7.0
@@ -3610,8 +3579,9 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
+    marked: ^17.0.6
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3628,7 +3598,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3654,7 +3624,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3667,7 +3637,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3682,7 +3652,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
     "@lumino/coreutils": ^2.2.3
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3704,7 +3674,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3722,7 +3692,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3736,7 +3706,7 @@ __metadata:
     "@jupyterlab/docmanager": ^4.7.0
     "@jupyterlab/rendermime": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3747,7 +3717,7 @@ __metadata:
   dependencies:
     "@lumino/coreutils": ^1.11.0 || ^2.2.3
     "@lumino/widgets": ^1.37.2 || ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3771,7 +3741,7 @@ __metadata:
     "@types/jest": ^29.2.0
     fs-extra: ^10.1.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3821,7 +3791,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3842,7 +3812,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@lumino/widgets": ^2.11.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3855,7 +3825,7 @@ __metadata:
     "@jupyterlab/testing": ^4.7.0
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3880,7 +3850,7 @@ __metadata:
     "@types/jest": ^29.2.0
     "@types/ws": ^8.5.3
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
     ws: ^8.11.0
   languageName: unknown
@@ -3904,7 +3874,7 @@ __metadata:
     "@jupyterlab/ui-components": ^4.7.0
     "@lumino/disposable": ^2.1.6
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -3941,7 +3911,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     react-test-renderer: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     ts-jest: ^29.1.0
     typescript: ~5.9.3
   languageName: unknown
@@ -3965,7 +3935,7 @@ __metadata:
     ajv: ^8.12.0
     jest: ^29.2.0
     json5: ^2.2.3
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   peerDependencies:
     react: ">=16"
@@ -3994,7 +3964,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4011,7 +3981,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4027,7 +3997,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@types/react": ^18.0.26
     "@types/react-dom": ^18.0.9
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4048,7 +4018,7 @@ __metadata:
     "@types/jest": ^29.2.0
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4059,7 +4029,7 @@ __metadata:
   dependencies:
     "@jupyterlab/testing": ^4.7.0
     "@types/jest": ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4087,7 +4057,7 @@ __metadata:
     "@lumino/widgets": ^2.11.0
     "@types/webpack-env": ^1.18.0
     "@xterm/addon-search": 0.17.0-beta.331
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4114,7 +4084,7 @@ __metadata:
     "@xterm/xterm": 6.1.0-beta.337
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4137,7 +4107,7 @@ __metadata:
     jest: ^29.2.0
     jest-environment-jsdom: ^29.3.0
     jest-junit: ^17.0.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     simulate-event: ~1.4.0
     ts-jest: ^29.1.0
     typescript: ~5.9.3
@@ -4155,7 +4125,7 @@ __metadata:
     "@jupyterlab/notebook": ^4.7.0
     "@jupyterlab/rendermime": ^4.7.0
     "@jupyterlab/testing": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4167,7 +4137,7 @@ __metadata:
     "@jupyterlab/application": ^4.7.0
     "@jupyterlab/apputils": ^4.8.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4179,7 +4149,7 @@ __metadata:
     "@jupyterlab/application": ^4.7.0
     "@jupyterlab/apputils": ^4.8.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4191,7 +4161,7 @@ __metadata:
     "@jupyterlab/application": ^4.7.0
     "@jupyterlab/apputils": ^4.8.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4206,7 +4176,7 @@ __metadata:
     "@jupyterlab/translation": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
     "@lumino/disposable": ^2.1.6
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4234,7 +4204,7 @@ __metadata:
     "@types/react": ^18.0.26
     jest: ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4256,7 +4226,7 @@ __metadata:
     "@lumino/algorithm": ^2.0.5
     "@lumino/coreutils": ^2.2.3
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4272,7 +4242,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@lumino/messaging": ^2.0.5
     "@lumino/widgets": ^2.11.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4286,7 +4256,7 @@ __metadata:
     "@jupyterlab/mainmenu": ^4.7.0
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/translation": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4303,7 +4273,7 @@ __metadata:
     "@lumino/coreutils": ^2.2.3
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4314,7 +4284,7 @@ __metadata:
   dependencies:
     "@jupyterlab/application": ^4.7.0
     "@jupyterlab/ui-components": ^4.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4347,7 +4317,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     react-dom: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     svgo: ^3.3.2
     typescript: ~5.9.3
     typestyle: ^2.0.4
@@ -4369,7 +4339,7 @@ __metadata:
     "@types/webpack-env": ^1.18.0
     jest: ^29.2.0
     jest-canvas-mock: ^2.5.2
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
     vega: ^5.20.0
     vega-embed: ^6.2.1
@@ -4391,7 +4361,7 @@ __metadata:
     "@types/jest": ^29.2.0
     "@types/webpack-env": ^1.18.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4413,7 +4383,7 @@ __metadata:
     "@jupyterlab/workspaces": ^4.7.0
     "@types/jest": ^29.2.0
     react: ^18.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4430,7 +4400,7 @@ __metadata:
     "@lumino/signaling": ^2.1.6
     "@types/jest": ^29.2.0
     jest: ^29.2.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -4981,13 +4951,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkgjs/parseargs@npm:^0.11.0":
-  version: 0.11.0
-  resolution: "@pkgjs/parseargs@npm:0.11.0"
-  checksum: 6ad6a00fc4f2f2cfc6bff76fb1d88b8ee20bc0601e18ebb01b6d4be583733a860239a521a7fbca73b612e66705078809483549d2b18f370eb346c5155c8e4a0f
-  languageName: node
-  linkType: hard
-
 "@playwright/test@npm:^1.65.0":
   version: 1.65.0
   resolution: "@playwright/test@npm:1.65.0"
@@ -5506,13 +5469,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sindresorhus/is@npm:^4.0.0":
-  version: 4.6.0
-  resolution: "@sindresorhus/is@npm:4.6.0"
-  checksum: 83839f13da2c29d55c97abc3bc2c55b250d33a0447554997a85c539e058e57b8da092da396e252b11ec24a0279a0bed1f537fa26302209327060643e327f81d2
-  languageName: node
-  linkType: hard
-
 "@sindresorhus/is@npm:^8.0.0":
   version: 8.1.0
   resolution: "@sindresorhus/is@npm:8.1.0"
@@ -5542,15 +5498,6 @@ __metadata:
   version: 3.1.2
   resolution: "@socket.io/component-emitter@npm:3.1.2"
   checksum: 89888f00699eb34e3070624eb7b8161fa29f064aeb1389a48f02195d55dd7c52a504e52160016859f6d6dffddd54324623cdd47fd34b3d46f9ed96c18c456edc
-  languageName: node
-  linkType: hard
-
-"@szmarczak/http-timer@npm:^4.0.5":
-  version: 4.0.6
-  resolution: "@szmarczak/http-timer@npm:4.0.6"
-  dependencies:
-    defer-to-connect: ^2.0.0
-  checksum: c29df3bcec6fc3bdec2b17981d89d9c9fc9bd7d0c9bcfe92821dc533f4440bc890ccde79971838b4ceed1921d456973c4180d7175ee1d0023ad0562240a58d95
   languageName: node
   linkType: hard
 
@@ -5615,18 +5562,6 @@ __metadata:
   version: 3.0.2
   resolution: "@types/braces@npm:3.0.2"
   checksum: 0b1bee5e8332fabf57397de8dec1a24c3bf53efc3284d15d64d7dd67c0ba9853e0191e5220464ff171a4963c1db2b0cfd3926e2b363a95909ff723a4426a1964
-  languageName: node
-  linkType: hard
-
-"@types/cacheable-request@npm:^6.0.1":
-  version: 6.0.3
-  resolution: "@types/cacheable-request@npm:6.0.3"
-  dependencies:
-    "@types/http-cache-semantics": "*"
-    "@types/keyv": ^3.1.4
-    "@types/node": "*"
-    "@types/responselike": ^1.0.0
-  checksum: d9b26403fe65ce6b0cb3720b7030104c352bcb37e4fac2a7089a25a97de59c355fa08940658751f2f347a8512aa9d18fdb66ab3ade835975b2f454f2d5befbd9
   languageName: node
   linkType: hard
 
@@ -5985,14 +5920,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/html-minifier-terser@npm:^6.0.0":
-  version: 6.1.0
-  resolution: "@types/html-minifier-terser@npm:6.1.0"
-  checksum: eb843f6a8d662d44fb18ec61041117734c6aae77aa38df1be3b4712e8e50ffaa35f1e1c92fdd0fde14a5675fecf457abcd0d15a01fae7506c91926176967f452
-  languageName: node
-  linkType: hard
-
-"@types/http-cache-semantics@npm:*, @types/http-cache-semantics@npm:^4.2.0":
+"@types/http-cache-semantics@npm:^4.2.0":
   version: 4.2.0
   resolution: "@types/http-cache-semantics@npm:4.2.0"
   checksum: c75c63c3d4204eba2dc14f5ac5cfabc1c17ee9f11e6f5ff63d5c73a6245c7e360c0ae3e95512778860f5b08f5886fbaf7400fba3d23fd8faf279f58aa9bb54bc
@@ -6049,15 +5977,6 @@ __metadata:
   version: 7.0.15
   resolution: "@types/json-schema@npm:7.0.15"
   checksum: 97ed0cb44d4070aecea772b7b2e2ed971e10c81ec87dd4ecc160322ffa55ff330dace1793489540e3e318d90942064bb697cc0f8989391797792d919737b3b98
-  languageName: node
-  linkType: hard
-
-"@types/keyv@npm:^3.1.4":
-  version: 3.1.4
-  resolution: "@types/keyv@npm:3.1.4"
-  dependencies:
-    "@types/node": "*"
-  checksum: e009a2bfb50e90ca9b7c6e8f648f8464067271fd99116f881073fa6fa76dc8d0133181dd65e6614d5fb1220d671d67b0124aef7d97dc02d7e342ab143a47779d
   languageName: node
   linkType: hard
 
@@ -6142,15 +6061,6 @@ __metadata:
     "@types/scheduler": "*"
     csstype: ^3.0.2
   checksum: e752df961105e5127652460504785897ca6e77259e0da8f233f694f9e8f451cde7fa0709d4456ade0ff600c8ce909cfe29f9b08b9c247fa9b734e126ec53edd7
-  languageName: node
-  linkType: hard
-
-"@types/responselike@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@types/responselike@npm:1.0.0"
-  dependencies:
-    "@types/node": "*"
-  checksum: e99fc7cc6265407987b30deda54c1c24bb1478803faf6037557a774b2f034c5b097ffd65847daa87e82a61a250d919f35c3588654b0fdaa816906650f596d1b0
   languageName: node
   linkType: hard
 
@@ -6855,13 +6765,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ansi-regex@npm:^6.0.1":
-  version: 6.0.1
-  resolution: "ansi-regex@npm:6.0.1"
-  checksum: 1ff8b7667cded1de4fa2c9ae283e979fc87036864317da86a2e546725f96406746411d0d85e87a2d12fa5abd715d90006de7fa4fa0477c92321ad3b4c7d4e169
-  languageName: node
-  linkType: hard
-
 "ansi-styles@npm:^3.2.1":
   version: 3.2.1
   resolution: "ansi-styles@npm:3.2.1"
@@ -6884,13 +6787,6 @@ __metadata:
   version: 5.2.0
   resolution: "ansi-styles@npm:5.2.0"
   checksum: d7f4e97ce0623aea6bc0d90dcd28881ee04cba06c570b97fd3391bd7a268eedfd9d5e2dd4fdcbdd82b8105df5faf6f24aaedc08eaf3da898e702db5948f63469
-  languageName: node
-  linkType: hard
-
-"ansi-styles@npm:^6.1.0":
-  version: 6.2.1
-  resolution: "ansi-styles@npm:6.2.1"
-  checksum: ef940f2f0ced1a6347398da88a91da7930c33ecac3c77b72c5905f8b8fe402c52e6fde304ff5347f616e27a742da3f1dc76de98f6866c69251ad0b07a66776d9
   languageName: node
   linkType: hard
 
@@ -7391,13 +7287,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cacheable-lookup@npm:^5.0.3":
-  version: 5.0.4
-  resolution: "cacheable-lookup@npm:5.0.4"
-  checksum: 763e02cf9196bc9afccacd8c418d942fc2677f22261969a4c2c2e760fa44a2351a81557bd908291c3921fe9beb10b976ba8fa50c5ca837c5a0dd945f16468f2d
-  languageName: node
-  linkType: hard
-
 "cacheable-lookup@npm:^7.0.0":
   version: 7.0.0
   resolution: "cacheable-lookup@npm:7.0.0"
@@ -7417,21 +7306,6 @@ __metadata:
     normalize-url: ^8.1.1
     responselike: ^4.0.2
   checksum: b778fe5fc866cae2faa099827f55da8187c05cfc86631106ec5ac8399e06706c142a8deff3c58acbc0508096e37b02d601d414c3599e2d28167144cca374a3cd
-  languageName: node
-  linkType: hard
-
-"cacheable-request@npm:^7.0.2":
-  version: 7.0.2
-  resolution: "cacheable-request@npm:7.0.2"
-  dependencies:
-    clone-response: ^1.0.2
-    get-stream: ^5.1.0
-    http-cache-semantics: ^4.0.0
-    keyv: ^4.0.0
-    lowercase-keys: ^2.0.0
-    normalize-url: ^6.0.1
-    responselike: ^2.0.0
-  checksum: 6152813982945a5c9989cb457a6c499f12edcc7ade323d2fbfd759abc860bdbd1306e08096916bb413c3c47e812f8e4c0a0cc1e112c8ce94381a960f115bc77f
   languageName: node
   linkType: hard
 
@@ -7459,16 +7333,6 @@ __metadata:
   version: 3.1.0
   resolution: "callsites@npm:3.1.0"
   checksum: 072d17b6abb459c2ba96598918b55868af677154bec7e73d222ef95a8fdb9bbf7dae96a8421085cdad8cd190d86653b5b6dc55a4484f2e5b2e27d5e0c3fc15b3
-  languageName: node
-  linkType: hard
-
-"camel-case@npm:^4.1.2":
-  version: 4.1.2
-  resolution: "camel-case@npm:4.1.2"
-  dependencies:
-    pascal-case: ^3.1.2
-    tslib: ^2.0.3
-  checksum: bcbd25cd253b3cbc69be3f535750137dbf2beb70f093bdc575f73f800acc8443d34fd52ab8f0a2413c34f1e8203139ffc88428d8863e4dfe530cfb257a379ad6
   languageName: node
   linkType: hard
 
@@ -7549,15 +7413,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"clean-css@npm:^5.2.2":
-  version: 5.3.2
-  resolution: "clean-css@npm:5.3.2"
-  dependencies:
-    source-map: ~0.6.0
-  checksum: 8787b281acc9878f309b5f835d410085deedfd4e126472666773040a6a8a72f472a1d24185947d23b87b1c419bf2c5ed429395d5c5ff8279c98b05d8011e9758
-  languageName: node
-  linkType: hard
-
 "clipanion@npm:4.0.0-rc.4":
   version: 4.0.0-rc.4
   resolution: "clipanion@npm:4.0.0-rc.4"
@@ -7588,15 +7443,6 @@ __metadata:
     kind-of: ^6.0.2
     shallow-clone: ^3.0.0
   checksum: 770f912fe4e6f21873c8e8fbb1e99134db3b93da32df271d00589ea4a29dbe83a9808a322c93f3bcaf8584b8b4fa6fc269fc8032efbaa6728e0c9886c74467d2
-  languageName: node
-  linkType: hard
-
-"clone-response@npm:^1.0.2":
-  version: 1.0.3
-  resolution: "clone-response@npm:1.0.3"
-  dependencies:
-    mimic-response: ^1.0.0
-  checksum: 4e671cac39b11c60aa8ba0a450657194a5d6504df51bca3fac5b3bd0145c4f8e8464898f87c8406b83232e3bc5cca555f51c1f9c8ac023969ebfbf7f6bdabb2e
   languageName: node
   linkType: hard
 
@@ -7683,7 +7529,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:2, commander@npm:^2.20.0":
+"commander@npm:2":
   version: 2.20.3
   resolution: "commander@npm:2.20.3"
   checksum: ab8c07884e42c3a8dbc5dd9592c606176c7eb5c1ca5ff274bcf907039b2c41de3626f684ea75ccf4d361ba004bbaff1f577d5384c155f3871e456bdf27becf9e
@@ -7901,13 +7747,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"crypto@npm:~1.0.1":
-  version: 1.0.1
-  resolution: "crypto@npm:1.0.1"
-  checksum: 087fe3165bd94c333a49e6ed66a0193911f63eac38a24f379b3001a5fe260a59c413646e53a0f67875ba13902b2686d81dc703cb2c147a4ec727dcdc04e5645e
-  languageName: node
-  linkType: hard
-
 "css-functions-list@npm:^3.2.3":
   version: 3.3.3
   resolution: "css-functions-list@npm:3.3.3"
@@ -7963,19 +7802,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"css-select@npm:^4.1.3":
-  version: 4.3.0
-  resolution: "css-select@npm:4.3.0"
-  dependencies:
-    boolbase: ^1.0.0
-    css-what: ^6.0.1
-    domhandler: ^4.3.1
-    domutils: ^2.8.0
-    nth-check: ^2.0.1
-  checksum: d6202736839194dd7f910320032e7cfc40372f025e4bf21ca5bf6eb0a33264f322f50ba9c0adc35dadd342d3d6fae5ca244779a4873afbfa76561e343f2058e0
-  languageName: node
-  linkType: hard
-
 "css-select@npm:^5.1.0":
   version: 5.1.0
   resolution: "css-select@npm:5.1.0"
@@ -8019,7 +7845,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"css-what@npm:^6.0.1, css-what@npm:^6.1.0":
+"css-what@npm:^6.1.0":
   version: 6.1.0
   resolution: "css-what@npm:6.1.0"
   checksum: b975e547e1e90b79625918f84e67db5d33d896e6de846c9b584094e529f0c63e2ab85ee33b9daffd05bff3a146a1916bec664e18bb76dd5f66cbff9fc13b2bbe
@@ -8578,15 +8404,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"decompress-response@npm:^6.0.0":
-  version: 6.0.0
-  resolution: "decompress-response@npm:6.0.0"
-  dependencies:
-    mimic-response: ^3.1.0
-  checksum: d377cf47e02d805e283866c3f50d3d21578b779731e8c5072d6ce8c13cc31493db1c2f6784da9d1d5250822120cefa44f1deab112d5981015f2e17444b763812
-  languageName: node
-  linkType: hard
-
 "dedent@npm:^0.7.0":
   version: 0.7.0
   resolution: "dedent@npm:0.7.0"
@@ -8603,13 +8420,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"deep-extend@npm:^0.6.0":
-  version: 0.6.0
-  resolution: "deep-extend@npm:0.6.0"
-  checksum: 7be7e5a8d468d6b10e6a67c3de828f55001b6eb515d014f7aeb9066ce36bd5717161eb47d6a0f7bed8a9083935b465bc163ee2581c8b128d29bf61092fdf57a7
-  languageName: node
-  linkType: hard
-
 "deep-is@npm:^0.1.3, deep-is@npm:~0.1.3":
   version: 0.1.4
   resolution: "deep-is@npm:0.1.4"
@@ -8621,13 +8431,6 @@ __metadata:
   version: 4.3.0
   resolution: "deepmerge@npm:4.3.0"
   checksum: c7980eb5c5be040b371f1df0d566473875cfabed9f672ccc177b81ba8eee5686ce2478de2f1d0076391621cbe729e5eacda397179a59ef0f68901849647db126
-  languageName: node
-  linkType: hard
-
-"defer-to-connect@npm:^2.0.0":
-  version: 2.0.1
-  resolution: "defer-to-connect@npm:2.0.1"
-  checksum: 8a9b50d2f25446c0bfefb55a48e90afd58f85b21bcf78e9207cd7b804354f6409032a1705c2491686e202e64fc05f147aa5aa45f9aa82627563f045937f5791b
   languageName: node
   linkType: hard
 
@@ -8698,26 +8501,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dom-converter@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "dom-converter@npm:0.2.0"
-  dependencies:
-    utila: ~0.4
-  checksum: ea52fe303f5392e48dea563abef0e6fb3a478b8dbe3c599e99bb5d53981c6c38fc4944e56bb92a8ead6bb989d10b7914722ae11febbd2fd0910e33b9fc4aaa77
-  languageName: node
-  linkType: hard
-
-"dom-serializer@npm:^1.0.1":
-  version: 1.4.1
-  resolution: "dom-serializer@npm:1.4.1"
-  dependencies:
-    domelementtype: ^2.0.1
-    domhandler: ^4.2.0
-    entities: ^2.0.0
-  checksum: fbb0b01f87a8a2d18e6e5a388ad0f7ec4a5c05c06d219377da1abc7bb0f674d804f4a8a94e3f71ff15f6cb7dcfc75704a54b261db672b9b3ab03da6b758b0b22
-  languageName: node
-  linkType: hard
-
 "dom-serializer@npm:^2.0.0":
   version: 2.0.0
   resolution: "dom-serializer@npm:2.0.0"
@@ -8740,7 +8523,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"domelementtype@npm:^2.0.1, domelementtype@npm:^2.2.0, domelementtype@npm:^2.3.0":
+"domelementtype@npm:^2.3.0":
   version: 2.3.0
   resolution: "domelementtype@npm:2.3.0"
   checksum: ee837a318ff702622f383409d1f5b25dd1024b692ef64d3096ff702e26339f8e345820f29a68bcdcea8cfee3531776b3382651232fbeae95612d6f0a75efb4f6
@@ -8760,15 +8543,6 @@ __metadata:
   dependencies:
     webidl-conversions: ^7.0.0
   checksum: ddbc1268edf33a8ba02ccc596735ede80375ee0cf124b30d2f05df5b464ba78ef4f49889b6391df4a04954e63d42d5631c7fcf8b1c4f12bc531252977a5f13d5
-  languageName: node
-  linkType: hard
-
-"domhandler@npm:^4.0.0, domhandler@npm:^4.2.0, domhandler@npm:^4.3.1":
-  version: 4.3.1
-  resolution: "domhandler@npm:4.3.1"
-  dependencies:
-    domelementtype: ^2.2.0
-  checksum: 4c665ceed016e1911bf7d1dadc09dc888090b64dee7851cccd2fcf5442747ec39c647bb1cb8c8919f8bbdd0f0c625a6bafeeed4b2d656bbecdbae893f43ffaaa
   languageName: node
   linkType: hard
 
@@ -8802,17 +8576,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"domutils@npm:^2.5.2, domutils@npm:^2.8.0":
-  version: 2.8.0
-  resolution: "domutils@npm:2.8.0"
-  dependencies:
-    dom-serializer: ^1.0.1
-    domelementtype: ^2.2.0
-    domhandler: ^4.2.0
-  checksum: abf7434315283e9aadc2a24bac0e00eab07ae4313b40cc239f89d84d7315ebdfd2fb1b5bf750a96bc1b4403d7237c7b2ebf60459be394d625ead4ca89b934391
-  languageName: node
-  linkType: hard
-
 "domutils@npm:^3.0.1, domutils@npm:^3.2.1":
   version: 3.2.2
   resolution: "domutils@npm:3.2.2"
@@ -8832,16 +8595,6 @@ __metadata:
     domelementtype: ^3.0.0
     domhandler: ^6.0.0
   checksum: aac5446c2944aec1de8dcaaa6c65ce1f37fd7603e1425a3c6e883280f321e5e995e208a0e367d34e3782ca6be203839675f09030cf7b884fe822ef2e69fd8c2f
-  languageName: node
-  linkType: hard
-
-"dot-case@npm:^3.0.4":
-  version: 3.0.4
-  resolution: "dot-case@npm:3.0.4"
-  dependencies:
-    no-case: ^3.0.4
-    tslib: ^2.0.3
-  checksum: a65e3519414856df0228b9f645332f974f2bf5433370f544a681122eab59e66038fc3349b4be1cdc47152779dac71a5864f1ccda2f745e767c46e9c6543b1169
   languageName: node
   linkType: hard
 
@@ -8884,13 +8637,6 @@ __metadata:
     lodash: ^4.17.4
     semver: ^5.4.1
   checksum: d77be45cb72d79a429c64d8f8f7603fea681d182fb795459a3d4afa608faad9a923378a7e80c6855f465263e1983140b6fc3682bd0213228b8cd7906ab4b934d
-  languageName: node
-  linkType: hard
-
-"eastasianwidth@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "eastasianwidth@npm:0.2.0"
-  checksum: 7d00d7cd8e49b9afa762a813faac332dee781932d6f2c848dc348939c4253f1d4564341b7af1d041853bc3f32c2ef141b58e0a4d9862c17a7f08f68df1e0f1ed
   languageName: node
   linkType: hard
 
@@ -8948,13 +8694,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"emoji-regex@npm:^9.2.2":
-  version: 9.2.2
-  resolution: "emoji-regex@npm:9.2.2"
-  checksum: 8487182da74aabd810ac6d6f1994111dfc0e331b01271ae01ec1eb0ad7b5ecc2bbbbd2f053c05cb55a1ac30449527d819bbfbf0e3de1023db308cbcb47f86601
-  languageName: node
-  linkType: hard
-
 "encodeurl@npm:~1.0.2":
   version: 1.0.2
   resolution: "encodeurl@npm:1.0.2"
@@ -8999,13 +8738,6 @@ __metadata:
     engine.io-parser: ~5.2.1
     ws: ^8.23.0
   checksum: 933fc604d8ea47377816ec211bf87ff56c142f899fa07f241a6ca81c25f7c537b1f3566a39d0b7a39f77bdbc3e45fe38e4160c81d204a54926bcf9014cd222b5
-  languageName: node
-  linkType: hard
-
-"entities@npm:^2.0.0":
-  version: 2.2.0
-  resolution: "entities@npm:2.2.0"
-  checksum: 19010dacaf0912c895ea262b4f6128574f9ccf8d4b3b65c7e8334ad0079b3706376360e28d8843ff50a78aabcb8f08f0a32dbfacdc77e47ed77ca08b713669b3
   languageName: node
   linkType: hard
 
@@ -9695,7 +9427,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"foreground-child@npm:^3.1.0, foreground-child@npm:^3.3.1":
+"foreground-child@npm:^3.3.1":
   version: 3.3.1
   resolution: "foreground-child@npm:3.3.1"
   dependencies:
@@ -9874,15 +9606,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"get-stream@npm:^5.1.0":
-  version: 5.2.0
-  resolution: "get-stream@npm:5.2.0"
-  dependencies:
-    pump: ^3.0.0
-  checksum: 8bc1a23174a06b2b4ce600df38d6c98d2ef6d84e020c1ddad632ad75bac4e092eeb40e4c09e0761c35fc2dbc5e7fff5dab5e763a383582c4a167dd69a905bd12
-  languageName: node
-  linkType: hard
-
 "get-stream@npm:^6.0.0":
   version: 6.0.0
   resolution: "get-stream@npm:6.0.0"
@@ -9938,21 +9661,6 @@ __metadata:
   dependencies:
     is-glob: ^4.0.3
   checksum: c13ee97978bef4f55106b71e66428eb1512e71a7466ba49025fc2aec59a5bfb0954d5abd58fc5ee6c9b076eef4e1f6d3375c2e964b88466ca390da4419a786a8
-  languageName: node
-  linkType: hard
-
-"glob@npm:^10.3.7":
-  version: 10.3.10
-  resolution: "glob@npm:10.3.10"
-  dependencies:
-    foreground-child: ^3.1.0
-    jackspeak: ^2.3.5
-    minimatch: ^9.0.1
-    minipass: ^5.0.0 || ^6.0.2 || ^7.0.0
-    path-scurry: ^1.10.1
-  bin:
-    glob: dist/esm/bin.mjs
-  checksum: 4f2fe2511e157b5a3f525a54092169a5f92405f24d2aed3142f4411df328baca13059f4182f1db1bf933e2c69c0bd89e57ae87edd8950cba8c7ccbe84f721cf3
   languageName: node
   linkType: hard
 
@@ -10095,25 +9803,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"got@npm:^11.8.2":
-  version: 11.8.6
-  resolution: "got@npm:11.8.6"
-  dependencies:
-    "@sindresorhus/is": ^4.0.0
-    "@szmarczak/http-timer": ^4.0.5
-    "@types/cacheable-request": ^6.0.1
-    "@types/responselike": ^1.0.0
-    cacheable-lookup: ^5.0.3
-    cacheable-request: ^7.0.2
-    decompress-response: ^6.0.0
-    http2-wrapper: ^1.0.0-beta.5.2
-    lowercase-keys: ^2.0.0
-    p-cancelable: ^2.0.0
-    responselike: ^2.0.0
-  checksum: bbc783578a8d5030c8164ef7f57ce41b5ad7db2ed13371e1944bef157eeca5a7475530e07c0aaa71610d7085474d0d96222c9f4268d41db333a17e39b463f45d
-  languageName: node
-  linkType: hard
-
 "graceful-fs@npm:^4.1.3, graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.0, graceful-fs@npm:^4.2.9":
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
@@ -10217,15 +9906,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"he@npm:^1.2.0":
-  version: 1.2.0
-  resolution: "he@npm:1.2.0"
-  bin:
-    he: bin/he
-  checksum: 3d4d6babccccd79c5c5a3f929a68af33360d6445587d628087f39a965079d84f18ce9c3d3f917ee1e3978916fc833bb8b29377c3b403f919426f91bc6965e7a7
-  languageName: node
-  linkType: hard
-
 "html-encoding-sniffer@npm:^3.0.0":
   version: 3.0.0
   resolution: "html-encoding-sniffer@npm:3.0.0"
@@ -10242,42 +9922,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-minifier-terser@npm:^6.0.2":
-  version: 6.1.0
-  resolution: "html-minifier-terser@npm:6.1.0"
-  dependencies:
-    camel-case: ^4.1.2
-    clean-css: ^5.2.2
-    commander: ^8.3.0
-    he: ^1.2.0
-    param-case: ^3.0.4
-    relateurl: ^0.2.7
-    terser: ^5.10.0
-  bin:
-    html-minifier-terser: cli.js
-  checksum: ac52c14006476f773204c198b64838477859dc2879490040efab8979c0207424da55d59df7348153f412efa45a0840a1ca3c757bf14767d23a15e3e389d37a93
-  languageName: node
-  linkType: hard
-
 "html-tags@npm:^3.3.1":
   version: 3.3.1
   resolution: "html-tags@npm:3.3.1"
   checksum: b4ef1d5a76b678e43cce46e3783d563607b1d550cab30b4f511211564574770aa8c658a400b100e588bc60b8234e59b35ff72c7851cc28f3b5403b13a2c6cbce
-  languageName: node
-  linkType: hard
-
-"html-webpack-plugin@npm:^5.5.0":
-  version: 5.5.0
-  resolution: "html-webpack-plugin@npm:5.5.0"
-  dependencies:
-    "@types/html-minifier-terser": ^6.0.0
-    html-minifier-terser: ^6.0.2
-    lodash: ^4.17.21
-    pretty-error: ^4.0.0
-    tapable: ^2.0.0
-  peerDependencies:
-    webpack: ^5.20.0
-  checksum: f3d84d0df71fe2f5bac533cc74dce41ab058558cdcc6ff767d166a2abf1cf6fb8491d54d60ddbb34e95c00394e379ba52e0468e0284d1d0cc6a42987056e8219
   languageName: node
   linkType: hard
 
@@ -10305,18 +9953,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"htmlparser2@npm:^6.1.0":
-  version: 6.1.0
-  resolution: "htmlparser2@npm:6.1.0"
-  dependencies:
-    domelementtype: ^2.0.1
-    domhandler: ^4.0.0
-    domutils: ^2.5.2
-    entities: ^2.0.0
-  checksum: 81a7b3d9c3bb9acb568a02fc9b1b81ffbfa55eae7f1c41ae0bf840006d1dbf54cb3aa245b2553e2c94db674840a9f0fdad7027c9a9d01a062065314039058c4e
-  languageName: node
-  linkType: hard
-
 "htmlparser2@npm:^8.0.0":
   version: 8.0.1
   resolution: "htmlparser2@npm:8.0.1"
@@ -10329,7 +9965,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"http-cache-semantics@npm:^4.0.0, http-cache-semantics@npm:^4.2.0":
+"http-cache-semantics@npm:^4.2.0":
   version: 4.3.0
   resolution: "http-cache-semantics@npm:4.3.0"
   checksum: ca72a39d6a1a45b1cb1ddb37c9bac9ce69737a20e2f37cbf9866198424c370686c0bb19f125813e15da256a2f9d526a0fdfc7236b1f078826f2742ab95c93040
@@ -10388,16 +10024,6 @@ __metadata:
   version: 2.3.0
   resolution: "http-status-codes@npm:2.3.0"
   checksum: dae3b99e0155441b6df28e8265ff27c56a45f82c6092f736414233e9ccf063d5ea93c1e1279e8b499c4642e2538b37995c76b1640ed3f615d0e2883d3a1dcfd5
-  languageName: node
-  linkType: hard
-
-"http2-wrapper@npm:^1.0.0-beta.5.2":
-  version: 1.0.3
-  resolution: "http2-wrapper@npm:1.0.3"
-  dependencies:
-    quick-lru: ^5.1.1
-    resolve-alpn: ^1.0.0
-  checksum: 74160b862ec699e3f859739101ff592d52ce1cb207b7950295bf7962e4aa1597ef709b4292c673bece9c9b300efad0559fc86c71b1409c7a1e02b7229456003e
   languageName: node
   linkType: hard
 
@@ -10538,14 +10164,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"inherits@npm:2.0.3":
-  version: 2.0.3
-  resolution: "inherits@npm:2.0.3"
-  checksum: 78cb8d7d850d20a5e9a7f3620db31483aa00ad5f722ce03a55b110e5a723539b3716a3b463e2b96ce3fe286f33afc7c131fa2f91407528ba80cea98a7545d4c0
-  languageName: node
-  linkType: hard
-
-"ini@npm:^1.3.5, ini@npm:~1.3.0":
+"ini@npm:^1.3.5":
   version: 1.3.8
   resolution: "ini@npm:1.3.8"
   checksum: dfd98b0ca3a4fc1e323e38a6c8eb8936e31a97a918d3b377649ea15bdb15d481207a0dda1021efbd86b464cae29a0d33c1d7dcaf6c5672bee17fa849bc50a1b3
@@ -10775,19 +10394,6 @@ __metadata:
     html-escaper: ^2.0.0
     istanbul-lib-report: ^3.0.0
   checksum: 7867228f83ed39477b188ea07e7ccb9b4f5320b6f73d1db93a0981b7414fa4ef72d3f80c4692c442f90fc250d9406e71d8d7ab65bb615cb334e6292b73192b89
-  languageName: node
-  linkType: hard
-
-"jackspeak@npm:^2.3.5":
-  version: 2.3.6
-  resolution: "jackspeak@npm:2.3.6"
-  dependencies:
-    "@isaacs/cliui": ^8.0.2
-    "@pkgjs/parseargs": ^0.11.0
-  dependenciesMeta:
-    "@pkgjs/parseargs":
-      optional: true
-  checksum: 57d43ad11eadc98cdfe7496612f6bbb5255ea69fe51ea431162db302c2a11011642f50cfad57288bd0aea78384a0612b16e131944ad8ecd09d619041c8531b54
   languageName: node
   linkType: hard
 
@@ -11614,7 +11220,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"keyv@npm:^4.0.0, keyv@npm:^4.5.4":
+"keyv@npm:^4.5.4":
   version: 4.5.4
   resolution: "keyv@npm:4.5.4"
   dependencies:
@@ -11903,22 +11509,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lower-case@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "lower-case@npm:2.0.2"
-  dependencies:
-    tslib: ^2.0.3
-  checksum: 83a0a5f159ad7614bee8bf976b96275f3954335a84fad2696927f609ddae902802c4f3312d86668722e668bef41400254807e1d3a7f2e8c3eede79691aa1f010
-  languageName: node
-  linkType: hard
-
-"lowercase-keys@npm:^2.0.0":
-  version: 2.0.0
-  resolution: "lowercase-keys@npm:2.0.0"
-  checksum: 24d7ebd56ccdf15ff529ca9e08863f3c54b0b9d1edb97a3ae1af34940ae666c01a1e6d200707bce730a8ef76cb57cc10e65f245ecaaf7e6bc8639f2fb460ac23
-  languageName: node
-  linkType: hard
-
 "lowercase-keys@npm:^3.0.0":
   version: 3.0.0
   resolution: "lowercase-keys@npm:3.0.0"
@@ -11953,13 +11543,6 @@ __metadata:
   dependencies:
     yallist: ^3.0.2
   checksum: c154ae1cbb0c2206d1501a0e94df349653c92c8cbb25236d7e85190bcaf4567a03ac6eb43166fabfa36fd35623694da7233e88d9601fbf411a9a481d85dbd2cb
-  languageName: node
-  linkType: hard
-
-"lru-cache@npm:^9.1.1 || ^10.0.0":
-  version: 9.1.2
-  resolution: "lru-cache@npm:9.1.2"
-  checksum: d3415634be3908909081fc4c56371a8d562d9081eba70543d86871b978702fffd0e9e362b83921b27a29ae2b37b90f55675aad770a54ac83bb3e4de5049d4b15
   languageName: node
   linkType: hard
 
@@ -12211,20 +11794,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mimic-response@npm:^1.0.0":
-  version: 1.0.1
-  resolution: "mimic-response@npm:1.0.1"
-  checksum: 034c78753b0e622bc03c983663b1cdf66d03861050e0c8606563d149bc2b02d63f62ce4d32be4ab50d0553ae0ffe647fc34d1f5281184c6e1e8cf4d85e8d9823
-  languageName: node
-  linkType: hard
-
-"mimic-response@npm:^3.1.0":
-  version: 3.1.0
-  resolution: "mimic-response@npm:3.1.0"
-  checksum: 25739fee32c17f433626bf19f016df9036b75b3d84a3046c7d156e72ec963dd29d7fc8a302f55a3d6c5a4ff24259676b15d915aad6480815a969ff2ec0836867
-  languageName: node
-  linkType: hard
-
 "mimic-response@npm:^4.0.0":
   version: 4.0.0
   resolution: "mimic-response@npm:4.0.0"
@@ -12259,7 +11828,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^9.0.1, minimatch@npm:^9.0.5":
+"minimatch@npm:^9.0.5":
   version: 9.0.5
   resolution: "minimatch@npm:9.0.5"
   dependencies:
@@ -12268,14 +11837,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimist@npm:^1.2.0, minimist@npm:^1.2.8":
+"minimist@npm:^1.2.8":
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
   checksum: 75a6d645fb122dad29c06a7597bddea977258957ed88d7a6df59b5cd3fe4a527e253e9bbf2e783e4b73657f9098b96a5fe96ab8a113655d4109108577ecf85b0
   languageName: node
   linkType: hard
 
-"minipass@npm:^5.0.0 || ^6.0.2 || ^7.0.0, minipass@npm:^7.1.2, minipass@npm:^7.1.3":
+"minipass@npm:^7.1.2, minipass@npm:^7.1.3":
   version: 7.1.3
   resolution: "minipass@npm:7.1.3"
   checksum: 2ede17c0bf8fec499be3360fd07f0ec7666189e3907320a9b653f1530cf84af98928c5b12d80bfb75f321833bf2e97785b940540213ebdafe97a5f10327e664d
@@ -12379,22 +11948,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"no-case@npm:^3.0.4":
-  version: 3.0.4
-  resolution: "no-case@npm:3.0.4"
-  dependencies:
-    lower-case: ^2.0.2
-    tslib: ^2.0.3
-  checksum: 0b2ebc113dfcf737d48dde49cfebf3ad2d82a8c3188e7100c6f375e30eafbef9e9124aadc3becef237b042fd5eb0aad2fd78669c20972d045bbe7fea8ba0be5c
-  languageName: node
-  linkType: hard
-
 "node-example@workspace:packages/services/examples/node":
   version: 0.0.0-use.local
   resolution: "node-example@workspace:packages/services/examples/node"
   dependencies:
     "@jupyterlab/services": ^7.7.0
-    rimraf: ~5.0.5
+    rimraf: ^6.1.3
     ws: ^8.11.0
   languageName: unknown
   linkType: soft
@@ -12437,13 +11996,6 @@ __metadata:
   version: 3.0.0
   resolution: "normalize-path@npm:3.0.0"
   checksum: 88eeb4da891e10b1318c4b2476b6e2ecbeb5ff97d946815ffea7794c31a89017c70d7f34b3c2ebf23ef4e9fc9fb99f7dffe36da22011b5b5c6ffa34f4873ec20
-  languageName: node
-  linkType: hard
-
-"normalize-url@npm:^6.0.1":
-  version: 6.1.0
-  resolution: "normalize-url@npm:6.1.0"
-  checksum: 4a4944631173e7d521d6b80e4c85ccaeceb2870f315584fa30121f505a6dfd86439c5e3fdd8cd9e0e291290c41d0c3599f0cb12ab356722ed242584c30348e50
   languageName: node
   linkType: hard
 
@@ -12571,20 +12123,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"os@npm:~0.1.1":
-  version: 0.1.2
-  resolution: "os@npm:0.1.2"
-  checksum: dc2d99759eef13f5dc47ddb12c67b9760a7196fd83a35a7aec2d75b82f91163ca1d4e8872238f8c2a35f4cddd5adf5ce6638a234c0563c748d3cd1d69a9f7153
-  languageName: node
-  linkType: hard
-
-"p-cancelable@npm:^2.0.0":
-  version: 2.1.1
-  resolution: "p-cancelable@npm:2.1.1"
-  checksum: 3dba12b4fb4a1e3e34524535c7858fc82381bbbd0f247cc32dedc4018592a3950ce66b106d0880b4ec4c2d8d6576f98ca885dc1d7d0f274d1370be20e9523ddf
-  languageName: node
-  linkType: hard
-
 "p-limit@npm:^2.2.0":
   version: 2.3.0
   resolution: "p-limit@npm:2.3.0"
@@ -12635,18 +12173,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"package-json@npm:^7.0.0":
-  version: 7.0.0
-  resolution: "package-json@npm:7.0.0"
-  dependencies:
-    got: ^11.8.2
-    registry-auth-token: ^4.0.0
-    registry-url: ^5.0.0
-    semver: ^7.3.5
-  checksum: c03699b057f665c5bf2d6af76190b8fb32aaf69c70a78faf7c073c03c3d0d5e168d4a96f386739a4d179e925e66289bf0b93a446fbb3f97b05451a3cd2a3bd90
-  languageName: node
-  linkType: hard
-
 "package-manager-detector@npm:^1.3.0":
   version: 1.5.0
   resolution: "package-manager-detector@npm:1.5.0"
@@ -12658,16 +12184,6 @@ __metadata:
   version: 0.2.9
   resolution: "pako@npm:0.2.9"
   checksum: 055f9487cd57fbb78df84315873bbdd089ba286f3499daed47d2effdc6253e981f5db6898c23486de76d4a781559f890d643bd3a49f70f1b4a18019c98aa5125
-  languageName: node
-  linkType: hard
-
-"param-case@npm:^3.0.4":
-  version: 3.0.4
-  resolution: "param-case@npm:3.0.4"
-  dependencies:
-    dot-case: ^3.0.4
-    tslib: ^2.0.3
-  checksum: b34227fd0f794e078776eb3aa6247442056cb47761e9cd2c4c881c86d84c64205f6a56ef0d70b41ee7d77da02c3f4ed2f88e3896a8fefe08bdfb4deca037c687
   languageName: node
   linkType: hard
 
@@ -12715,16 +12231,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pascal-case@npm:^3.1.2":
-  version: 3.1.2
-  resolution: "pascal-case@npm:3.1.2"
-  dependencies:
-    no-case: ^3.0.4
-    tslib: ^2.0.3
-  checksum: ba98bfd595fc91ef3d30f4243b1aee2f6ec41c53b4546bfa3039487c367abaa182471dcfc830a1f9e1a0df00c14a370514fa2b3a1aacc68b15a460c31116873e
-  languageName: node
-  linkType: hard
-
 "path-browserify@npm:1.0.1, path-browserify@npm:^1.0.0":
   version: 1.0.1
   resolution: "path-browserify@npm:1.0.1"
@@ -12767,16 +12273,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^1.10.1":
-  version: 1.10.1
-  resolution: "path-scurry@npm:1.10.1"
-  dependencies:
-    lru-cache: ^9.1.1 || ^10.0.0
-    minipass: ^5.0.0 || ^6.0.2 || ^7.0.0
-  checksum: e2557cff3a8fb8bc07afdd6ab163a92587884f9969b05bbbaf6fe7379348bfb09af9ed292af12ed32398b15fb443e81692047b786d1eeb6d898a51eb17ed7d90
-  languageName: node
-  linkType: hard
-
 "path-scurry@npm:^2.0.0, path-scurry@npm:^2.0.2":
   version: 2.0.2
   resolution: "path-scurry@npm:2.0.2"
@@ -12798,16 +12294,6 @@ __metadata:
   version: 4.0.0
   resolution: "path-type@npm:4.0.0"
   checksum: 5b1e2daa247062061325b8fdbfd1fb56dde0a448fb1455453276ea18c60685bdad23a445dc148cf87bc216be1573357509b7d4060494a6fd768c7efad833ee45
-  languageName: node
-  linkType: hard
-
-"path@npm:~0.12.7":
-  version: 0.12.7
-  resolution: "path@npm:0.12.7"
-  dependencies:
-    process: ^0.11.1
-    util: ^0.10.3
-  checksum: 5dedb71e78fc008fcba797defc0b4e1cf06c1f18e0a631e03ba5bb505136f587ff017afc14f9a3d481cbe77aeedff7dc0c1d2ce4d820c1ebf3c4281ca49423a1
   languageName: node
   linkType: hard
 
@@ -13085,16 +12571,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pretty-error@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "pretty-error@npm:4.0.0"
-  dependencies:
-    lodash: ^4.17.20
-    renderkid: ^3.0.0
-  checksum: a5b9137365690104ded6947dca2e33360bf55e62a4acd91b1b0d7baa3970e43754c628cc9e16eafbdd4e8f8bcb260a5865475d4fc17c3106ff2d61db4e72cdf3
-  languageName: node
-  linkType: hard
-
 "pretty-format@npm:^29.0.0, pretty-format@npm:^29.5.0":
   version: 29.5.0
   resolution: "pretty-format@npm:29.5.0"
@@ -13127,7 +12603,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"process@npm:^0.11.1, process@npm:^0.11.10":
+"process@npm:^0.11.10":
   version: 0.11.10
   resolution: "process@npm:0.11.10"
   checksum: bfcce49814f7d172a6e6a14d5fa3ac92cc3d0c3b9feb1279774708a719e19acd673995226351a082a9ae99978254e320ccda4240ddc474ba31a76c79491ca7c3
@@ -13179,16 +12655,6 @@ __metadata:
     end-of-stream: ^1.1.0
     once: ^1.3.1
   checksum: e9f26a17be00810bff37ad0171edb35f58b242487b0444f92fb7d78bc7d61442fa9b9c5bd93a43fd8fd8ddd3cc75f1221f5e04c790f42907e5baab7cf5e2b931
-  languageName: node
-  linkType: hard
-
-"pump@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "pump@npm:3.0.0"
-  dependencies:
-    end-of-stream: ^1.1.0
-    once: ^1.3.1
-  checksum: e42e9229fba14732593a718b04cb5e1cfef8254544870997e0ecd9732b189a48e1256e4e5478148ecb47c8511dca2b09eae56b4d0aad8009e6fac8072923cfc9
   languageName: node
   linkType: hard
 
@@ -13278,20 +12744,6 @@ __metadata:
     iconv-lite: ~0.4.24
     unpipe: ~1.0.0
   checksum: 16aa51e504318ebeef7f84a4d884c0f273cb0b7f3f14ea88788f92f5f488870617c97d4f886e84f119f21a2d6cdda3c4554821f8b18ed6be0d731ecb5a063d2a
-  languageName: node
-  linkType: hard
-
-"rc@npm:1.2.8, rc@npm:^1.2.8":
-  version: 1.2.8
-  resolution: "rc@npm:1.2.8"
-  dependencies:
-    deep-extend: ^0.6.0
-    ini: ~1.3.0
-    minimist: ^1.2.0
-    strip-json-comments: ~2.0.1
-  bin:
-    rc: ./cli.js
-  checksum: 2e26e052f8be2abd64e6d1dabfbd7be03f80ec18ccbc49562d31f617d0015fbdbcf0f9eed30346ea6ab789e0fdfe4337f033f8016efdbee0df5354751842080e
   languageName: node
   linkType: hard
 
@@ -13431,44 +12883,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"registry-auth-token@npm:^4.0.0":
-  version: 4.2.2
-  resolution: "registry-auth-token@npm:4.2.2"
-  dependencies:
-    rc: 1.2.8
-  checksum: c5030198546ecfdcbcb0722cbc3e260c4f5f174d8d07bdfedd4620e79bfdf17a2db735aa230d600bd388fce6edd26c0a9ed2eb7e9b4641ec15213a28a806688b
-  languageName: node
-  linkType: hard
-
-"registry-url@npm:^5.0.0":
-  version: 5.1.0
-  resolution: "registry-url@npm:5.1.0"
-  dependencies:
-    rc: ^1.2.8
-  checksum: bcea86c84a0dbb66467b53187fadebfea79017cddfb4a45cf27530d7275e49082fe9f44301976eb0164c438e395684bcf3dae4819b36ff9d1640d8cc60c73df9
-  languageName: node
-  linkType: hard
-
-"relateurl@npm:^0.2.7":
-  version: 0.2.7
-  resolution: "relateurl@npm:0.2.7"
-  checksum: 5891e792eae1dfc3da91c6fda76d6c3de0333a60aa5ad848982ebb6dccaa06e86385fb1235a1582c680a3d445d31be01c6bfc0804ebbcab5aaf53fa856fde6b6
-  languageName: node
-  linkType: hard
-
-"renderkid@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "renderkid@npm:3.0.0"
-  dependencies:
-    css-select: ^4.1.3
-    dom-converter: ^0.2.0
-    htmlparser2: ^6.1.0
-    lodash: ^4.17.21
-    strip-ansi: ^6.0.1
-  checksum: 77162b62d6f33ab81f337c39efce0439ff0d1f6d441e29c35183151f83041c7850774fb904da163d6c844264d440d10557714e6daa0b19e4561a5cd4ef305d41
-  languageName: node
-  linkType: hard
-
 "require-directory@npm:^2.1.1":
   version: 2.1.1
   resolution: "require-directory@npm:2.1.1"
@@ -13490,7 +12904,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"resolve-alpn@npm:^1.0.0, resolve-alpn@npm:^1.2.0":
+"resolve-alpn@npm:^1.2.0":
   version: 1.2.1
   resolution: "resolve-alpn@npm:1.2.1"
   checksum: f558071fcb2c60b04054c99aebd572a2af97ef64128d59bef7ab73bd50d896a222a056de40ffc545b633d99b304c259ea9d0c06830d5c867c34f0bfa60b8eae0
@@ -13555,15 +12969,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"responselike@npm:^2.0.0":
-  version: 2.0.1
-  resolution: "responselike@npm:2.0.1"
-  dependencies:
-    lowercase-keys: ^2.0.0
-  checksum: b122535466e9c97b55e69c7f18e2be0ce3823c5d47ee8de0d9c0b114aa55741c6db8bfbfce3766a94d1272e61bfb1ebf0a15e9310ac5629fbb7446a861b4fd3a
-  languageName: node
-  linkType: hard
-
 "responselike@npm:^4.0.2":
   version: 4.0.2
   resolution: "responselike@npm:4.0.2"
@@ -13580,7 +12985,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rimraf@npm:^6.0.1":
+"rimraf@npm:^6.0.1, rimraf@npm:^6.1.3":
   version: 6.1.3
   resolution: "rimraf@npm:6.1.3"
   dependencies:
@@ -13589,17 +12994,6 @@ __metadata:
   bin:
     rimraf: dist/esm/bin.mjs
   checksum: 797dabd9b03a154a863c20e0bd0066214a3a7165d30a358852b63b96f9463d360f59d56db6ccbaebac6fe2ff5c93dea2cddd547855bba1a1e1d5361c31e7456a
-  languageName: node
-  linkType: hard
-
-"rimraf@npm:~5.0.5":
-  version: 5.0.5
-  resolution: "rimraf@npm:5.0.5"
-  dependencies:
-    glob: ^10.3.7
-  bin:
-    rimraf: dist/esm/bin.mjs
-  checksum: d66eef829b2e23b16445f34e73d75c7b7cf4cbc8834b04720def1c8f298eb0753c3d76df77325fad79d0a2c60470525d95f89c2475283ad985fd7441c32732d1
   languageName: node
   linkType: hard
 
@@ -14031,17 +13425,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map-support@npm:~0.5.20":
-  version: 0.5.21
-  resolution: "source-map-support@npm:0.5.21"
-  dependencies:
-    buffer-from: ^1.0.0
-    source-map: ^0.6.0
-  checksum: 43e98d700d79af1d36f859bdb7318e601dfc918c7ba2e98456118ebc4c4872b327773e5a1df09b0524e9e5063bb18f0934538eace60cca2710d1fa687645d137
-  languageName: node
-  linkType: hard
-
-"source-map@npm:^0.6.0, source-map@npm:^0.6.1, source-map@npm:~0.6.0, source-map@npm:~0.6.1":
+"source-map@npm:^0.6.0, source-map@npm:^0.6.1, source-map@npm:~0.6.1":
   version: 0.6.1
   resolution: "source-map@npm:0.6.1"
   checksum: 59ce8640cf3f3124f64ac289012c2b8bd377c238e316fb323ea22fbfe83da07d81e000071d7242cad7a23cd91c7de98e4df8830ec3f133cb6133a5f6e9f67bc2
@@ -14163,7 +13547,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"string-width-cjs@npm:string-width@^4.2.0, string-width@npm:^4.1.0, string-width@npm:^4.2.0, string-width@npm:^4.2.3":
+"string-width@npm:^4.1.0, string-width@npm:^4.2.0, string-width@npm:^4.2.3":
   version: 4.2.3
   resolution: "string-width@npm:4.2.3"
   dependencies:
@@ -14171,17 +13555,6 @@ __metadata:
     is-fullwidth-code-point: ^3.0.0
     strip-ansi: ^6.0.1
   checksum: e52c10dc3fbfcd6c3a15f159f54a90024241d0f149cf8aed2982a2d801d2e64df0bf1dc351cf8e95c3319323f9f220c16e740b06faecd53e2462df1d2b5443fb
-  languageName: node
-  linkType: hard
-
-"string-width@npm:^5.0.1, string-width@npm:^5.1.2":
-  version: 5.1.2
-  resolution: "string-width@npm:5.1.2"
-  dependencies:
-    eastasianwidth: ^0.2.0
-    emoji-regex: ^9.2.2
-    strip-ansi: ^7.0.1
-  checksum: 7369deaa29f21dda9a438686154b62c2c5f661f8dda60449088f9f980196f7908fc39fdd1803e3e01541970287cf5deae336798337e9319a7055af89dafa7193
   languageName: node
   linkType: hard
 
@@ -14194,21 +13567,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"strip-ansi-cjs@npm:strip-ansi@^6.0.1, strip-ansi@npm:^6.0.0, strip-ansi@npm:^6.0.1":
+"strip-ansi@npm:^6.0.0, strip-ansi@npm:^6.0.1":
   version: 6.0.1
   resolution: "strip-ansi@npm:6.0.1"
   dependencies:
     ansi-regex: ^5.0.1
   checksum: f3cd25890aef3ba6e1a74e20896c21a46f482e93df4a06567cebf2b57edabb15133f1f94e57434e0a958d61186087b1008e89c94875d019910a213181a14fc8c
-  languageName: node
-  linkType: hard
-
-"strip-ansi@npm:^7.0.1":
-  version: 7.0.1
-  resolution: "strip-ansi@npm:7.0.1"
-  dependencies:
-    ansi-regex: ^6.0.1
-  checksum: 257f78fa433520e7f9897722731d78599cb3fce29ff26a20a5e12ba4957463b50a01136f37c43707f4951817a75e90820174853d6ccc240997adc5df8f966039
   languageName: node
   linkType: hard
 
@@ -14230,13 +13594,6 @@ __metadata:
   version: 3.1.1
   resolution: "strip-json-comments@npm:3.1.1"
   checksum: 492f73e27268f9b1c122733f28ecb0e7e8d8a531a6662efbd08e22cccb3f9475e90a1b82cab06a392f6afae6d2de636f977e231296400d0ec5304ba70f166443
-  languageName: node
-  linkType: hard
-
-"strip-json-comments@npm:~2.0.1":
-  version: 2.0.1
-  resolution: "strip-json-comments@npm:2.0.1"
-  checksum: 1074ccb63270d32ca28edfb0a281c96b94dc679077828135141f27d52a5a398ef5e78bcf22809d23cadc2b81dfbe345eb5fd8699b385c8b1128907dec4a7d1e1
   languageName: node
   linkType: hard
 
@@ -14455,7 +13812,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tapable@npm:2.3.3, tapable@npm:^2.0.0, tapable@npm:^2.3.0":
+"tapable@npm:2.3.3, tapable@npm:^2.3.0":
   version: 2.3.3
   resolution: "tapable@npm:2.3.3"
   checksum: 6f37a59e82a2daedd0fbfc231f6e6004389a9d4bcf8ab8f2d61f96f9f4fd4cbb087799627c5d644d75f518df2abbbc9b9ac699945e0c9a0c610f2a3ca92e0265
@@ -14480,20 +13837,6 @@ __metadata:
   dependencies:
     streamx: ^2.12.5
   checksum: 36bf7ce8bb5eb428ad7b14b695ee7fb0a02f09c1a9d8181cc42531208543a920b299d711bf78dad4ff9bcf36ac437ae8e138053734746076e3e0e7d6d76eef64
-  languageName: node
-  linkType: hard
-
-"terser@npm:^5.10.0":
-  version: 5.44.1
-  resolution: "terser@npm:5.44.1"
-  dependencies:
-    "@jridgewell/source-map": ^0.3.3
-    acorn: ^8.15.0
-    commander: ^2.20.0
-    source-map-support: ~0.5.20
-  bin:
-    terser: bin/terser
-  checksum: 1113c5711bb53127f9886e3c906fde8a93a665b532db9c7e36ff7bf287e032ed48ea0e5a3a1a27f6a27c3c0f934e47e7590fcd15c76b7b7bd44ad751b8a9ede4
   languageName: node
   linkType: hard
 
@@ -14739,7 +14082,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.3, tslib@npm:^2.4.0, tslib@npm:^2.5.0, tslib@npm:~2.5.0":
+"tslib@npm:^2.4.0, tslib@npm:^2.5.0, tslib@npm:~2.5.0":
   version: 2.5.0
   resolution: "tslib@npm:2.5.0"
   checksum: ae3ed5f9ce29932d049908ebfdf21b3a003a85653a9a140d614da6b767a93ef94f460e52c3d787f0e4f383546981713f165037dc2274df212ea9f8a4541004e1
@@ -14991,22 +14334,6 @@ __metadata:
   version: 1.0.2
   resolution: "util-deprecate@npm:1.0.2"
   checksum: 474acf1146cb2701fe3b074892217553dfcf9a031280919ba1b8d651a068c9b15d863b7303cb15bd00a862b498e6cf4ad7b4a08fb134edd5a6f7641681cb54a2
-  languageName: node
-  linkType: hard
-
-"util@npm:^0.10.3":
-  version: 0.10.4
-  resolution: "util@npm:0.10.4"
-  dependencies:
-    inherits: 2.0.3
-  checksum: 913f9a90d05a60e91f91af01b8bd37e06bca4cc02d7b49e01089f9d5b78be2fffd61fb1a41b517de7238c5fc7337fa939c62d1fb4eb82e014894c7bee6637aaf
-  languageName: node
-  linkType: hard
-
-"utila@npm:~0.4":
-  version: 0.4.0
-  resolution: "utila@npm:0.4.0"
-  checksum: 97ffd3bd2bb80c773429d3fb8396469115cd190dded1e733f190d8b602bd0a1bcd6216b7ce3c4395ee3c79e3c879c19d268dbaae3093564cb169ad1212d436f4
   languageName: node
   linkType: hard
 
@@ -15834,7 +15161,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"wrap-ansi-cjs@npm:wrap-ansi@^7.0.0, wrap-ansi@npm:^7.0.0":
+"wrap-ansi@npm:^7.0.0":
   version: 7.0.0
   resolution: "wrap-ansi@npm:7.0.0"
   dependencies:
@@ -15842,17 +15169,6 @@ __metadata:
     string-width: ^4.1.0
     strip-ansi: ^6.0.0
   checksum: a790b846fd4505de962ba728a21aaeda189b8ee1c7568ca5e817d85930e06ef8d1689d49dbf0e881e8ef84436af3a88bc49115c2e2788d841ff1b8b5b51a608b
-  languageName: node
-  linkType: hard
-
-"wrap-ansi@npm:^8.1.0":
-  version: 8.1.0
-  resolution: "wrap-ansi@npm:8.1.0"
-  dependencies:
-    ansi-styles: ^6.1.0
-    string-width: ^5.0.1
-    strip-ansi: ^7.0.1
-  checksum: 371733296dc2d616900ce15a0049dca0ef67597d6394c57347ba334393599e800bab03c41d4d45221b6bc967b8c453ec3ae4749eff3894202d16800fdfe0e238
   languageName: node
   linkType: hard
 

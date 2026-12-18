@@ -21,10 +21,14 @@ import {
 } from '@jupyterlab/codemirror';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { Context } from '@jupyterlab/docregistry';
-import { createMarkdownParser } from '@jupyterlab/markedparser-extension';
 import type { INotebookContent } from '@jupyterlab/nbformat';
-import type { IMarkdownParser } from '@jupyterlab/rendermime';
+import type {
+  IMarkdownHeadingToken,
+  IMarkdownParser,
+  IRenderMime
+} from '@jupyterlab/rendermime';
 import {
+  removeMath,
   RenderMimeRegistry,
   standardRendererFactories
 } from '@jupyterlab/rendermime';
@@ -35,6 +39,7 @@ import {
 import { ServiceManager } from '@jupyterlab/services';
 import { ServiceManagerMock } from '@jupyterlab/services/lib/testutils';
 import { UUID } from '@lumino/coreutils';
+import type { Marked, Tokens } from 'marked';
 import * as defaultContent from './default.json';
 import type { INotebookModel } from './model';
 import { NotebookModel } from './model';
@@ -195,9 +200,7 @@ export namespace NBTestUtils {
    * Create a notebook widget.
    */
   export function createNotebook(sessionContext?: ISessionContext): Notebook {
-    const parser: IMarkdownParser = createMarkdownParser(
-      new EditorLanguageRegistry()
-    );
+    const parser = Private.createMarkdownParser();
     let history = sessionContext
       ? {
           kernelHistory: new NotebookHistory({ sessionContext: sessionContext })
@@ -303,5 +306,116 @@ namespace Private {
       manager = new ServiceManager({ standby: 'never' });
     }
     return manager;
+  }
+
+  /**
+   * Create a Markdown parser that gives the output of the markedparser
+   * extension when no languages are registered.
+   *
+   * #### Notes
+   * Importing the extension would make every package that depends on this
+   * one install Mermaid.
+   */
+  export function createMarkdownParser(): IMarkdownParser {
+    let marked: Promise<Marked> | null = null;
+    const load = () =>
+      (marked ??= import('marked').then(
+        ({ Marked }) =>
+          new Marked({
+            async: true,
+            gfm: true,
+            renderer: { code: renderCode }
+          })
+      ));
+    return {
+      render: async (source: string): Promise<string> =>
+        (await load()).parse(source),
+      getHeadingTokens: async (
+        source: string,
+        mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+      ): Promise<IMarkdownHeadingToken[]> =>
+        getHeadingTokens(await load(), source, mathParseOptions)
+    };
+  }
+
+  /**
+   * Render a code block with a language as the extension does for a language
+   * that it cannot highlight.
+   */
+  function renderCode({ text, lang }: Tokens.Code): string | false {
+    if (!lang) {
+      return false;
+    }
+    const code = document.createElement('code');
+    code.textContent = text;
+    return `<pre><code class="language-${lang}">${code.innerHTML}</code></pre>`;
+  }
+
+  /**
+   * Find the headings of Markdown source as the extension does.
+   */
+  function getHeadingTokens(
+    marked: Marked,
+    source: string,
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions
+  ): IMarkdownHeadingToken[] {
+    // Single `$` math over several lines is often dollar amounts, so the lexer
+    // reads it as text.
+    const { text, math } = removeMath(source, mathParseOptions);
+    const headings: IMarkdownHeadingToken[] = [];
+    let line = 0;
+    for (const token of marked.lexer(restoreMath(text, math, spansLines))) {
+      const raw = restoreMath(token.raw, math);
+      if (
+        token.type === 'heading' ||
+        (token.type === 'html' && isHeadingTag(token.raw)) ||
+        (token.type === 'paragraph' &&
+          token.tokens?.some(t => t.type === 'html' && isHeadingTag(t.raw)))
+      ) {
+        headings.push({ raw, line });
+      }
+      line += raw.split('\n').length - 1;
+    }
+    return headings;
+  }
+
+  function isHeadingTag(raw: string): boolean {
+    return /^<h[1-6]\b[^>]*>/i.test(raw);
+  }
+
+  function spansLines(math: string): boolean {
+    return /^\$[^$]/.test(math) && math.includes('\n');
+  }
+
+  /**
+   * Put back the math source hidden by `removeMath` that `filter` accepts,
+   * undoing the HTML escaping it applies.
+   */
+  function restoreMath(
+    text: string,
+    math: string[],
+    filter: (source: string) => boolean = () => true
+  ): string {
+    const placeholder = /@@(\d+)@@/g;
+    let restored = '';
+    let end = 0;
+    let match: RegExpExecArray | null;
+    while ((match = placeholder.exec(text)) !== null) {
+      const source: string | undefined = math[Number(match[1])];
+      if (source === undefined) {
+        // Text such as `@@1` right before a placeholder forms a `@@n@@` that
+        // has no math: look for the placeholder from the next character.
+        placeholder.lastIndex = match.index + 1;
+      } else if (filter(source)) {
+        restored +=
+          text.slice(end, match.index) +
+          source
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&');
+        end = placeholder.lastIndex;
+      }
+    }
+    return restored + text.slice(end);
   }
 }

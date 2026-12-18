@@ -318,6 +318,44 @@ export function run(
 }
 
 /**
+ * Read fields of the npm registry document of a package with `npm view`.
+ *
+ * @param spec - A package name, with an optional version, range or tag.
+ * @param fields - The fields to read, such as `versions` or `dist-tags`.
+ *
+ * @returns The field value for one field, or an object keyed by field.
+ *
+ * #### Notes
+ * `npm view` applies the npm configuration, so the registry and its
+ * credentials are the ones that `npm publish` uses.
+ * A field of a range that matches several versions is an array of values.
+ */
+export function npmView(spec: string, fields: string[]): unknown {
+  const args = ['view', spec, ...fields, '--json', '--prefer-online'];
+  const options = { encoding: 'utf8', stdio: 'pipe' } as const;
+  let output: string;
+  if (process.platform === 'win32') {
+    // Node starts npm.cmd only through a shell, so run the script it wraps.
+    const npmCli = path.join(
+      path.dirname(process.execPath),
+      'node_modules',
+      'npm',
+      'bin',
+      'npm-cli.js'
+    );
+    output = childProcess.execFileSync(
+      process.execPath,
+      [npmCli, ...args],
+      options
+    );
+  } else {
+    output = childProcess.execFileSync('npm', args, options);
+  }
+  output = output.trim();
+  return output ? JSON.parse(output) : undefined;
+}
+
+/**
  * Get a graph that has all of the package data for the local packages and their
  * first order dependencies.
  */
