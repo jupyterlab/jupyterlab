@@ -27,8 +27,10 @@ function server(script, port) {
     baseURL: `http://localhost:${port}`,
     webServer: {
       name: `jlpm ${script}`,
-      // An install or a build by the dev build check would not end before the timeout
-      command: `jlpm ${script} --skip-dev-build`,
+      // An install or a build by the dev build check would not end before the timeout.
+      // The scripts keep the default port, for the snapshot update workflow: it
+      // starts them by hand, also on branches where the tests use the port 8888.
+      command: `jlpm ${script} --skip-dev-build --port ${port}`,
       url: `http://localhost:${port}/lab`,
       // Playwright starts one server for each project: projects with the same
       // server reuse the first one, and so does a run with a server started by hand

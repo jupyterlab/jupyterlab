@@ -681,10 +681,10 @@ The tests are grouped in projects, defined in [`playwright.config.js`](playwrigh
 
 Before running the tests, build JupyterLab with `jlpm build` at the root of the repository. The servers start with the option `--skip-dev-build`, so they do not build it.
 
-Select the projects to run with the CLI option `--project <name>`:
+Select the projects to run with the CLI option `--project=<name>`:
 
 ```
-jlpm playwright test --project galata
+jlpm playwright test --project=galata
 ```
 
 Playwright starts the server of each selected project, waits until it is ready, and stops it when the tests end. The server log is printed in the terminal, with the server script as a prefix. With no `--project` option, Playwright runs all the projects and starts the three servers. [UI mode](https://playwright.dev/docs/test-ui-mode) also starts the three servers, and stops them when you close it.
@@ -699,10 +699,16 @@ When a server is already running on a project's port, Playwright uses it and doe
 jlpm start
 ```
 
+The server scripts use the port 8888 by default. For the other servers, set the port of the project:
+
+```
+jlpm start:doc --port 8898
+```
+
 To run the tests against a server at another URL, launch that server without credentials and set the environment variable `TARGET_URL` to its URL. Playwright then starts no server, and all the projects use that URL.
 
 ```
-TARGET_URL=http://localhost:9999 jlpm playwright test --project jupyterlab
+TARGET_URL=http://localhost:9999 jlpm playwright test --project=jupyterlab
 ```
 
 ## Configuration

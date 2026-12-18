@@ -751,7 +751,7 @@ Main reasons for UI test failures are:
    PR / commit is causing visual regression, then debug and fix the regression caused.
    You can locally run and debug the UI tests to fix the visual regression. To debug your
    test, you may run
-   `PWDEBUG=1 jlpm playwright test --project jupyterlab <path-to-test-file>`. Once you
+   `PWDEBUG=1 jlpm playwright test --project=jupyterlab <path-to-test-file>`. Once you
    have a fix, you can push the change to your GitHub branch and test with GitHub actions.
 
 2. **An intended update to user interface**:
@@ -782,7 +782,7 @@ Build JupyterLab with `jlpm build`, then run the tests of a Playwright project f
 
 ```bash
 cd galata
-jlpm playwright test --project jupyterlab test/jupyterlab/notebook-run.test.ts
+jlpm playwright test --project=jupyterlab test/jupyterlab/notebook-run.test.ts
 ```
 
 Playwright starts the JupyterLab server that the project needs and stops it when the
