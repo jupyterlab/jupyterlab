@@ -27,7 +27,7 @@ jobs:
           }
           if [[ "${BRANCH}" == "${DEFAULT_BRANCH}" ]]; then
             # Pushes to the default branch are tested only when they change dependencies
-            for workflow in galata.yml linuxjs-tests.yml linuxtests.yml codeql-analysis.yml check-external-links.yml; do
+            for workflow in galata.yml linuxjs-tests.yml linuxtests.yml; do
               start "${workflow}"
             done
           else
@@ -41,6 +41,8 @@ jobs:
             start galata.yml -f jobs=skipped
             start linuxtests.yml -f jobs=skipped
           fi
+          start codeql-analysis.yml
+          start check-external-links.yml
           start macostests.yml
           start windowstests.yml
           (( ${#failed[@]} == 0 ))
