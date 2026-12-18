@@ -496,11 +496,7 @@ const CustomTemplateFactory = (options: FormComponent.ILabCustomizerProps) =>
           !JSONExt.deepEqual(formData, defaultValue);
       }
 
-      const needsDescription =
-        !isRoot &&
-        schema.type != 'object' &&
-        id !=
-          'jp-SettingsEditor-@jupyterlab/shortcuts-extension:shortcuts_shortcuts';
+      const needsDescription = !isRoot && schema.type != 'object';
 
       // While we can implement "remove" button for array items in array template,
       // object templates do not provide a way to do this instead we need to add
