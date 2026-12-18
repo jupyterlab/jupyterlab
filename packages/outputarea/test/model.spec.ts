@@ -183,6 +183,78 @@ describe('outputarea/model', () => {
         expect(model.get(0).toJSON().text).toBe('abc\n-');
       });
 
+      it('should erase to the end of the line on ESC[K', () => {
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['Processing 95%']
+        });
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['\r\x1b[K']
+        });
+        expect(model.get(0).toJSON().text).toBe('');
+      });
+
+      it('should treat colour sequences as zero-width when overwriting', () => {
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['\x1b[32mProcessing\x1b[39m 95%']
+        });
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['\r' + ' '.repeat('Processing 95%'.length) + '\r']
+        });
+        const text = model.get(0).toJSON().text as string;
+        // Colour sequences stay for the renderer, visible text is cleared.
+        expect(text.replace(/\x1b\[[0-9;]*m/g, '')).toBe(
+          ' '.repeat('Processing 95%'.length)
+        );
+        expect(text).toContain('\x1b[32m');
+      });
+
+      it('should honour erase-in-line variants without moving the cursor', () => {
+        const cases: Array<[string, string]> = [
+          // Erase from cursor to end of line.
+          ['abcd\r\x1b[0Kx', 'x'],
+          // Erase from start of line through the cursor, cursor preserved.
+          ['abcd\r\x1b[1Kx', 'xbcd'],
+          ['abc\x1b[2Kx', '   x'],
+          ['abc\x1b[K', 'abc'],
+          // Only the current line is erased.
+          ['one\ntwo\r\x1b[K', 'one\n'],
+          ['one\ntwo\x1b[2Kx', 'one\n   x']
+        ];
+        for (const [input, expected] of cases) {
+          const fresh = new OutputAreaModel();
+          fresh.add({ name: 'stdout', output_type: 'stream', text: [input] });
+          expect(fresh.get(0).toJSON().text).toBe(expected);
+          fresh.dispose();
+        }
+      });
+
+      it('should handle ANSI sequences split across stream messages', () => {
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['Processing 95%\r\x1b[']
+        });
+        model.add({ name: 'stdout', output_type: 'stream', text: ['K'] });
+        expect(model.get(0).toJSON().text).toBe('');
+      });
+
+      it('should not delete text on unsupported escape sequences', () => {
+        model.add({
+          name: 'stdout',
+          output_type: 'stream',
+          text: ['abc\r\x1b[3Kx']
+        });
+        expect(model.get(0).toJSON().text).toBe('xbc');
+      });
+
       it('should correctly merge lines if the first line does not end with new line', () => {
         model.add({
           name: 'stdout',
