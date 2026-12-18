@@ -40,6 +40,37 @@ describe('@jupyterlab/coreutils', () => {
         expect(codeblocks.length).toBe(1);
         expect(codeblocks[0].code).toBe('a = 10\nb = 20\n');
       });
+
+      it('should find a block without a closing fence', () => {
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(
+          '```python\nprint(1)\n'
+        );
+
+        expect(codeblocks.length).toBe(1);
+        expect(codeblocks[0].startLine).toBe(0);
+        expect(codeblocks[0].endLine).toBe(1);
+        expect(codeblocks[0].code).toBe('print(1)\n');
+      });
+
+      it('should find a block without a closing fence or trailing newline', () => {
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(
+          '```python\nprint(1)'
+        );
+
+        expect(codeblocks.length).toBe(1);
+        expect(codeblocks[0].startLine).toBe(0);
+        expect(codeblocks[0].endLine).toBe(1);
+        expect(codeblocks[0].code).toBe('print(1)\n');
+      });
+
+      it('should find an empty block without a closing fence', () => {
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks('```\n');
+
+        expect(codeblocks.length).toBe(1);
+        expect(codeblocks[0].startLine).toBe(0);
+        expect(codeblocks[0].endLine).toBe(0);
+        expect(codeblocks[0].code).toBe('');
+      });
     });
   });
 });
