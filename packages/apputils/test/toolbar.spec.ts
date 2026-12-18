@@ -1,9 +1,10 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import type { SessionContext, ToolbarRegistry } from '@jupyterlab/apputils';
+import type { ToolbarRegistry } from '@jupyterlab/apputils';
 import {
   createToolbarFactory,
+  SessionContext,
   SessionContextDialogs,
   Toolbar,
   ToolbarWidgetRegistry
@@ -78,6 +79,46 @@ describe('@jupyterlab/apputils', () => {
           await framePromise();
           const node = item.node.querySelector('.jp-Toolbar-kernelName')!;
           expect(node.textContent).toBe(sessionContext.kernelDisplayName);
+        });
+
+        it('should reflect the lock and tooltip of a linked notebook', async () => {
+          await sessionContext.initialize();
+          const linked = new SessionContext({
+            kernelManager: sessionContext.kernelManager,
+            sessionManager: sessionContext.sessionManager,
+            specsManager: sessionContext.specsManager,
+            path: sessionContext.path,
+            type: 'console'
+          });
+          const item = Toolbar.createKernelNameItem(
+            linked,
+            new SessionContextDialogs()
+          );
+          try {
+            await linked.initialize();
+            Widget.attach(item, document.body);
+            await framePromise();
+            const button = item.node.querySelector('.jp-Toolbar-kernelName')!;
+            expect(button.getAttribute('aria-disabled')).toBe('false');
+            sessionContext.kernelPreference = {
+              name: sessionContext.session!.kernel!.name,
+              locked: true
+            };
+            await framePromise();
+            expect(button.getAttribute('aria-disabled')).toBe('true');
+            expect(button.getAttribute('title')).toContain(
+              sessionContext.name || sessionContext.path
+            );
+            sessionContext.kernelPreference = {
+              ...sessionContext.kernelPreference,
+              locked: false
+            };
+            await framePromise();
+            expect(button.getAttribute('aria-disabled')).toBe('false');
+          } finally {
+            item.dispose();
+            linked.dispose();
+          }
         });
 
         it('should be disabled when the kernel choice is locked', async () => {
