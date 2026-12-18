@@ -71,6 +71,12 @@ class CheckForUpdateABC(abc.ABC):
 
     logger: logging.Logger
 
+    # Opt-in stable identity for the notification id. When set, the
+    # handler hashes this instead of the (possibly translated) message,
+    # so the id does not change with the locale. Subclasses that return
+    # a plain string or None leave it as None and keep the old behavior.
+    notification_identity: str | None = None
+
     def __init__(self, version: str) -> None:
         self.version = version
 
@@ -115,16 +121,34 @@ class CheckForUpdate(CheckForUpdateABC):
             data = json.loads(response.body).get("info")
             last_version = data["version"]
         except Exception as e:
+            self.notification_identity = None
             self.logger.debug("Failed to get latest version", exc_info=e)
             return None
         else:
             if parse(self.version) < parse(last_version):
                 trans = translator.load("jupyterlab")
+                # The untranslated message doubles as the notification
+                # identity: hashing it keeps the id stable across locales
+                # (and identical to the id English users already have)
+                # while still changing with the version.
+                canonical = f"A newer version ({last_version}) of JupyterLab is available."
+                self.notification_identity = canonical
+                try:
+                    message = trans.gettext(
+                        "A newer version ({version}) of JupyterLab is available."
+                    ).format(version=last_version)
+                except (IndexError, KeyError, ValueError):
+                    self.logger.warning(
+                        "Malformed translation of the update notification; "
+                        "falling back to the English message."
+                    )
+                    message = canonical
                 return (
-                    trans.gettext(f"A newer version ({last_version}) of JupyterLab is available."),
+                    message,
                     (trans.gettext("Read more…"), f"{JUPYTERLAB_RELEASE_URL}{last_version}"),
                 )
             else:
+                self.notification_identity = None
                 return None
 
 
@@ -186,7 +210,8 @@ class CheckForUpdateHandler(APIHandler):
         if out:
             message, link = (out, ()) if isinstance(out, str) else out
             now = datetime.now(tz=UTC).timestamp() * 1000.0
-            hash_ = hashlib.sha1(message.encode()).hexdigest()  # noqa: S324
+            identity = getattr(self.update_checker, "notification_identity", None) or message
+            hash_ = hashlib.sha1(identity.encode()).hexdigest()  # noqa: S324
             notification = Notification(
                 message=message,
                 createdAt=now,
@@ -285,7 +310,7 @@ class NewsHandler(APIHandler):
                         link=None
                         if entry_link is None
                         else (
-                            trans.__("Open full post"),
+                            trans.gettext("Open full post"),
                             entry_link,
                         ),
                         options={
