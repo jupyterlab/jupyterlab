@@ -55,7 +55,7 @@
     "@jupyterlab/services": "^7.7.0",
     "@jupyterlab/settingregistry": "^4.7.0",
     "@lumino/coreutils": "^2.2.3",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.66.0",
     "fs-extra": "^10.1.0",
     "json5": "^2.2.3",
     "path": "~0.12.7",
