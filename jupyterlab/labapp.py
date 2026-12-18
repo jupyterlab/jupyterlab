@@ -805,6 +805,10 @@ class LabApp(NotebookConfigShimMixin, LabServerApp):
         page_config["token"] = self.serverapp.identity_provider.token
         page_config["exposeAppInBrowser"] = self.expose_app_in_browser
         page_config["quitButton"] = self.serverapp.quit_button
+        identity_provider = self.serverapp.identity_provider
+        page_config["logoutAvailable"] = (
+            identity_provider.login_available and identity_provider.logout_available
+        )
         page_config["allow_hidden_files"] = self.serverapp.contents_manager.allow_hidden
         page_config["preferredPathIsHome"] = self._preferred_path_is_home()
         # The locale that the "default" language setting resolves to

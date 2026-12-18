@@ -558,11 +558,12 @@ function createFileMenu(
     }
   });
 
+  const logoutAvailable = PageConfig.getOption('logoutAvailable') === 'true';
   commands.addCommand(CommandIDs.logout, {
     label: trans.__('Log Out'),
     caption: trans.__('Log out of %1', app.name),
-    isVisible: () => menu.quitEntry,
-    isEnabled: () => menu.quitEntry,
+    isVisible: () => logoutAvailable,
+    isEnabled: () => logoutAvailable,
     describedBy: {
       args: {
         type: 'object',
