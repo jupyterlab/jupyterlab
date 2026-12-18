@@ -58,6 +58,21 @@ of JupyterLab, including new themes, file editors, and custom components.
 JupyterLab uses the same [notebook document format](https://nbformat.readthedocs.io/en/latest/)
 as the classic Jupyter Notebook.
 
+## Take a quick tour in your browser
+
+Open [JupyterLab in JupyterLite](https://jupyter.org/try-jupyter/lab/) to try
+the interface without installing anything.
+
+1. In the **Launcher**, select the **Python (Pyodide)** notebook tile.
+   If the Launcher is closed, open it from **File → New Launcher**.
+2. Type `print("Hello, JupyterLab!")` in the first cell and press
+   **Shift+Enter** to run it. The first run may take a moment while Python loads.
+3. Find your notebook in the **File Browser** on the left. Open another
+   file, then drag its tab to the side of the notebook to see both at once.
+
+When you're ready to explore further, see the {ref}`JupyterLab interface <interface>`
+guide or {doc}`install JupyterLab locally <installation>`.
+
 (classic)=
 
 ## What will happen to the Classic Notebook?
