@@ -15,6 +15,37 @@ var chromiumArgs = [
 // Set by the UI Tests workflow in a repository that sets the variable of the same name
 var saveRunnerTime = process.env.CI_SAVE_RUNNER_TIME === 'true';
 
+/**
+ * Project options for the JupyterLab server that a script of package.json starts.
+ */
+function server(script, port) {
+  // The tests run against the server at TARGET_URL when it is set
+  if (process.env.TARGET_URL) {
+    return {};
+  }
+  return {
+    baseURL: `http://localhost:${port}`,
+    webServer: {
+      name: `jlpm ${script}`,
+      // An install or a build by the dev build check would not end before the timeout
+      command: `jlpm ${script} --skip-dev-build`,
+      url: `http://localhost:${port}/lab`,
+      // Playwright starts one server for each project: projects with the same
+      // server reuse the first one, and so does a run with a server started by hand
+      reuseExistingServer: true,
+      // The server shuts down its kernels and removes its temporary files
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
+      timeout: 120000
+    }
+  };
+}
+
+// One port for each server configuration: with no --project option, and in UI
+// mode, Playwright starts the servers of all the projects
+var defaultServer = server('start', 8888);
+var documentationServer = server('start:doc', 8898);
+var cspServer = server('start:csp', 8899);
+
 module.exports = {
   ...baseConfig,
   reporter: process.env.CI
@@ -38,7 +69,9 @@ module.exports = {
       ],
       testIgnore: '**/.ipynb_checkpoints/**',
       timeout: 90000,
+      webServer: documentationServer.webServer,
       use: {
+        baseURL: documentationServer.baseURL,
         launchOptions: {
           // Force slow motion
           slowMo: 30,
@@ -50,7 +83,9 @@ module.exports = {
       name: 'galata',
       testMatch: 'test/galata/**',
       testIgnore: '**/.ipynb_checkpoints/**',
+      webServer: defaultServer.webServer,
       use: {
+        baseURL: defaultServer.baseURL,
         launchOptions: {
           args: chromiumArgs
         }
@@ -60,7 +95,9 @@ module.exports = {
       name: 'csp',
       testMatch: 'test/csp/**',
       testIgnore: '**/.ipynb_checkpoints/**',
+      webServer: cspServer.webServer,
       use: {
+        baseURL: cspServer.baseURL,
         launchOptions: {
           args: chromiumArgs
         }
@@ -75,7 +112,9 @@ module.exports = {
       testIgnore: '**/.ipynb_checkpoints/**',
       retries: 0,
       timeout: 120000,
+      webServer: defaultServer.webServer,
       use: {
+        baseURL: defaultServer.baseURL,
         launchOptions: {
           args: chromiumArgs
         }
@@ -88,7 +127,9 @@ module.exports = {
         'test/jupyterlab/**/*.spec.ts'
       ],
       testIgnore: '**/.ipynb_checkpoints/**',
+      webServer: defaultServer.webServer,
       use: {
+        baseURL: defaultServer.baseURL,
         contextOptions: {
           permissions: ['clipboard-read', 'clipboard-write']
         },
@@ -107,7 +148,9 @@ module.exports = {
         'test/jupyterlab/**/*.spec.ts'
       ],
       testIgnore: '**/.ipynb_checkpoints/**',
+      webServer: defaultServer.webServer,
       use: {
+        baseURL: defaultServer.baseURL,
         contextOptions: {
           // https://github.com/microsoft/playwright/issues/13037
           permissions: []

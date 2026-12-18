@@ -666,18 +666,44 @@ jlpm
 jlpm build
 ```
 
-For tests to be run, a JupyterLab instance must be up and running. Launch it without credentials. Tests expect to connect JupyterLab from `localhost:8888` by default. If a different URL is to be used, it can be specified by defining `TARGET_URL` environment variable or setting the Playwright `baseURL` fixture.
+### Running tests
+
+The tests are grouped in projects, defined in [`playwright.config.js`](playwright.config.js). Each project runs against a JupyterLab server, and some projects need their own server configuration:
+
+| Project              | Tests                                            | Server script    | Port |
+| -------------------- | ------------------------------------------------ | ---------------- | ---- |
+| `galata`             | Galata helpers and fixtures                      | `jlpm start`     | 8888 |
+| `jupyterlab`         | JupyterLab, in Chromium                          | `jlpm start`     | 8888 |
+| `jupyterlab-firefox` | JupyterLab, in Firefox                           | `jlpm start`     | 8888 |
+| `memory-leak`        | Memory leaks                                     | `jlpm start`     | 8888 |
+| `documentation`      | Screenshots of the user documentation            | `jlpm start:doc` | 8898 |
+| `csp`                | JupyterLab with a strict Content Security Policy | `jlpm start:csp` | 8899 |
+
+Before running the tests, build JupyterLab with `jlpm build` at the root of the repository. The servers start with the option `--skip-dev-build`, so they do not build it.
+
+Select the projects to run with the CLI option `--project <name>`:
+
+```
+jlpm playwright test --project galata
+```
+
+Playwright starts the server of each selected project, waits until it is ready, and stops it when the tests end. The server log is printed in the terminal, with the server script as a prefix. With no `--project` option, Playwright runs all the projects and starts the three servers. [UI mode](https://playwright.dev/docs/test-ui-mode) also starts the three servers, and stops them when you close it.
+
+> The JupyterLab root directory is randomly generated in the temporary folder (prefixed with _galata-test-_). Set the environment variable `JUPYTERLAB_GALATA_ROOT_DIR` to use another directory.
+
+#### Using a server that is already running
+
+When a server is already running on a project's port, Playwright uses it and does not stop it. To keep a server between test runs, or to read its log in another terminal, start it yourself with the project's server script before you run the tests. For example, for the `jupyterlab` project:
 
 ```
 jlpm start
 ```
 
-> The JupyterLab root directory is randomly generated in the temporary folder (prefixed with _galata-test-_).
+To run the tests against a server at another URL, launch that server without credentials and set the environment variable `TARGET_URL` to its URL. Playwright then starts no server, and all the projects use that URL.
 
-### Running tests
-
-Tests are grouped in two projects: `galata` and `jupyterlab`. The first one is testing Galata helpers and fixtures when the other one is running all tests for Jupyterlab.
-By default, both projects will be executed when running `jlpm test`. But you can select one project with the CLI option `--project <project-id>`.
+```
+TARGET_URL=http://localhost:9999 jlpm playwright test --project jupyterlab
+```
 
 ## Configuration
 
