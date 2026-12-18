@@ -3471,7 +3471,7 @@ namespace Private {
     const lastCell = cells[cells.length - 1];
     notebook.mode = 'command';
 
-    let initializingDialogShown = false;
+    let skippedCodeCells = false;
     const options: INotebookCellExecutor.IRunCellOptions[] = [];
     for (const cell of cells) {
       if (
@@ -3479,9 +3479,9 @@ namespace Private {
         notebook.notebookConfig.enableKernelInitNotification &&
         sessionContext &&
         sessionContext.kernelDisplayStatus === 'initializing' &&
-        !initializingDialogShown
+        !skippedCodeCells
       ) {
-        initializingDialogShown = true;
+        skippedCodeCells = true;
         translator = translator || nullTranslator;
         const trans = translator.load('jupyterlab');
         Notification.emit(
@@ -3498,7 +3498,7 @@ namespace Private {
       if (
         cell.model.type === 'code' &&
         notebook.notebookConfig.enableKernelInitNotification &&
-        initializingDialogShown
+        skippedCodeCells
       ) {
         continue;
       }
@@ -3518,7 +3518,7 @@ namespace Private {
         // Post an update request.
         notebook.update();
 
-        return success && options.length === cells.length;
+        return success && !skippedCodeCells;
       })
       .catch(reason => {
         if (reason.message.startsWith('KernelReplyNotOK')) {
