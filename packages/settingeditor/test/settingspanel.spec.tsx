@@ -3,7 +3,6 @@
 import type { ISettingRegistry, Settings } from '@jupyterlab/settingregistry';
 import { SettingRegistry } from '@jupyterlab/settingregistry';
 import { nullTranslator } from '@jupyterlab/translation';
-import type { IFormRenderer } from '@jupyterlab/ui-components';
 import { FormComponent, FormRendererRegistry } from '@jupyterlab/ui-components';
 import { Signal } from '@lumino/signaling';
 import React from 'react';
@@ -65,11 +64,11 @@ describe('@jupyterlab/settingeditor', () => {
       editorRegistry.addRenderer(`${id}.hidden`, {
         fieldRenderer: () => null,
         description: null
-      } as IFormRenderer);
+      });
       editorRegistry.addRenderer(`${id}.replaced`, {
         fieldRenderer: () => null,
         description: 'Custom description'
-      } as IFormRenderer);
+      });
 
       const sender = {} as PluginList;
       const component = renderer.create(

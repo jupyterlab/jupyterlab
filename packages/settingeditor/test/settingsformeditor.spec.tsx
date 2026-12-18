@@ -11,6 +11,7 @@ import { FormComponent } from '@jupyterlab/ui-components';
 import { TestConnector } from './utils';
 import type { IChangeEvent } from '@rjsf/core';
 import type { ReadonlyPartialJSONObject } from '@lumino/coreutils';
+import type { SettingsEditor } from '../src/settingseditor';
 
 class RecordingConnector extends TestConnector {
   readonly saveRequests: string[] = [];
@@ -260,6 +261,153 @@ describe('@jupyterlab/settingeditor', () => {
         'button'
       ]);
       component.unmount();
+    });
+
+    describe('#render()', () => {
+      const renderers = {
+        alpha: {
+          hidden: { fieldRenderer: () => null, description: null },
+          replaced: {
+            fieldRenderer: () => null,
+            description: 'Custom description'
+          },
+          emptied: { fieldRenderer: () => null, description: '' },
+          added: {
+            fieldRenderer: () => null,
+            description: 'Added description'
+          },
+          unknown: { fieldRenderer: () => null, description: null }
+        }
+      };
+
+      function editor(
+        filteredValues: SettingsEditor.PluginMatch = { kind: 'all' }
+      ): JSX.Element {
+        return (
+          <SettingsFormEditor
+            filteredValues={filteredValues}
+            hasError={() => void 0}
+            onSelect={() => void 0}
+            renderers={renderers}
+            settings={settings!}
+            translator={nullTranslator}
+            updateDirtyState={() => void 0}
+          />
+        );
+      }
+
+      beforeEach(async () => {
+        connector.schemas['alpha'] = {
+          type: 'object',
+          description: 'Plugin description',
+          properties: {
+            hidden: {
+              type: 'string',
+              description: 'Original hidden description',
+              default: 'a'
+            },
+            replaced: {
+              type: 'string',
+              description: 'Original replaced description',
+              default: 'b'
+            },
+            emptied: {
+              type: 'string',
+              description: 'Original emptied description',
+              default: 'c'
+            },
+            added: { type: 'string', default: 'd' },
+            untouched: {
+              type: 'string',
+              description: 'Untouched description',
+              default: 'e'
+            }
+          }
+        };
+        settings = (await registry.load('alpha')) as Settings;
+      });
+
+      it('should hide, replace and add descriptions from renderers', () => {
+        const component = renderer.create(editor());
+        const form = component.root.findByType(FormComponent);
+        const properties = form.props.schema.properties;
+
+        expect(properties.hidden).not.toHaveProperty('description');
+        expect(properties.replaced.description).toBe('Custom description');
+        expect(properties.emptied.description).toBe('');
+        expect(properties.added.description).toBe('Added description');
+        expect(properties.untouched.description).toBe('Untouched description');
+        expect(form.props.schema.description).toBe('Plugin description');
+        expect(form.props.fields.hidden).toBe(
+          renderers.alpha.hidden.fieldRenderer
+        );
+        expect(form.props.uiSchema.hidden).toEqual({ 'ui:field': 'hidden' });
+        const rendered = JSON.stringify(component.toJSON());
+        expect(rendered).not.toContain('Original hidden description');
+        expect(rendered).toContain('Custom description');
+        component.unmount();
+      });
+
+      it('should not mutate the original schema', () => {
+        const component = renderer.create(editor());
+        expect(settings!.schema.properties!.hidden.description).toBe(
+          'Original hidden description'
+        );
+        expect(settings!.schema.properties!.replaced.description).toBe(
+          'Original replaced description'
+        );
+        component.unmount();
+      });
+
+      it('should keep overrides when filtering by search', () => {
+        const component = renderer.create(
+          editor({
+            kind: 'properties',
+            matches: [
+              { matchedBy: 'key', label: 'replaced', path: ['replaced'] }
+            ]
+          })
+        );
+        let form = component.root.findByType(FormComponent);
+        expect(Object.keys(form.props.schema.properties)).toEqual(['replaced']);
+        expect(form.props.schema.properties.replaced.description).toBe(
+          'Custom description'
+        );
+
+        component.update(editor());
+        form = component.root.findByType(FormComponent);
+        expect(form.props.schema.properties.replaced.description).toBe(
+          'Custom description'
+        );
+        expect(form.props.schema.properties.hidden).not.toHaveProperty(
+          'description'
+        );
+        component.unmount();
+      });
+
+      it('should apply descriptions from widget-only renderers', () => {
+        const component = renderer.create(
+          <SettingsFormEditor
+            filteredValues={{ kind: 'all' }}
+            hasError={() => void 0}
+            onSelect={() => void 0}
+            renderers={{
+              alpha: {
+                hidden: { widgetRenderer: () => null, description: null }
+              }
+            }}
+            settings={settings!}
+            translator={nullTranslator}
+            updateDirtyState={() => void 0}
+          />
+        );
+        const form = component.root.findByType(FormComponent);
+        expect(form.props.schema.properties.hidden).not.toHaveProperty(
+          'description'
+        );
+        expect(form.props.uiSchema.hidden).toBeUndefined();
+        component.unmount();
+      });
     });
 
     describe('#reset()', () => {

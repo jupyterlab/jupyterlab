@@ -7,13 +7,15 @@ import React, { useEffect, useState } from 'react';
 
 import type { Settings } from '@jupyterlab/settingregistry';
 import type { ITranslator } from '@jupyterlab/translation';
-import type { IFormRendererRegistry } from '@jupyterlab/ui-components';
+import type {
+  IFormRenderer,
+  IFormRendererRegistry
+} from '@jupyterlab/ui-components';
 import type { ISignal } from '@lumino/signaling';
 import type { PluginList } from './pluginlist';
 import { SettingsFormEditor } from './SettingsFormEditor';
 import { SettingsEditorPlaceholder } from './InstructionsPlaceholder';
 
-import type { Field } from '@rjsf/utils';
 import type { SettingsEditor } from './settingseditor';
 export interface ISettingsPanelProps {
   /**
@@ -132,7 +134,7 @@ export const SettingsPanel: React.FC<ISettingsPanelProps> = ({
   const renderers = React.useMemo(
     () =>
       Object.entries(editorRegistry.renderers).reduce<{
-        [plugin: string]: { [property: string]: Field };
+        [plugin: string]: { [property: string]: IFormRenderer };
       }>((agg, [id, renderer]) => {
         const splitPosition = id.lastIndexOf('.');
         const pluginId = id.substring(0, splitPosition);
@@ -140,8 +142,8 @@ export const SettingsPanel: React.FC<ISettingsPanelProps> = ({
         if (!agg[pluginId]) {
           agg[pluginId] = {};
         }
-        if (!agg[pluginId][propertyName] && renderer.fieldRenderer) {
-          agg[pluginId][propertyName] = renderer.fieldRenderer;
+        if (!agg[pluginId][propertyName]) {
+          agg[pluginId][propertyName] = renderer;
         }
         return agg;
       }, {}),
