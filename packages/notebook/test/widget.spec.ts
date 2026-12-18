@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { CommandLinker } from '@jupyterlab/apputils';
+import { CommandLinker, Printing } from '@jupyterlab/apputils';
 import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
 import {
   CodeCell,
@@ -1029,6 +1029,67 @@ describe('@jupyter/notebook', () => {
         expect(widget.methods).toEqual(
           expect.arrayContaining(['onCellRemoved'])
         );
+      });
+    });
+
+    describe('#[Printing.symbol]()', () => {
+      const createNotebook = (windowingMode: 'defer' | 'full') => {
+        const widget = new StaticNotebook({
+          ...options,
+          notebookConfig: { ...notebookConfig, windowingMode }
+        });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(
+          0,
+          Array.from({ length: 50 }, (_, i) => ({
+            cell_type: 'code',
+            source: `x = ${i}`
+          }))
+        );
+        Widget.attach(widget, document.body);
+        return widget;
+      };
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it.each(['defer', 'full'] as const)(
+        'should print every cell of a notebook in %s windowing mode',
+        async windowingMode => {
+          const widget = createNotebook(windowingMode);
+          let renderedCells = 0;
+          const print = jest.spyOn(window, 'print').mockImplementation(() => {
+            renderedCells = widget.widgets.filter(
+              cell => !cell.isPlaceholder() && widget.node.contains(cell.node)
+            ).length;
+            window.dispatchEvent(new Event('afterprint'));
+          });
+
+          const printNotebook = Printing.getPrintFunction(widget);
+          expect(printNotebook).not.toBeNull();
+          await printNotebook?.();
+
+          expect(print).toHaveBeenCalledTimes(1);
+          expect(renderedCells).toBe(widget.widgets.length);
+          widget.dispose();
+        }
+      );
+
+      it('should restore windowing after printing', async () => {
+        const widget = createNotebook('full');
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        let positionWhilePrinting = '';
+        jest.spyOn(window, 'print').mockImplementation(() => {
+          positionWhilePrinting = widget.viewportNode.style.position;
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        await Printing.getPrintFunction(widget)?.();
+
+        expect(positionWhilePrinting).toBe('relative');
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        widget.dispose();
       });
     });
 
