@@ -1,11 +1,17 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { expectFailure, isFulfilled, JupyterServer } from '@jupyterlab/testing';
-import { PromiseDelegate } from '@lumino/coreutils';
+import {
+  expectFailure,
+  isFulfilled,
+  JupyterServer,
+  testEmission
+} from '@jupyterlab/testing';
+import { PromiseDelegate, UUID } from '@lumino/coreutils';
 import type { Kernel } from '../../src';
 import { CommsOverSubshells, KernelManager, KernelMessage } from '../../src';
 import type { CommHandler } from '../../src/kernel/comm';
+import { KernelTester } from '../utils';
 
 const BLIP = `
 from ipykernel.comm import Comm
@@ -39,6 +45,39 @@ def target_func(comm, msg):
     comm.on_msg(create_recv(comm))
 get_ipython().kernel.comm_manager.register_target("test", target_func)
 `;
+
+describe('CommHandler', () => {
+  describe('#dispose()', () => {
+    it('should stop handling kernel restarts after disposal', async () => {
+      const tester = new KernelTester();
+      try {
+        const kernel = await tester.start();
+        kernel.commsOverSubshells = CommsOverSubshells.Disabled;
+        const activeComm = kernel.createComm('active') as CommHandler;
+        const disposedComm = kernel.createComm('disposed') as CommHandler;
+        const activeCleanup = jest.fn(activeComm['_cleanSubshells']);
+        const disposedCleanup = jest.fn(disposedComm['_cleanSubshells']);
+        activeComm['_cleanSubshells'] = activeCleanup;
+        disposedComm['_cleanSubshells'] = disposedCleanup;
+
+        disposedComm.dispose();
+        const restarting = testEmission(kernel.statusChanged, {
+          find: (_, status) => status === 'restarting'
+        });
+        const reconnected = testEmission(kernel.connectionStatusChanged, {
+          find: (_, status) => status === 'connected'
+        });
+        tester.sendStatus(UUID.uuid4(), 'restarting');
+        await Promise.all([restarting, reconnected]);
+
+        expect(activeCleanup).toHaveBeenCalledTimes(1);
+        expect(disposedCleanup).not.toHaveBeenCalled();
+      } finally {
+        tester.dispose();
+      }
+    });
+  });
+});
 
 describe('jupyter.services - Comm', () => {
   let server: JupyterServer;
