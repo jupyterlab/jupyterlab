@@ -211,6 +211,7 @@ describe('outputarea/model', () => {
         const text = model.get(0).toJSON().text as string;
         // Colour sequences stay for the renderer, visible text is cleared.
         expect(text.replace(/\x1b\[[0-9;]*m/g, '')).toBe(
+          // eslint-disable-line no-control-regex
           ' '.repeat('Processing 95%'.length)
         );
         expect(text).toContain('\x1b[32m');
