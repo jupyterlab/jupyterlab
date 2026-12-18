@@ -180,20 +180,7 @@ export async function renderImage(
   // Set the source of the image.
   img.src = `data:${mimeType};base64,${source}`;
 
-  // Set the size of the image if provided.
-  if (typeof height === 'number') {
-    img.height = height;
-  }
-  if (typeof width === 'number') {
-    img.width = width;
-  }
-  if (typeof width === 'number' && typeof height === 'number') {
-    // `height: auto` from the style sheet then keeps this ratio, not the
-    // ratio of the image data.
-    img.style.aspectRatio = `${width} / ${height}`;
-  } else if (typeof height === 'number') {
-    Private.fitHeightOnlyImage(img, height);
-  }
+  Private.setImageDimensions(img, width, height);
 
   if (needsBackground === 'light') {
     img.classList.add('jp-needs-light-background');
@@ -447,7 +434,7 @@ export async function renderSVG(
   options: renderSVG.IRenderOptions
 ): Promise<void> {
   // Unpack the options.
-  let { host, source, trusted, unconfined } = options;
+  let { host, source, trusted, width, height, unconfined } = options;
 
   // Clear the content if there is no source.
   if (!source) {
@@ -472,12 +459,11 @@ export async function renderSVG(
 
   // Render in img so that user can save it easily
   const img = new Image();
+  Private.setImageDimensions(img, width, height);
   img.src = `data:image/svg+xml,${encodeURIComponent(source)}`;
   host.appendChild(img);
 
-  if (unconfined === true) {
-    host.classList.add('jp-mod-unconfined');
-  }
+  host.classList.toggle('jp-mod-unconfined', unconfined === true);
 }
 
 /**
@@ -502,6 +488,16 @@ export namespace renderSVG {
      * Whether the source is trusted.
      */
     trusted: boolean;
+
+    /**
+     * The optional width for the image, in pixels.
+     */
+    width?: number;
+
+    /**
+     * The optional height for the image, in pixels.
+     */
+    height?: number;
 
     /**
      * Whether the svg should be unconfined.
@@ -1543,6 +1539,29 @@ export function hardenAnchorLinks(
  * The namespace for module implementation details.
  */
 namespace Private {
+  /**
+   * Apply explicit dimensions and preserve the resulting ratio when resized.
+   */
+  export function setImageDimensions(
+    img: HTMLImageElement,
+    width?: number,
+    height?: number
+  ): void {
+    if (typeof height === 'number') {
+      img.height = height;
+    }
+    if (typeof width === 'number') {
+      img.width = width;
+    }
+    if (typeof width === 'number' && typeof height === 'number') {
+      // `height: auto` from the style sheet then keeps this ratio, not the
+      // ratio of the image data.
+      img.style.aspectRatio = `${width} / ${height}`;
+    } else if (typeof height === 'number') {
+      fitHeightOnlyImage(img, height);
+    }
+  }
+
   let lastFrameTimestamp: number | null = null;
 
   /**
