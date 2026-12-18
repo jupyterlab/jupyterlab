@@ -4,7 +4,7 @@
 
 import type { DocumentChange, ISharedDocument, YDocument } from '@jupyter/ydoc';
 
-import { PageConfig, PathExt, URLExt } from '@jupyterlab/coreutils';
+import { PageConfig, PathExt, Time, URLExt } from '@jupyterlab/coreutils';
 
 import { type PartialJSONObject, UUID } from '@lumino/coreutils';
 
@@ -1978,7 +1978,9 @@ export class RestContentProvider implements IContentProvider {
     }
 
     const settings = this._options.serverSettings;
+    const sent = Date.now();
     const response = await ServerConnection.makeRequest(url, {}, settings);
+    this._updateServerTimeOffset(response, sent, Date.now());
     if (response.status !== 200) {
       const err = await ServerConnection.ResponseError.create(response);
       throw err;
@@ -2018,7 +2020,9 @@ export class RestContentProvider implements IContentProvider {
       method: 'PUT',
       body: file
     };
+    const sent = Date.now();
     const response = await ServerConnection.makeRequest(url, init, settings);
+    this._updateServerTimeOffset(response, sent, Date.now());
     // will return 200 for an existing file and 201 for a new file
     if (response.status !== 200 && response.status !== 201) {
       const err = await ServerConnection.ResponseError.create(response);
@@ -2041,7 +2045,45 @@ export class RestContentProvider implements IContentProvider {
     );
   }
 
+  /**
+   * Update the offset of the server's clock from the `Date` header of a
+   * response, if the header does not agree with the current offset.
+   */
+  private _updateServerTimeOffset(
+    response: Response,
+    sent: number,
+    received: number
+  ): void {
+    // A mocked fetch may return a response without headers.
+    const serverTime = Date.parse(response.headers?.get('Date') ?? '');
+    if (Number.isNaN(serverTime)) {
+      return;
+    }
+    // The server dates the response to the second when the request arrives,
+    // so the estimate is good to half a second plus half the round trip.
+    const error = 500 + (received - sent) / 2;
+    let offset = serverTime + 500 - (sent + received) / 2;
+    if (Math.abs(offset - Time.getServerTimeOffset()) <= error) {
+      return;
+    }
+    if (Math.abs(offset) <= error) {
+      offset = 0;
+    }
+    Time.setServerTimeOffset(offset);
+    if (!this._warnedServerTimeOffset && Math.abs(offset) > 60 * 1000) {
+      this._warnedServerTimeOffset = true;
+      const minutes = Math.round(Math.abs(offset) / (60 * 1000));
+      console.warn(
+        `The server's clock is about ${minutes} minute${minutes === 1 ? '' : 's'} ` +
+          `${offset > 0 ? 'ahead of' : 'behind'} the browser's clock. Times ` +
+          'such as "modified 2 minutes ago" are corrected for it, but the ' +
+          'clocks should be synchronized.'
+      );
+    }
+  }
+
   private _options: RestContentProvider.IOptions;
+  private _warnedServerTimeOffset = false;
 }
 
 /**

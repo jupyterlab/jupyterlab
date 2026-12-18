@@ -42,5 +42,48 @@ describe('@jupyterlab/coreutils', () => {
         }
       });
     });
+
+    describe('.setServerTimeOffset()', () => {
+      afterEach(() => {
+        Time.setServerTimeOffset(0);
+      });
+
+      it('should set the offset that getServerTimeOffset returns', () => {
+        Time.setServerTimeOffset(-1500);
+        expect(Time.getServerTimeOffset()).toBe(-1500);
+      });
+
+      it('should not change how formatHuman compares browser times', () => {
+        jest.useFakeTimers();
+        try {
+          Time.setServerTimeOffset(10 * 60 * 1000);
+          expect(Time.formatHuman(new Date())).toBe('now');
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+
+      it('should make formatHuman compare server times with the server clock', () => {
+        jest.useFakeTimers();
+        try {
+          const now = Date.now();
+          const minute = 60 * 1000;
+          const options = { serverTime: true };
+          Time.setServerTimeOffset(10 * minute);
+          expect(
+            Time.formatHuman(new Date(now + 10 * minute), 'long', options)
+          ).toBe('now');
+          expect(
+            Time.formatHuman(new Date(now + 8 * minute), 'long', options)
+          ).toBe('2 minutes ago');
+          Time.setServerTimeOffset(-10 * minute);
+          expect(
+            Time.formatHuman(new Date(now - 7 * minute), 'long', options)
+          ).toBe('in 3 minutes');
+        } finally {
+          jest.useRealTimers();
+        }
+      });
+    });
   });
 });
