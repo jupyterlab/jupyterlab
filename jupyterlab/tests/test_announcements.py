@@ -1,9 +1,14 @@
 # Copyright (c) Jupyter Development Team.
 # Distributed under the terms of the Modified BSD License.
 
+import ast
 import hashlib
 import json
+from pathlib import Path
 from unittest.mock import patch
+
+from jupyterlab.handlers import announcements
+from jupyterlab.handlers.announcements import CheckForUpdateABC
 
 from . import fake_client_factory
 
@@ -250,7 +255,9 @@ def fake_translator_factory(messages):
 
 
 @patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
-async def test_CheckForUpdateHandler_translated_message_stable_id(mock_client, labserverapp, jp_fetch):
+async def test_CheckForUpdateHandler_translated_message_stable_id(
+    mock_client, labserverapp, jp_fetch
+):
     mock_client.body = FAKE_JUPYTERLAB_PYPI_JSON
     english = "A newer version (1000.0.0) of JupyterLab is available."
     expected_id = hashlib.sha1(english.encode()).hexdigest()  # noqa: S324
@@ -326,11 +333,6 @@ def test_announcements_gettext_calls_use_literal_messages():
     # Babel only extracts literal msgids: an f-string or a variable
     # passed to gettext is silently skipped, and trans.__ is not a
     # keyword jupyterlab-translate extracts at all.
-    import ast
-    from pathlib import Path
-
-    import jupyterlab.handlers.announcements as announcements
-
     tree = ast.parse(Path(announcements.__file__).read_text(encoding="utf-8"))
     messages = []
     for node in ast.walk(tree):
@@ -350,8 +352,6 @@ def test_announcements_gettext_calls_use_literal_messages():
 
 
 async def test_legacy_check_for_update_subclass_unchanged():
-    from jupyterlab.handlers.announcements import CheckForUpdateABC
-
     class PlainStringChecker(CheckForUpdateABC):
         async def __call__(self):
             return "A custom update message."
