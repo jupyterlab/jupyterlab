@@ -3506,13 +3506,7 @@ namespace Private {
         cellOptions(notebook, cell, sessionContext, sessionDialogs, translator)
       );
     }
-    const execution =
-      options.length && executor?.runCells
-        ? executor.runCells(options)
-        : Promise.all(options.map(option => executeCell(option))).then(
-            results => results.every(result => result)
-          );
-    return execution
+    return executeCells(options)
       .then(success => {
         if (notebook.isDisposed) {
           return false;
@@ -3626,6 +3620,18 @@ namespace Private {
       );
     }
     return executor ? executor.runCell(options) : defaultRunCell(options);
+  }
+
+  async function executeCells(
+    options: readonly INotebookCellExecutor.IRunCellOptions[]
+  ): Promise<boolean> {
+    if (options.length && executor?.runCells) {
+      return executor.runCells(options);
+    }
+    const results = await Promise.all(
+      options.map(option => executeCell(option))
+    );
+    return results.every(result => result);
   }
 
   /**

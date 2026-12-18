@@ -46,4 +46,4 @@ jobs:
       - name: Run zizmor 🌈 with annotations
         # Code scanning needs GitHub Code Security in private forks
         if: github.repository != 'jupyterlab/jupyterlab'
-        run: uvx zizmor@1.31.1 --format=github .
+        run: uvx zizmor@1.33.1 --format=github .

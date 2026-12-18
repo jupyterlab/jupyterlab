@@ -1770,33 +1770,52 @@ describe('@jupyterlab/notebook', () => {
     });
 
     describe('#runCells()', () => {
+      // The executor can be set only once per module.
+      const executor: INotebookCellExecutor = { runCell };
+
+      beforeAll(() => {
+        setCellExecutor(executor);
+      });
+
       beforeEach(() => {
         // Make sure all cells have valid code.
         widget.widgets[2].model.sharedModel.setSource('a = 1');
       });
 
+      afterEach(() => {
+        executor.runCells = undefined;
+        executor.runCell = runCell;
+      });
+
       it('should submit the selection in one call to a batch executor', async () => {
         const batch = jest.fn().mockResolvedValue(true);
         const individual = jest.fn().mockResolvedValue(true);
-        const executor: INotebookCellExecutor & { runCells?: typeof batch } = {
-          runCell: individual,
-          runCells: batch
+        executor.runCell = individual;
+        executor.runCells = batch;
+        const cells = [widget.widgets[1], widget.widgets[2]];
+        await expect(
+          NotebookActions.runCells(widget, cells, sessionContext)
+        ).resolves.toBe(true);
+        expect(batch).toHaveBeenCalledTimes(1);
+        expect(batch).toHaveBeenCalledWith(
+          cells.map(cell => expect.objectContaining({ cell }))
+        );
+        expect(individual).not.toHaveBeenCalled();
+      });
+
+      it('should reject when a batch executor throws', async () => {
+        executor.runCells = () => {
+          throw new Error('Batch failed');
         };
-        setCellExecutor(executor);
-        try {
-          const cells = [widget.widgets[1], widget.widgets[2]];
-          await expect(
-            NotebookActions.runCells(widget, cells, sessionContext)
-          ).resolves.toBe(true);
-          expect(batch).toHaveBeenCalledTimes(1);
-          expect(batch).toHaveBeenCalledWith(
-            cells.map(cell => expect.objectContaining({ cell }))
+        let result: Promise<boolean> | undefined;
+        expect(() => {
+          result = NotebookActions.runCells(
+            widget,
+            [widget.widgets[2]],
+            sessionContext
           );
-          expect(individual).not.toHaveBeenCalled();
-        } finally {
-          executor.runCells = undefined;
-          executor.runCell = runCell;
-        }
+        }).not.toThrow();
+        await expect(result).rejects.toThrow('Batch failed');
       });
 
       it('should change to command mode', async () => {
