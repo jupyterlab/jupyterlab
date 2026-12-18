@@ -14,5 +14,6 @@ export * from './path';
 export * from './signal';
 export * from './text';
 export * from './time';
+export * from './trustedtypes';
 export * from './url';
 export * from './pluginregistry';
