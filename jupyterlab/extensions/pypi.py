@@ -694,12 +694,13 @@ class PyPIExtensionManager(ExtensionManager):
                 )
 
                 action_info = _json_object(json.loads(_process_output(result.stdout)))
-                expected_name = name.replace("_", "-")
+                expected_name = canonicalize_name(name)
                 for package in _json_list(action_info.get("install")):
                     if not isinstance(package, dict):
                         continue
                     metadata = _json_object(package.get("metadata"))
-                    if metadata.get("name") == expected_name:
+                    report_name = _metadata_string(metadata, "name")
+                    if report_name is not None and canonicalize_name(report_name) == expected_name:
                         pkg_action = package
                         break
             except CalledProcessError as e:
