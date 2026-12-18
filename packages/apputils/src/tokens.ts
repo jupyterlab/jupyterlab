@@ -4,6 +4,7 @@
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { ISettingRegistry } from '@jupyterlab/settingregistry';
+import type { IRankedMenu } from '@jupyterlab/ui-components';
 import { Token } from '@lumino/coreutils';
 import type { IDisposable } from '@lumino/disposable';
 import type { ISignal } from '@lumino/signaling';
@@ -649,3 +650,17 @@ export const IMovableSectionRegistry = new Token<IMovableSectionRegistry>(
   '@jupyterlab/apputils:IMovableSectionRegistry',
   'A registry for panels that can exchange moveable sections.'
 );
+
+/**
+ * The user menu token.
+ */
+export const IUserMenu = new Token<IUserMenu>(
+  '@jupyterlab/apputils:IUserMenu',
+  `The user menu displayed in the top bar with the current user's avatar.
+  Require this to add items to the user menu; it is empty by default.`
+);
+
+/**
+ * An interface describing the user menu.
+ */
+export interface IUserMenu extends IRankedMenu {}
