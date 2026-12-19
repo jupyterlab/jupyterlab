@@ -530,7 +530,19 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
             }
           })
         );
-        await this.rendermime.latexTypesetter?.typeset(this.node);
+        const typesetter = this.rendermime.latexTypesetter;
+        if (typesetter) {
+          // Renderers do not await typesetting; typeset only what they typeset,
+          // since math in editors and plain outputs is not rendered.
+          await Promise.all(
+            Array.from(
+              this.node.querySelectorAll<HTMLElement>(
+                '.jp-RenderedHTMLCommon, .jp-RenderedLatex'
+              ),
+              node => typesetter.typeset(node)
+            )
+          );
+        }
         await document.fonts?.ready;
         restoreSVGs = prepareSVGs(this.node);
         await Printing.printContent(this.node);
