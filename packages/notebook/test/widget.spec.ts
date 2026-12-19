@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { CommandLinker } from '@jupyterlab/apputils';
+import { CommandLinker, Printing } from '@jupyterlab/apputils';
 import type { Cell, ICodeCellModel } from '@jupyterlab/cells';
 import {
   CodeCell,
@@ -1029,6 +1029,200 @@ describe('@jupyter/notebook', () => {
         expect(widget.methods).toEqual(
           expect.arrayContaining(['onCellRemoved'])
         );
+      });
+    });
+
+    describe('#[Printing.symbol]()', () => {
+      const createNotebook = (windowingMode: 'defer' | 'full') => {
+        const widget = new StaticNotebook({
+          ...options,
+          notebookConfig: { ...notebookConfig, windowingMode }
+        });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(
+          0,
+          Array.from({ length: 50 }, (_, i) => ({
+            cell_type: 'code',
+            source: `x = ${i}`
+          }))
+        );
+        Widget.attach(widget, document.body);
+        return widget;
+      };
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it.each(['defer', 'full'] as const)(
+        'should print every cell of a notebook in %s windowing mode',
+        async windowingMode => {
+          const widget = createNotebook(windowingMode);
+          let renderedCells = 0;
+          const print = jest.spyOn(window, 'print').mockImplementation(() => {
+            renderedCells = widget.widgets.filter(
+              cell => !cell.isPlaceholder() && widget.node.contains(cell.node)
+            ).length;
+            window.dispatchEvent(new Event('afterprint'));
+          });
+
+          const printNotebook = Printing.getPrintFunction(widget);
+          expect(printNotebook).not.toBeNull();
+          await printNotebook?.();
+
+          expect(print).toHaveBeenCalledTimes(1);
+          expect(renderedCells).toBe(widget.widgets.length);
+          widget.dispose();
+        }
+      );
+
+      it('should wait for math before printing and remove static source afterwards', async () => {
+        const started = new PromiseDelegate<void>();
+        const finished = new PromiseDelegate<void>();
+        const typeset = jest.fn(async () => {
+          started.resolve();
+          await finished.promise;
+        });
+        const registry = rendermime.clone({ latexTypesetter: { typeset } });
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
+          { cell_type: 'code', source: 'x = 1' }
+        ]);
+        Widget.attach(widget, document.body);
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          expect(widget.node.querySelector('.jp-PrintCode')?.textContent).toBe(
+            'x = 1'
+          );
+          window.dispatchEvent(new Event('afterprint'));
+        });
+        const pending = Printing.getPrintFunction(widget)?.();
+        await started.promise;
+        expect(print).not.toHaveBeenCalled();
+        finished.resolve();
+        await pending;
+        expect(print).toHaveBeenCalledTimes(1);
+        expect(widget.node.querySelector('.jp-PrintCode')).toBeNull();
+        widget.dispose();
+      });
+
+      it('should restore the notebook when preparing math fails', async () => {
+        const registry = rendermime.clone({
+          latexTypesetter: {
+            typeset: async () => {
+              throw new Error('Typesetting failed');
+            }
+          }
+        });
+        const widget = new StaticNotebook({
+          ...options,
+          rendermime: registry,
+          notebookConfig: { ...notebookConfig, windowingMode: 'full' }
+        });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
+          { cell_type: 'code', source: 'x = 1' }
+        ]);
+        Widget.attach(widget, document.body);
+        await expect(Printing.getPrintFunction(widget)?.()).rejects.toThrow(
+          'Typesetting failed'
+        );
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        expect(widget.node.querySelector('.jp-PrintCode')).toBeNull();
+        widget.dispose();
+      });
+
+      it('should typeset only rendered outputs before printing', async () => {
+        const typeset = jest.fn(async (node: HTMLElement) => {
+          expect(node.querySelector('.cm-editor')).toBeNull();
+        });
+        const registry = rendermime.clone({ latexTypesetter: { typeset } });
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
+          { cell_type: 'code', source: 'price = "$5 and $6"' }
+        ]);
+        Widget.attach(widget, document.body);
+        jest.spyOn(window, 'print').mockImplementation(() => {
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        await Printing.getPrintFunction(widget)?.();
+
+        expect(typeset).toHaveBeenCalled();
+        for (const [node] of typeset.mock.calls) {
+          expect(node.classList).toContain('jp-RenderedMarkdown');
+        }
+        widget.dispose();
+      });
+
+      it('should wait for output views before printing', async () => {
+        const started = new PromiseDelegate<void>();
+        const finished = new PromiseDelegate<void>();
+        const registry = rendermime.clone();
+        registry.addFactory(
+          {
+            safe: true,
+            mimeTypes: ['application/test-widget'],
+            createRenderer: () => {
+              const renderer = new Widget();
+              return Object.assign(renderer, {
+                renderModel: async () => {
+                  started.resolve();
+                  await finished.promise;
+                  renderer.node.textContent = 'Widget ready';
+                }
+              });
+            }
+          },
+          0
+        );
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          {
+            cell_type: 'code',
+            source: '',
+            outputs: [
+              {
+                output_type: 'display_data',
+                metadata: {},
+                data: { 'application/test-widget': {} }
+              }
+            ]
+          }
+        ]);
+        Widget.attach(widget, document.body);
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          expect(widget.node.textContent).toContain('Widget ready');
+          window.dispatchEvent(new Event('afterprint'));
+        });
+        const pending = Printing.getPrintFunction(widget)?.();
+        await started.promise;
+        expect(print).not.toHaveBeenCalled();
+        finished.resolve();
+        await pending;
+        expect(print).toHaveBeenCalledTimes(1);
+        widget.dispose();
+      });
+
+      it('should restore windowing after printing', async () => {
+        const widget = createNotebook('full');
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        let positionWhilePrinting = '';
+        jest.spyOn(window, 'print').mockImplementation(() => {
+          positionWhilePrinting = widget.viewportNode.style.position;
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        await Printing.getPrintFunction(widget)?.();
+
+        expect(positionWhilePrinting).toBe('relative');
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        widget.dispose();
       });
     });
 

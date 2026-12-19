@@ -4,7 +4,7 @@ import type { ISessionContext } from '@jupyterlab/apputils';
 import { Dialog, Printing, showDialog } from '@jupyterlab/apputils';
 import { isMarkdownCellModel } from '@jupyterlab/cells';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
-import { PageConfig } from '@jupyterlab/coreutils';
+import { PathExt } from '@jupyterlab/coreutils';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { DocumentWidget } from '@jupyterlab/docregistry';
 import type * as nbformat from '@jupyterlab/nbformat';
@@ -34,6 +34,25 @@ const NOTEBOOK_PANEL_NOTEBOOK_CLASS = 'jp-NotebookPanel-notebook';
  * kernel on the context.
  */
 export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
+  /**
+   * Print using the notebook filename as the document title.
+   */
+  [Printing.symbol](): Printing.OptionalAsyncThunk {
+    return async () => {
+      const title = document.title;
+      const setTitle = () => {
+        document.title = PathExt.basename(this.context.path);
+      };
+      window.addEventListener('beforeprint', setTitle);
+      try {
+        await Printing.getPrintFunction(this.content)?.();
+      } finally {
+        window.removeEventListener('beforeprint', setTitle);
+        document.title = title;
+      }
+    };
+  }
+
   /**
    * Construct a new notebook panel.
    */
@@ -194,26 +213,6 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   dispose(): void {
     this.content.dispose();
     super.dispose();
-  }
-
-  /**
-   * Prints the notebook by converting to HTML with nbconvert.
-   */
-  [Printing.symbol]() {
-    return async (): Promise<void> => {
-      // Save before generating HTML
-      if (this.context.model.dirty && !this.context.model.readOnly) {
-        await this.context.save();
-      }
-
-      await Printing.printURL(
-        PageConfig.getNBConvertURL({
-          format: 'html',
-          download: false,
-          path: this.context.path
-        })
-      );
-    };
   }
 
   /**

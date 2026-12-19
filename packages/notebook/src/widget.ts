@@ -2,7 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { DOMUtils } from '@jupyterlab/apputils';
+import { DOMUtils, Printing } from '@jupyterlab/apputils';
 import type {
   ICellModel,
   ICodeCellModel,
@@ -27,6 +27,7 @@ import { JSONExt, MimeData } from '@lumino/coreutils';
 import { ElementExt } from '@lumino/domutils';
 import { Drag } from '@lumino/dragdrop';
 import type { Message } from '@lumino/messaging';
+import { MessageLoop } from '@lumino/messaging';
 import { AttachedProperty } from '@lumino/properties';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
@@ -39,6 +40,7 @@ import type { INotebookHistory } from './history';
 import type { INotebookModel } from './model';
 import { NotebookViewModel, NotebookWindowedLayout } from './windowing';
 import { NotebookFooter } from './notebookfooter';
+import { prepareCode, prepareSVGs } from './printing';
 import type { CodeCellModel } from '../../cells/src/model';
 
 /**
@@ -494,6 +496,66 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
         });
       }
     }
+  }
+
+  /**
+   * Returns a function that prints the notebook as rendered, with every cell.
+   */
+  [Printing.symbol](): Printing.OptionalAsyncThunk {
+    return async (): Promise<void> => {
+      const windowingActive = this.viewModel.windowingActive;
+      const scrollTop = this.outerNode.scrollTop;
+      const staticSources: HTMLElement[] = [];
+      let restoreSVGs: (() => void) | undefined;
+      if (windowingActive) {
+        this.viewModel.windowingActive = false;
+        MessageLoop.sendMessage(this, Widget.Msg.UpdateRequest);
+      }
+      try {
+        await Promise.all(
+          this.cellsArray.map(async (cell, index) => {
+            if (cell.isPlaceholder()) {
+              await this._updateForDeferMode(cell, index);
+            }
+            if (cell instanceof MarkdownCell) {
+              await cell.waitForRendering();
+            } else {
+              const source = await prepareCode(cell);
+              if (source) {
+                staticSources.push(source);
+              }
+            }
+            if (cell instanceof CodeCell) {
+              await Private.waitForOutput(cell.outputArea.waitForRendering());
+            }
+          })
+        );
+        const typesetter = this.rendermime.latexTypesetter;
+        if (typesetter) {
+          // Renderers do not await typesetting; typeset only what they typeset,
+          // since math in editors and plain outputs is not rendered.
+          await Promise.all(
+            Array.from(
+              this.node.querySelectorAll<HTMLElement>(
+                '.jp-RenderedHTMLCommon, .jp-RenderedLatex'
+              ),
+              node => typesetter.typeset(node)
+            )
+          );
+        }
+        await document.fonts?.ready;
+        restoreSVGs = prepareSVGs(this.node);
+        await Printing.printContent(this.node);
+      } finally {
+        restoreSVGs?.();
+        staticSources.forEach(source => source.remove());
+        if (!this.isDisposed) {
+          this.outerNode.scrollTop = scrollTop;
+          this.viewModel.windowingActive = windowingActive;
+          this.scrollTo(scrollTop);
+        }
+      }
+    };
   }
 
   /**
@@ -4079,6 +4141,26 @@ export namespace Notebook {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * An unavailable widget model must not prevent printing the rest of a notebook.
+   */
+  export async function waitForOutput(rendered: Promise<void>): Promise<void> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        rendered,
+        new Promise<void>(resolve => {
+          timeout = setTimeout(() => {
+            console.warn('An output did not finish rendering before printing.');
+            resolve();
+          }, 10000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   /**
    * Wait for a cell to be ready; a disposed cell never will be.
    */
