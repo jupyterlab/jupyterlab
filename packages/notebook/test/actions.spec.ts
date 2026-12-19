@@ -501,6 +501,59 @@ describe('@jupyterlab/notebook', () => {
         expect(second.outputs).toHaveLength(2);
       });
 
+      it.each(['raw', 'markdown'] as CellType[])(
+        'should give a new %s cell the attachments its source refers to',
+        type => {
+          NotebookActions.changeCellType(widget, type);
+          const cell = widget.activeCell as MarkdownCell;
+          const first: IMimeBundle = { 'image/png': 'Zmlyc3Q=' };
+          const second: IMimeBundle = { 'image/png': 'c2Vjb25k' };
+          cell.model.attachments.set('first.png', first);
+          cell.model.attachments.set('second.png', second);
+          const source =
+            '![first](attachment:first.png)\n\n![second](attachment:second.png)';
+          cell.model.sharedModel.setSource(source);
+          const index = widget.activeCellIndex;
+          const editor = cell.editor as CodeEditor.IEditor;
+          editor.setCursorPosition(
+            editor.getPositionAt(source.indexOf('![second]'))!
+          );
+
+          NotebookActions.splitCell(widget);
+
+          const top = widget.widgets[index] as MarkdownCell;
+          const bottom = widget.widgets[index + 1] as MarkdownCell;
+          expect(top.model.attachments.keys).toEqual(['first.png']);
+          expect(top.model.attachments.get('first.png')!.toJSON()).toEqual(
+            first
+          );
+          expect(bottom.model.attachments.get('second.png')!.toJSON()).toEqual(
+            second
+          );
+        }
+      );
+
+      it('should give both cells an attachment referenced above and below the split', () => {
+        NotebookActions.changeCellType(widget, 'markdown');
+        const cell = widget.activeCell as MarkdownCell;
+        const image: IMimeBundle = { 'image/png': 'aW1hZ2U=' };
+        cell.model.attachments.set('a.png', image);
+        const source = '![a](attachment:a.png)\n\n![a again](attachment:a.png)';
+        cell.model.sharedModel.setSource(source);
+        const index = widget.activeCellIndex;
+        const editor = cell.editor as CodeEditor.IEditor;
+        editor.setCursorPosition(
+          editor.getPositionAt(source.indexOf('![a again]'))!
+        );
+
+        NotebookActions.splitCell(widget);
+
+        const top = widget.widgets[index] as MarkdownCell;
+        const bottom = widget.widgets[index + 1] as MarkdownCell;
+        expect(top.model.attachments.get('a.png')!.toJSON()).toEqual(image);
+        expect(bottom.model.attachments.get('a.png')!.toJSON()).toEqual(image);
+      });
+
       it('should clear the existing selection', () => {
         for (const child of widget.widgets) {
           widget.select(child);

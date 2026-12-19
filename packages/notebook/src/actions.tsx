@@ -242,6 +242,13 @@ export namespace NotebookActions {
 
     const { cell_type, metadata } = child.model.sharedModel.toJSON();
     const baseMetadata = JSON.parse(JSON.stringify(metadata ?? {}));
+    const cellModel = child.model;
+    // Pasted images live in the cell's attachments; a new cell must keep the
+    // ones its source refers to, or they are dropped on save.
+    const attachments =
+      isMarkdownCellModel(cellModel) || isRawCellModel(cellModel)
+        ? cellModel.attachments.toJSON()
+        : undefined;
 
     // If execution metadata is present but missing execute_reply (i.e., it is in running state),
     // remove execution metadata entirely for new cells
@@ -256,15 +263,21 @@ export namespace NotebookActions {
 
     // Create new cells for all content pieces EXCEPT the last one
     // The last piece will remain in the original cell to preserve kernel connection
-    const newCells = offsets.slice(0, -2).map((offset, offsetIdx) => ({
-      cell_type,
-      metadata: JSON.parse(JSON.stringify(baseMetadata)),
-      source: orig
+    const newCells = offsets.slice(0, -2).map((offset, offsetIdx) => {
+      const source = orig
         .slice(offset, offsets[offsetIdx + 1])
         .replace(/^\n+/, '')
-        .replace(/\n+$/, ''),
-      outputs: undefined
-    }));
+        .replace(/\n+$/, '');
+      return {
+        cell_type,
+        metadata: JSON.parse(JSON.stringify(baseMetadata)),
+        source,
+        attachments: attachments
+          ? Private.referencedAttachments(attachments, source)
+          : undefined,
+        outputs: undefined
+      };
+    });
 
     // Prepare the content for the original cell (last piece)
     const lastPieceStart = offsets[offsets.length - 2];
@@ -2768,6 +2781,24 @@ export function setCellExecutor(executor: INotebookCellExecutor): void {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * Get the attachments that a cell source refers to.
+   */
+  export function referencedAttachments(
+    attachments: nbformat.IAttachments,
+    source: string
+  ): nbformat.IAttachments | undefined {
+    const result: nbformat.IAttachments = {};
+    let found = false;
+    for (const key of Object.keys(attachments)) {
+      if (source.includes(`attachment:${key}`)) {
+        result[key] = attachments[key];
+        found = true;
+      }
+    }
+    return found ? result : undefined;
+  }
+
   /**
    * Whether trusting a notebook trusts one of its cells.
    *
