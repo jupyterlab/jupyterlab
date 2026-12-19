@@ -442,6 +442,15 @@ describe('@jupyterlab/ui-components', () => {
 
   describe('WindowedList', () => {
     describe('#onStateChanged()', () => {
+      it('should update the window when the scroll offset has not changed', () => {
+        const model = new TestModel({ count: 100, windowingActive: false });
+        const list = new WindowedList({ model });
+        const update = jest.spyOn(list, 'update');
+        model.windowingActive = true;
+        expect(update).toHaveBeenCalled();
+        list.dispose();
+      });
+
       it('should read the outer scroll position when enabling windowing', () => {
         const model = new TestModel({ count: 100, windowingActive: false });
         const list = new WindowedList({ model });

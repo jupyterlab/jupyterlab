@@ -680,7 +680,7 @@ export class OutputArea extends Widget {
       OutputArea.isIsolated(mimeType, model.metadata) ===
         renderer instanceof Private.IsolatedRenderer
     ) {
-      void renderer.renderModel(model);
+      this._trackRendering(renderer.renderModel(model).catch(console.error));
     } else {
       this.layout.widgets[index].dispose();
       this._insertOutput(index, model);
@@ -808,20 +808,22 @@ export class OutputArea extends Widget {
       output = new Private.IsolatedRenderer(output);
     }
     Private.currentPreferredMimetype.set(output, mimeType);
-    output.renderModel(model).catch(error => {
-      // Manually append error message to output
-      const pre = document.createElement('pre');
-      const trans = this._translator.load('jupyterlab');
-      pre.textContent = trans.__('Javascript Error: %1', error.message);
-      output.node.appendChild(pre);
+    this._trackRendering(
+      output.renderModel(model).catch(error => {
+        // Manually append error message to output
+        const pre = document.createElement('pre');
+        const trans = this._translator.load('jupyterlab');
+        pre.textContent = trans.__('Javascript Error: %1', error.message);
+        output.node.appendChild(pre);
 
-      // Remove mime-type-specific CSS classes
-      output.node.className = 'lm-Widget jp-RenderedText';
-      output.node.setAttribute(
-        'data-mime-type',
-        'application/vnd.jupyter.stderr'
-      );
-    });
+        // Remove mime-type-specific CSS classes
+        output.node.className = 'lm-Widget jp-RenderedText';
+        output.node.setAttribute(
+          'data-mime-type',
+          'application/vnd.jupyter.stderr'
+        );
+      })
+    );
     return output;
   }
 
@@ -936,6 +938,24 @@ export class OutputArea extends Widget {
     return panel;
   }
 
+  /**
+   * Wait for pending output renders, including asynchronous widget views.
+   */
+  async waitForRendering(): Promise<void> {
+    while (this._pendingRenders.size) {
+      await Promise.all(this._pendingRenders);
+    }
+  }
+
+  private _trackRendering(promise: Promise<void>): void {
+    this._pendingRenders.add(promise);
+    void promise.then(
+      () => this._pendingRenders.delete(promise),
+      () => this._pendingRenders.delete(promise)
+    );
+  }
+
+  private _pendingRenders = new Set<Promise<void>>();
   private _displayIdMap = new Map<string, number[]>();
   private _future: Kernel.IShellFuture<
     KernelMessage.IExecuteRequestMsg,
