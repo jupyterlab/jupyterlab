@@ -1087,6 +1087,7 @@ describe('@jupyter/notebook', () => {
         const widget = new StaticNotebook({ ...options, rendermime: registry });
         widget.model = new NotebookModel();
         widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
           { cell_type: 'code', source: 'x = 1' }
         ]);
         Widget.attach(widget, document.body);
@@ -1121,6 +1122,7 @@ describe('@jupyter/notebook', () => {
         });
         widget.model = new NotebookModel();
         widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
           { cell_type: 'code', source: 'x = 1' }
         ]);
         Widget.attach(widget, document.body);
@@ -1129,6 +1131,31 @@ describe('@jupyter/notebook', () => {
         );
         expect(widget.viewportNode.style.position).toBe('absolute');
         expect(widget.node.querySelector('.jp-PrintCode')).toBeNull();
+        widget.dispose();
+      });
+
+      it('should typeset only rendered outputs before printing', async () => {
+        const typeset = jest.fn(async (node: HTMLElement) => {
+          expect(node.querySelector('.cm-editor')).toBeNull();
+        });
+        const registry = rendermime.clone({ latexTypesetter: { typeset } });
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source: '$x$' },
+          { cell_type: 'code', source: 'price = "$5 and $6"' }
+        ]);
+        Widget.attach(widget, document.body);
+        jest.spyOn(window, 'print').mockImplementation(() => {
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        await Printing.getPrintFunction(widget)?.();
+
+        expect(typeset).toHaveBeenCalled();
+        for (const [node] of typeset.mock.calls) {
+          expect(node.classList).toContain('jp-RenderedMarkdown');
+        }
         widget.dispose();
       });
 
