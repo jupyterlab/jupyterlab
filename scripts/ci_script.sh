@@ -81,8 +81,6 @@ if [[ $GROUP == integrity ]]; then
     jlpm integrity --force
     # Validate the project
     jlpm --immutable  --immutable-cache
-    # Here we should not be stringent as yarn may clean
-    # output of `yarn-berry-deduplicate`
     jlpm deduplicate
     if [[ "$(git status --porcelain | wc -l | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//")" != "0" ]]; then
         git status
@@ -245,7 +243,7 @@ if [[ $GROUP == usage ]]; then
     cat labextensions | grep "@jupyterlab/console-extension (all plugins)"
     sudo $JUPYTER_BIN labextension enable @jupyterlab/console-extension --level system --debug
     sudo $JUPYTER_BIN labextension list 1>labextensions 2>&1 --debug
-    ! cat labextensions | grep -L "@jupyterlab/console-extension (all plugins)"
+    grep -q "@jupyterlab/console-extension (all plugins)" labextensions && exit 1
 
     # Test locking at higher level
     jupyter labextension enable @jupyterlab/notebook-extension --level sys_prefix
@@ -310,7 +308,7 @@ if [[ $GROUP == usage ]]; then
     jupyter labextension uninstall @jupyterlab/mock-extension --debug
     jupyter labextension list 1>labextensions 2>&1
     # check the federated extension is still listed after jupyter labextension uninstall
-    cat labextensions | grep -q "mock-extension"
+    grep -q "mock-extension" labextensions
     # build it again without a static-url to avoid causing errors
     jupyter-builder build extension
 
@@ -444,7 +442,7 @@ if [[ $GROUP == splice_source ]]; then
     jupyter lab build --minimize=False --debug --dev-build=True --splice-source
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
     python -m jupyterlab.browser_check
 
     cd jupyterlab/tests/mock_packages/mimeextension
@@ -453,16 +451,16 @@ if [[ $GROUP == splice_source ]]; then
 
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
 
     jupyter lab clean --all
     jupyter lab --version > version.txt
     cat version.txt
-    cat version.txt | grep -q "spliced" && exit 1
+    grep -q "spliced" version.txt && exit 1
 
     jupyter labextension install --splice-source .
     jupyter lab --version > version.txt
-    cat version.txt | grep -q "spliced"
+    grep -q "spliced" version.txt
     python -m jupyterlab.browser_check
 fi
 
@@ -482,8 +480,8 @@ if [[ $GROUP == interop ]]; then
     jupyter labextension install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
 
     python -m jupyterlab.browser_check
 
@@ -503,8 +501,8 @@ if [[ $GROUP == interop ]]; then
     python -m pip install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
     python -m jupyterlab.browser_check
 
     # Clear install
@@ -527,8 +525,8 @@ if [[ $GROUP == interop ]]; then
     python -m pip install .
     popd
     jupyter labextension list 1>labextensions 2>&1
-    cat labextensions | grep -q "@jupyterlab/mock-consumer.*OK"
-    cat labextensions | grep -q "@jupyterlab/mock-provider.*OK"
+    grep -q "@jupyterlab/mock-consumer.*OK" labextensions
+    grep -q "@jupyterlab/mock-provider.*OK" labextensions
     python -m jupyterlab.browser_check
 fi
 

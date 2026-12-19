@@ -908,3 +908,28 @@ test('Setting for "Show Filter Bar by Default" should work on reload', async ({
   // The filter bar should now be hidden oonce the setting is disabled
   await expect(filterBox).toBeHidden();
 });
+
+test('Pressing Enter in a settings field does not add a list item', async ({
+  page
+}) => {
+  await page.evaluate(() =>
+    window.jupyterapp.commands.execute('settingeditor:open', {
+      query: 'Cell Toolbar'
+    })
+  );
+
+  const settingsForm = page.locator('.jp-SettingsForm');
+  const captions = settingsForm.locator(
+    'input[id*="_toolbar_"][id$="_caption"]'
+  );
+  await captions.first().waitFor();
+  const count = await captions.count();
+
+  await captions.first().fill('Duplicate below');
+  // Wait for the debounced save.
+  await settingsForm.locator('button.jp-RestoreButton').waitFor();
+  await captions.first().press('Enter');
+
+  await expect(captions).toHaveCount(count);
+  await expect(captions.first()).toHaveValue('Duplicate below');
+});
