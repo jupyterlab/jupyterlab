@@ -40,6 +40,7 @@ import type { INotebookHistory } from './history';
 import type { INotebookModel } from './model';
 import { NotebookViewModel, NotebookWindowedLayout } from './windowing';
 import { NotebookFooter } from './notebookfooter';
+import { prepareCode, prepareSVGs } from './printing';
 import type { CodeCellModel } from '../../cells/src/model';
 
 /**
@@ -504,6 +505,8 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     return async (): Promise<void> => {
       const windowingActive = this.viewModel.windowingActive;
       const scrollTop = this.outerNode.scrollTop;
+      const staticSources: HTMLElement[] = [];
+      let restoreSVGs: (() => void) | undefined;
       if (windowingActive) {
         this.viewModel.windowingActive = false;
         MessageLoop.sendMessage(this, Widget.Msg.UpdateRequest);
@@ -516,14 +519,28 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
             }
             if (cell instanceof MarkdownCell) {
               await cell.waitForRendering();
+            } else {
+              const source = await prepareCode(cell);
+              if (source) {
+                staticSources.push(source);
+              }
+            }
+            if (cell instanceof CodeCell) {
+              await Private.waitForOutput(cell.outputArea.waitForRendering());
             }
           })
         );
+        await this.rendermime.latexTypesetter?.typeset(this.node);
+        await document.fonts?.ready;
+        restoreSVGs = prepareSVGs(this.node);
         await Printing.printContent(this.node);
       } finally {
-        if (windowingActive && !this.isDisposed) {
-          this.viewModel.windowingActive = true;
+        restoreSVGs?.();
+        staticSources.forEach(source => source.remove());
+        if (!this.isDisposed) {
           this.outerNode.scrollTop = scrollTop;
+          this.viewModel.windowingActive = windowingActive;
+          this.scrollTo(scrollTop);
         }
       }
     };
@@ -4112,6 +4129,26 @@ export namespace Notebook {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * An unavailable widget model must not prevent printing the rest of a notebook.
+   */
+  export async function waitForOutput(rendered: Promise<void>): Promise<void> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        rendered,
+        new Promise<void>(resolve => {
+          timeout = setTimeout(() => {
+            console.warn('An output did not finish rendering before printing.');
+            resolve();
+          }, 10000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   /**
    * Wait for a cell to be ready; a disposed cell never will be.
    */

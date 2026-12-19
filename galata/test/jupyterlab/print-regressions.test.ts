@@ -96,15 +96,20 @@ for (const windowingMode of [
           )
         )
         .toBe(name);
+      await page.notebook.selectCells(25);
       const initial = await page.evaluate(async () => {
         const panel = window.jupyterapp.shell.currentWidget as NotebookPanel;
         await panel.context.ready;
-        panel.content.activeCellIndex = 25;
-        await panel.content.scrollToItem(25);
+        const plot = panel.content.model?.cells.get(42);
+        if (plot) {
+          plot.trusted = true;
+        }
         await new Promise<void>(resolve =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         );
         window.print = () => {
+          window.dispatchEvent(new Event('beforeprint'));
+          document.body.dataset.printTitle = document.title;
           document.body.dataset.printCalled = 'true';
         };
         return {
@@ -117,7 +122,10 @@ for (const windowingMode of [
         'data-print-called',
         'true'
       );
-      await expect(page).toHaveTitle(name);
+      await expect(page.locator('body')).toHaveAttribute(
+        'data-print-title',
+        name
+      );
       await expect(page.locator('.jp-mod-printTarget .jp-Cell')).toHaveCount(
         43
       );
@@ -152,19 +160,21 @@ for (const windowingMode of [
           page.evaluate(
             () =>
               (window.jupyterapp.shell.currentWidget as NotebookPanel).content
-                .viewModel.windowingActive
+                .viewportNode.style.position === 'absolute'
           )
         )
         .toBe(windowingMode === 'full');
       await expect
         .poll(() =>
-          page.evaluate(
-            () =>
-              (window.jupyterapp.shell.currentWidget as NotebookPanel).content
-                .outerNode.scrollTop
-          )
+          page
+            .evaluate(
+              () =>
+                (window.jupyterapp.shell.currentWidget as NotebookPanel).content
+                  .outerNode.scrollTop
+            )
+            .then(scroll => Math.abs(scroll - initial.scroll))
         )
-        .toBeGreaterThan(initial.scroll / 2);
+        .toBeLessThanOrEqual(2);
       await expect(page.locator('svg[width="1200"]')).not.toHaveAttribute(
         'viewBox'
       );
@@ -179,6 +189,8 @@ for (const theme of ['JupyterLab Light', 'JupyterLab Dark']) {
     await page.notebook.setCell(0, 'code', 'print("Readable on paper")');
     await page.evaluate(() => {
       window.print = () => {
+        window.dispatchEvent(new Event('beforeprint'));
+        document.body.dataset.printTitle = document.title;
         document.body.dataset.printCalled = 'true';
       };
     });

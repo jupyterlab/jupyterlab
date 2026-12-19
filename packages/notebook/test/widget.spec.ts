@@ -1076,6 +1076,112 @@ describe('@jupyter/notebook', () => {
         }
       );
 
+      it('should wait for math before printing and remove static source afterwards', async () => {
+        const started = new PromiseDelegate<void>();
+        const finished = new PromiseDelegate<void>();
+        const typeset = jest.fn(async () => {
+          started.resolve();
+          await finished.promise;
+        });
+        const registry = rendermime.clone({ latexTypesetter: { typeset } });
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'code', source: 'x = 1' }
+        ]);
+        Widget.attach(widget, document.body);
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          expect(widget.node.querySelector('.jp-PrintCode')?.textContent).toBe(
+            'x = 1'
+          );
+          window.dispatchEvent(new Event('afterprint'));
+        });
+        const pending = Printing.getPrintFunction(widget)?.();
+        await started.promise;
+        expect(print).not.toHaveBeenCalled();
+        finished.resolve();
+        await pending;
+        expect(print).toHaveBeenCalledTimes(1);
+        expect(widget.node.querySelector('.jp-PrintCode')).toBeNull();
+        widget.dispose();
+      });
+
+      it('should restore the notebook when preparing math fails', async () => {
+        const registry = rendermime.clone({
+          latexTypesetter: {
+            typeset: async () => {
+              throw new Error('Typesetting failed');
+            }
+          }
+        });
+        const widget = new StaticNotebook({
+          ...options,
+          rendermime: registry,
+          notebookConfig: { ...notebookConfig, windowingMode: 'full' }
+        });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'code', source: 'x = 1' }
+        ]);
+        Widget.attach(widget, document.body);
+        await expect(Printing.getPrintFunction(widget)?.()).rejects.toThrow(
+          'Typesetting failed'
+        );
+        expect(widget.viewportNode.style.position).toBe('absolute');
+        expect(widget.node.querySelector('.jp-PrintCode')).toBeNull();
+        widget.dispose();
+      });
+
+      it('should wait for output views before printing', async () => {
+        const started = new PromiseDelegate<void>();
+        const finished = new PromiseDelegate<void>();
+        const registry = rendermime.clone();
+        registry.addFactory(
+          {
+            safe: true,
+            mimeTypes: ['application/test-widget'],
+            createRenderer: () => {
+              const renderer = new Widget();
+              return Object.assign(renderer, {
+                renderModel: async () => {
+                  started.resolve();
+                  await finished.promise;
+                  renderer.node.textContent = 'Widget ready';
+                }
+              });
+            }
+          },
+          0
+        );
+        const widget = new StaticNotebook({ ...options, rendermime: registry });
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          {
+            cell_type: 'code',
+            source: '',
+            outputs: [
+              {
+                output_type: 'display_data',
+                metadata: {},
+                data: { 'application/test-widget': {} }
+              }
+            ]
+          }
+        ]);
+        Widget.attach(widget, document.body);
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          expect(widget.node.textContent).toContain('Widget ready');
+          window.dispatchEvent(new Event('afterprint'));
+        });
+        const pending = Printing.getPrintFunction(widget)?.();
+        await started.promise;
+        expect(print).not.toHaveBeenCalled();
+        finished.resolve();
+        await pending;
+        expect(print).toHaveBeenCalledTimes(1);
+        widget.dispose();
+      });
+
       it('should restore windowing after printing', async () => {
         const widget = createNotebook('full');
         expect(widget.viewportNode.style.position).toBe('absolute');
