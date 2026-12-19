@@ -56,43 +56,59 @@ export namespace MarkdownCodeBlocks {
 
     const lines = text.split('\n');
     const codeBlocks: MarkdownCodeBlock[] = [];
-    let currentBlock = null;
+    let currentBlock: MarkdownCodeBlock | null = null;
+    let openFenceLength = 0;
+    let openIndent = 0;
+
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex];
-      const lineContainsMarker = line.indexOf(CODE_BLOCK_MARKER) === 0;
-      const constructingBlock = currentBlock != null;
-      // Skip this line if it is not part of any code block and doesn't contain a marker.
-      if (!lineContainsMarker && !constructingBlock) {
-        continue;
-      }
 
-      // Check if we are already constructing a code block.
-      if (!constructingBlock) {
-        // Start constructing a new code block.
+      if (currentBlock === null) {
+        const openMatch = /^( {0,3})(`{3,})/.exec(line);
+        if (!openMatch) {
+          continue;
+        }
+
+        const indent = openMatch[1].length;
+        const fence = openMatch[2];
+        const rest = line.slice(openMatch[0].length);
+
         currentBlock = new MarkdownCodeBlock(lineIndex);
+        openFenceLength = fence.length;
+        openIndent = indent;
 
         // Check whether this is a single line code block of the form ```a = 10```.
-        const firstIndex = line.indexOf(CODE_BLOCK_MARKER);
-        const lastIndex = line.lastIndexOf(CODE_BLOCK_MARKER);
-        const isSingleLine = firstIndex !== lastIndex;
-        if (isSingleLine) {
-          currentBlock.code = line.substring(
-            firstIndex + CODE_BLOCK_MARKER.length,
-            lastIndex
-          );
+        const closeIdx = rest.lastIndexOf(fence);
+        if (closeIdx !== -1 && /^`+[ \t]*$/.test(rest.slice(closeIdx))) {
+          currentBlock.code = rest.slice(0, closeIdx);
           currentBlock.endLine = lineIndex;
           codeBlocks.push(currentBlock);
           currentBlock = null;
+          openFenceLength = 0;
+          openIndent = 0;
         }
-      } else if (currentBlock) {
-        if (lineContainsMarker) {
+      } else {
+        const closeMatch = /^ {0,3}(`+)[ \t]*$/.exec(line);
+        if (closeMatch && closeMatch[1].length >= openFenceLength) {
           // End of block, finish it up.
           currentBlock.endLine = lineIndex - 1;
           codeBlocks.push(currentBlock);
           currentBlock = null;
+          openFenceLength = 0;
+          openIndent = 0;
         } else {
-          // Append the current line.
-          currentBlock.code += line + '\n';
+          // Strip up to `openIndent` leading spaces per CommonMark.
+          let contentLine = line;
+          if (openIndent > 0) {
+            let strip = 0;
+            while (strip < openIndent && contentLine[strip] === ' ') {
+              strip++;
+            }
+            if (strip > 0) {
+              contentLine = contentLine.slice(strip);
+            }
+          }
+          currentBlock.code += contentLine + '\n';
         }
       }
     }
