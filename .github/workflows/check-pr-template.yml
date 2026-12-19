@@ -1,0 +1,177 @@
+name: Check PR Template
+
+on: # zizmor: ignore[dangerous-triggers] safe metadata-only PR description check; no checkout or code execution
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  check-pr-template:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR description against template
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              return;
+            }
+
+            const MARKER = '<!-- jupyterlab-pr-template-check -->';
+            const { owner, repo } = context.repo;
+
+            async function findStickyComment() {
+              const comments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: pr.number, per_page: 100 }
+              );
+              return comments.find(
+                c => typeof c.body === 'string' && c.body.includes(MARKER)
+              );
+            }
+
+            async function deleteStickyComment() {
+              const existing = await findStickyComment();
+              if (existing) {
+                await github.rest.issues.deleteComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id
+                });
+              }
+            }
+
+            async function upsertStickyComment(body) {
+              const existing = await findStickyComment();
+              const fullBody = `${MARKER}\n${body}`;
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body: fullBody
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  body: fullBody
+                });
+              }
+            }
+
+            const isBot =
+              context.payload.sender?.type === 'Bot' ||
+              pr.user?.type === 'Bot';
+            const isTrustedAuthor = ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(
+              pr.author_association
+            );
+            const title = pr.title ?? '';
+            const isAutomatedTitle =
+              title.startsWith('[Backport') ||
+              title.startsWith('Bump ') ||
+              title.startsWith('chore(deps):');
+
+            if (isBot || isTrustedAuthor || isAutomatedTitle) {
+              await deleteStickyComment();
+              core.info('PR author or title is exempt from template check.');
+              return;
+            }
+
+            const body = pr.body ?? '';
+            const lines = body.split(/\r?\n/);
+            const sections = [];
+            let inCodeFence = false;
+
+            for (const line of lines) {
+              if (/^\s*```/.test(line)) {
+                inCodeFence = !inCodeFence;
+              }
+              if (!inCodeFence) {
+                const match = /^##\s+(.+?)\s*$/.exec(line);
+                if (match) {
+                  sections.push({
+                    heading: match[1].trim(),
+                    key: match[1].trim().toLowerCase(),
+                    rawLines: []
+                  });
+                  continue;
+                }
+              }
+              if (sections.length > 0) {
+                sections[sections.length - 1].rawLines.push(line);
+              }
+            }
+
+            const requiredGroups = [
+              { label: '## References', keys: ['references'] },
+              { label: '## Code changes', keys: ['code changes'] },
+              {
+                label: '## User-facing changes (or ## Developer-facing changes)',
+                keys: ['user-facing changes', 'developer-facing changes']
+              },
+              {
+                label: '## Backwards-incompatible changes',
+                keys: ['backwards-incompatible changes']
+              },
+              { label: '## AI usage', keys: ['ai usage'] }
+            ];
+
+            const problems = [];
+            let lastOrderIndex = -1;
+
+            for (const group of requiredGroups) {
+              const foundIndex = sections.findIndex(s =>
+                group.keys.includes(s.key)
+              );
+              if (foundIndex === -1) {
+                problems.push(`Missing required section: \`${group.label}\``);
+                continue;
+              }
+              if (foundIndex < lastOrderIndex) {
+                problems.push(
+                  `Section out of order: \`${group.label}\` should appear after the preceding template sections`
+                );
+              }
+              lastOrderIndex = foundIndex;
+
+              const rawContent = sections[foundIndex].rawLines.join('\n');
+              const stripped = rawContent
+                .replace(/<!--[\s\S]*?-->/g, '')
+                .trim();
+
+              if (!stripped) {
+                problems.push(`Section \`${group.label}\` is empty`);
+              }
+
+              if (group.keys.includes('ai usage')) {
+                if (/<!--\s*(YES or NO|FILL IN)\s*-->/i.test(rawContent)) {
+                  problems.push(
+                    'Section `## AI usage` still contains unfilled template placeholders (`<!-- YES or NO -->` or `<!-- FILL IN -->`)'
+                  );
+                }
+              }
+            }
+
+            if (problems.length === 0) {
+              await deleteStickyComment();
+              core.info('PR description matches the template.');
+              return;
+            }
+
+            const message = [
+              'Please update the PR description to follow [the JupyterLab PR template](https://github.com/jupyterlab/jupyterlab/blob/main/.github/PULL_REQUEST_TEMPLATE.md):',
+              '',
+              ...problems.map(p => `- ${p}`),
+              '',
+              'This check will re-run automatically when you edit the PR description.'
+            ].join('\n');
+
+            await upsertStickyComment(message);
+            core.setFailed(
+              `PR description does not match the PR template (${problems.length} issue(s)).`
+            );
