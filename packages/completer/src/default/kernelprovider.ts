@@ -22,6 +22,11 @@ export class KernelCompleterProvider implements ICompletionProvider {
   readonly renderer = null;
 
   /**
+   * Extra characters that trigger continuous completion, from settings.
+   */
+  extraTriggerCharacters = '';
+
+  /**
    * The kernel completion provider is applicable only if the kernel is available.
    * @param context - additional information about context of completion request
    */

@@ -238,6 +238,70 @@ describe('completer/default/kernelprovider', () => {
         ).toBe(false);
       });
 
+      describe('with extra trigger characters', () => {
+        const setSource = async (source: string): Promise<void> => {
+          editorWidget.editor.model.sharedModel.setSource(source);
+          editorWidget.editor.setCursorPosition({
+            line: 0,
+            column: source.length
+          });
+          // Let the shared model content reach the editor document.
+          await new Promise(resolve => setTimeout(resolve, 10));
+        };
+
+        beforeEach(() => {
+          provider.extraTriggerCharacters = '.';
+        });
+
+        afterEach(() => {
+          provider.extraTriggerCharacters = '';
+        });
+
+        it('should trigger after a dot following an identifier', async () => {
+          await setSource('str.');
+          expect(
+            provider.shouldShowContinuousHint(false, change('.'), context)
+          ).toBe(true);
+        });
+
+        it.each(['1.', 'str..', '.', ' .'])(
+          'should not trigger for %j',
+          async source => {
+            await setSource(source);
+            expect(
+              provider.shouldShowContinuousHint(false, change('.'), context)
+            ).toBe(false);
+          }
+        );
+
+        it.each(['Comment', 'String', 'Number'])(
+          'should not trigger inside a %s token',
+          type => {
+            const source = 'str.';
+            const tokenContext = {
+              ...context,
+              editor: {
+                model: { mimeType: 'text/x-python' },
+                getCursorPosition: () => ({ line: 0, column: source.length }),
+                getLine: () => source,
+                getOffsetAt: () => source.length,
+                getTokenAt: () => ({ offset: 0, value: source, type })
+              }
+            } as unknown as ICompletionContext;
+            expect(
+              provider.shouldShowContinuousHint(false, change('.'), tokenContext)
+            ).toBe(false);
+          }
+        );
+
+        it('should not trigger for characters not configured', async () => {
+          await setSource('str:');
+          expect(
+            provider.shouldShowContinuousHint(false, change(':'), context)
+          ).toBe(false);
+        });
+      });
+
       it('should not trigger on deletions or unknown changes', () => {
         expect(
           provider.shouldShowContinuousHint(
