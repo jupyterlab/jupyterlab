@@ -38,6 +38,12 @@
       "type": "boolean",
       "default": false
     },
+    "extraTriggerCharacters": {
+      "title": "Extra autocompletion trigger characters.",
+      "description": "Characters that trigger autocompletion in addition to identifier characters, for example \".\" to complete after a dot. Only applies when autocompletion is enabled and the kernel completer is used. Empty by default.",
+      "type": "string",
+      "default": ""
+    },
     "suppressIfInlineCompleterActive": {
       "title": "Suppress when the inline completer is active",
       "description": "Whether to suppress the tab completer when inline completions are presented.",

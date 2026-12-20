@@ -8,7 +8,11 @@ import type { JSONObject } from '@lumino/coreutils';
 import type { CompletionHandler } from '../handler';
 import type { ICompletionContext, ICompletionProvider } from '../tokens';
 import type { Completer } from '../widget';
-import { isContinuousHintingChange, isHintableMimeType } from '../utils';
+import {
+  continuousHintingInsert,
+  isContinuousHintingChange,
+  isHintableMimeType
+} from '../utils';
 
 export const KERNEL_PROVIDER_ID = 'CompletionProvider:kernel';
 /**
@@ -128,7 +132,8 @@ export class KernelCompleterProvider implements ICompletionProvider {
 
   /**
    * Kernel provider will activate the completer in continuous mode after an
-   * identifier character.
+   * identifier character, or after a user-configured extra trigger
+   * character in code context.
    */
   shouldShowContinuousHint(
     visible: boolean,
@@ -136,10 +141,58 @@ export class KernelCompleterProvider implements ICompletionProvider {
     context?: ICompletionContext
   ): boolean {
     const mimeType = context?.editor?.model.mimeType ?? '';
-    if (!isHintableMimeType(mimeType)) {
+    if (visible || !isHintableMimeType(mimeType)) {
       return false;
     }
+    if (isContinuousHintingChange(changed)) {
+      return true;
+    }
+    const inserted = continuousHintingInsert(changed);
+    if (inserted == null || !this.extraTriggerCharacters.includes(inserted)) {
+      return false;
+    }
+    return this._isExtraTriggerContext(inserted, context);
+  }
 
-    return !visible && isContinuousHintingChange(changed);
+  /**
+   * Whether an extra trigger character was typed in a context where
+   * completion makes sense. Unknown context does not trigger: a dot in a
+   * comment, string or number, a repeated dot, or a dot at the start of a
+   * line should not open the completer.
+   */
+  private _isExtraTriggerContext(
+    inserted: string,
+    context?: ICompletionContext
+  ): boolean {
+    const editor = context?.editor;
+    if (!editor) {
+      return false;
+    }
+    const position = editor.getCursorPosition();
+    const line = editor.getLine(position.line);
+    if (line == null) {
+      return false;
+    }
+    const before = line.slice(0, position.column);
+    if (!before.endsWith(inserted)) {
+      return false;
+    }
+    const previous = before.slice(0, -inserted.length);
+    const last = previous.slice(-1);
+    if (
+      last === '' ||
+      last === inserted ||
+      /\s/u.test(last) ||
+      (inserted === '.' && /\p{N}/u.test(last)) ||
+      !/[\p{L}\p{N}_$)\]}]/u.test(last)
+    ) {
+      return false;
+    }
+    const token = editor.getTokenAt(editor.getOffsetAt(position) - 1);
+    const type = token.type ?? '';
+    // An incomplete member access such as `str.` parses as an error node,
+    // so only comment, string and number tokens are rejected here; the
+    // heuristics above already ruled out the other common cases.
+    return type !== '' && !/comment|string|number/iu.test(type);
   }
 }

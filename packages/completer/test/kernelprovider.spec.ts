@@ -289,7 +289,11 @@ describe('completer/default/kernelprovider', () => {
               }
             } as unknown as ICompletionContext;
             expect(
-              provider.shouldShowContinuousHint(false, change('.'), tokenContext)
+              provider.shouldShowContinuousHint(
+                false,
+                change('.'),
+                tokenContext
+              )
             ).toBe(false);
           }
         );
