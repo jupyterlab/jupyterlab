@@ -554,6 +554,38 @@ describe('@jupyterlab/notebook', () => {
         expect(bottom.model.attachments.get('a.png')!.toJSON()).toEqual(image);
       });
 
+      it('should bring an attachment back when a split is undone after saving', () => {
+        NotebookActions.changeCellType(widget, 'markdown');
+        const cell = widget.activeCell as MarkdownCell;
+        const image: IMimeBundle = { 'image/png': 'aW1hZ2U=' };
+        cell.model.attachments.set('a.png', image);
+        const source = '![a](attachment:a.png)\n\nnotes';
+        cell.model.sharedModel.setSource(source);
+        widget.model!.sharedModel.clearUndoHistory();
+        const index = widget.activeCellIndex;
+        const editor = cell.editor as CodeEditor.IEditor;
+        editor.setCursorPosition(
+          editor.getPositionAt(source.indexOf('notes'))!
+        );
+
+        NotebookActions.splitCell(widget);
+        // The same cleanup `NotebookPanel` runs on save; it is not undoable.
+        for (const child of widget.widgets) {
+          if (child instanceof MarkdownCell) {
+            for (const key of child.model.attachments.keys) {
+              if (!child.model.sharedModel.getSource().includes(key)) {
+                child.model.attachments.remove(key);
+              }
+            }
+          }
+        }
+        NotebookActions.undo(widget);
+
+        const merged = widget.widgets[index] as MarkdownCell;
+        expect(merged.model.sharedModel.getSource()).toBe(source);
+        expect(merged.model.attachments.get('a.png')?.toJSON()).toEqual(image);
+      });
+
       it('should clear the existing selection', () => {
         for (const child of widget.widgets) {
           widget.select(child);

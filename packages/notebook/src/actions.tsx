@@ -295,6 +295,15 @@ export namespace NotebookActions {
 
       // Update the original cell with the last piece of content
       child.model.sharedModel.setSource(lastPieceContent);
+      // Drop here what saving would drop: saving can't be undone, but this
+      // transaction can, so undoing the split brings the attachments back.
+      if (isMarkdownCellModel(cellModel)) {
+        for (const key of cellModel.attachments.keys) {
+          if (!lastPieceContent.includes(`attachment:${key}`)) {
+            cellModel.attachments.remove(key);
+          }
+        }
+      }
       // Mark cell as dirty if it is running
       if (child.model instanceof CodeCellModel) {
         const codeCellModel = child.model as CodeCellModel;
