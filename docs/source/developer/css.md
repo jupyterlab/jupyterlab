@@ -58,12 +58,43 @@ is simple:
 
 - All private variables begin with `--jp-private-`
 - All variables without the `private-` prefix are public.
-- Public variables should be defined under the `:root`
-  pseudo-selector. This ensures that public CSS variables can be
-  inspected under the top-level `<html>` tag in the browser's dev
-  tools.
+- Public variables used throughout JupyterLab should be defined under the
+  `:root` pseudo-selector, where they can be inspected on the top-level
+  `<html>` tag in the browser's developer tools. Public variables specific
+  to a component may instead be defined on that component.
 - Where possible, private variables should be defined and scoped under
   an appropriate selector other than `:root`.
+
+### Scope and performance
+
+Choose the narrowest scope that includes all elements using a new
+variable. Variables defined on `:root` are inherited throughout the
+document, so adding component-specific variables there can increase the
+work browsers do when calculating styles. This can be noticeable in large
+documents such as notebooks. Use `:root` for variables that need to be
+available globally; define component-specific variables on the component
+or the closest shared ancestor of their uses.
+
+For example, the built-in themes define the public completer color variables
+on `.jp-Completer` rather than `:root`. A theme can provide a value on the
+same component selector, and the completer's descendants inherit it:
+
+```css
+.jp-Completer {
+  --jp-completer-type-background1: #1f77b4;
+}
+```
+
+When documenting a public variable, include its scope so theme authors know
+where to override it. A value declared directly on the component takes
+precedence over an inherited value from `:root`. Make sure the chosen
+selector is an ancestor of every use, including any elements rendered
+outside the component. A fallback in `var()` can support themes that do not
+yet define a new public variable.
+
+Avoid moving existing variables out of `:root` without checking
+compatibility. Changing the scope can affect inheritance and the cascade,
+including overrides provided by existing themes and extensions.
 
 ### CSS variable usage
 
