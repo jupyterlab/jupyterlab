@@ -52,7 +52,6 @@ describe('CommHandler', () => {
       const tester = new KernelTester();
       try {
         const kernel = await tester.start();
-        kernel.commsOverSubshells = CommsOverSubshells.Disabled;
         const activeComm = kernel.createComm('active') as CommHandler;
         const disposedComm = kernel.createComm('disposed') as CommHandler;
         const activeCleanup = jest.fn(activeComm['_cleanSubshells']);
