@@ -670,6 +670,11 @@ def read_package(target: str | os.PathLike[str]) -> dict[str, Any]:
 # ----------------------------------------------------------------------
 
 
+# Set in page config once `disabledExtensions` has been mirrored onto
+# `lockedExtensions` (the 4.0 -> 4.1 migration), so that it runs only once.
+_LOCKED_MIGRATION_MARKER = "lockedExtensionsMigrated"
+
+
 class _AppHandler:
     def __init__(self, options: AppOptionsLike) -> None:
         """Create a new _AppHandler object"""
@@ -1220,13 +1225,6 @@ class _AppHandler:
 
         if did_something:
             level_page_config["disabledExtensions"] = disabled_at_level
-            # Record the (unlocked) lock status explicitly, otherwise the 4.0 -> 4.1
-            # migration in `_maybe_mirror_disabled_in_locked` would mirror the entry
-            # written above onto `lockedExtensions` on the next command, locking an
-            # extension the user only meant to disable.
-            locked_at_level = level_page_config.get("lockedExtensions", {})
-            locked_at_level.setdefault(extension, False)
-            level_page_config["lockedExtensions"] = locked_at_level
             write_page_config(level_page_config, level=level)
         return did_something
 
@@ -1246,7 +1244,7 @@ class _AppHandler:
         page_config = get_static_page_config(
             app_settings_dir=app_settings_dir, logger=self.logger, level=level
         )
-        if "lockedExtensions" in page_config:
+        if page_config.get(_LOCKED_MIGRATION_MARKER) or "lockedExtensions" in page_config:
             # short-circuit if migration already happened
             return False
 
@@ -1255,13 +1253,16 @@ class _AppHandler:
         if isinstance(disabled, list):
             disabled = dict.fromkeys(disabled, True)
 
-        # Short circuit if disabled is empty
-        if not disabled:
-            return False
-
-        page_config["lockedExtensions"] = disabled
+        # Record that the migration ran even when there is nothing to migrate.
+        # Otherwise extensions disabled later with `jupyter labextension disable`
+        # would be mistaken for 4.0 state and locked by the next command. The
+        # presence of `lockedExtensions` cannot serve as the marker on its own,
+        # because an empty mapping is pruned when the configuration is read back.
+        page_config[_LOCKED_MIGRATION_MARKER] = True
+        if disabled:
+            page_config["lockedExtensions"] = disabled
         write_page_config(page_config, level=level)
-        return True
+        return bool(disabled)
 
     def toggle_extension_lock(
         self,

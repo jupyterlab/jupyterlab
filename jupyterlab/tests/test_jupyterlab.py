@@ -595,6 +595,46 @@ class TestExtension(AppHandlerTest):
         assert info["disabled"].get(name) is True
         assert info["locked"].get(name, False) is False
 
+    def test_disable_extension_keeps_lock_from_lower_priority_level(self):
+        # With JUPYTER_PREFER_ENV_PATH=1 the environment (sys_prefix) configuration
+        # takes precedence over the user configuration. Disabling an extension at
+        # sys_prefix level must not override a lock set at user level.
+        user_config_dir = pjoin(self.test_dir, "user_config")
+        with (
+            patch.dict(
+                "os.environ",
+                {"JUPYTER_CONFIG_DIR": user_config_dir, "JUPYTER_PREFER_ENV_PATH": "1"},
+            ),
+        ):
+            options = AppOptions(app_dir=self.tempdir())
+            assert install_extension(self.mock_extension, app_options=options) is True
+            name = self.pkg_names["extension"]
+            assert lock_extension(name, app_options=options, level="user") is True
+            assert disable_extension(name, app_options=options, level="sys_prefix") is True
+            info = get_app_info(app_options=options)
+            assert info["disabled"].get(name) is True
+            assert info["locked"].get(name, False) is True
+            with open(pjoin(self.config_dir, "labconfig", "page_config.json")) as fid:
+                env_page_config = json.load(fid)
+            assert name not in env_page_config.get("lockedExtensions", {})
+
+    def test_disabled_extensions_from_4_0_are_locked(self):
+        # A 4.0 configuration has `disabledExtensions` but no `lockedExtensions`;
+        # the first command run with 4.1+ must lock what was disabled.
+        name = "@jupyterlab/notebook-extension"
+        labconfig_dir = pjoin(self.config_dir, "labconfig")
+        os.makedirs(labconfig_dir, exist_ok=True)
+        with open(pjoin(labconfig_dir, "page_config.json"), "w") as fid:
+            json.dump({"disabledExtensions": {name: True}}, fid)
+        options = AppOptions(app_dir=self.tempdir())
+        info = get_app_info(app_options=options)
+        assert info["disabled"].get(name) is True
+        assert info["locked"].get(name) is True
+        # Once migrated, unlocking sticks.
+        assert unlock_extension(name, app_options=options) is True
+        info = get_app_info(app_options=options)
+        assert info["locked"].get(name, False) is False
+
     def test_enable_extension(self):
         options = AppOptions(app_dir=self.tempdir())
         assert install_extension(self.mock_extension, app_options=options) is True
