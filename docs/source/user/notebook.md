@@ -430,3 +430,12 @@ Be cautious when editing metadata directly, as incorrect values may
 affect notebook behavior. If something goes wrong, use the revert icon
 to undo your changes before committing them.
 ```
+
+
+## Notebook path in the kernel environment
+
+When Jupyter Server starts a kernel for a notebook, it sets the
+`JPY_SESSION_NAME` environment variable in the kernel process to the full
+path of the notebook file. Code running in the kernel can read this variable
+to find out which notebook file the kernel belongs to. For example, in
+Python you can read it with `os.environ["JPY_SESSION_NAME"]`.
