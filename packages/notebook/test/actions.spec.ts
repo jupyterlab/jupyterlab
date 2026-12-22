@@ -12,6 +12,7 @@ import { Cell, CodeCell, MarkdownCell, RawCell } from '@jupyterlab/cells';
 import type { CodeEditor } from '@jupyterlab/codeeditor';
 import type {
   CellType,
+  IAttachments,
   ICell,
   ICodeCell,
   IDisplayData,
@@ -817,6 +818,207 @@ describe('@jupyterlab/notebook', () => {
         const model = widget.activeCell!.model.toJSON();
         expect(model.cell_type).toEqual('code');
         expect(model.attachments).toBeUndefined();
+      });
+
+      const pngA =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      const pngB =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+      function loadMarkdownCells(
+        cells: Array<{ source: string; attachments?: IAttachments }>
+      ): void {
+        widget.model!.fromJSON({
+          cells: cells.map(cell => ({
+            cell_type: 'markdown',
+            metadata: {},
+            source: cell.source,
+            ...(cell.attachments ? { attachments: cell.attachments } : {})
+          })),
+          metadata: {},
+          nbformat: 4,
+          nbformat_minor: 5
+        });
+      }
+
+      function mergedAttachments(): IAttachments {
+        const json = widget.activeCell!.model.toJSON();
+        return (json.attachments ?? {}) as IAttachments;
+      }
+
+      it('should keep attachments of the cell below when only one cell is selected', () => {
+        loadMarkdownCells([
+          { source: 'first' },
+          {
+            source: '![b](attachment:b.png)',
+            attachments: { 'b.png': { 'image/png': pngB } }
+          }
+        ]);
+        widget.activeCellIndex = 0;
+        NotebookActions.mergeCells(widget);
+        expect(widget.widgets.length).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          'first\n\n![b](attachment:b.png)'
+        );
+        expect(mergedAttachments()).toEqual({ 'b.png': { 'image/png': pngB } });
+      });
+
+      it('should keep attachments of the cell above when only one cell is selected', () => {
+        loadMarkdownCells([
+          {
+            source: '![a](attachment:a.png)',
+            attachments: { 'a.png': { 'image/png': pngA } }
+          },
+          { source: 'second' }
+        ]);
+        widget.activeCellIndex = 1;
+        NotebookActions.mergeCells(widget, true);
+        expect(widget.widgets.length).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![a](attachment:a.png)\n\nsecond'
+        );
+        expect(mergedAttachments()).toEqual({ 'a.png': { 'image/png': pngA } });
+      });
+
+      it.each([false, true])(
+        'should keep attachments from both cells when merging with a neighbor (mergeAbove: %s)',
+        mergeAbove => {
+          loadMarkdownCells([
+            {
+              source: '![a](attachment:a.png)',
+              attachments: { 'a.png': { 'image/png': pngA } }
+            },
+            {
+              source: '![b](attachment:b.png)',
+              attachments: { 'b.png': { 'image/png': pngB } }
+            }
+          ]);
+          widget.activeCellIndex = mergeAbove ? 1 : 0;
+          NotebookActions.mergeCells(widget, mergeAbove);
+          expect(widget.widgets.length).toBe(1);
+          expect(mergedAttachments()).toEqual({
+            'a.png': { 'image/png': pngA },
+            'b.png': { 'image/png': pngB }
+          });
+        }
+      );
+
+      it('should rename a clashing attachment and update its link when merging with the cell below', () => {
+        loadMarkdownCells([
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          },
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngB } }
+          }
+        ]);
+        widget.activeCellIndex = 0;
+        NotebookActions.mergeCells(widget);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![sample](attachment:sample.png)\n\n![sample](attachment:sample-1.png)'
+        );
+        expect(mergedAttachments()).toEqual({
+          'sample.png': { 'image/png': pngA },
+          'sample-1.png': { 'image/png': pngB }
+        });
+      });
+
+      it('should rename a clashing attachment from the active cell when merging with the cell above', () => {
+        loadMarkdownCells([
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          },
+          {
+            source: '<img src="attachment:sample.png">',
+            attachments: { 'sample.png': { 'image/png': pngB } }
+          }
+        ]);
+        widget.activeCellIndex = 1;
+        NotebookActions.mergeCells(widget, true);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![sample](attachment:sample.png)\n\n<img src="attachment:sample-1.png">'
+        );
+        expect(mergedAttachments()).toEqual({
+          'sample.png': { 'image/png': pngA },
+          'sample-1.png': { 'image/png': pngB }
+        });
+      });
+
+      it('should rename clashing attachments when merging selected cells', () => {
+        loadMarkdownCells([
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          },
+          { source: 'middle' },
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngB } }
+          }
+        ]);
+        widget.activeCellIndex = 0;
+        widget.select(widget.widgets[1]);
+        widget.select(widget.widgets[2]);
+        NotebookActions.mergeCells(widget);
+        expect(widget.widgets.length).toBe(1);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![sample](attachment:sample.png)\n\nmiddle\n\n![sample](attachment:sample-1.png)'
+        );
+        expect(mergedAttachments()).toEqual({
+          'sample.png': { 'image/png': pngA },
+          'sample-1.png': { 'image/png': pngB }
+        });
+      });
+
+      it('should keep one copy when merged cells share an attachment with the same data', () => {
+        loadMarkdownCells([
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          },
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          }
+        ]);
+        widget.activeCellIndex = 0;
+        NotebookActions.mergeCells(widget);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![sample](attachment:sample.png)\n\n![sample](attachment:sample.png)'
+        );
+        expect(mergedAttachments()).toEqual({
+          'sample.png': { 'image/png': pngA }
+        });
+      });
+
+      it('should not rename links to other attachments that start with the clashing name', () => {
+        loadMarkdownCells([
+          {
+            source: '![sample](attachment:sample.png)',
+            attachments: { 'sample.png': { 'image/png': pngA } }
+          },
+          {
+            source:
+              '![sample](attachment:sample.png) ![other](attachment:sample.png.bak)',
+            attachments: {
+              'sample.png': { 'image/png': pngB },
+              'sample.png.bak': { 'image/png': pngA }
+            }
+          }
+        ]);
+        widget.activeCellIndex = 0;
+        NotebookActions.mergeCells(widget);
+        expect(widget.activeCell!.model.sharedModel.getSource()).toBe(
+          '![sample](attachment:sample.png)\n\n![sample](attachment:sample-1.png) ![other](attachment:sample.png.bak)'
+        );
+        expect(mergedAttachments()).toEqual({
+          'sample.png': { 'image/png': pngA },
+          'sample-1.png': { 'image/png': pngB },
+          'sample.png.bak': { 'image/png': pngA }
+        });
       });
 
       it('should merge cells with double newline when addExtraLine is true (default)', () => {
