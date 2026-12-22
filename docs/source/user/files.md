@@ -270,6 +270,10 @@ edit mode. This opens a text input pre-filled with the current path and a
 completion dropdown that suggests matching subdirectories as you type, allowing
 you to quickly navigate to any folder.
 
+```{jupyterlab-video} edit-path
+
+```
+
 ## File name sort order
 
 (file-sort-order)=

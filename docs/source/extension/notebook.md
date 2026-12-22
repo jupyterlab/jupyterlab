@@ -12,7 +12,7 @@ A notebook panel displays the cells and outputs of a notebook model.
 Each cell widget displays a cell from the model. Running a code cell
 updates its list of outputs.
 
-```{jupyterlab-video} notebook-architecture
+```{jupyterlab-video} notebook-panel
 
 ```
 
