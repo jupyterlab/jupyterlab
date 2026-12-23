@@ -3,12 +3,18 @@
 
 var baseConfig = require('./playwright.config');
 
+// The benchmark runs against the server of the jupyterlab project
+var { webServer } = baseConfig.projects.find(
+  project => project.name === 'jupyterlab'
+);
+
 module.exports = {
   ...baseConfig,
   projects: [
     {
       name: 'benchmark',
-      testMatch: 'test/benchmark/**'
+      testMatch: 'test/benchmark/**',
+      webServer
     }
   ],
   reporter: [

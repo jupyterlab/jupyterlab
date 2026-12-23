@@ -30,6 +30,7 @@
     "clean": "npm run clean:extension && rimraf lib tsconfig.tsbuildinfo",
     "clean:extension": "cd extension && npm run clean && cd ..",
     "start": "jupyter lab --config ./jupyter_server_test_config.py",
+    "start:csp": "jupyter lab --config ./jupyter_server_csp_test_config.py",
     "start:detached": "(npm run start&)",
     "start:doc": "PYTHONWARNINGS=ignore jupyter lab --config ./jupyter_server_test_config.py --extensions-in-dev-mode --custom-css",
     "test": "playwright test",

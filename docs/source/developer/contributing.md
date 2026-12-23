@@ -750,7 +750,8 @@ Main reasons for UI test failures are:
    code. Goal of visual regression testing is to detect this kind of UI changes. If your
    PR / commit is causing visual regression, then debug and fix the regression caused.
    You can locally run and debug the UI tests to fix the visual regression. To debug your
-   test, you may run `PWDEBUG=1 jlpm playwright test <path-to-test-file>`. Once you
+   test, you may run
+   `PWDEBUG=1 jlpm playwright test --project=jupyterlab <path-to-test-file>`. Once you
    have a fix, you can push the change to your GitHub branch and test with GitHub actions.
 
 2. **An intended update to user interface**:
@@ -773,6 +774,23 @@ Main reasons for UI test failures are:
 
 For more information on UI Testing, please read the [UI Testing developer documentation](https://github.com/jupyterlab/jupyterlab/blob/main/galata/README.md)
 and [Playwright documentation](https://playwright.dev/docs/intro).
+
+### Running the UI Tests Locally
+
+Build JupyterLab with `jlpm build`, then run the tests of a Playwright project from the
+`galata` folder. For example:
+
+```bash
+cd galata
+jlpm playwright test --project=jupyterlab test/jupyterlab/notebook-run.test.ts
+```
+
+Playwright starts the JupyterLab server that the project needs and stops it when the
+tests end, so you do not need to start one in another terminal. If a server is already
+running on the project's port, Playwright uses it. The
+[UI Testing developer documentation](https://github.com/jupyterlab/jupyterlab/blob/main/galata/README.md#running-tests)
+lists the projects with their servers and explains how to run the tests against
+another server.
 
 ### Configure merge driver to reduce snapshot drift friction
 
