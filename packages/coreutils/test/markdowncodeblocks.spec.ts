@@ -40,6 +40,28 @@ describe('@jupyterlab/coreutils', () => {
         expect(codeblocks.length).toBe(1);
         expect(codeblocks[0].code).toBe('a = 10\nb = 20\n');
       });
+
+      it('should find a block indented up to three spaces and strip indent', () => {
+        const indented = '   ```python\n   a = 10\n     b = 20\n   ```';
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(indented);
+        expect(codeblocks.length).toBe(1);
+        expect(codeblocks[0].code).toBe('a = 10\n  b = 20\n');
+      });
+
+      it('should ignore fences indented four or more spaces', () => {
+        const indentedFour = '    ```\n    a = 10\n    ```';
+        const codeblocks =
+          MarkdownCodeBlocks.findMarkdownCodeBlocks(indentedFour);
+        expect(codeblocks.length).toBe(0);
+      });
+
+      it('should not close a four-backtick fence on a three-backtick line', () => {
+        const fourBacktick = '````markdown\n```\ninner\n```\n````';
+        const codeblocks =
+          MarkdownCodeBlocks.findMarkdownCodeBlocks(fourBacktick);
+        expect(codeblocks.length).toBe(1);
+        expect(codeblocks[0].code).toBe('```\ninner\n```\n');
+      });
     });
   });
 });
