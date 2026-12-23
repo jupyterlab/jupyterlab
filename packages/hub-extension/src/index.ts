@@ -15,7 +15,7 @@ import {
   JupyterLab
 } from '@jupyterlab/application';
 import { Dialog, ICommandPalette, showDialog } from '@jupyterlab/apputils';
-import { URLExt } from '@jupyterlab/coreutils';
+import { PageConfig, URLExt } from '@jupyterlab/coreutils';
 import type { ServerConnection, ServiceManager } from '@jupyterlab/services';
 import { ITranslator } from '@jupyterlab/translation';
 
@@ -43,6 +43,9 @@ function activateHubExtension(
   const hubHost = paths.urls.hubHost || '';
   const hubPrefix = paths.urls.hubPrefix || '';
   const hubUser = paths.urls.hubUser || '';
+  // The server owner, who may differ from the current user on a shared server.
+  // Older JupyterHub versions do not provide it.
+  const hubServerUser = PageConfig.getOption('hubServerUser') || hubUser;
   const hubServerName = paths.urls.hubServerName || '';
   const baseUrl = paths.urls.base;
 
@@ -56,11 +59,11 @@ function activateHubExtension(
     hubPrefix: hubPrefix
   });
 
-  // If hubServerName is set, use JupyterHub 1.0 URL.
+  // Named and shared servers need an explicit JupyterHub 1.0 URL.
   const spawnBase = URLExt.join(hubPrefix, 'spawn');
   let restartUrl = hubHost + spawnBase;
-  if (hubServerName) {
-    const suffix = URLExt.join(spawnBase, hubUser, hubServerName);
+  if (hubServerName || hubServerUser !== hubUser) {
+    const suffix = URLExt.join(spawnBase, hubServerUser, hubServerName);
     if (!suffix.startsWith(spawnBase)) {
       throw new Error('Can only be used for spawn requests');
     }
