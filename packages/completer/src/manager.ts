@@ -5,7 +5,10 @@ import { Signal } from '@lumino/signaling';
 import { Widget } from '@lumino/widgets';
 import { ProviderReconciliator } from './reconciliator';
 import { CONTEXT_PROVIDER_ID } from './default/contextprovider';
-import { KERNEL_PROVIDER_ID } from './default/kernelprovider';
+import {
+  KERNEL_PROVIDER_ID,
+  KernelCompleterProvider
+} from './default/kernelprovider';
 import { CompletionHandler } from './handler';
 import { CompleterModel } from './model';
 import { InlineCompleter } from './inline';
@@ -96,6 +99,21 @@ export class CompletionProviderManager implements ICompletionProviderManager {
   }
 
   /**
+   * Set extra characters that trigger continuous completion.
+   *
+   * Only the kernel provider honours these; providers with their own
+   * trigger logic, such as language servers, are left alone.
+   */
+  setExtraTriggerCharacters(value: string): void {
+    this._extraTriggerCharacters = value;
+    this._providers.forEach(provider => {
+      if (provider instanceof KernelCompleterProvider) {
+        provider.extraTriggerCharacters = value;
+      }
+    });
+  }
+
+  /**
    * Register a completer provider with the manager.
    *
    * @param {ICompletionProvider} provider - the provider to be registered.
@@ -107,6 +125,9 @@ export class CompletionProviderManager implements ICompletionProviderManager {
         `Completion provider with identifier ${identifier} is already registered`
       );
     } else {
+      if (provider instanceof KernelCompleterProvider) {
+        provider.extraTriggerCharacters = this._extraTriggerCharacters;
+      }
       this._providers.set(identifier, provider);
       this._panelHandlers.forEach((handler, id) => {
         void this.updateCompleter(this._mostRecentContext.get(id)!);
@@ -439,6 +460,8 @@ export class CompletionProviderManager implements ICompletionProviderManager {
    * Flag to enable/disable continuous hinting.
    */
   private _autoCompletion: boolean;
+
+  private _extraTriggerCharacters = '';
 
   private _activeProvidersChanged: Signal<ICompletionProviderManager, void>;
   private _selected: Signal<ICompletionProviderManager, ICompleterSelection>;

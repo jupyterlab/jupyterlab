@@ -4,23 +4,43 @@
 import type { SourceChange } from '@jupyter/ydoc';
 
 /**
- * Whether a source change should trigger continuous completion.
+ * The single character inserted by a source change, if any.
  *
- * Continuous completion is limited to a single identifier character so that
- * punctuation, whitespace, and multi-character edits such as pastes do not
- * open the completer.
+ * Deletions and multi-character edits such as pastes return `null`.
  */
-export function isContinuousHintingChange(changed: SourceChange): boolean {
+export function continuousHintingInsert(changed: SourceChange): string | null {
   const sourceChange = changed.sourceChange;
   if (
     sourceChange == null ||
     sourceChange.some(delta => delta.delete != null)
   ) {
-    return false;
+    return null;
   }
 
   const inserted = sourceChange.map(delta => delta.insert ?? '').join('');
-  return /^[\p{L}\p{N}\p{M}_$]$/u.test(inserted);
+  return [...inserted].length === 1 ? inserted : null;
+}
+
+/**
+ * Whether a source change should trigger continuous completion.
+ *
+ * Continuous completion is limited to a single identifier character, plus
+ * any extra trigger characters the user configured, so that other
+ * punctuation, whitespace, and multi-character edits such as pastes do not
+ * open the completer.
+ */
+export function isContinuousHintingChange(
+  changed: SourceChange,
+  extraTriggerCharacters = ''
+): boolean {
+  const inserted = continuousHintingInsert(changed);
+  if (inserted == null) {
+    return false;
+  }
+  return (
+    /^[\p{L}\p{N}\p{M}_$]$/u.test(inserted) ||
+    extraTriggerCharacters.includes(inserted)
+  );
 }
 
 /**
