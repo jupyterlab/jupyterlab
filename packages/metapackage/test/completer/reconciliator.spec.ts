@@ -182,11 +182,86 @@ describe('completer/reconciliator', () => {
         expect(result).toEqual(replyWithSpace);
       });
 
+      it('should use getter-backed insert text for de-duplication', async () => {
+        class CompletionItem implements CompletionHandler.ICompletionItem {
+          readonly label = 'function1()';
+          #text = 'function1';
+
+          get insertText(): string {
+            return this.#text;
+          }
+        }
+
+        const reconciliator = new ProviderReconciliator({
+          ...defaultOptions,
+          providers: [
+            new FooCompletionProvider({
+              reply: { start: 0, end: 0, items: [new CompletionItem()] }
+            }),
+            new FooCompletionProvider({
+              reply: { start: 0, end: 0, items: [{ label: 'function1' }] }
+            })
+          ]
+        });
+
+        const result = await reconciliator.fetch({ offset: 0, text: '' });
+
+        expect(result?.items).toEqual([
+          { label: 'function1()', insertText: 'function1', resolve: undefined }
+        ]);
+      });
+
+      it('should read lazy fields after resolving the provider item', async () => {
+        let documentation: string | undefined;
+        const getDocumentation = jest.fn(() => documentation);
+        const item = {
+          label: 'function1',
+          get documentation() {
+            return getDocumentation();
+          }
+        };
+        const provider = Object.assign(
+          new FooCompletionProvider({
+            reply: { start: 0, end: 0, items: [item] }
+          }),
+          {
+            resolve: jest.fn(async () => {
+              documentation = 'Documentation from the provider';
+              return item;
+            })
+          }
+        );
+        const reconciliator = new ProviderReconciliator({
+          ...defaultOptions,
+          providers: [provider]
+        });
+
+        const result = await reconciliator.fetch({ offset: 0, text: '' });
+        const completion = result?.items[0];
+
+        expect(getDocumentation).not.toHaveBeenCalled();
+        await completion?.resolve?.();
+        expect(provider.resolve).toHaveBeenCalledWith(
+          item,
+          defaultOptions.context,
+          undefined
+        );
+        expect(completion?.documentation).toBe(
+          'Documentation from the provider'
+        );
+      });
+
       it('should remove prefix when reply starts in the first line', async () => {
+        const item = {
+          label: 'fromkeys()',
+          get insertText() {
+            return '.fromkeys';
+          }
+        };
         const reply1 = {
           start: 4,
           end: 6,
-          items: [{ label: '.fromkeys' }]
+          items: [item]
         };
         const reply2 = {
           start: 5,
@@ -214,10 +289,11 @@ describe('completer/reconciliator', () => {
           start: 5,
           end: 6,
           items: [
-            { label: '.fromkeys', insertText: 'fromkeys', resolve: undefined },
+            { label: 'fromkeys()', insertText: 'fromkeys', resolve: undefined },
             { label: 'foo', resolve: undefined }
           ]
         });
+        expect(item.insertText).toBe('.fromkeys');
       });
 
       it('should remove prefix when reply starts in a subsequent line', async () => {

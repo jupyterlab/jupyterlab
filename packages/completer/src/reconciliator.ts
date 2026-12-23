@@ -179,10 +179,9 @@ export class ProviderReconciliator implements IProviderReconciliator {
         if (current !== this._fetching) {
           return Promise.reject(void 0);
         }
-        const items = reply.items.map(el => ({
-          ...el,
-          resolve: this._resolveFactory(provider, el)
-        }));
+        const items = reply.items.map(item =>
+          this._withResolver(provider, item)
+        );
         return { ...reply, items };
       });
 
@@ -331,6 +330,52 @@ export class ProviderReconciliator implements IProviderReconciliator {
     }
 
     return !completerIsVisible && isContinuousHintingChange(changed);
+  }
+
+  private _withResolver(
+    provider: ICompletionProvider,
+    item: CompletionHandler.ICompletionItem
+  ): CompletionHandler.ICompletionItem {
+    const copy = {
+      resolve: this._resolveFactory(provider, item)
+    } as CompletionHandler.ICompletionItem;
+    const fields = new Set(
+      Reflect.ownKeys(item).filter(key =>
+        Object.prototype.propertyIsEnumerable.call(item, key)
+      )
+    );
+    // Completion items can implement these fields as prototype getters.
+    for (const key of [
+      'label',
+      'insertText',
+      'type',
+      'icon',
+      'documentation',
+      'deprecated'
+    ] as const) {
+      if (key in item) {
+        fields.add(key);
+      }
+    }
+    fields.delete('resolve');
+
+    for (const key of fields) {
+      const descriptor = Object.getOwnPropertyDescriptor(item, key);
+      Object.defineProperty(copy, key, {
+        enumerable: true,
+        configurable: true,
+        ...(descriptor && 'value' in descriptor
+          ? { value: descriptor.value, writable: true }
+          : {
+              get: () => Reflect.get(item, key),
+              // Prefix alignment and the model can update the copy independently.
+              set: (value: unknown) => {
+                Object.defineProperty(copy, key, { value, writable: true });
+              }
+            })
+      });
+    }
+    return copy;
   }
 
   private _resolveFactory = (
