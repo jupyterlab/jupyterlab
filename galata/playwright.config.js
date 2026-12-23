@@ -16,10 +16,10 @@ var chromiumArgs = [
 var saveRunnerTime = process.env.CI_SAVE_RUNNER_TIME === 'true';
 
 /**
- * Project options for the JupyterLab server that a script of package.json starts.
+ * Project options to start a JupyterLab server with a script of package.json,
+ * unless TARGET_URL gives the server to test.
  */
 function server(script, port) {
-  // The tests run against the server at TARGET_URL when it is set
   if (process.env.TARGET_URL) {
     return {};
   }
@@ -27,25 +27,22 @@ function server(script, port) {
     baseURL: `http://localhost:${port}`,
     webServer: {
       name: `jlpm ${script}`,
-      // An install or a build by the dev build check would not end before the timeout.
-      // The scripts keep the default port, for the snapshot update workflow: it
-      // starts them by hand, also on branches where the tests use the port 8888.
-      // The server has no authentication, and the test config binds it to all
-      // the network interfaces when the user is jovyan.
+      // --skip-dev-build: a build at startup takes longer than the timeout
+      // --ip: the server has no authentication, and the test config opens it to
+      // the network when the user is jovyan (Docker images)
       command: `jlpm ${script} --skip-dev-build --port ${port} --ip=localhost`,
       url: `http://localhost:${port}/lab`,
-      // Playwright starts one server for each project: projects with the same
-      // server reuse the first one, and so does a run with a server started by hand
+      // Also needed on CI: projects that share a server each try to start it
       reuseExistingServer: true,
-      // The server shuts down its kernels and removes its temporary files
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
       timeout: 120000
     }
   };
 }
 
-// One port for each server configuration: with no --project option, and in UI
-// mode, Playwright starts the servers of all the projects
+// Each server has its own port: Playwright can start all of them at once.
+// Set the ports here and not in package.json: the snapshot update workflow
+// runs the same scripts and waits for the port 8888
 var defaultServer = server('start', 8888);
 var documentationServer = server('start:doc', 8898);
 var cspServer = server('start:csp', 8899);
