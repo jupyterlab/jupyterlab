@@ -190,6 +190,27 @@ class TestExtension(AppHandlerTest):
         assert "Conflicting Dependencies" in str(excinfo.value)
         assert not check_extension(self.pkg_names["incompat"])
 
+    def test_prebuilt_extension_unshared_dependency(self):
+        labextensions = Path(self.data_dir, "labextensions")
+        package = {
+            "name": "mock-prebuilt",
+            "version": "1.0.0",
+            "dependencies": {"react": "0.0.1", "react-dom": "0.0.1", "@lumino/widgets": "0.0.1"},
+            "jupyterlab": {
+                "sharedPackages": {
+                    "react": False,
+                    "@lumino/widgets": {"bundled": False, "singleton": True},
+                }
+            },
+        }
+        ext_dir = labextensions / package["name"]
+        ext_dir.mkdir(parents=True)
+        (ext_dir / "package.json").write_text(json.dumps(package), encoding="utf-8")
+
+        handler = commands._AppHandler(AppOptions(labextensions_path=[str(labextensions)]))
+        errors = handler._get_extension_compat()[package["name"]]
+        assert {dep for dep, _, _ in errors} == {"react-dom", "@lumino/widgets"}
+
     def test_install_failed(self):
         path = self.mock_package
         with pytest.raises(ValueError):
