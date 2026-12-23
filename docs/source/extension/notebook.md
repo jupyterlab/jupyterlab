@@ -204,10 +204,11 @@ on the host element to prevent side-effects from the command-mode actions, e.g:
 
 ## How to extend the Notebook plugin
 
-We'll walk through two notebook extensions:
+We'll walk through these notebook extensions:
 
 - adding a button to the toolbar
 - adding a widget to the notebook header
+- adding a tag to the active cell
 - adding an ipywidgets extension
 
 ### Adding a button to the toolbar
@@ -342,6 +343,68 @@ jupyter lab
 ```
 
 Open a notebook and observe the new "Header" widget.
+
+### Adding a tag to the active cell
+
+An extension can use the notebook tracker to find the active cell and update
+its metadata. This example adds a command that appends a tag to the selected
+cell.
+
+Start from the same extension template as the notebook header example and
+install these dependencies:
+
+```shell
+jlpm add -D @jupyterlab/application @jupyterlab/apputils @jupyterlab/notebook
+```
+
+Use this code in `src/index.ts`:
+
+```typescript
+import type { JupyterFrontEndPlugin } from '@jupyterlab/application';
+import { ICommandPalette } from '@jupyterlab/apputils';
+import { INotebookTracker } from '@jupyterlab/notebook';
+
+const command = 'my-extension-name:tag-active-cell';
+const tag = 'example-tag';
+
+const plugin: JupyterFrontEndPlugin<void> = {
+  id: 'my-extension-name:cell-tags',
+  autoStart: true,
+  requires: [INotebookTracker, ICommandPalette],
+  activate: (app, notebooks: INotebookTracker, palette: ICommandPalette) => {
+    app.commands.addCommand(command, {
+      label: 'Add Example Tag to Active Cell',
+      execute: () => {
+        const panel = notebooks.currentWidget;
+        if (
+          !panel ||
+          panel !== app.shell.currentWidget ||
+          panel.context.model.readOnly
+        ) {
+          return;
+        }
+
+        const cell = panel.content.activeCell?.model;
+        if (!cell) {
+          return;
+        }
+
+        const tags: unknown = cell.getMetadata('tags') ?? [];
+        if (Array.isArray(tags) && !tags.includes(tag)) {
+          cell.setMetadata('tags', [...tags, tag]);
+        }
+      }
+    });
+    palette.addItem({ command, category: 'Notebook' });
+  }
+};
+
+export default plugin;
+```
+
+Install and run the extension as in the notebook header example. Select a
+cell in a notebook and run **Add Example Tag to Active Cell** from the Command
+Palette. The cell gains `example-tag` alongside any existing tags.
 
 ### The _ipywidgets_ third party-extension
 
