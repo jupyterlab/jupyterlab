@@ -9,8 +9,8 @@ import React from 'react';
 import { Dialog, showDialog, showErrorMessage } from '@jupyterlab/apputils';
 import type { ISettingRegistry, Settings } from '@jupyterlab/settingregistry';
 import type { ITranslator } from '@jupyterlab/translation';
-import { FormComponent } from '@jupyterlab/ui-components';
-import { Button } from '@jupyterlab/ui-components';
+import type { IFormRenderer } from '@jupyterlab/ui-components';
+import { Button, FormComponent } from '@jupyterlab/ui-components';
 import type {
   PartialJSONObject,
   ReadonlyJSONObject,
@@ -48,7 +48,7 @@ export namespace SettingsFormEditor {
     /**
      * Dictionary used for custom field renderers in the form.
      */
-    renderers: { [id: string]: { [property: string]: Field } };
+    renderers: { [id: string]: { [property: string]: IFormRenderer } };
 
     /**
      * Translator object
@@ -135,7 +135,7 @@ export class SettingsFormEditor extends React.Component<
 
   componentDidUpdate(prevProps: SettingsFormEditor.IProps): void {
     this._setUiSchema(prevProps.renderers[prevProps.settings.id]);
-    this._setFilteredSchema(prevProps.filteredValues);
+    this._setFilteredSchema(prevProps);
 
     if (prevProps.settings !== this.props.settings) {
       prevProps.settings.changed.disconnect(this._syncFormDataWithSettings);
@@ -275,7 +275,7 @@ export class SettingsFormEditor extends React.Component<
           schema={this.state.filteredSchema as RJSFSchema}
           formData={this._getFilteredFormData(this.state.filteredSchema)}
           uiSchema={this.state.uiSchema}
-          fields={this.props.renderers[this.props.settings.id]}
+          fields={this._getFields()}
           formContext={this.state.formContext}
           liveValidate
           idPrefix={`jp-SettingsEditor-${this.props.settings.id}`}
@@ -321,12 +321,12 @@ export class SettingsFormEditor extends React.Component<
     this.props.onSelect(this.props.settings.id);
   };
 
-  private _setUiSchema(prevRenderers?: { [id: string]: Field }) {
+  private _setUiSchema(prevRenderers?: { [id: string]: IFormRenderer }) {
     const renderers = this.props.renderers[this.props.settings.id];
     if (
       !JSONExt.deepEqual(
-        Object.keys(prevRenderers ?? {}).sort(),
-        Object.keys(renderers ?? {}).sort()
+        Private.getFieldNames(prevRenderers),
+        Private.getFieldNames(renderers)
       )
     ) {
       this.setState({ uiSchema: this._createUiSchema() });
@@ -334,12 +334,33 @@ export class SettingsFormEditor extends React.Component<
   }
 
   /**
+   * Get the custom field components for this plugin, cached so that
+   * the form does not remount them on every render.
+   */
+  private _getFields(): { [property: string]: Field } {
+    const renderers = this.props.renderers[this.props.settings.id];
+    if (this._fieldsSource !== renderers) {
+      this._fieldsSource = renderers;
+      this._fields = {};
+      for (const property in renderers) {
+        const fieldRenderer = renderers[property].fieldRenderer;
+        if (fieldRenderer) {
+          this._fields[property] = fieldRenderer;
+        }
+      }
+    }
+    return this._fields;
+  }
+
+  /**
    * Create the UI schema that passes the custom renderers to the form.
    */
   private _createUiSchema(): UiSchema {
     const uiSchema: UiSchema = {};
-    for (const id in this.props.renderers[this.props.settings.id]) {
+    const renderers = this.props.renderers[this.props.settings.id];
+    for (const id in renderers) {
       if (
+        renderers[id].fieldRenderer &&
         Object.keys(this.props.settings.schema.properties ?? {}).includes(id)
       ) {
         uiSchema[id] = {
@@ -350,18 +371,22 @@ export class SettingsFormEditor extends React.Component<
     return uiSchema;
   }
 
-  private _setFilteredSchema(prevFilteredValues?: SettingsEditor.PluginMatch) {
+  private _setFilteredSchema(prevProps: SettingsFormEditor.IProps) {
     const fields = Private.getMatchingFields(this.props.filteredValues);
-    // Update the filtered value if the filter or the schema has changed.
+    // Update the filtered value if the filter, the schema or the
+    // renderer descriptions have changed.
     if (
-      prevFilteredValues === undefined ||
       !JSONExt.deepEqual(
-        Private.getMatchingFields(prevFilteredValues),
+        Private.getMatchingFields(prevProps.filteredValues),
         fields
       ) ||
       !JSONExt.deepEqual(
         this.state.formContext.schema,
         this.props.settings.schema
+      ) ||
+      !JSONExt.deepEqual(
+        Private.getDescriptions(prevProps.renderers[prevProps.settings.id]),
+        Private.getDescriptions(this.props.renderers[this.props.settings.id])
       )
     ) {
       const filteredSchema = this._createFilteredSchema(fields);
@@ -389,6 +414,22 @@ export class SettingsFormEditor extends React.Component<
         }
       }
     }
+    // Apply description overrides to the copy, leaving the plugin
+    // schema (and search over it) unchanged.
+    const descriptions = Private.getDescriptions(
+      this.props.renderers[this.props.settings.id]
+    );
+    for (const property in descriptions) {
+      const propertySchema = filteredSchema.properties?.[property];
+      if (propertySchema) {
+        const description = descriptions[property];
+        if (description === null) {
+          delete propertySchema.description;
+        } else {
+          propertySchema.description = description;
+        }
+      }
+    }
     return filteredSchema;
   }
 
@@ -410,6 +451,8 @@ export class SettingsFormEditor extends React.Component<
     return filteredFormData as ReadonlyJSONObject;
   }
 
+  private _fields: { [property: string]: Field } = {};
+  private _fieldsSource?: { [property: string]: IFormRenderer };
   private _changeId = 0;
   private _debouncer: Debouncer<void, unknown, [ReadonlyJSONObject, number]>;
   private _formData: ReadonlyJSONObject;
@@ -417,6 +460,33 @@ export class SettingsFormEditor extends React.Component<
 }
 
 namespace Private {
+  /**
+   * Get the names of properties with a custom field renderer.
+   */
+  export function getFieldNames(renderers?: {
+    [property: string]: IFormRenderer;
+  }): string[] {
+    return Object.keys(renderers ?? {})
+      .filter(property => renderers![property].fieldRenderer)
+      .sort();
+  }
+
+  /**
+   * Get the description overrides set by custom renderers.
+   */
+  export function getDescriptions(renderers?: {
+    [property: string]: IFormRenderer;
+  }): { [property: string]: string | null } {
+    const descriptions: { [property: string]: string | null } = {};
+    for (const property in renderers) {
+      const description = renderers[property].description;
+      if (description !== undefined) {
+        descriptions[property] = description;
+      }
+    }
+    return descriptions;
+  }
+
   /**
    * Get the top-level fields that match the search, or `null` to show all
    * the fields.

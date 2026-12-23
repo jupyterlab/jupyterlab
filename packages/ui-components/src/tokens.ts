@@ -20,6 +20,17 @@ export interface IFormRenderer {
   widgetRenderer?: Widget;
 
   /**
+   * Description overriding the schema-derived description in the
+   * settings editor.
+   *
+   * Set to `null` to hide the description, or to a string (including
+   * an empty string) to replace it. When undefined, the description
+   * from the schema is shown. The string is displayed as given, so
+   * translate it before registering the renderer if needed.
+   */
+  description?: string | null;
+
+  /**
    * Returns the schema of the sub-properties displayed by the renderer.
    *
    * Use it when the renderer shows properties that are not in the plugin

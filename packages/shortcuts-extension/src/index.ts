@@ -230,6 +230,7 @@ const shortcuts: JupyterFrontEndPlugin<void> = {
         : undefined;
 
       const component: IFormRenderer = {
+        description: null,
         fieldRenderer: (props: any) => {
           return React.createElement(
             React.Suspense,
