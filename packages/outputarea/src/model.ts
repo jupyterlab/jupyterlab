@@ -550,6 +550,17 @@ namespace Private {
     if (text === undefined) {
       text = '';
     }
+    if (text.includes('\x1b') || newText.includes('\x1b')) {
+      // Escape sequences occupy no display columns, so cursor and
+      // overwrite accounting has to be done on visible characters.
+      if (
+        index === text.length &&
+        !/[\b\r\n\x1b]/.test(newText) // eslint-disable-line regexp/no-escape-backspace, no-control-regex
+      ) {
+        return { text: text + newText, index: index + newText.length };
+      }
+      return processAnsiText(index, newText, text);
+    }
     if (
       !(
         newText.includes('\b') ||
@@ -611,6 +622,243 @@ namespace Private {
       }
     }
     return { text, index: idx0 };
+  }
+
+  // A CSI sequence: ESC [ parameter/intermediate bytes, final byte.
+  // The final byte is optional so a sequence split across stream
+  // messages can be recognised and completed by the next message.
+  const CSI_REGEX = /^\x1b\[([0-?]*[ -/]*)([@-~])?/; // eslint-disable-line no-control-regex, regexp/no-obscure-range
+
+  function isEscape(token: string): boolean {
+    return token.startsWith('\x1b');
+  }
+
+  function isReset(token: string): boolean {
+    return /^\x1b\[(?:0|39|49)?m$/.test(token); // eslint-disable-line no-control-regex
+  }
+
+  function tokenize(text: string, boundary: number): string[] {
+    const tokens: string[] = [];
+    let i = 0;
+    while (i < text.length) {
+      if (text[i] === '\x1b') {
+        const match = CSI_REGEX.exec(text.slice(i));
+        if (match) {
+          if (i < boundary && i + match[0].length > boundary) {
+            // An incomplete sequence stored at the cursor would
+            // otherwise swallow the following text as its final byte.
+            tokens.push(text.slice(i, boundary));
+            i = boundary;
+            continue;
+          }
+          tokens.push(match[0]);
+          i += match[0].length;
+          continue;
+        }
+        tokens.push('\x1b');
+        i++;
+        continue;
+      }
+      tokens.push(text[i]);
+      i++;
+    }
+    return tokens;
+  }
+
+  /*
+   * Like `processText`, but escape sequences count as zero-width and
+   * erase-in-line sequences (ESC[K, ESC[0K, ESC[1K, ESC[2K) erase
+   * visible characters without moving the cursor. Colour (SGR)
+   * sequences are kept for the renderer; other complete CSI
+   * sequences are dropped, as the renderer discards them anyway.
+   */
+  function processAnsiText(
+    index: number,
+    newText: string,
+    text: string
+  ): { text: string; index: number } {
+    const tokens = tokenize(text, index);
+    // Cursor as a token position.
+    let cursor = 0;
+    let offset = 0;
+    while (cursor < tokens.length && offset < index) {
+      offset += tokens[cursor].length;
+      cursor++;
+    }
+
+    const lineStart = (): number => {
+      let i = cursor;
+      while (i > 0 && tokens[i - 1] !== '\n') {
+        i--;
+      }
+      return i;
+    };
+    const lineEnd = (): number => {
+      let i = cursor;
+      while (i < tokens.length && tokens[i] !== '\n') {
+        i++;
+      }
+      return i;
+    };
+    const column = (): number => {
+      let col = 0;
+      for (let i = lineStart(); i < cursor; i++) {
+        if (!isEscape(tokens[i])) {
+          col++;
+        }
+      }
+      return col;
+    };
+
+    const eraseInLine = (mode: number): void => {
+      const start = lineStart();
+      const end = lineEnd();
+      const col = column();
+      const kept: string[] = [];
+      let current = 0;
+      let newCursor = -1;
+      for (let i = start; i < end; i++) {
+        if (i === cursor) {
+          newCursor = start + kept.length;
+        }
+        const token = tokens[i];
+        if (isEscape(token)) {
+          // Keep resets so colour does not bleed into following text;
+          // styling of erased content is dropped with it.
+          const erased =
+            mode === 2 ||
+            (mode === 0 && i >= cursor) ||
+            (mode === 1 && current <= col);
+          if (!erased || isReset(token)) {
+            kept.push(token);
+          }
+          continue;
+        }
+        if (mode === 0 && i >= cursor) {
+          continue;
+        }
+        if (mode === 1 && current <= col) {
+          kept.push(' ');
+        } else if (mode === 2 && current < col) {
+          kept.push(' ');
+        } else if (mode !== 2) {
+          kept.push(token);
+        }
+        current++;
+      }
+      if (newCursor === -1) {
+        newCursor = start + kept.length;
+      }
+      tokens.splice(start, end - start, ...kept);
+      cursor = newCursor;
+    };
+
+    const writeChar = (char: string): void => {
+      // Overwrite the next visible character, skipping escape
+      // sequences, unless it is a line feed or there is none.
+      let i = cursor;
+      while (i < tokens.length && isEscape(tokens[i])) {
+        i++;
+      }
+      if (i < tokens.length && tokens[i] !== '\n') {
+        tokens[i] = char;
+        cursor = i + 1;
+      } else {
+        tokens.splice(cursor, 0, char);
+        cursor++;
+      }
+    };
+
+    const handleCsi = (params: string, final: string): void => {
+      if (final === 'K' && ['', '0', '1', '2'].includes(params)) {
+        eraseInLine(params === '' ? 0 : parseInt(params, 10));
+      } else if (final === 'm') {
+        tokens.splice(cursor, 0, `\x1b[${params}m`);
+        cursor++;
+      }
+      // Other CSI sequences have no visible effect here.
+    };
+
+    let rest = newText;
+    // Complete a sequence split across stream messages.
+    if (cursor > 0) {
+      const pending = tokens[cursor - 1];
+      const partial = /^\x1b(\[([0-?]*[ -/]*))?$/.exec(pending); // eslint-disable-line no-control-regex, regexp/no-obscure-range
+      if (partial && !CSI_REGEX.exec(pending)?.[2]) {
+        const prefix = partial[1] ? '' : '[';
+        const match = new RegExp(
+          `^${prefix === '[' ? '\\[' : ''}([0-?]*[ -/]*)([@-~])`
+        ).exec(rest);
+        if (match) {
+          tokens.splice(cursor - 1, 1);
+          cursor--;
+          rest = rest.slice(match[0].length);
+          handleCsi((partial[2] ?? '') + match[1], match[2]);
+        } else if (/^[[0-?]*[ -/]*$/.test(rest) && rest.length > 0) {
+          // eslint-disable-line regexp/no-obscure-range
+          // Still incomplete; keep waiting for the final byte.
+          tokens[cursor - 1] = pending + rest;
+          rest = '';
+        }
+      }
+    }
+
+    let i = 0;
+    while (i < rest.length) {
+      const char = rest[i];
+      if (char === '\x1b') {
+        const match = CSI_REGEX.exec(rest.slice(i));
+        if (match && match[2]) {
+          handleCsi(match[1], match[2]);
+          i += match[0].length;
+        } else if (match) {
+          // Incomplete sequence at the end of the message.
+          tokens.splice(cursor, 0, match[0]);
+          cursor++;
+          i += match[0].length;
+        } else {
+          tokens.splice(cursor, 0, '\x1b');
+          cursor++;
+          i++;
+        }
+      } else if (char === '\r') {
+        cursor = lineStart();
+        i++;
+      } else if (char === '\n') {
+        tokens.push('\n');
+        cursor = tokens.length;
+        i++;
+      } else if (char === '\b') {
+        // Delete the visible character before the cursor and the one
+        // at the cursor, matching the plain-text path.
+        let before = cursor - 1;
+        while (before >= 0 && isEscape(tokens[before])) {
+          before--;
+        }
+        if (before >= 0 && tokens[before] !== '\n') {
+          let at = cursor;
+          while (at < tokens.length && isEscape(tokens[at])) {
+            at++;
+          }
+          if (at < tokens.length && tokens[at] !== '\n') {
+            tokens.splice(at, 1);
+          }
+          tokens.splice(before, 1);
+          cursor = before;
+        }
+        i++;
+      } else {
+        writeChar(char);
+        i++;
+      }
+    }
+
+    const result = tokens.join('');
+    let resultIndex = 0;
+    for (let j = 0; j < cursor; j++) {
+      resultIndex += tokens[j].length;
+    }
+    return { text: result, index: resultIndex };
   }
 
   /**
