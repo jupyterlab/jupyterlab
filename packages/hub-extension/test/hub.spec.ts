@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { JupyterFrontEnd } from '@jupyterlab/application';
+import { PageConfig } from '@jupyterlab/coreutils';
 import { nullTranslator } from '@jupyterlab/translation';
 import { CommandRegistry } from '@lumino/commands';
 import extensions, { CommandIDs } from '@jupyterlab/hub-extension';
@@ -25,6 +26,10 @@ describe('@jupyterlab/hub-extension', () => {
     // Replace with the custom value
     window.open = jest.fn();
     windowOpenSpy = jest.spyOn(window, 'open');
+  });
+
+  afterEach(() => {
+    PageConfig.setOption('hubServerUser', '');
   });
 
   afterAll(() => {
@@ -93,6 +98,29 @@ describe('@jupyterlab/hub-extension', () => {
         '_blank'
       );
     });
+
+    it.each([
+      ['shared named server', 'owner', hubServerName, '/owner/test_server'],
+      ['shared default server', 'owner', '', '/owner'],
+      ['own default server', hubUser, '', '']
+    ])(
+      'should set spawn URL of the server owner for %s',
+      async (_, hubServerUser, hubServerName, suffix) => {
+        PageConfig.setOption('hubServerUser', hubServerUser);
+        const commands = new CommandRegistry();
+        void activateHubExtension(commands, {
+          hubPrefix,
+          hubUser,
+          hubServerName
+        });
+
+        await commands.execute(CommandIDs.restart);
+        expect(windowOpenSpy).toHaveBeenCalledWith(
+          `${hubPrefix}/spawn${suffix}`,
+          '_blank'
+        );
+      }
+    );
 
     it('should set correct hub home URL', async () => {
       let commands = new CommandRegistry();
