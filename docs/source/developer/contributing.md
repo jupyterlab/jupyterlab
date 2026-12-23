@@ -1268,22 +1268,15 @@ preparing them:
   to the main repository. Each png file should be no more than a few
   hundred kilobytes.
 
-- For movies, upload them to the IPython/Jupyter YouTube channel and
-  add them to the
-  [jupyterlab-media](https://github.com/jupyterlab/jupyterlab-media)
-  repository. To embed a movie in the documentation, use the
-  `www.youtube-nocookie.com` website, which can be found by clicking
-  on the 'privacy-enhanced' embedding option in the Share dialog on
-  YouTube. Add the following parameters the end of the URL
-  `?rel=0&amp;showinfo=0`. This disables the video title and related
-  video suggestions.
+- For a screencast, use the `jupyterlab-video` directive described below.
+  Keep the recording, poster and captions in the screencast collection.
 
 - Screenshots or animations should be preceded by a sentence describing
   the content, such as "To open a file, double-click on its name in the
-  File Browser:".
+  File Browser."
 
 - We have custom CSS that will add box shadows, and proper sizing of
-  screenshots and embedded YouTube videos. See examples in the
+  screenshots and embedded videos. See examples in the
   documentation for how to embed these assets.
 
 To help us organize screenshots and animations, please name the files
@@ -1298,6 +1291,25 @@ are used:
 
 This will help us to keep track of the images as documentation content
 evolves.
+
+### Embedding a screencast
+
+Use the recording name from the {{ screencast_gallery }}.
+
+````markdown
+```{jupyterlab-video} open-file
+
+```
+````
+
+Sphinx fetches one version manifest per HTML build. Readers load the video,
+poster and captions directly from the host. An unchanged recording can
+come from an earlier release.
+
+Set `jupyterlab_screencast_version` in `docs/source/conf.py` to select the
+JupyterLab series. To build without screencasts, pass
+`-D jupyterlab_screencasts=` to Sphinx. Keep the written instructions
+useful on their own for offline and non-HTML readers.
 
 ## Notes
 

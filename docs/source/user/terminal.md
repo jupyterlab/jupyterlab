@@ -23,23 +23,19 @@ there.
 (open-terminal)=
 
 To open a new terminal, click the `+` button in the file browser and
-select the terminal in the new Launcher tab:
+select the terminal in the new Launcher tab.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/ynMjz1tiq9o?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} new-terminal
+
 ```
 
 (close-terminal)=
 
 Closing a terminal tab will leave it running on the server, but you can
-re-open it using the Running tab in the left sidebar:
+re-open it using the Running tab in the left sidebar.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/gDM5lwU6Dmo?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} reopen-terminal
+
 ```
 
 (terminal-titles)=
