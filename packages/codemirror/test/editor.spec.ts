@@ -171,6 +171,23 @@ describe('CodeMirrorEditor', () => {
     });
   });
 
+  describe('#getStaticContent()', () => {
+    it('should render every line without changing the editor', async () => {
+      const source = Array.from(
+        { length: 300 },
+        (_, i) => `value_${i} = ${i}`
+      ).join('\n');
+      editor.model.mimeType = 'text/x-python';
+      editor.model.sharedModel.setSource(source);
+      const content = await editor.getStaticContent();
+      expect(content.tagName).toBe('PRE');
+      expect(content.querySelector('span')).not.toBeNull();
+      expect(content.textContent).toBe(source);
+      expect(editor.model.sharedModel.getSource()).toBe(source);
+      expect(content.isConnected).toBe(false);
+    });
+  });
+
   describe('#lineCount', () => {
     it('should get the number of lines in the editor', () => {
       expect(editor.lineCount).toBe(1);
