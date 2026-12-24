@@ -1162,7 +1162,7 @@ function addCommands(
 
           saveInProgress.add(context);
 
-          const oldName = PathExt.basename(context.contentsModel?.path ?? '');
+          const oldName = PathExt.basename(context.localPath);
           let newName = oldName;
 
           if (
