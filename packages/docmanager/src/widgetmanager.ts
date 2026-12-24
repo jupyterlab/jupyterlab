@@ -209,6 +209,20 @@ export class DocumentWidgetManager implements IDisposable {
   }
 
   /**
+   * Get the factory that created a managed document widget.
+   */
+  factoryForWidget(widget: Widget): DocumentRegistry.WidgetFactory | undefined {
+    return Private.factoryProperty.get(widget);
+  }
+
+  /**
+   * Get the document widgets associated with a context.
+   */
+  widgetsForContext(context: DocumentRegistry.Context): IDocumentWidget[] {
+    return [...Private.widgetsProperty.get(context)];
+  }
+
+  /**
    * Clone a widget.
    *
    * @param widget - The source widget.
