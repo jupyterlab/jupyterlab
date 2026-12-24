@@ -195,6 +195,74 @@ test.describe('change font-size', () => {
     }).toPass();
   });
 
+  test('should Increase Code Font Size with a calc() override', async ({
+    page
+  }) => {
+    await page.evaluate(async () => {
+      const settingRegistry = await window.galata.getPlugin(
+        '@jupyterlab/apputils-extension:settings'
+      );
+      const settings = await settingRegistry!.load(
+        '@jupyterlab/apputils-extension:themes'
+      );
+      await settings.set('overrides', {
+        'code-font-size': 'calc(var(--jp-content-font-size1) * 13 / 14)'
+      });
+    });
+    await createNewCodeCell(page);
+    const fontSize = await getCodeCellFontSize(page);
+    await changeCodeFontSize(page, 'Increase Code Font Size');
+
+    await page.locator('div[role="main"] >> text=Launcher').waitFor();
+    await page.locator('.jp-Notebook-cell').first().waitFor();
+
+    const cellElement = page.locator(
+      'div.lm-Widget.jp-Cell.jp-CodeCell.jp-Notebook-cell.jp-mod-noOutputs.jp-mod-active.jp-mod-selected .cm-line'
+    );
+
+    await expect(async () => {
+      const newFontSize = await cellElement.evaluate(
+        el => getComputedStyle(el).fontSize
+      );
+      expect(newFontSize).toEqual(`${fontSize + 1}px`);
+    }).toPass();
+  });
+
+  test('should Increase Code Font Size with a .9em override', async ({
+    page
+  }) => {
+    await page.evaluate(async () => {
+      const settingRegistry = await window.galata.getPlugin(
+        '@jupyterlab/apputils-extension:settings'
+      );
+      const settings = await settingRegistry!.load(
+        '@jupyterlab/apputils-extension:themes'
+      );
+      await settings.set('overrides', {
+        'code-font-size': '.9em'
+      });
+    });
+    await createNewCodeCell(page);
+    await changeCodeFontSize(page, 'Increase Code Font Size');
+
+    // A plain length such as `.9em` is incremented as text, so the
+    // override stays in em instead of being resolved to pixels.
+    await expect(async () => {
+      const override = await page.evaluate(async () => {
+        const settingRegistry = await window.galata.getPlugin(
+          '@jupyterlab/apputils-extension:settings'
+        );
+        const settings = await settingRegistry!.load(
+          '@jupyterlab/apputils-extension:themes'
+        );
+        return (settings.user['overrides'] as Record<string, string>)[
+          'code-font-size'
+        ];
+      });
+      expect(override).toEqual('1em');
+    }).toPass();
+  });
+
   test('should Increase Content Font Size', async ({ page }) => {
     const markdownFile = await createMarkdownFile(page);
     await inputMarkdownFile(page, markdownFile);
