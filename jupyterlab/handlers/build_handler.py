@@ -99,16 +99,18 @@ class Builder:
         if not self.building:
             msg = "No current build"
             raise ValueError(msg)
-        self._canceling = True
         future = self._future
         kill_event = self._kill_event
         if future is None or kill_event is None:
             msg = "No current build"
             raise ValueError(msg)
-        kill_event.set()
-        yield future
-        self._canceling = False
-        self.canceled = True
+        self._canceling = True
+        try:
+            kill_event.set()
+            yield future
+            self.canceled = True
+        finally:
+            self._canceling = False
 
     @run_on_executor
     def _run_build_check(
