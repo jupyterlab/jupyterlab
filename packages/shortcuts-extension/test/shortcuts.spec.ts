@@ -490,6 +490,147 @@ describe('@jupyterlab/shortcut-extension', () => {
       expect(shortcuts).toHaveLength(1);
     });
 
+    it('should not throw when another plugin loads before shortcuts settings finish loading', async () => {
+      const foo: ISettingRegistry.IPlugin = {
+        data: { composite: {}, user: {} },
+        id: 'foo:settings',
+        raw: '{}',
+        schema: {
+          type: 'object',
+          'jupyter.lab.shortcuts': [
+            {
+              command: 'foo:run',
+              keys: ['Ctrl Shift F'],
+              selector: 'body'
+            }
+          ]
+        },
+        version: 'test'
+      };
+      const bar: ISettingRegistry.IPlugin = {
+        data: { composite: {}, user: {} },
+        id: 'bar:settings',
+        raw: '{}',
+        schema: {
+          type: 'object',
+          'jupyter.lab.shortcuts': [
+            {
+              command: 'bar:run',
+              keys: ['Ctrl Shift B'],
+              selector: 'body'
+            }
+          ]
+        },
+        version: 'test'
+      };
+
+      let resolveShortcutsFetch!: (value: ISettingRegistry.IPlugin) => void;
+      const shortcutsFetchPromise = new Promise<ISettingRegistry.IPlugin>(
+        resolve => {
+          resolveShortcutsFetch = resolve;
+        }
+      );
+
+      const connector: IDataConnector<ISettingRegistry.IPlugin, string> = {
+        fetch: jest.fn().mockImplementation((id: string) => {
+          switch (id) {
+            case foo.id:
+              return Promise.resolve(foo);
+            case bar.id:
+              return Promise.resolve(bar);
+            case plugin.default.id:
+              return shortcutsFetchPromise;
+            default:
+              return Promise.resolve(undefined);
+          }
+        }),
+        list: jest.fn(),
+        save: jest.fn(),
+        remove: jest.fn()
+      };
+
+      const settingRegistry = new SettingRegistry({ connector });
+      const commands = new CommandRegistry();
+
+      const unhandledRejections: unknown[] = [];
+      const onUnhandledRejection = (reason: unknown) => {
+        unhandledRejections.push(reason);
+      };
+      process.on('unhandledRejection', onUnhandledRejection);
+
+      try {
+        // Start activating shortcuts; its own fetch stays pending.
+        const activation = plugin.default.activate(
+          { commands } as JupyterFrontEnd,
+          settingRegistry,
+          null,
+          null,
+          null
+        );
+
+        // Another plugin finishes loading and emits `pluginChanged` while
+        // `registry.plugins[shortcuts.id]` is still undefined.
+        await settingRegistry.load(foo.id);
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        // Now let the shortcuts plugin finish loading.
+        resolveShortcutsFetch(dummySettings);
+        await activation;
+
+        expect(unhandledRejections).toEqual([]);
+
+        const settings = await settingRegistry.load(plugin.default.id);
+        const compositeAfterInit = settings.get('shortcuts')
+          .composite as ISettingRegistry.IShortcut[];
+        expect(compositeAfterInit.map(s => s.command)).toContain('foo:run');
+        expect(commands.keyBindings.map(b => b.command)).toContain('foo:run');
+
+        // A plugin loaded AFTER startup should still trigger a reload.
+        await settingRegistry.load(bar.id);
+        await signalToPromise(settingRegistry.pluginChanged);
+
+        const compositeAfterBar = settings.get('shortcuts')
+          .composite as ISettingRegistry.IShortcut[];
+        expect(compositeAfterBar.map(s => s.command)).toContain('bar:run');
+        expect(commands.keyBindings.map(b => b.command)).toContain('bar:run');
+      } finally {
+        process.off('unhandledRejection', onUnhandledRejection);
+      }
+    });
+
+    it('should not throw when pluginChanged fires for an unloaded plugin id', async () => {
+      const connector: IDataConnector<ISettingRegistry.IPlugin, string> = {
+        fetch: jest.fn().mockResolvedValue(dummySettings),
+        list: jest.fn(),
+        save: jest.fn(),
+        remove: jest.fn()
+      };
+      const settingRegistry = new SettingRegistry({ connector });
+      const commands = new CommandRegistry();
+
+      await plugin.default.activate(
+        { commands } as JupyterFrontEnd,
+        settingRegistry,
+        null,
+        null,
+        null
+      );
+
+      const unhandledRejections: unknown[] = [];
+      const onUnhandledRejection = (reason: unknown) => {
+        unhandledRejections.push(reason);
+      };
+      process.on('unhandledRejection', onUnhandledRejection);
+
+      try {
+        (settingRegistry as any)._pluginChanged.emit('missing:plugin');
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(unhandledRejections).toEqual([]);
+      } finally {
+        process.off('unhandledRejection', onUnhandledRejection);
+      }
+    });
+
     /**
      * Load the shortcuts settings with the given default and user shortcuts.
      */

@@ -308,23 +308,40 @@ List of keyboard shortcuts:`,
       );
     }
 
+    let needsReload = false;
+
+    const reloadShortcuts = async () => {
+      // Empty the default values to avoid shortcut collisions.
+      canonical = null;
+      const shortcutsPlugin = registry.plugins[shortcuts.id];
+      if (!shortcutsPlugin) {
+        needsReload = true;
+        return;
+      }
+      needsReload = false;
+      const schema = shortcutsPlugin.schema;
+      if (schema.properties?.shortcuts) {
+        schema.properties.shortcuts.default = cannonicalOverrides;
+      }
+
+      // Reload the settings.
+      await registry.load(shortcuts.id, true);
+    };
+
     registry.pluginChanged.connect(async (_, plugin) => {
       if (plugin !== shortcuts.id) {
-        // If the plugin changed its shortcuts, reload everything.
+        const pluginData = registry.plugins[plugin];
         const oldShortcuts = loaded[plugin];
-        const newShortcuts =
-          registry.plugins[plugin]!.schema['jupyter.lab.shortcuts'] || [];
+        if (!pluginData && oldShortcuts === undefined) {
+          return;
+        }
+        // If the plugin changed its shortcuts, reload everything.
+        const newShortcuts = pluginData?.schema['jupyter.lab.shortcuts'] || [];
         if (
           oldShortcuts === undefined ||
           !JSONExt.deepEqual(oldShortcuts, newShortcuts)
         ) {
-          // Empty the default values to avoid shortcut collisions.
-          canonical = null;
-          const schema = registry.plugins[shortcuts.id]!.schema;
-          schema.properties!.shortcuts.default = cannonicalOverrides;
-
-          // Reload the settings.
-          await registry.load(shortcuts.id, true);
+          await reloadShortcuts();
         }
       }
     });
@@ -363,6 +380,7 @@ List of keyboard shortcuts:`,
         if (!canonical) {
           canonical = JSONExt.deepCopy(plugin.schema);
           populate(canonical);
+          needsReload = false;
         }
 
         return {
@@ -381,6 +399,10 @@ List of keyboard shortcuts:`,
       canonical = null;
 
       const settings = await registry.load(shortcuts.id);
+
+      if (needsReload) {
+        await reloadShortcuts();
+      }
 
       Private.loadShortcuts(commands, settings.composite);
       settings.changed.connect(() => {
