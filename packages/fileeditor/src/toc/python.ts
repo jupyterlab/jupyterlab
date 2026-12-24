@@ -53,10 +53,12 @@ export class PythonTableOfContentsModel extends TableOfContentsModel<
       return Promise.resolve(null);
     }
 
+    const { pythonLanguage } = await import('@codemirror/lang-python');
+
     // Split the text into lines:
-    const lines = this.widget.content.model.sharedModel
-      .getSource()
-      .split('\n') as Array<string>;
+    const source = this.widget.content.model.sharedModel.getSource();
+    const lines = source.split('\n');
+    const tree = pythonLanguage.parser.parse(source);
 
     // Iterate over the lines to get the heading level and text for each line:
     let headings = new Array<IEditorHeading>();
@@ -65,12 +67,19 @@ export class PythonTableOfContentsModel extends TableOfContentsModel<
     let indent = 1;
 
     let lineIdx = -1;
+    let offset = 0;
     for (const line of lines) {
       lineIdx++;
+      const lineOffset = offset;
+      offset += line.length + 1;
       const hasKeyword = KEYWORDS.exec(line);
       if (hasKeyword) {
         // Index 0 contains the spaces, index 1 is the keyword group
         const [start] = (hasKeyword as RegExpExecArrayWithIndices).indices[1];
+        const node = tree.resolveInner(lineOffset + start, 1);
+        if (node.name === 'String' || node.name === 'FormatString') {
+          continue;
+        }
         if (indent === 1 && start > 0) {
           indent = start;
         }
