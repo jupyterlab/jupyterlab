@@ -3623,7 +3623,9 @@ export namespace DirListing {
 
       const parsedDate = new Date(dateString);
       // Render the date in one of multiple formats, depending on the container's size
-      element.textContent = Time.formatHuman(parsedDate, style);
+      element.textContent = Time.formatHuman(parsedDate, style, {
+        serverTime: true
+      });
       element.title = Time.format(parsedDate);
       cache.set(element, { date: dateString, style });
     }

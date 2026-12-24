@@ -1284,6 +1284,25 @@ describe('filebrowser/listing', () => {
           Time.formatHuman(lastModified, 'narrow')
         ]);
       });
+
+      it("should compare modified times with the server's clock", () => {
+        const minute = 60 * 1000;
+        Time.setServerTimeOffset(10 * minute);
+        try {
+          // A file saved just now, as stamped by a server 10 minutes ahead.
+          const lastModified = new Date(Date.now() + 10 * minute);
+          Object.assign([...dirListing.sortedItems()][0], {
+            last_modified: lastModified.toISOString()
+          });
+          dirListing.onResize(new Widget.ResizeMessage(500, -1));
+          const modifiedCell = dirListing.contentNode.children[0].querySelector(
+            `.${ITEM_MODIFIED_CLASS}`
+          )!;
+          expect(modifiedCell.textContent).toBe('now');
+        } finally {
+          Time.setServerTimeOffset(0);
+        }
+      });
     });
 
     describe('date created column', () => {
