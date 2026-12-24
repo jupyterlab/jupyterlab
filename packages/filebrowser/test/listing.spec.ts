@@ -15,8 +15,9 @@ import {
   framePromise,
   signalToPromise
 } from '@jupyterlab/testing';
+import { CommandRegistry } from '@lumino/commands';
 import { Signal } from '@lumino/signaling';
-import { Widget } from '@lumino/widgets';
+import { Menu, Widget } from '@lumino/widgets';
 import expect from 'expect';
 import { simulate } from 'simulate-event';
 import { DirListing, FilterFileBrowserModel } from '../src';
@@ -149,6 +150,62 @@ describe('filebrowser/listing', () => {
         expect(testDir).toEqual(
           expect.arrayContaining(['empty-dir', 'file.txt', 'code.py'])
         );
+      });
+
+      it('should restore focus to the listing after the context menu closes', async () => {
+        dirListing['_focusItem'](1);
+        const itemNode = dirListing['_items'][1];
+        const nameNode = dirListing.renderer.getNameNode(itemNode);
+        expect(document.activeElement).toBe(nameNode);
+
+        const commands = new CommandRegistry();
+        commands.addCommand('test:context-menu-item', {
+          label: 'Test',
+          execute: () => undefined
+        });
+        const menu = new Menu({ commands });
+        menu.addItem({ command: 'test:context-menu-item' });
+
+        simulate(nameNode, 'contextmenu', { bubbles: true });
+        menu.open(10, 10);
+        // Lumino focuses the menu on open; jsdom may not, so focus it explicitly.
+        menu.node.focus();
+        expect(document.activeElement).toBe(menu.node);
+
+        menu.close();
+        await framePromise();
+        await framePromise();
+
+        expect(document.activeElement).not.toBe(document.body);
+        expect(dirListing.node.contains(document.activeElement)).toBe(true);
+        menu.dispose();
+      });
+
+      it('should restore focus to the listing after a context menu command runs', async () => {
+        dirListing['_focusItem'](1);
+        const itemNode = dirListing['_items'][1];
+        const nameNode = dirListing.renderer.getNameNode(itemNode);
+        expect(document.activeElement).toBe(nameNode);
+
+        const commands = new CommandRegistry();
+        commands.addCommand('test:context-menu-item', {
+          label: 'Test',
+          execute: () => undefined
+        });
+        const menu = new Menu({ commands });
+        menu.addItem({ command: 'test:context-menu-item' });
+
+        simulate(nameNode, 'contextmenu', { bubbles: true });
+        menu.open(10, 10);
+        menu.node.focus();
+        menu.activeIndex = 0;
+        menu.triggerActiveItem();
+        await framePromise();
+        await framePromise();
+
+        expect(document.activeElement).not.toBe(document.body);
+        expect(dirListing.node.contains(document.activeElement)).toBe(true);
+        menu.dispose();
       });
     });
 
