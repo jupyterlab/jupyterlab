@@ -92,10 +92,27 @@ export namespace MarkdownCodeBlocks {
           currentBlock = null;
         } else {
           // Append the current line.
-          currentBlock.code += line + '\n';
+          // Ignore the final empty element created by split('\n').
+          const isTrailingEmptyLine =
+            lineIndex === lines.length - 1 &&
+            line === '' &&
+            text.endsWith('\n');
+
+          if (!isTrailingEmptyLine) {
+            currentBlock.code += line + '\n';
+          }
         }
       }
     }
+
+    // Save an unfinished code block if the document ends before its closing fence.
+    if (currentBlock) {
+      currentBlock.endLine = text.endsWith('\n')
+        ? lines.length - 2
+        : lines.length - 1;
+      codeBlocks.push(currentBlock);
+    }
+
     return codeBlocks;
   }
 }
