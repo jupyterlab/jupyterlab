@@ -4,6 +4,75 @@
 import { expect, test } from '@jupyterlab/galata';
 import { changeCodeFontSize, getFileListFontSize } from './utils';
 
+const notebookType = 'application/x-ipynb+json';
+
+for (const { path, contentType, expose, expected } of [
+  {
+    path: '123.txt',
+    contentType: 'application/json',
+    expose: true,
+    expected: 'lesson.ipynb'
+  },
+  {
+    path: '123',
+    contentType: notebookType + '; charset=utf-8',
+    expected: '123.ipynb'
+  },
+  { path: '123.txt?raw=1', contentType: notebookType, expected: '123.txt' },
+  { path: '123', contentType: 'application/json', expected: '123' },
+  { path: '123', contentType: 'text/csv', expected: '123' }
+]) {
+  test(`Open from URL saves cross-origin ${contentType} as ${expected}`, async ({
+    page
+  }) => {
+    const url = `https://example.org/download/${path}`;
+    await page.route(url, route =>
+      route.fulfill({
+        contentType,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          ...(expose && {
+            'Access-Control-Expose-Headers': 'Content-Disposition'
+          }),
+          'Content-Disposition': 'attachment; filename="lesson.ipynb"'
+        },
+        json: { cells: [], metadata: {}, nbformat: 4, nbformat_minor: 5 }
+      })
+    );
+
+    await page.evaluate(async url => {
+      await window.jupyterapp.commands.execute('filebrowser:open-url', { url });
+    }, url);
+
+    await expect(page.activity.getTabLocator(expected)).toHaveText(expected);
+    if (expected.endsWith('.ipynb')) {
+      await expect(page.locator('.jp-NotebookPanel:visible')).toBeVisible();
+    }
+  });
+}
+
+test('Open from URL uses the notebook filename from the response', async ({
+  page
+}) => {
+  await page.route('**/download/123', route =>
+    route.fulfill({
+      headers: {
+        'Content-Disposition': 'attachment; filename="My lesson.ipynb"'
+      },
+      json: { cells: [], metadata: {}, nbformat: 4, nbformat_minor: 5 }
+    })
+  );
+
+  await page.evaluate(async () => {
+    await window.jupyterapp.commands.execute('filebrowser:open-url', {
+      url: '/download/123'
+    });
+  });
+
+  await expect(page.activity.getTabLocator('My lesson.ipynb')).toBeVisible();
+  await expect(page.locator('.jp-NotebookPanel:visible')).toBeVisible();
+});
+
 test('Drag file from nested directory to parent via breadcrumb', async ({
   page,
   tmpPath
