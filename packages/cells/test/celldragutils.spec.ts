@@ -11,7 +11,7 @@ describe('cells/celldragutils', () => {
         const cells = [0, 1, 2].map(() => {
           const node = document.createElement('div');
           document.body.appendChild(node);
-          return { node } as Cell;
+          return { node } as unknown as Cell;
         });
         const isCellNode = (node: HTMLElement): boolean =>
           cells.some(cell => cell.node === node);
