@@ -576,8 +576,8 @@ namespace ILinker {
   // https://github.com/microsoft/vscode/blob/9f709d170b06e991502153f281ec3c012add2e42/src/vs/workbench/contrib/debug/browser/linkDetector.ts#L17-L18
   const controlCodes = '\\u0000-\\u0020\\u007f-\\u009f';
   export const webLinkRegex = new RegExp(
-    '(?<path>(?:[a-zA-Z][a-zA-Z0-9+.-]{2,' +
-      maxAcceptedProtocolLength +
+    '(?<path>(?:[a-zA-Z][a-zA-Z0-9+.-]{1,' +
+      maxAcceptedProtocolLength - 1 +
       '}:\\/\\/|data:|www\\.)[^\\s' +
       controlCodes +
       '"]{2,}[^\\s' +
