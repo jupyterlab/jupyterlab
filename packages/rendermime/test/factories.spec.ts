@@ -244,7 +244,9 @@ describe('rendermime/factories', () => {
           ['http://localhost:9090/app', '', ''],
           ['http://localhost:9090/app/', '', ''],
           ['http://127.0.0.1/test?query=string', '', ''],
-          ['http://127.0.0.1/test?query=string&param=42', '', '']
+          ['http://127.0.0.1/test?query=string&param=42', '', ''],
+          ['s3://bucket/key', '', ''],
+          ['gs://bucket/key', '', '']
         ];
         // Sequential so that the fake-timer flush is deterministic per render.
         for (const [url, before, after] of urls) {
