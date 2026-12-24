@@ -71,12 +71,13 @@ export namespace CellDragUtils {
     let cellIndex = -1;
     while (node && node.parentElement) {
       if (isCellNode(node)) {
-        let index = -1;
+        let index = 0;
         for (const cell of cells) {
           if (cell.node === node) {
-            cellIndex = ++index;
+            cellIndex = index;
             break;
           }
+          index++;
         }
         break;
       }
