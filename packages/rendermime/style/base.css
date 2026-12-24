@@ -513,7 +513,8 @@
 }
 
 .jp-RenderedHTMLCommon img,
-.jp-RenderedImage img {
+.jp-RenderedImage img,
+.jp-RenderedSVG:where(:not(.jp-mod-unconfined)) img:where([width], [height]) {
   max-width: 100%;
 }
 
@@ -523,7 +524,8 @@
  * style sheet of an output can still set the height.
  */
 .jp-RenderedHTMLCommon img:where(:not([height]), [width]),
-.jp-RenderedImage img:where(:not([height]), [width]) {
+.jp-RenderedImage img:where(:not([height]), [width]),
+.jp-RenderedSVG img:where([width][height]) {
   height: auto;
 }
 
