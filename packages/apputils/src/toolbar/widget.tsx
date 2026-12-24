@@ -18,7 +18,7 @@ import {
 import { Widget } from '@lumino/widgets';
 import * as React from 'react';
 import type { ISessionContext } from '../sessioncontext';
-import { SessionContextDialogs } from '../sessioncontext';
+import { SessionContext, SessionContextDialogs } from '../sessioncontext';
 import { translateKernelStatuses } from '../kernelstatuses';
 /**
  * The class name added to toolbar kernel name text.
@@ -161,10 +161,13 @@ namespace Private {
       >
         {sessionContext => (
           <UseSignal
-            signal={props.sessionContext.kernelPreferenceChanged}
+            signal={SessionContext.kernelLockChanged}
             initialSender={props.sessionContext}
           >
             {() => {
+              const owner = SessionContext.getSharedKernelLock(
+                props.sessionContext
+              );
               const locked =
                 props.sessionContext.kernelPreference.locked === true;
               return (
@@ -172,10 +175,15 @@ namespace Private {
                   className={TOOLBAR_KERNEL_NAME_CLASS}
                   onClick={callback}
                   tooltip={trans.__('Switch kernel')}
-                  disabledTooltip={trans.__(
-                    'The kernel is locked for this notebook'
-                  )}
-                  enabled={!locked}
+                  disabledTooltip={
+                    owner
+                      ? trans.__(
+                          'The kernel choice is locked by "%1". Unlock it there before changing the kernel.',
+                          owner.name || owner.path
+                        )
+                      : trans.__('The kernel is locked for this notebook')
+                  }
+                  enabled={!locked && !owner}
                   label={sessionContext?.kernelDisplayName}
                 />
               );

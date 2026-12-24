@@ -398,6 +398,12 @@ export class SessionContext implements ISessionContext {
     this._name = options.name ?? '';
     this._setBusy = options.setBusy;
     this._kernelPreference = options.kernelPreference ?? {};
+    Private.sessionContexts.add(this);
+    const notify = () => SessionContext.kernelLockChanged.emit();
+    this.kernelPreferenceChanged.connect(notify);
+    this.sessionChanged.connect(notify);
+    this.propertyChanged.connect(notify);
+    this.disposed.connect(notify);
   }
 
   /**
@@ -700,6 +706,7 @@ export class SessionContext implements ISessionContext {
       return;
     }
     this._isDisposed = true;
+    Private.sessionContexts.delete(this);
     this._disposed.emit();
 
     if (this._session) {
@@ -1375,6 +1382,32 @@ export class SessionContext implements ISessionContext {
  */
 export namespace SessionContext {
   /**
+   * Signal emitted when a shared kernel lock may have changed.
+   */
+  export const kernelLockChanged = new Signal<object, void>({});
+
+  /**
+   * Return another context holding a lock on the same server session.
+   */
+  export function getSharedKernelLock(
+    sessionContext: ISessionContext
+  ): ISessionContext | undefined {
+    const session = sessionContext.session;
+    if (!session) {
+      return undefined;
+    }
+    return find(Private.sessionContexts, context => {
+      const other = context.session;
+      return (
+        context !== sessionContext &&
+        other?.id === session.id &&
+        context.kernelPreference.locked === true &&
+        !!context.kernelPreference.name
+      );
+    });
+  }
+
+  /**
    * The options used to initialize a context.
    */
   export interface IOptions {
@@ -1492,6 +1525,10 @@ export class SessionContextDialogs implements ISessionContext.IDialogs {
     const translator = this._translator;
     const trans = translator.load('jupyterlab');
 
+    if (await Private.showSharedKernelLock(sessionContext, trans)) {
+      return;
+    }
+
     const name = sessionContext.kernelPreference.name;
     // A lock without a kernel name applies to the kernel chosen in this dialog.
     const wasLocked = sessionContext.kernelPreference.locked === true && !!name;
@@ -1532,6 +1569,10 @@ export class SessionContextDialogs implements ISessionContext.IDialogs {
     const result = await dialog.launch();
 
     if (sessionContext.isDisposed || !result.button.accept) {
+      return;
+    }
+
+    if (await Private.showSharedKernelLock(sessionContext, trans)) {
       return;
     }
 
@@ -1962,6 +2003,33 @@ export namespace SessionContextDialogs {
  * The namespace for module private data.
  */
 namespace Private {
+  /**
+   * Live contexts whose kernel preferences may protect a shared session.
+   */
+  export const sessionContexts = new Set<SessionContext>();
+
+  /**
+   * Explain why another context prevents changing this session's kernel.
+   */
+  export async function showSharedKernelLock(
+    sessionContext: ISessionContext,
+    trans: TranslationBundle
+  ): Promise<boolean> {
+    const owner = SessionContext.getSharedKernelLock(sessionContext);
+    if (!owner) {
+      return false;
+    }
+    await showDialog({
+      title: trans.__('Kernel Locked'),
+      body: trans.__(
+        'The kernel choice is locked by "%1". Unlock it there before changing the kernel.',
+        owner.name || owner.path
+      ),
+      buttons: [Dialog.okButton({ label: trans.__('Ok') })]
+    });
+    return true;
+  }
+
   /**
    * Return a kernel selector widget.
    */

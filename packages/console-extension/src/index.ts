@@ -22,6 +22,7 @@ import {
   IToolbarWidgetRegistry,
   Sanitizer,
   SemanticCommand,
+  SessionContext,
   SessionContextDialogs,
   setToolbar,
   showDialog,
@@ -1398,7 +1399,12 @@ async function activateConsole(
       }
       return sessionDialogs.selectKernel(current.console.sessionContext);
     },
-    isEnabled
+    isEnabled: () => {
+      const context = tracker.currentWidget?.console.sessionContext;
+      return (
+        isEnabled() && !!context && !SessionContext.getSharedKernelLock(context)
+      );
+    }
   });
 
   commands.addCommand(CommandIDs.getKernel, {
@@ -1432,6 +1438,7 @@ async function activateConsole(
       .filter(id => !skip.includes(id))
       .forEach(id => app.commands.notifyCommandChanged(id));
   };
+  SessionContext.kernelLockChanged.connect(notify);
   tracker.currentChanged.connect(notify);
   shell.currentChanged?.connect(notify);
 
