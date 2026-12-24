@@ -20,6 +20,15 @@ export namespace Time {
   export type HumanStyle = Intl.ResolvedRelativeTimeFormatOptions['style'];
 
   /**
+   * Formatters by language and style.
+   *
+   * Creating an Intl formatter takes far longer than formatting with one, and
+   * the file browser formats several dates for every file it lists.
+   */
+  const relativeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+  const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+  /**
    * Convert a timestring to a human readable string (e.g. 'two minutes ago').
    *
    * @param value - The date timestring or date object.
@@ -31,10 +40,15 @@ export namespace Time {
     format: HumanStyle = 'long'
   ): string {
     const lang = document.documentElement.lang || 'en';
-    const formatter = new Intl.RelativeTimeFormat(lang, {
-      numeric: 'auto',
-      style: format
-    });
+    const key = `${lang} ${format}`;
+    let formatter = relativeFormatters.get(key);
+    if (!formatter) {
+      formatter = new Intl.RelativeTimeFormat(lang, {
+        numeric: 'auto',
+        style: format
+      });
+      relativeFormatters.set(key, formatter);
+    }
     const delta = new Date(value).getTime() - Date.now();
     for (let unit of UNITS) {
       const amount = Math.trunc(delta / unit.milliseconds);
@@ -55,10 +69,14 @@ export namespace Time {
    */
   export function format(value: string | Date): string {
     const lang = document.documentElement.lang || 'en';
-    const formatter = new Intl.DateTimeFormat(lang, {
-      dateStyle: 'short',
-      timeStyle: 'short'
-    });
+    let formatter = dateFormatters.get(lang);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(lang, {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      });
+      dateFormatters.set(lang, formatter);
+    }
     return formatter.format(new Date(value));
   }
 }
