@@ -359,14 +359,14 @@ function ensureBranch(): string[] {
   // Handle workflow file target branches
   const workflows = glob.sync(path.join('.github', 'workflows', '*.yml'));
   workflows.forEach(filePath => {
-    let workflowData = fs.readFileSync(filePath, 'utf-8');
-    const test = new RegExp(`\\[${source}\\]`, 'g');
-    if (workflowData.match(test)) {
-      if (workflowData.match(test)![1] !== `[${target}]`) {
-        messages.push(`Overwriting ${filePath}`);
-        workflowData = workflowData.replace(test, `[${target}]`);
-        fs.writeFileSync(filePath, workflowData, 'utf-8');
-      }
+    const workflowData = fs.readFileSync(filePath, 'utf-8');
+    const newWorkflowData = workflowData.replace(
+      new RegExp(`\\[${source}\\]`, 'g'),
+      `[${target}]`
+    );
+    if (newWorkflowData !== workflowData) {
+      messages.push(`Overwriting ${filePath}`);
+      fs.writeFileSync(filePath, newWorkflowData, 'utf-8');
     }
   });
 

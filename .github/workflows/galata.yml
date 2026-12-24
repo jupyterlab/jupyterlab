@@ -1,10 +1,10 @@
 name: UI Tests
 
 on:
+  pull_request:
   push:
     branches:
       - main
-  pull_request:
   schedule:
     # Run every 6 hours to establish a baseline for flaky tests
     - cron: '0 */6 * * *'
@@ -37,18 +37,14 @@ env:
 jobs:
   setup:
     name: List the integration test jobs
-    # The scheduled runs are used for flakiness report, and only from jupyterlab/jupyterlab.
-    # When saving runner time, test a push to main only when it changes dependencies,
-    # so that pull requests find their caches on main. See skipped-tests.yml
     if: >-
       ${{
-        (github.event_name != 'schedule' || github.repository == 'jupyterlab/jupyterlab') &&
-        (
-          vars.CI_SAVE_RUNNER_TIME != 'true' ||
-          github.event_name != 'push' ||
-          contains(toJSON(github.event.commits), 'yarn.lock') ||
-          contains(toJSON(github.event.commits), 'pyproject.toml')
-        )
+        github.event_name == 'pull_request' ||
+        (github.event_name == 'push' && vars.CI_SAVE_RUNNER_TIME != 'true') ||
+        (github.event_name == 'push' && contains(toJSON(github.event.commits), '"yarn.lock"')) ||
+        (github.event_name == 'push' && contains(toJSON(github.event.commits), '"pyproject.toml"')) ||
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
+        github.event_name == 'workflow_dispatch'
       }}
     runs-on: ubuntu-24.04
     permissions:

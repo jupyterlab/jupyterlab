@@ -1,6 +1,8 @@
 name: Galata Flakiness Report
 
 on:
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
     inputs:
       runs:
@@ -13,8 +15,6 @@ on:
         required: false
         default: 7
         type: number
-  schedule:
-    - cron: '0 6 * * 1'
 
 permissions: {}
 
@@ -25,6 +25,11 @@ env:
 jobs:
   analyze:
     name: Analyze scheduled UI test runs
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
+        github.event_name == 'workflow_dispatch'
+      }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read

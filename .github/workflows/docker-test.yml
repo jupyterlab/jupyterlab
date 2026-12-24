@@ -1,12 +1,10 @@
 name: Docker Tests
 
 on:
-  schedule:
-    - cron: '0 0 * * *'
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '0 0 * * *'
 
 permissions:
   contents: read
@@ -16,8 +14,8 @@ jobs:
     name: Docker Dev Container
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab') ||
-        (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]'))
+        (github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[docker]')) ||
+        (github.event_name == 'schedule' && github.repository == 'jupyterlab/jupyterlab')
       }}
     runs-on: ubuntu-latest
     steps:
