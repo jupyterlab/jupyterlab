@@ -361,7 +361,7 @@ export namespace NotebookActions {
     const cells = model.cells;
     const primary = notebook.activeCell;
     const active = notebook.activeCellIndex;
-    const attachments: nbformat.IAttachments = {};
+    const toMergeIndexes: number[] = [];
     let hasReadOnlyCell = false;
 
     // Get the cells to merge.
@@ -371,16 +371,9 @@ export namespace NotebookActions {
           hasReadOnlyCell = true;
           return;
         }
-        toMerge.push(child.model.sharedModel.getSource());
+        toMergeIndexes.push(index);
         if (index !== active) {
           toDelete.push(index);
-        }
-        // Collect attachments if the cell is a markdown cell or a raw cell
-        const model = child.model;
-        if (isRawCellModel(model) || isMarkdownCellModel(model)) {
-          for (const key of model.attachments.keys) {
-            attachments[key] = model.attachments.get(key)!.toJSON();
-          }
         }
       }
     });
@@ -391,7 +384,7 @@ export namespace NotebookActions {
     }
 
     // Check for only a single cell selected.
-    if (toMerge.length === 1) {
+    if (toMergeIndexes.length === 1) {
       // Merge with the cell above when mergeAbove is true
       if (mergeAbove === true) {
         // Bail if it is the first cell.
@@ -405,9 +398,7 @@ export namespace NotebookActions {
           return;
         }
         // Otherwise merge with the previous cell.
-        const cellModel = cells.get(active - 1);
-
-        toMerge.unshift(cellModel.sharedModel.getSource());
+        toMergeIndexes.unshift(active - 1);
         toDelete.push(active - 1);
       } else if (mergeAbove === false) {
         // Bail if it is the last cell.
@@ -421,9 +412,7 @@ export namespace NotebookActions {
           return;
         }
         // Otherwise merge with the next cell.
-        const cellModel = cells.get(active + 1);
-
-        toMerge.push(cellModel.sharedModel.getSource());
+        toMergeIndexes.push(active + 1);
         toDelete.push(active + 1);
       }
     }
@@ -436,6 +425,29 @@ export namespace NotebookActions {
       // We can trust this cell because the outputs will be removed.
       metadata.trusted = true;
     }
+    const attachments: nbformat.IAttachments = {};
+    for (const index of toMergeIndexes) {
+      const cellModel = cells.get(index);
+      let source = cellModel.sharedModel.getSource();
+      // Collect attachments if the cell is a markdown cell or a raw cell
+      if (isRawCellModel(cellModel) || isMarkdownCellModel(cellModel)) {
+        for (const key of cellModel.attachments.keys) {
+          const bundle = cellModel.attachments.get(key)!.toJSON();
+          const existing = attachments[key];
+          if (existing === undefined) {
+            attachments[key] = bundle;
+          } else if (!JSONExt.deepEqual(existing, bundle)) {
+            // Another cell already uses this name for a different attachment,
+            // so give this one a new name and point its links at it.
+            const newKey = Private.uniqueAttachmentKey(key, attachments);
+            attachments[newKey] = bundle;
+            source = Private.renameAttachmentReferences(source, key, newKey);
+          }
+        }
+      }
+      toMerge.push(source);
+    }
+
     const newModel = {
       cell_type,
       metadata,
@@ -2768,6 +2780,51 @@ export function setCellExecutor(executor: INotebookCellExecutor): void {
  * A namespace for private data.
  */
 namespace Private {
+  /**
+   * Find a name for an attachment that is not already used.
+   */
+  export function uniqueAttachmentKey(
+    key: string,
+    attachments: nbformat.IAttachments
+  ): string {
+    const dot = key.lastIndexOf('.');
+    const stem = dot > 0 ? key.slice(0, dot) : key;
+    const extension = dot > 0 ? key.slice(dot) : '';
+    let counter = 1;
+    let candidate = `${stem}-${counter}${extension}`;
+    while (candidate in attachments) {
+      counter += 1;
+      candidate = `${stem}-${counter}${extension}`;
+    }
+    return candidate;
+  }
+
+  /**
+   * Point the `attachment:` links in a cell source at a renamed attachment.
+   */
+  export function renameAttachmentReferences(
+    source: string,
+    oldKey: string,
+    newKey: string
+  ): string {
+    return source.replace(
+      /attachment:([^\s)"'<>]*)/g,
+      (match, target: string) => {
+        if (target === oldKey) {
+          return `attachment:${newKey}`;
+        }
+        try {
+          if (decodeURIComponent(target) === oldKey) {
+            return `attachment:${encodeURIComponent(newKey)}`;
+          }
+        } catch {
+          // Malformed percent-encoding, the plain comparison above is enough.
+        }
+        return match;
+      }
+    );
+  }
+
   /**
    * Whether trusting a notebook trusts one of its cells.
    *
