@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 import type { ISessionContext } from '@jupyterlab/apputils';
 import { Dialog, Printing, showDialog } from '@jupyterlab/apputils';
+import type { IMarkdownCellModel } from '@jupyterlab/cells';
 import { isMarkdownCellModel } from '@jupyterlab/cells';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import { PageConfig } from '@jupyterlab/coreutils';
@@ -11,7 +12,8 @@ import type * as nbformat from '@jupyterlab/nbformat';
 import type { Kernel, KernelMessage, Session } from '@jupyterlab/services';
 import type { ITranslator } from '@jupyterlab/translation';
 import type { IMapChange } from '@jupyter/ydoc';
-import { Token } from '@lumino/coreutils';
+import { JSONExt, Token } from '@lumino/coreutils';
+import { Debouncer } from '@lumino/polling';
 import type { INotebookModel } from './model';
 import type { StaticNotebook } from './widget';
 import { Notebook } from './widget';
@@ -25,6 +27,11 @@ const NOTEBOOK_PANEL_CLASS = 'jp-NotebookPanel';
 const NOTEBOOK_PANEL_TOOLBAR_CLASS = 'jp-NotebookPanel-toolbar';
 
 const NOTEBOOK_PANEL_NOTEBOOK_CLASS = 'jp-NotebookPanel-notebook';
+
+/**
+ * How long to wait after an edit before restoring missing attachments.
+ */
+const RESTORE_ATTACHMENTS_DELAY = 300;
 
 /**
  * A widget that hosts a notebook toolbar and content area.
@@ -75,6 +82,13 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
 
     // this.content.fullyRendered.connect(this._onFullyRendered, this);
     this.context.saveState.connect(this._onSave, this);
+    this._attachmentsRestorer = new Debouncer(() => {
+      const model = this.model;
+      if (!this.isDisposed && model && !model.isDisposed && !model.readOnly) {
+        Private.restoreMissingAttachments(model);
+      }
+    }, RESTORE_ATTACHMENTS_DELAY);
+    this.context.model.contentChanged.connect(this._onContentChanged, this);
     void this.revealed.then(() => {
       if (this.isDisposed) {
         // this widget has already been disposed, bail
@@ -117,6 +131,13 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   }
 
   /**
+   * Handle a change to the notebook content.
+   */
+  private _onContentChanged(): void {
+    void this._attachmentsRestorer.invoke();
+  }
+
+  /**
    * Handle a change to the document registry save state.
    *
    * @param sender The document registry context
@@ -127,11 +148,15 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
     state: DocumentRegistry.SaveState
   ): void {
     if (state === 'started' && this.model) {
+      const unresolved = Private.restoreMissingAttachments(this.model);
       // Find markdown cells
       for (const cell of this.model.cells) {
         if (isMarkdownCellModel(cell)) {
           for (const key of cell.attachments.keys) {
-            if (!cell.sharedModel.getSource().includes(key)) {
+            if (
+              !cell.sharedModel.getSource().includes(key) &&
+              !unresolved.has(key)
+            ) {
               cell.attachments.remove(key);
             }
           }
@@ -192,6 +217,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
    * Dispose of the resources used by the widget.
    */
   dispose(): void {
+    this._attachmentsRestorer.dispose();
     this.content.dispose();
     super.dispose();
   }
@@ -380,6 +406,7 @@ export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
    * notified the user about.
    */
   private _autorestarting = false;
+  private _attachmentsRestorer: Debouncer;
   translator: ITranslator;
 }
 
@@ -442,4 +469,57 @@ export namespace NotebookPanel {
     `A factory object that creates new notebooks.
     Use this if you want to create and host notebooks in your own UI elements.`
   );
+}
+
+/**
+ * A namespace for module-private helpers.
+ */
+namespace Private {
+  /**
+   * Give markdown cells the attachments their source refers to but they lack,
+   * when the notebook holds a single version of that attachment.
+   *
+   * Returns the names held with different data by several cells: the right
+   * one can't be told apart, so none of them should be removed.
+   */
+  export function restoreMissingAttachments(
+    model: INotebookModel
+  ): Set<string> {
+    const cells = Array.from(model.cells).filter(isMarkdownCellModel);
+    const names = new Set<string>();
+    for (const cell of cells) {
+      cell.attachments.keys.forEach(key => names.add(key));
+    }
+    const missing: Array<[IMarkdownCellModel, string]> = [];
+    for (const cell of cells) {
+      const source = cell.sharedModel.getSource();
+      if (!source.includes('attachment:')) {
+        continue;
+      }
+      for (const key of names) {
+        if (
+          !cell.attachments.has(key) &&
+          source.includes(`attachment:${key}`)
+        ) {
+          missing.push([cell, key]);
+        }
+      }
+    }
+    const unresolved = new Set<string>();
+    for (const [cell, key] of missing) {
+      const versions: nbformat.IMimeBundle[] = [];
+      for (const other of cells) {
+        const data = other.attachments.get(key)?.toJSON();
+        if (data && !versions.some(known => JSONExt.deepEqual(known, data))) {
+          versions.push(data);
+        }
+      }
+      if (versions.length === 1) {
+        cell.attachments.set(key, versions[0]);
+      } else {
+        unresolved.add(key);
+      }
+    }
+    return unresolved;
+  }
 }

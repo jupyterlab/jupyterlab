@@ -1455,6 +1455,37 @@ describe('cells/widget', () => {
         expect(widget.node.classList.contains(RENDERED_CLASS)).toEqual(false);
         widget.dispose();
       });
+
+      it('should render again when an attachment it refers to is added', async () => {
+        const model = new MarkdownCellModel();
+        model.sharedModel.setSource('![a](attachment:a.png)');
+        const widget = new MarkdownCell({
+          model,
+          rendermime: rendermime.clone({
+            markdownParser: {
+              render: async () => '<img src="attachment:a.png">'
+            }
+          }),
+          contentFactory,
+          placeholder: false
+        });
+        widget.initializeState();
+        Widget.attach(widget, document.body);
+        const src = () =>
+          widget.node
+            .querySelector('.jp-MarkdownOutput img')
+            ?.getAttribute('src') ?? '';
+        await widget.waitForRendering();
+        expect(src()).not.toContain('data:');
+
+        widget.model.attachments.set('a.png', { 'image/png': 'aW1hZ2U=' });
+        for (let i = 0; i < 40 && !src().startsWith('data:'); i++) {
+          await sleep(50);
+        }
+
+        expect(src()).toBe('data:image/png;base64,aW1hZ2U=');
+        widget.dispose();
+      });
     });
 
     describe('#dispose()', () => {

@@ -2187,6 +2187,7 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
     super({ ...options, placeholder: true });
     this.addClass(MARKDOWN_CELL_CLASS);
     this.model.contentChanged.connect(this.onContentChanged, this);
+    this.model.attachments.changed.connect(this._onAttachmentsChanged, this);
     const trans = this.translator.load('jupyterlab');
     this.node.setAttribute('aria-label', trans.__('Markdown Cell Content'));
     // Ensure we can resolve attachments:
@@ -2634,6 +2635,16 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   }
 
   /**
+   * Render again when the attachments change, as the source may not.
+   */
+  private _onAttachmentsChanged(): void {
+    this._prevText = null;
+    if (this._rendered) {
+      this.update();
+    }
+  }
+
+  /**
    * Update the rendered input.
    */
   private _updateRenderedInput(): Promise<void> {
@@ -2681,7 +2692,7 @@ export class MarkdownCell extends AttachmentsCell<IMarkdownCellModel> {
   private _headingCollapsedChanged = new Signal<MarkdownCell, boolean>(this);
   private _monitor: ActivityMonitor<ICellModel, void>;
   private _numberChildNodes: number;
-  private _prevText = '';
+  private _prevText: string | null = '';
   private _renderer: IRenderMime.IRenderer;
   private _rendermime: IRenderMimeRegistry;
   private _rendered = true;

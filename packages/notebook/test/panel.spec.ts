@@ -2,10 +2,12 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { SessionContextDialogs } from '@jupyterlab/apputils';
+import type { IMarkdownCellModel } from '@jupyterlab/cells';
 import { Context } from '@jupyterlab/docregistry';
+import type * as nbformat from '@jupyterlab/nbformat';
 import { initNotebookContext } from '@jupyterlab/notebook/lib/testutils';
 import { ServiceManagerMock } from '@jupyterlab/services/lib/testutils';
-import { JupyterServer, testEmission } from '@jupyterlab/testing';
+import { JupyterServer, sleep, testEmission } from '@jupyterlab/testing';
 import { Toolbar } from '@jupyterlab/ui-components';
 import type { INotebookModel } from '@jupyterlab/notebook';
 import {
@@ -173,6 +175,158 @@ describe('@jupyterlab/notebook', () => {
           display_name: 'julia-1.10',
           language: undefined
         });
+      });
+    });
+
+    const PNG_DATA: nbformat.IMimeBundle = {
+      'image/png': 'aW1hZ2UtZGF0YQ=='
+    };
+    const OTHER_PNG_DATA: nbformat.IMimeBundle = {
+      'image/png': 'b3RoZXItZGF0YQ=='
+    };
+
+    const setupPanel = async (
+      cells: Array<{
+        source: string;
+        attachments?: nbformat.IAttachments;
+      }>
+    ): Promise<NotebookPanel> => {
+      const panel = utils.createNotebookPanel(context);
+      await context.initialize(true);
+      await context.ready;
+      context.model.fromJSON({
+        nbformat: 4,
+        nbformat_minor: 5,
+        metadata: {},
+        cells: cells.map(cell => ({
+          cell_type: 'markdown',
+          metadata: {},
+          source: cell.source,
+          ...(cell.attachments ? { attachments: cell.attachments } : {})
+        }))
+      });
+      return panel;
+    };
+
+    describe('#_onContentChanged()', () => {
+      it('should give a markdown cell an attachment it refers to before saving', async () => {
+        const panel = await setupPanel([
+          { source: 'Cell A', attachments: { 'chart.png': PNG_DATA } },
+          { source: 'Cell B' }
+        ]);
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+
+        cellB.sharedModel.setSource('![chart.png](attachment:chart.png)');
+        for (let i = 0; i < 40 && !cellB.attachments.has('chart.png'); i++) {
+          await sleep(50);
+        }
+
+        expect(cellB.attachments.get('chart.png')?.toJSON()).toEqual(PNG_DATA);
+      });
+    });
+
+    describe('#_onSave()', () => {
+      it('should move an unreferenced attachment to another markdown cell that references it', async () => {
+        const panel = await setupPanel([
+          { source: 'Cell A', attachments: { 'chart.png': PNG_DATA } },
+          { source: '![chart.png](attachment:chart.png)' }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        expect(cellA.attachments.has('chart.png')).toBe(false);
+        expect(cellB.attachments.get('chart.png')?.toJSON()).toEqual(PNG_DATA);
+      });
+
+      it('should remove an attachment not referenced by any cell', async () => {
+        const panel = await setupPanel([
+          { source: 'Cell A', attachments: { 'chart.png': PNG_DATA } },
+          { source: 'Cell B' }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        expect(cellA.attachments.has('chart.png')).toBe(false);
+        expect(cellB.attachments.has('chart.png')).toBe(false);
+      });
+
+      it('should not overwrite an existing attachment with the same key in the target cell', async () => {
+        const panel = await setupPanel([
+          { source: 'Cell A', attachments: { 'chart.png': PNG_DATA } },
+          {
+            source: '![chart.png](attachment:chart.png)',
+            attachments: { 'chart.png': OTHER_PNG_DATA }
+          }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        expect(cellA.attachments.has('chart.png')).toBe(false);
+        expect(cellB.attachments.get('chart.png')?.toJSON()).toEqual(
+          OTHER_PNG_DATA
+        );
+      });
+
+      it('should keep an attachment still referenced by its own cell', async () => {
+        const panel = await setupPanel([
+          {
+            source: '![chart.png](attachment:chart.png)',
+            attachments: { 'chart.png': PNG_DATA }
+          },
+          { source: 'Cell B' }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        expect(cellA.attachments.get('chart.png')?.toJSON()).toEqual(PNG_DATA);
+        expect(cellB.attachments.has('chart.png')).toBe(false);
+      });
+
+      it('should copy an attachment to a cell that references it when the source cell still does', async () => {
+        const panel = await setupPanel([
+          {
+            source: '![chart.png](attachment:chart.png)',
+            attachments: { 'chart.png': PNG_DATA }
+          },
+          { source: '![chart.png](attachment:chart.png)' }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        expect(cellA.attachments.get('chart.png')?.toJSON()).toEqual(PNG_DATA);
+        expect(cellB.attachments.get('chart.png')?.toJSON()).toEqual(PNG_DATA);
+      });
+
+      it('should keep every version of an attachment when the name is ambiguous', async () => {
+        const panel = await setupPanel([
+          { source: 'Cell A', attachments: { 'sample.png': PNG_DATA } },
+          {
+            source: '![sample.png](attachment:sample.png)',
+            attachments: { 'sample.png': OTHER_PNG_DATA }
+          },
+          { source: '![sample.png](attachment:sample.png)' }
+        ]);
+
+        await context.save();
+
+        const cellA = panel.model!.cells.get(0) as IMarkdownCellModel;
+        const cellB = panel.model!.cells.get(1) as IMarkdownCellModel;
+        const cellC = panel.model!.cells.get(2) as IMarkdownCellModel;
+        expect(cellA.attachments.get('sample.png')?.toJSON()).toEqual(PNG_DATA);
+        expect(cellB.attachments.get('sample.png')?.toJSON()).toEqual(
+          OTHER_PNG_DATA
+        );
+        expect(cellC.attachments.has('sample.png')).toBe(false);
       });
     });
 
