@@ -959,6 +959,9 @@ export class DirListing extends Widget {
       case 'dblclick':
         this.evtDblClick(event as MouseEvent);
         break;
+      case 'contextmenu':
+        this._evtContextMenu();
+        break;
       case 'dragenter':
       case 'dragover':
         // Only show visual feedback if drag and drop upload is enabled
@@ -1007,6 +1010,7 @@ export class DirListing extends Widget {
     node.addEventListener('keydown', this);
     node.addEventListener('click', this);
     node.addEventListener('dblclick', this);
+    node.addEventListener('contextmenu', this);
     this._contentSizeObserver.observe(content);
     content.addEventListener('dragenter', this);
     content.addEventListener('dragover', this);
@@ -1032,6 +1036,8 @@ export class DirListing extends Widget {
     node.removeEventListener('keydown', this);
     node.removeEventListener('click', this);
     node.removeEventListener('dblclick', this);
+    node.removeEventListener('contextmenu', this);
+    this._stopContextMenuFocusRestore();
     this._contentSizeObserver.disconnect();
     content.removeEventListener('scroll', this);
     content.removeEventListener('dragover', this);
@@ -1659,6 +1665,84 @@ export class DirListing extends Widget {
    */
   private _evtScroll(event: MouseEvent): void {
     this.headerNode.scrollLeft = this.contentNode.scrollLeft;
+  }
+
+  /**
+   * Remember the focused listing element so it can be restored when the
+   * application context menu closes.
+   */
+  private _evtContextMenu(): void {
+    const focused = document.activeElement;
+    if (!(focused instanceof HTMLElement) || !this.node.contains(focused)) {
+      return;
+    }
+
+    this._contextMenuFocusTarget = focused;
+    this._scheduleContextMenuFocusRestore();
+  }
+
+  /**
+   * Wait until the context menu closes, then restore listing focus if needed.
+   *
+   * The application opens the menu while the `contextmenu` event is still
+   * bubbling, so the first animation frame can see whether a menu appeared.
+   */
+  private _scheduleContextMenuFocusRestore(): void {
+    if (this._contextMenuFocusFrame !== -1) {
+      cancelAnimationFrame(this._contextMenuFocusFrame);
+    }
+    this._contextMenuFocusFrame = requestAnimationFrame(() => {
+      this._contextMenuFocusFrame = -1;
+      const previouslyFocused = this._contextMenuFocusTarget;
+      if (this.isDisposed || !previouslyFocused) {
+        return;
+      }
+      if (this._isContextMenuOpen()) {
+        this._scheduleContextMenuFocusRestore();
+        return;
+      }
+      this._contextMenuFocusTarget = null;
+      this._restoreFocusAfterContextMenu(previouslyFocused);
+    });
+  }
+
+  /**
+   * Whether an application context menu is currently attached.
+   */
+  private _isContextMenuOpen(): boolean {
+    return !!document.querySelector('.lm-Menu:not(.lm-MenuBar-menu)');
+  }
+
+  /**
+   * Restore listing focus when a closed context menu left focus on the body.
+   */
+  private _restoreFocusAfterContextMenu(previouslyFocused: HTMLElement): void {
+    if (!this.isAttached) {
+      return;
+    }
+    const active = document.activeElement;
+    if (active && active !== document.body) {
+      return;
+    }
+    if (
+      previouslyFocused.isConnected &&
+      this.node.contains(previouslyFocused)
+    ) {
+      previouslyFocused.focus();
+      return;
+    }
+    this._focusItem(this._focusIndex);
+  }
+
+  /**
+   * Stop watching for the context menu to close.
+   */
+  private _stopContextMenuFocusRestore(): void {
+    if (this._contextMenuFocusFrame !== -1) {
+      cancelAnimationFrame(this._contextMenuFocusFrame);
+      this._contextMenuFocusFrame = -1;
+    }
+    this._contextMenuFocusTarget = null;
   }
 
   /**
@@ -2941,6 +3025,8 @@ export class DirListing extends Widget {
   // _focusIndex should never be set outside the range [0, this._items.length - 1]
   private _focusIndex = 0;
   private _focusPath = '';
+  private _contextMenuFocusFrame = -1;
+  private _contextMenuFocusTarget: HTMLElement | null = null;
   private _modifiedStyle: Time.HumanStyle = 'short';
   private _createdStyle: Time.HumanStyle = 'short';
   private _allUploaded = new Signal<DirListing, void>(this);
