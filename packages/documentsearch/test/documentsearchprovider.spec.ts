@@ -6,6 +6,7 @@ import {
   HTMLSearchEngine
 } from '@jupyterlab/documentsearch';
 import { Widget } from '@lumino/widgets';
+import { limitExec } from './utils';
 
 const MATCH_CLASSES = FOUND_CLASSES.join(' ');
 
@@ -78,6 +79,19 @@ describe('documentsearch/genericsearchprovider', () => {
         expect(
           matches.map(match => match.parts?.map(part => part.text))
         ).toEqual([['1', '0']]);
+      });
+
+      it.each([
+        [/\b/g, []],
+        [/(?=bar)/g, []],
+        [/\b|o+/g, [{ text: 'oo', position: 1 }]]
+      ])('should skip the empty matches of %s', async (query, expected) => {
+        const node = document.createElement('div');
+        node.innerHTML = '<p>foo bar</p>';
+        const matches = await HTMLSearchEngine.search(limitExec(query), node);
+        expect(
+          matches.map(({ text, position }) => ({ text, position }))
+        ).toEqual(expected);
       });
     });
   });

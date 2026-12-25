@@ -76,3 +76,14 @@ export class MatchListProvider extends SearchProvider {
   readonly replaced: number[] = [];
   private _index = -1;
 }
+
+/**
+ * Make a search that repeats an empty match return instead of hanging, so that
+ * the test fails on its assertion.
+ */
+export function limitExec(query: RegExp, limit = 20): RegExp {
+  const exec = query.exec.bind(query);
+  let calls = 0;
+  query.exec = text => (++calls > limit ? null : exec(text));
+  return query;
+}
