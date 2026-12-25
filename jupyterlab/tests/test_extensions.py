@@ -633,6 +633,30 @@ async def test_ExtensionManager_refreshes_normalized_listing_cache(mock_client, 
     assert canonicalize_name.call_count == 6
 
 
+async def test_ExtensionManager_invalidates_normalized_listing_cache_on_mutation():
+    manager = PyPIExtensionManager(
+        ext_options={"blocked_extensions_uris": {"http://dummy-blocked-extension"}}
+    )
+    if manager._listing_fetch is not None:
+        manager._listing_fetch.stop()
+
+    manager._listings_cache = {"jupyterlab-git": {"name": "jupyterlab-git"}}
+    assert await manager.is_install_allowed("jupyterlab-git") is False
+
+    listings_cache = manager._listings_cache
+    assert listings_cache is not None
+    listings_cache["jupyterlab-other"] = {"name": "jupyterlab-other"}
+    assert await manager.is_install_allowed("jupyterlab-other") is False
+
+    del listings_cache["jupyterlab-git"]
+    assert await manager.is_install_allowed("jupyterlab-git") is True
+
+    listings_cache.clear()
+    listings_cache.update({"jupyterlab-third": {"name": "jupyterlab-third"}})
+    assert await manager.is_install_allowed("jupyterlab-third") is False
+    assert await manager.is_install_allowed("jupyterlab-other") is True
+
+
 @patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
 async def test_ExtensionManager_is_install_allowed_blocklist(mock_client):
     mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab-evil"}]}).encode()

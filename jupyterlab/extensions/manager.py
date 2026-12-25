@@ -182,6 +182,52 @@ class ExtensionsCache:
     last_page: int = 1
 
 
+class _ListingsCache(dict[str, dict[str, object]]):
+    """Dictionary that tracks in-place changes to listing rules."""
+
+    def __init__(self, *args, **kwargs):
+        self._version = 0
+        super().__init__(*args, **kwargs)
+
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        self._version += 1
+
+    def __delitem__(self, key):
+        super().__delitem__(key)
+        self._version += 1
+
+    def clear(self):
+        super().clear()
+        self._version += 1
+
+    def pop(self, key, *args):
+        value = super().pop(key, *args)
+        self._version += 1
+        return value
+
+    def popitem(self):
+        value = super().popitem()
+        self._version += 1
+        return value
+
+    def setdefault(self, key, default=None):
+        if key in self:
+            return self[key]
+        value = super().setdefault(key, default)
+        self._version += 1
+        return value
+
+    def update(self, *args, **kwargs):
+        super().update(*args, **kwargs)
+        self._version += 1
+
+    def __ior__(self, other):
+        super().__ior__(other)
+        self._version += 1
+        return self
+
+
 class PluginManager(LoggingConfigurable):
     """Plugin manager enables or disables plugins unless locked.
 
@@ -345,6 +391,7 @@ class ExtensionManager(PluginManager):
         self._listings_cache: dict[str, dict[str, object]] | None = None
         self._normalized_listings_cache: set[str] | None = None
         self._normalized_listings_source: dict[str, dict[str, object]] | None = None
+        self._normalized_listings_version: int | None = None
         self._listings_block_mode = True
         self._listing_fetch: tornado.ioloop.PeriodicCallback | None = None
 
@@ -547,13 +594,14 @@ class ExtensionManager(PluginManager):
                 j = json.loads(r.body)
                 rules.extend(j.get("allowed_extensions", []))
 
-        listings_cache = {r["name"]: r for r in rules}
+        listings_cache = _ListingsCache({r["name"]: r for r in rules})
         normalized_listings_cache = {
             self._canonicalize_name(name) for name in listings_cache
         }
         self._listings_cache = listings_cache
         self._normalized_listings_source = listings_cache
         self._normalized_listings_cache = normalized_listings_cache
+        self._normalized_listings_version = listings_cache._version
 
     async def _is_allowed_by_listing(self, name: str) -> bool:
         """Return whether the listing policy permits installing this extension."""
@@ -565,12 +613,19 @@ class ExtensionManager(PluginManager):
         if listings_cache is None:
             msg = "Extensions listing cache is not initialized"
             raise RuntimeError(msg)
+        if not isinstance(listings_cache, _ListingsCache):
+            listings_cache = _ListingsCache(listings_cache)
+            self._listings_cache = listings_cache
         normalized = self._canonicalize_name(name)
-        if self._normalized_listings_source is not listings_cache:
+        if (
+            self._normalized_listings_source is not listings_cache
+            or self._normalized_listings_version != listings_cache._version
+        ):
             self._normalized_listings_source = listings_cache
             self._normalized_listings_cache = {
                 self._canonicalize_name(k) for k in listings_cache
             }
+            self._normalized_listings_version = listings_cache._version
         normalized_cache = self._normalized_listings_cache
         if normalized_cache is None:
             msg = "Extensions normalized listing cache is not initialized"
