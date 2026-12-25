@@ -5,6 +5,7 @@ import asyncio
 import io
 import json
 import logging
+import pickle
 import sys
 import tarfile
 from importlib.metadata import Distribution, PackageNotFoundError, distributions
@@ -23,6 +24,7 @@ from jupyterlab.extensions.manager import (
     ExtensionManager,
     ExtensionPackage,
     PluginManager,
+    _ListingsCache,
 )
 from jupyterlab.extensions.pypi import _check_python_version_compatible
 from jupyterlab.handlers.extension_manager_handler import ExtensionHandler
@@ -603,6 +605,68 @@ async def test_pypi_manager_allows_canonical_package_name_allowlist_matches(name
 
     assert await manager.is_install_allowed(name) is True
     assert await manager.is_install_allowed("jupyterlab-evil") is False
+
+
+@patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
+async def test_ExtensionManager_refreshes_normalized_listing_cache(mock_client, monkeypatch):
+    manager = PyPIExtensionManager(
+        ext_options={"blocked_extensions_uris": {"http://dummy-blocked-extension"}}
+    )
+    if manager._listing_fetch is not None:
+        manager._listing_fetch.stop()
+
+    canonicalize_name = Mock(wraps=manager._canonicalize_name)
+    monkeypatch.setattr(manager, "_canonicalize_name", canonicalize_name)
+
+    mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab_git"}]}).encode()
+    await manager._fetch_listings()
+    assert canonicalize_name.call_count == 1
+
+    assert await manager.is_install_allowed("jupyterlab-git") is False
+    assert await manager.is_install_allowed("JupyterLab_Git") is False
+    assert canonicalize_name.call_count == 3
+
+    mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab-other"}]}).encode()
+    await manager._fetch_listings()
+    assert canonicalize_name.call_count == 4
+
+    assert await manager.is_install_allowed("jupyterlab-git") is True
+    assert await manager.is_install_allowed("jupyterlab-other") is False
+    assert canonicalize_name.call_count == 6
+
+
+async def test_ExtensionManager_invalidates_normalized_listing_cache_on_mutation():
+    manager = PyPIExtensionManager(
+        ext_options={"blocked_extensions_uris": {"http://dummy-blocked-extension"}}
+    )
+    if manager._listing_fetch is not None:
+        manager._listing_fetch.stop()
+
+    manager._listings_cache = {"jupyterlab-git": {"name": "jupyterlab-git"}}
+    assert await manager.is_install_allowed("jupyterlab-git") is False
+
+    listings_cache = manager._listings_cache
+    assert listings_cache is not None
+    listings_cache["jupyterlab-other"] = {"name": "jupyterlab-other"}
+    assert await manager.is_install_allowed("jupyterlab-other") is False
+
+    del listings_cache["jupyterlab-git"]
+    assert await manager.is_install_allowed("jupyterlab-git") is True
+
+    listings_cache.clear()
+    listings_cache.update({"jupyterlab-third": {"name": "jupyterlab-third"}})
+    assert await manager.is_install_allowed("jupyterlab-third") is False
+    assert await manager.is_install_allowed("jupyterlab-other") is True
+
+
+def test_listings_cache_pickle_roundtrip():
+    listings_cache = _ListingsCache({"jupyterlab-git": {"name": "jupyterlab-git"}})
+
+    restored = pickle.loads(pickle.dumps(listings_cache))  # noqa: S301 - trusted round-trip test
+
+    assert restored == listings_cache
+    restored["jupyterlab-other"] = {"name": "jupyterlab-other"}
+    assert restored._version == listings_cache._version + 1
 
 
 @patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)

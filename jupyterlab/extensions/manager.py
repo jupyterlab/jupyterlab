@@ -182,6 +182,57 @@ class ExtensionsCache:
     last_page: int = 1
 
 
+class _ListingsCache(dict[str, dict[str, object]]):
+    """Dictionary that tracks in-place changes to listing rules."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self._version = 0
+        super().__init__(*args, **kwargs)
+
+    def _touch(self) -> None:
+        self._version = getattr(self, "_version", 0) + 1
+
+    def __setitem__(self, key: str, value: dict[str, object]) -> None:
+        super().__setitem__(key, value)
+        self._touch()
+
+    def __delitem__(self, key: str) -> None:
+        super().__delitem__(key)
+        self._touch()
+
+    def clear(self) -> None:
+        super().clear()
+        self._touch()
+
+    def pop(self, key: str, *args: Any) -> dict[str, object]:
+        value = super().pop(key, *args)
+        self._touch()
+        return value
+
+    def popitem(self) -> tuple[str, dict[str, object]]:
+        value = super().popitem()
+        self._touch()
+        return value
+
+    def setdefault(
+        self, key: str, default: dict[str, object] | None = None
+    ) -> dict[str, object] | None:
+        if key in self:
+            return self[key]
+        value = super().setdefault(key, default)
+        self._touch()
+        return value
+
+    def update(self, *args: Any, **kwargs: dict[str, object]) -> None:
+        super().update(*args, **kwargs)
+        self._touch()
+
+    def __ior__(self, other: dict[str, dict[str, object]]) -> _ListingsCache:
+        super().__ior__(other)
+        self._touch()
+        return self
+
+
 class PluginManager(LoggingConfigurable):
     """Plugin manager enables or disables plugins unless locked.
 
@@ -343,6 +394,9 @@ class ExtensionManager(PluginManager):
         self.options: ExtensionManagerOptions = ExtensionManagerOptions(**(ext_options or {}))
         self._extensions_cache: dict[str | None, ExtensionsCache] = {}
         self._listings_cache: dict[str, dict[str, object]] | None = None
+        self._normalized_listings_cache: set[str] | None = None
+        self._normalized_listings_source: dict[str, dict[str, object]] | None = None
+        self._normalized_listings_version: int | None = None
         self._listings_block_mode = True
         self._listing_fetch: tornado.ioloop.PeriodicCallback | None = None
 
@@ -545,7 +599,12 @@ class ExtensionManager(PluginManager):
                 j = json.loads(r.body)
                 rules.extend(j.get("allowed_extensions", []))
 
-        self._listings_cache = {r["name"]: r for r in rules}
+        listings_cache = _ListingsCache({r["name"]: r for r in rules})
+        normalized_listings_cache = {self._canonicalize_name(name) for name in listings_cache}
+        self._listings_cache = listings_cache
+        self._normalized_listings_source = listings_cache
+        self._normalized_listings_cache = normalized_listings_cache
+        self._normalized_listings_version = listings_cache._version
 
     async def _is_allowed_by_listing(self, name: str) -> bool:
         """Return whether the listing policy permits installing this extension."""
@@ -557,8 +616,21 @@ class ExtensionManager(PluginManager):
         if listings_cache is None:
             msg = "Extensions listing cache is not initialized"
             raise RuntimeError(msg)
+        if not isinstance(listings_cache, _ListingsCache):
+            listings_cache = _ListingsCache(listings_cache)
+            self._listings_cache = listings_cache
         normalized = self._canonicalize_name(name)
-        normalized_cache = {self._canonicalize_name(k) for k in listings_cache}
+        if (
+            self._normalized_listings_source is not listings_cache
+            or self._normalized_listings_version != listings_cache._version
+        ):
+            self._normalized_listings_source = listings_cache
+            self._normalized_listings_cache = {self._canonicalize_name(k) for k in listings_cache}
+            self._normalized_listings_version = listings_cache._version
+        normalized_cache = self._normalized_listings_cache
+        if normalized_cache is None:
+            msg = "Extensions normalized listing cache is not initialized"
+            raise RuntimeError(msg)
         if self._listings_block_mode:
             return normalized not in normalized_cache
         else:
