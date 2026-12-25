@@ -13,6 +13,8 @@ import { createRoot } from 'react-dom/client';
 
 type ReactRenderElement = Array<React.ReactElement> | React.ReactElement;
 
+const HostWidget = React.createContext<Widget | null>(null);
+
 /**
  * An abstract class for a Lumino widget which renders a React component.
  */
@@ -137,15 +139,10 @@ export abstract class ReactWidget extends Widget {
       if (this._rootDOM === null) {
         this._rootDOM = createRoot(this.node);
       }
-      // Split up the array/element cases so type inference chooses the right
-      // signature.
-      if (Array.isArray(vnode)) {
-        this._rootDOM.render(vnode);
-        // Resolves after the widget has been rendered.
-        // https://github.com/reactwg/react-18/discussions/5#discussioncomment-798304
-        requestIdleCallback(() => resolve());
-      } else if (vnode) {
-        this._rootDOM.render(vnode);
+      if (vnode) {
+        this._rootDOM.render(
+          React.createElement(HostWidget.Provider, { value: this }, vnode)
+        );
         // Resolves after the widget has been rendered.
         // https://github.com/reactwg/react-18/discussions/5#discussioncomment-798304
         requestIdleCallback(() => resolve());
@@ -270,7 +267,9 @@ export interface IUseSignalState<SENDER, ARGS> {
 
 /**
  * UseSignal provides a way to hook up a Lumino signal to a React element,
- * so that the element is re-rendered every time the signal fires.
+ * so that the element is re-rendered when the signal fires.
+ * Inside an attached but hidden ReactWidget, only the latest value accepted
+ * by shouldUpdate is rendered when the widget becomes visible again.
  *
  * It is implemented through the "render props" technique, using the `children`
  * prop as a function to render, so that it can be used either as a prop or as a child
@@ -308,6 +307,9 @@ export class UseSignal<SENDER, ARGS> extends React.Component<
   IUseSignalProps<SENDER, ARGS>,
   IUseSignalState<SENDER, ARGS>
 > {
+  static contextType = HostWidget;
+  declare context: Widget | null;
+
   constructor(props: IUseSignalProps<SENDER, ARGS>) {
     super(props);
     this.state = { value: [this.props.initialSender, this.props.initialArgs] };
@@ -319,6 +321,7 @@ export class UseSignal<SENDER, ARGS> extends React.Component<
 
   componentWillUnmount(): void {
     this.props.signal.disconnect(this.slot);
+    this._clearPending();
   }
 
   private slot = (sender: SENDER, args: ARGS) => {
@@ -326,12 +329,43 @@ export class UseSignal<SENDER, ARGS> extends React.Component<
     if (this.props.shouldUpdate && !this.props.shouldUpdate(sender, args)) {
       return;
     }
+    if (this.context?.isAttached && !this.context.isVisible) {
+      if (!this._pending) {
+        MessageLoop.installMessageHook(this.context, this._onMessage);
+      }
+      this._pending = [sender, args];
+      return;
+    }
+    this._clearPending();
     this.setState({ value: [sender, args] });
   };
 
   render(): React.ReactNode {
     return this.props.children(...this.state.value);
   }
+
+  private _clearPending(): void {
+    if (this._pending && this.context) {
+      MessageLoop.removeMessageHook(this.context, this._onMessage);
+      this._pending = undefined;
+    }
+  }
+
+  private _onMessage = (_: unknown, msg: Message): boolean => {
+    if (msg.type === 'after-show' || msg.type === 'after-attach') {
+      // Hooks run before Lumino updates attachment flags. A move can also
+      // reattach the same React tree under a different parent.
+      queueMicrotask(() => {
+        if (this._pending && this.context?.isVisible) {
+          this.setState({ value: this._pending });
+          this._clearPending();
+        }
+      });
+    }
+    return true;
+  };
+
+  private _pending?: [SENDER, ARGS];
 }
 
 /**
