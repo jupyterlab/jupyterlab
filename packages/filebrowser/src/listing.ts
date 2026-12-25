@@ -4272,23 +4272,17 @@ namespace Private {
     }
   }
 
+  /**
+   * Create a directory, reusing it if it already exists.
+   * Saving straight to the final path keeps concurrent uploads apart.
+   */
   export async function createDirectory(
     manager: IDocumentManager,
     path: string,
     name: string
   ): Promise<string> {
-    const model = await manager.newUntitled({
-      path: path,
-      type: 'directory'
-    });
-    const tmpDirPath = PathExt.join(path, model.name);
     const dirPath = PathExt.join(path, name);
-    try {
-      await manager.rename(tmpDirPath, dirPath);
-    } catch (e) {
-      // The `dirPath` already exists, remove the temporary new directory
-      await manager.deleteFile(tmpDirPath);
-    }
+    await manager.services.contents.save(dirPath, { type: 'directory' });
     return dirPath;
   }
 
