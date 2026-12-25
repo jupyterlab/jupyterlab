@@ -17,6 +17,7 @@ import {
   SidePanel,
   Toolbar
 } from '@jupyterlab/ui-components';
+import type { ContextMenuSvg } from '@jupyterlab/ui-components';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import { AccordionPanel, Panel } from '@lumino/widgets';
@@ -158,7 +159,8 @@ export class FileBrowser
       renderer,
       translator,
       state: options.state,
-      handleOpenFile: options.handleOpenFile
+      handleOpenFile: options.handleOpenFile,
+      contextMenu: options.contextMenu
     });
     this.listing.addClass(LISTING_CLASS);
     this.listing.selectionChanged.connect(() => {
@@ -848,6 +850,13 @@ export namespace FileBrowser {
      * The default is to open the file in the main area if it is not open already, or to reveal it otherwise.
      */
     handleOpenFile?: (path: string) => void;
+
+    /**
+     * The application context menu.
+     *
+     * When provided, the listing restores focus after that menu closes.
+     */
+    contextMenu?: ContextMenuSvg;
   }
 
   /**

@@ -3,6 +3,7 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
+import { Dialog, showDialog } from '@jupyterlab/apputils';
 import { Time } from '@jupyterlab/coreutils';
 import { DocumentManager } from '@jupyterlab/docmanager';
 import { DocumentRegistry } from '@jupyterlab/docregistry';
@@ -15,6 +16,7 @@ import {
   framePromise,
   signalToPromise
 } from '@jupyterlab/testing';
+import { ContextMenuSvg } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { Signal } from '@lumino/signaling';
 import { Menu, Widget } from '@lumino/widgets';
@@ -53,6 +55,79 @@ function getItemTitles(dirListing: DirListing) {
   return items.map(
     node => node.querySelector('.jp-DirListing-itemText span')?.textContent
   );
+}
+
+interface IContextMenuListingHarness {
+  listing: TestDirListing;
+  commands: CommandRegistry;
+  contextMenu: ContextMenuSvg;
+  nameNode: HTMLElement;
+  open: () => void;
+  dispose: () => void;
+}
+
+async function createContextMenuListing(): Promise<IContextMenuListingHarness> {
+  const options = createOptionsForConstructor();
+  await options.model.manager.newUntitled({ type: 'file' });
+  await options.model.manager.newUntitled({ type: 'file' });
+
+  const commands = new CommandRegistry();
+  commands.addCommand('test:context-menu-item', {
+    label: 'Test',
+    execute: () => undefined
+  });
+  const contextMenu = new ContextMenuSvg({ commands });
+  contextMenu.addItem({
+    command: 'test:context-menu-item',
+    selector: '.jp-DirListing'
+  });
+
+  const listing = new TestDirListing({ ...options, contextMenu });
+  Widget.attach(listing, document.body);
+  await signalToPromise(listing.updated);
+
+  listing['_focusItem'](1);
+  const itemNode = listing['_items'][1];
+  const nameNode = listing.renderer.getNameNode(itemNode);
+
+  const onContextMenu = (event: Event) => {
+    contextMenu.open(event as MouseEvent);
+  };
+  document.addEventListener('contextmenu', onContextMenu);
+
+  return {
+    listing,
+    commands,
+    contextMenu,
+    nameNode,
+    open: () => {
+      simulate(nameNode, 'contextmenu', { bubbles: true });
+      contextMenu.menu.node.focus();
+    },
+    dispose: () => {
+      document.removeEventListener('contextmenu', onContextMenu);
+      if (contextMenu.menu.isAttached) {
+        contextMenu.menu.close();
+      }
+      contextMenu.dispose();
+      listing.dispose();
+    }
+  };
+}
+
+function openListingContextMenu(harness: IContextMenuListingHarness): void {
+  harness.open();
+}
+
+function triggerContextMenuCommand(
+  harness: IContextMenuListingHarness,
+  command: string
+): void {
+  const index = harness.contextMenu.menu.items.findIndex(
+    item => item.command === command
+  );
+  harness.contextMenu.menu.activeIndex = index;
+  harness.contextMenu.menu.triggerActiveItem();
 }
 
 describe('filebrowser/listing', () => {
@@ -153,59 +228,200 @@ describe('filebrowser/listing', () => {
       });
 
       it('should restore focus to the listing after the context menu closes', async () => {
-        dirListing['_focusItem'](1);
-        const itemNode = dirListing['_items'][1];
-        const nameNode = dirListing.renderer.getNameNode(itemNode);
-        expect(document.activeElement).toBe(nameNode);
+        const harness = await createContextMenuListing();
+        try {
+          openListingContextMenu(harness);
+          expect(harness.contextMenu.menu.isAttached).toBe(true);
 
-        const commands = new CommandRegistry();
-        commands.addCommand('test:context-menu-item', {
-          label: 'Test',
-          execute: () => undefined
-        });
-        const menu = new Menu({ commands });
-        menu.addItem({ command: 'test:context-menu-item' });
+          harness.contextMenu.menu.close();
 
-        simulate(nameNode, 'contextmenu', { bubbles: true });
-        menu.open(10, 10);
-        // Lumino focuses the menu on open; jsdom may not, so focus it explicitly.
-        menu.node.focus();
-        expect(document.activeElement).toBe(menu.node);
-
-        menu.close();
-        await framePromise();
-        await framePromise();
-
-        expect(document.activeElement).not.toBe(document.body);
-        expect(dirListing.node.contains(document.activeElement)).toBe(true);
-        menu.dispose();
+          expect(document.activeElement).not.toBe(document.body);
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            true
+          );
+        } finally {
+          harness.dispose();
+        }
       });
 
-      it('should restore focus to the listing after a context menu command runs', async () => {
-        dirListing['_focusItem'](1);
-        const itemNode = dirListing['_items'][1];
-        const nameNode = dirListing.renderer.getNameNode(itemNode);
-        expect(document.activeElement).toBe(nameNode);
-
-        const commands = new CommandRegistry();
-        commands.addCommand('test:context-menu-item', {
-          label: 'Test',
-          execute: () => undefined
+      it('should restore focus to the listing before a context menu command runs', async () => {
+        const harness = await createContextMenuListing();
+        let activeAtExecute: Element | null = null;
+        harness.commands.addCommand('test:capture-focus', {
+          label: 'Capture',
+          execute: () => {
+            activeAtExecute = document.activeElement;
+          }
         });
-        const menu = new Menu({ commands });
-        menu.addItem({ command: 'test:context-menu-item' });
+        harness.contextMenu.addItem({
+          command: 'test:capture-focus',
+          selector: '.jp-DirListing'
+        });
 
-        simulate(nameNode, 'contextmenu', { bubbles: true });
-        menu.open(10, 10);
-        menu.node.focus();
-        menu.activeIndex = 0;
-        menu.triggerActiveItem();
-        await framePromise();
-        await framePromise();
+        try {
+          openListingContextMenu(harness);
+          triggerContextMenuCommand(harness, 'test:capture-focus');
 
-        expect(document.activeElement).not.toBe(document.body);
-        expect(dirListing.node.contains(document.activeElement)).toBe(true);
-        menu.dispose();
+          expect(activeAtExecute).not.toBe(document.body);
+          expect(harness.listing.node.contains(activeAtExecute)).toBe(true);
+        } finally {
+          harness.dispose();
+        }
+      });
+
+      it('should keep focus on the rename editor after a context menu command', async () => {
+        const harness = await createContextMenuListing();
+        harness.listing['_selectItem'](1, false, true);
+        harness.commands.addCommand('test:rename', {
+          label: 'Rename',
+          execute: () => {
+            void harness.listing.rename();
+          }
+        });
+        harness.contextMenu.addItem({
+          command: 'test:rename',
+          selector: '.jp-DirListing'
+        });
+
+        try {
+          openListingContextMenu(harness);
+          triggerContextMenuCommand(harness, 'test:rename');
+          await framePromise();
+
+          const editor = harness.listing.node.querySelector(
+            '.jp-DirListing-editor'
+          );
+          expect(editor).not.toBeNull();
+          expect(document.activeElement).toBe(editor);
+
+          simulate(editor as HTMLElement, 'keydown', { key: 'Escape' });
+          await framePromise();
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            true
+          );
+        } finally {
+          harness.dispose();
+        }
+      });
+
+      it('should restore focus to the listing after a context menu dialog is canceled', async () => {
+        const harness = await createContextMenuListing();
+        let dialogResult: Promise<unknown> | null = null;
+        harness.commands.addCommand('test:dialog', {
+          label: 'Dialog',
+          execute: () => {
+            dialogResult = showDialog({
+              title: 'Confirm',
+              buttons: [Dialog.cancelButton({ label: 'Cancel' })]
+            });
+          }
+        });
+        harness.contextMenu.addItem({
+          command: 'test:dialog',
+          selector: '.jp-DirListing'
+        });
+
+        try {
+          openListingContextMenu(harness);
+          triggerContextMenuCommand(harness, 'test:dialog');
+
+          await dismissDialog();
+          expect(dialogResult).not.toBeNull();
+          await dialogResult;
+
+          expect(document.activeElement).not.toBe(document.body);
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            true
+          );
+        } finally {
+          await dismissDialog();
+          harness.dispose();
+        }
+      });
+
+      it('should leave focus on a widget focused by an async context menu command', async () => {
+        const harness = await createContextMenuListing();
+        const other = document.createElement('button');
+        other.textContent = 'Other';
+        document.body.appendChild(other);
+        harness.commands.addCommand('test:async-focus', {
+          label: 'Async',
+          execute: async () => {
+            await Promise.resolve();
+            other.focus();
+          }
+        });
+        harness.contextMenu.addItem({
+          command: 'test:async-focus',
+          selector: '.jp-DirListing'
+        });
+
+        try {
+          openListingContextMenu(harness);
+          triggerContextMenuCommand(harness, 'test:async-focus');
+          await Promise.resolve();
+          await framePromise();
+
+          expect(document.activeElement).toBe(other);
+        } finally {
+          other.remove();
+          await dismissDialog();
+          harness.dispose();
+        }
+      });
+
+      it('should restore focus after the previously focused item is re-rendered', async () => {
+        const harness = await createContextMenuListing();
+        try {
+          openListingContextMenu(harness);
+          const previous = harness.nameNode;
+          const replacement = previous.cloneNode(true) as HTMLElement;
+          previous.replaceWith(replacement);
+          expect(previous.isConnected).toBe(false);
+
+          harness.listing.update();
+          await framePromise();
+          harness.contextMenu.menu.close();
+
+          expect(document.activeElement).not.toBe(document.body);
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            true
+          );
+        } finally {
+          harness.dispose();
+        }
+      });
+
+      it('should keep the context menu open when a submenu closes', async () => {
+        const harness = await createContextMenuListing();
+        const submenu = new Menu({ commands: harness.commands });
+        submenu.addItem({ command: 'test:context-menu-item' });
+        harness.contextMenu.addItem({
+          type: 'submenu',
+          submenu,
+          selector: '.jp-DirListing'
+        });
+
+        try {
+          openListingContextMenu(harness);
+          harness.contextMenu.menu.activeIndex = 1;
+          harness.contextMenu.menu.triggerActiveItem();
+          expect(submenu.isAttached).toBe(true);
+
+          submenu.close();
+          expect(harness.contextMenu.menu.isAttached).toBe(true);
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            false
+          );
+
+          harness.contextMenu.menu.close();
+          expect(harness.listing.node.contains(document.activeElement)).toBe(
+            true
+          );
+        } finally {
+          submenu.dispose();
+          harness.dispose();
+        }
       });
     });
 

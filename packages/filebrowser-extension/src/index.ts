@@ -379,7 +379,8 @@ const factory: JupyterFrontEndPlugin<IFileBrowserFactory> = {
         restore,
         translator,
         state,
-        renderer: options.renderer
+        renderer: options.renderer,
+        contextMenu: app.contextMenu
       });
 
       // Track the newly created file browser.
