@@ -2044,8 +2044,11 @@ export class WindowedList<
 
   /**
    * Render virtual scrollbar.
+   *
+   * A subclass that handles update requests without the base class handler
+   * needs to call this.
    */
-  private _renderScrollbar(): HTMLElement[] {
+  protected _renderScrollbar(): HTMLElement[] {
     if (!this.scrollbar) {
       return [];
     }
@@ -2114,7 +2117,7 @@ export class WindowedList<
 
     if (this.scrollbar) {
       const newWindowIndex = this.viewModel.getRangeToRender({ virtual: true });
-      if (newWindowIndex !== null) {
+      if (newWindowIndex !== null && count > 0) {
         const [firstVisibleIndex, lastVisibleIndex] = newWindowIndex;
 
         const first = elements[firstVisibleIndex];
