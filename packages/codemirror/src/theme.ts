@@ -273,7 +273,15 @@ export namespace EditorThemeRegistry {
         name: 'codemirror',
         displayName: trans.__('codemirror'),
         theme: [
-          EditorView.baseTheme({}),
+          EditorView.theme({
+            '.cm-content': {
+              caretColor: 'var(--jp-editor-cursor-color)'
+            },
+            '.cm-cursor, .cm-dropCursor': {
+              borderLeft:
+                'var(--jp-code-cursor-width0) solid var(--jp-editor-cursor-color)'
+            }
+          }),
           syntaxHighlighting(defaultHighlightStyle)
         ]
       })
