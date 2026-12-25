@@ -587,6 +587,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
     if (
       ['defer', 'contentVisibility'].includes(this.notebookConfig.windowingMode)
     ) {
+      this._renderScrollbar();
       void this._runOnIdleTime();
     } else {
       super.onUpdateRequest(msg);
