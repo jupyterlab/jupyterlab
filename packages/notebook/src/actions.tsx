@@ -973,21 +973,15 @@ export namespace NotebookActions {
     if (!notebook.model || !notebook.activeCell) {
       return Promise.resolve(false);
     }
-    const previousIndex = notebook.activeCellIndex;
-    const state = Private.getState(notebook);
-    notebook.widgets.forEach((child, index) => {
-      if (child.model.type === 'markdown') {
-        notebook.select(child);
-        // This is to make sure that the activeCell
-        // does not get executed
-        notebook.activeCellIndex = index;
-      }
-    });
-    if (notebook.activeCell.model.type !== 'markdown') {
+    const markdownCells = notebook.widgets.filter(
+      child => child.model.type === 'markdown'
+    );
+    if (markdownCells.length === 0) {
       return Promise.resolve(true);
     }
-    const promise = Private.runSelected(notebook);
-    notebook.activeCellIndex = previousIndex;
+    const state = Private.getState(notebook);
+    const promise = Private.runCells(notebook, markdownCells);
+    notebook.deselectAll();
     void Private.handleRunState(notebook, state);
     return promise;
   }

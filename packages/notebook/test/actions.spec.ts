@@ -1976,6 +1976,29 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#renderAllMarkdown()', () => {
+      it('should render only the markdown cells when code cells are selected', async () => {
+        const code = widget.activeCell as CodeCell;
+        const markdown = widget.widgets[1] as MarkdownCell;
+        markdown.rendered = false;
+        const outputs = code.model.outputs.toJSON();
+        expect(outputs.length).toBeGreaterThan(0);
+        widget.select(code);
+        widget.select(widget.widgets[2]);
+
+        await NotebookActions.renderAllMarkdown(widget);
+
+        expect(code.model.outputs.toJSON()).toEqual(outputs);
+        expect(markdown.rendered).toBe(true);
+      });
+
+      it('should keep the active cell', async () => {
+        widget.activeCellIndex = 2;
+        await NotebookActions.renderAllMarkdown(widget);
+        expect(widget.activeCellIndex).toBe(2);
+      });
+    });
+
     describe('#runAllBelow()', () => {
       it('should run all selected cell and all below', async () => {
         const next = widget.widgets[1] as MarkdownCell;
