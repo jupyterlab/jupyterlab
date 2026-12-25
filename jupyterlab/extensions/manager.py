@@ -185,47 +185,49 @@ class ExtensionsCache:
 class _ListingsCache(dict[str, dict[str, object]]):
     """Dictionary that tracks in-place changes to listing rules."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._version = 0
         super().__init__(*args, **kwargs)
 
-    def _touch(self):
+    def _touch(self) -> None:
         self._version = getattr(self, "_version", 0) + 1
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: str, value: dict[str, object]) -> None:
         super().__setitem__(key, value)
         self._touch()
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: str) -> None:
         super().__delitem__(key)
         self._touch()
 
-    def clear(self):
+    def clear(self) -> None:
         super().clear()
         self._touch()
 
-    def pop(self, key, *args):
+    def pop(self, key: str, *args: Any) -> dict[str, object]:
         value = super().pop(key, *args)
         self._touch()
         return value
 
-    def popitem(self):
+    def popitem(self) -> tuple[str, dict[str, object]]:
         value = super().popitem()
         self._touch()
         return value
 
-    def setdefault(self, key, default=None):
+    def setdefault(
+        self, key: str, default: dict[str, object] | None = None
+    ) -> dict[str, object] | None:
         if key in self:
             return self[key]
         value = super().setdefault(key, default)
         self._touch()
         return value
 
-    def update(self, *args, **kwargs):
+    def update(self, *args: Any, **kwargs: dict[str, object]) -> None:
         super().update(*args, **kwargs)
         self._touch()
 
-    def __ior__(self, other):
+    def __ior__(self, other: dict[str, dict[str, object]]) -> _ListingsCache:
         super().__ior__(other)
         self._touch()
         return self

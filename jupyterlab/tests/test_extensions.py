@@ -662,7 +662,7 @@ async def test_ExtensionManager_invalidates_normalized_listing_cache_on_mutation
 def test_listings_cache_pickle_roundtrip():
     listings_cache = _ListingsCache({"jupyterlab-git": {"name": "jupyterlab-git"}})
 
-    restored = pickle.loads(pickle.dumps(listings_cache))
+    restored = pickle.loads(pickle.dumps(listings_cache))  # noqa: S301 - trusted round-trip test
 
     assert restored == listings_cache
     restored["jupyterlab-other"] = {"name": "jupyterlab-other"}
