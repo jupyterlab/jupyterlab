@@ -3,7 +3,7 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
-import { Time } from '@jupyterlab/coreutils';
+import { PathExt, Time } from '@jupyterlab/coreutils';
 import { DocumentManager } from '@jupyterlab/docmanager';
 import { DocumentRegistry } from '@jupyterlab/docregistry';
 import { DocumentWidgetOpenerMock } from '@jupyterlab/docregistry/lib/testutils';
@@ -13,7 +13,8 @@ import {
   acceptDialog,
   dismissDialog,
   framePromise,
-  signalToPromise
+  signalToPromise,
+  sleep
 } from '@jupyterlab/testing';
 import { Signal } from '@lumino/signaling';
 import { Widget } from '@lumino/widgets';
@@ -149,6 +150,43 @@ describe('filebrowser/listing', () => {
         expect(testDir).toEqual(
           expect.arrayContaining(['empty-dir', 'file.txt', 'code.py'])
         );
+      });
+
+      it('should upload several folders dropped together', async () => {
+        const options = createOptionsForConstructor();
+        const { contents } = options.model.manager.services;
+        // As on the server, concurrent requests get the same untitled name.
+        jest
+          .spyOn(contents, 'newUntitled')
+          .mockImplementation(options =>
+            contents.save(
+              PathExt.join(options?.path ?? '', 'Untitled Folder'),
+              { type: 'directory' }
+            )
+          );
+        const items = ['first', 'second', 'third'].flatMap(name => {
+          const dt = new DataTransfer();
+          dt.setData('directory', JSON.stringify({ name, files: [] }));
+          return Array.from(dt.items);
+        });
+        const event = new DragEvent('drop', {
+          dataTransfer: new DataTransfer()
+        });
+        Object.defineProperty(event.dataTransfer, 'items', { value: items });
+        const dirListing = new TestDirListing(options);
+        Widget.attach(dirListing, document.body);
+        const uploaded = signalToPromise(dirListing.allUploaded);
+        dirListing.handleEvent(event);
+        // A failed upload never emits `allUploaded`.
+        await Promise.race([uploaded, sleep(1000)]);
+        await dirListing.model.refresh();
+        await framePromise();
+        expect(getItemTitles(dirListing).sort()).toEqual([
+          'first',
+          'second',
+          'third'
+        ]);
+        dirListing.dispose();
       });
     });
 
