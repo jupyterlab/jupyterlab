@@ -577,7 +577,7 @@ namespace ILinker {
   const controlCodes = '\\u0000-\\u0020\\u007f-\\u009f';
   export const webLinkRegex = new RegExp(
     '(?<path>(?:[a-zA-Z][a-zA-Z0-9+.-]{1,' +
-      maxAcceptedProtocolLength - 1 +
+      (maxAcceptedProtocolLength - 1) +
       '}:\\/\\/|data:|www\\.)[^\\s' +
       controlCodes +
       '"]{2,}[^\\s' +
