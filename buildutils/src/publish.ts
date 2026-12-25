@@ -5,8 +5,7 @@
 import { program as commander } from 'commander';
 import * as path from 'path';
 import * as os from 'os';
-import packageJson from 'package-json';
-import { handlePackage } from './update-dist-tag';
+import { handlePackage, isVersionListed } from './update-dist-tag';
 import * as utils from './utils';
 
 interface IPublishOptions {
@@ -56,8 +55,7 @@ async function waitForRegistry(pkgPath: string): Promise<void> {
     return;
   }
   for (let attempt = 0; attempt < 20; attempt++) {
-    const npmData = await packageJson(data.name, { allVersions: true });
-    if (data.version in npmData.versions) {
+    if (await isVersionListed(data.name, data.version)) {
       return;
     }
     console.log(
