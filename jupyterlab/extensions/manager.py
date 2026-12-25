@@ -598,9 +598,7 @@ class ExtensionManager(PluginManager):
                 rules.extend(j.get("allowed_extensions", []))
 
         listings_cache = _ListingsCache({r["name"]: r for r in rules})
-        normalized_listings_cache = {
-            self._canonicalize_name(name) for name in listings_cache
-        }
+        normalized_listings_cache = {self._canonicalize_name(name) for name in listings_cache}
         self._listings_cache = listings_cache
         self._normalized_listings_source = listings_cache
         self._normalized_listings_cache = normalized_listings_cache
@@ -625,9 +623,7 @@ class ExtensionManager(PluginManager):
             or self._normalized_listings_version != listings_cache._version
         ):
             self._normalized_listings_source = listings_cache
-            self._normalized_listings_cache = {
-                self._canonicalize_name(k) for k in listings_cache
-            }
+            self._normalized_listings_cache = {self._canonicalize_name(k) for k in listings_cache}
             self._normalized_listings_version = listings_cache._version
         normalized_cache = self._normalized_listings_cache
         if normalized_cache is None:
