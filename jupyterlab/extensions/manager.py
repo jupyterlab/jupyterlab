@@ -343,6 +343,8 @@ class ExtensionManager(PluginManager):
         self.options: ExtensionManagerOptions = ExtensionManagerOptions(**(ext_options or {}))
         self._extensions_cache: dict[str | None, ExtensionsCache] = {}
         self._listings_cache: dict[str, dict[str, object]] | None = None
+        self._normalized_listings_cache: set[str] | None = None
+        self._normalized_listings_source: dict[str, dict[str, object]] | None = None
         self._listings_block_mode = True
         self._listing_fetch: tornado.ioloop.PeriodicCallback | None = None
 
@@ -545,7 +547,13 @@ class ExtensionManager(PluginManager):
                 j = json.loads(r.body)
                 rules.extend(j.get("allowed_extensions", []))
 
-        self._listings_cache = {r["name"]: r for r in rules}
+        listings_cache = {r["name"]: r for r in rules}
+        normalized_listings_cache = {
+            self._canonicalize_name(name) for name in listings_cache
+        }
+        self._listings_cache = listings_cache
+        self._normalized_listings_source = listings_cache
+        self._normalized_listings_cache = normalized_listings_cache
 
     async def _is_allowed_by_listing(self, name: str) -> bool:
         """Return whether the listing policy permits installing this extension."""
@@ -558,7 +566,15 @@ class ExtensionManager(PluginManager):
             msg = "Extensions listing cache is not initialized"
             raise RuntimeError(msg)
         normalized = self._canonicalize_name(name)
-        normalized_cache = {self._canonicalize_name(k) for k in listings_cache}
+        if self._normalized_listings_source is not listings_cache:
+            self._normalized_listings_source = listings_cache
+            self._normalized_listings_cache = {
+                self._canonicalize_name(k) for k in listings_cache
+            }
+        normalized_cache = self._normalized_listings_cache
+        if normalized_cache is None:
+            msg = "Extensions normalized listing cache is not initialized"
+            raise RuntimeError(msg)
         if self._listings_block_mode:
             return normalized not in normalized_cache
         else:

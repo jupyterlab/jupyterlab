@@ -606,6 +606,34 @@ async def test_pypi_manager_allows_canonical_package_name_allowlist_matches(name
 
 
 @patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
+async def test_ExtensionManager_refreshes_normalized_listing_cache(mock_client, monkeypatch):
+    manager = PyPIExtensionManager(
+        ext_options={"blocked_extensions_uris": {"http://dummy-blocked-extension"}}
+    )
+    if manager._listing_fetch is not None:
+        manager._listing_fetch.stop()
+
+    canonicalize_name = Mock(wraps=manager._canonicalize_name)
+    monkeypatch.setattr(manager, "_canonicalize_name", canonicalize_name)
+
+    mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab_git"}]}).encode()
+    await manager._fetch_listings()
+    assert canonicalize_name.call_count == 1
+
+    assert await manager.is_install_allowed("jupyterlab-git") is False
+    assert await manager.is_install_allowed("JupyterLab_Git") is False
+    assert canonicalize_name.call_count == 3
+
+    mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab-other"}]}).encode()
+    await manager._fetch_listings()
+    assert canonicalize_name.call_count == 4
+
+    assert await manager.is_install_allowed("jupyterlab-git") is True
+    assert await manager.is_install_allowed("jupyterlab-other") is False
+    assert canonicalize_name.call_count == 6
+
+
+@patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
 async def test_ExtensionManager_is_install_allowed_blocklist(mock_client):
     mock_client.body = json.dumps({"blocked_extensions": [{"name": "jupyterlab-evil"}]}).encode()
     manager = PyPIExtensionManager(
