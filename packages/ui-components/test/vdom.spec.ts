@@ -161,6 +161,36 @@ describe('@jupyterlab/ui-components', () => {
       }
     });
 
+    it('should apply the hidden value when moved to a visible panel', async () => {
+      const source = new Panel();
+      const target = new Panel();
+      const signal = new Signal<Panel, number>(source);
+      const widget = ReactWidget.create(
+        React.createElement(UseSignal<Panel, number>, {
+          signal,
+          children: (_, value) => React.createElement('span', null, value)
+        })
+      );
+      Widget.attach(source, document.body);
+      Widget.attach(target, document.body);
+      source.addWidget(widget);
+      try {
+        await widget.renderPromise;
+        source.hide();
+        signal.emit(1);
+        await framePromise();
+        expect(widget.node.textContent).toBe('');
+
+        target.addWidget(widget);
+        await widget.renderPromise;
+        await framePromise();
+        expect(widget.node.textContent).toBe('1');
+      } finally {
+        source.dispose();
+        target.dispose();
+      }
+    });
+
     it('should not replay a hidden value over a newer visible one', async () => {
       const signal = new Signal<object, number>({});
       const widget = ReactWidget.create(
