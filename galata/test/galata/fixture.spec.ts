@@ -133,6 +133,28 @@ test.describe('mockState', () => {
   });
 });
 
+test.describe('Routes.kernels', () => {
+  test('should not match kernel operation endpoints', () => {
+    expect(galata.Routes.kernels.test('http://localhost/api/kernels')).toBe(
+      true
+    );
+    expect(
+      galata.Routes.kernels.test('http://localhost/api/kernels?token=test')
+    ).toBe(true);
+    expect(
+      galata.Routes.kernels.test('http://localhost/api/kernels/abc-123')
+    ).toBe(true);
+    expect(
+      galata.Routes.kernels.test(
+        'http://localhost/api/kernels/abc-123/interrupt'
+      )
+    ).toBe(false);
+    expect(galata.Routes.kernels.test('http://localhost/api/kernelspecs')).toBe(
+      false
+    );
+  });
+});
+
 test.describe('kernels', () => {
   test('should return the active kernels', async ({ page, kernels }) => {
     await page.notebook.createNew();

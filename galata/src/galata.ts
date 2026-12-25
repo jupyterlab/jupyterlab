@@ -485,7 +485,7 @@ export namespace galata {
      *
      * The id will be prefixed by '/'.
      */
-    export const kernels = /.*\/api\/kernels(?!pecs)(?<id>\/[@:\-\w]+)?/;
+    export const kernels = /.*\/api\/kernels(?<id>\/[@:\-\w]+)?\/?(?=$|\?)/;
 
     /**
      * Sessions API
