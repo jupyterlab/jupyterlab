@@ -36,8 +36,15 @@ export async function isVersionListed(
   name: string,
   version: string
 ): Promise<boolean> {
-  const data = await packageJson(name, { allVersions: true });
-  return version in data.versions;
+  try {
+    const data = await packageJson(name, { allVersions: true });
+    return version in data.versions;
+  } catch (error) {
+    if (error instanceof packageJson.PackageNotFoundError) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /**
