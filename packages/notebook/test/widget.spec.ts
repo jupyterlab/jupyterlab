@@ -2877,6 +2877,24 @@ describe('@jupyter/notebook', () => {
         await framePromise();
         expect(widget.hasClass('jp-mod-multSelected')).toBe(false);
       });
+
+      it.each(['contentVisibility', 'defer', 'full', 'none'] as const)(
+        'should render the minimap in %s windowing mode',
+        async windowingMode => {
+          widget.notebookConfig = { ...widget.notebookConfig, windowingMode };
+          const items = widget.node.getElementsByClassName(
+            'jp-WindowedPanel-scrollbar-item'
+          );
+
+          widget.scrollbar = true;
+          await framePromise();
+          expect(items).toHaveLength(widget.widgets.length);
+
+          widget.model!.sharedModel.insertCell(0, { cell_type: 'code' });
+          await framePromise();
+          expect(items).toHaveLength(widget.widgets.length);
+        }
+      );
     });
 
     describe('#onCellInserted()', () => {

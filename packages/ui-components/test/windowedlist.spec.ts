@@ -3,6 +3,7 @@
 
 import { framePromise } from '@jupyterlab/testing';
 import { WindowedList, WindowedListModel } from '@jupyterlab/ui-components';
+import { MessageLoop } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
 import { ObservableList } from '@jupyterlab/observables';
 
@@ -727,6 +728,21 @@ describe('@jupyterlab/ui-components', () => {
         const scrollToItem = jest.spyOn(list, 'scrollToItem');
         reportResize('_onAreaResize');
         expect(scrollToItem).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('#scrollbar', () => {
+      it('should not fail to render without items', () => {
+        const list = new WindowedList({
+          model: new TestModel({ count: 0, windowingActive: false })
+        });
+        // The message loop logs the errors thrown by a message handler
+        const error = jest.spyOn(console, 'error');
+        list.scrollbar = true;
+        MessageLoop.sendMessage(list, Widget.Msg.UpdateRequest);
+        expect(error).not.toHaveBeenCalled();
+        error.mockRestore();
+        list.dispose();
       });
     });
 
