@@ -21,6 +21,7 @@ import {
   classes,
   LabIcon
 } from '@jupyterlab/ui-components';
+import type { ContextMenuSvg } from '@jupyterlab/ui-components';
 import { ArrayExt, filter, StringExt } from '@lumino/algorithm';
 import type { ReadonlyJSONObject } from '@lumino/coreutils';
 import { MimeData, PromiseDelegate } from '@lumino/coreutils';
@@ -248,6 +249,8 @@ export class DirListing extends Widget {
       ((path: string) => {
         this._manager.openOrReveal(path);
       });
+    this._contextMenu = options.contextMenu ?? null;
+    this._contextMenu?.opened.connect(this._onContextMenuOpened, this);
 
     // Get the width of the "modified" column
     this._updateModifiedSize(this.node);
@@ -275,6 +278,11 @@ export class DirListing extends Widget {
     this._items.length = 0;
     this._sortedItems.length = 0;
     this._clipboard.length = 0;
+    this._contextMenu?.opened.disconnect(this._onContextMenuOpened, this);
+    this._contextMenu?.menu.aboutToClose.disconnect(
+      this._onContextMenuClosed,
+      this
+    );
     super.dispose();
   }
 
@@ -959,6 +967,9 @@ export class DirListing extends Widget {
       case 'dblclick':
         this.evtDblClick(event as MouseEvent);
         break;
+      case 'contextmenu':
+        this._evtContextMenu(event);
+        break;
       case 'dragenter':
       case 'dragover':
         // Only show visual feedback if drag and drop upload is enabled
@@ -1007,6 +1018,8 @@ export class DirListing extends Widget {
     node.addEventListener('keydown', this);
     node.addEventListener('click', this);
     node.addEventListener('dblclick', this);
+    node.addEventListener('contextmenu', this);
+    document.addEventListener('contextmenu', this, true);
     this._contentSizeObserver.observe(content);
     content.addEventListener('dragenter', this);
     content.addEventListener('dragover', this);
@@ -1032,6 +1045,9 @@ export class DirListing extends Widget {
     node.removeEventListener('keydown', this);
     node.removeEventListener('click', this);
     node.removeEventListener('dblclick', this);
+    node.removeEventListener('contextmenu', this);
+    document.removeEventListener('contextmenu', this, true);
+    this._contextMenuFocusTarget = null;
     this._contentSizeObserver.disconnect();
     content.removeEventListener('scroll', this);
     content.removeEventListener('dragover', this);
@@ -1659,6 +1675,89 @@ export class DirListing extends Widget {
    */
   private _evtScroll(event: MouseEvent): void {
     this.headerNode.scrollLeft = this.contentNode.scrollLeft;
+  }
+
+  /**
+   * Remember the focused listing element so it can be restored when the
+   * application context menu closes.
+   */
+  private _evtContextMenu(event: Event): void {
+    // Capture phase runs before the application opens the menu, and before
+    // a microtask checkpoint can run between event listeners.
+    if (event.eventPhase !== Event.CAPTURING_PHASE) {
+      return;
+    }
+    const target = event.target;
+    const focused = document.activeElement;
+    if (
+      !(target instanceof Node) ||
+      !this.node.contains(target) ||
+      !(focused instanceof HTMLElement) ||
+      !this.node.contains(focused)
+    ) {
+      this._contextMenuFocusTarget = null;
+      return;
+    }
+    this._contextMenuFocusTarget = focused;
+  }
+
+  /**
+   * Watch the root context menu for a close after it opens from this listing.
+   */
+  private _onContextMenuOpened(): void {
+    if (!this._contextMenu || !this._contextMenuFocusTarget) {
+      return;
+    }
+    this._contextMenu.menu.aboutToClose.connect(
+      this._onContextMenuClosed,
+      this
+    );
+  }
+
+  /**
+   * Restore listing focus before the menu detaches and a command runs.
+   *
+   * Lumino closes the root menu before `commands.execute()`. Restoring here
+   * lets dialogs capture the listing as the element to refocus.
+   */
+  private _onContextMenuClosed(): void {
+    this._contextMenu?.menu.aboutToClose.disconnect(
+      this._onContextMenuClosed,
+      this
+    );
+    const previouslyFocused = this._contextMenuFocusTarget;
+    this._contextMenuFocusTarget = null;
+    if (!previouslyFocused) {
+      return;
+    }
+    this._restoreFocusAfterContextMenu(previouslyFocused);
+  }
+
+  /**
+   * Restore listing focus when a closed context menu left focus on the body
+   * or still on the menu that is closing.
+   */
+  private _restoreFocusAfterContextMenu(previouslyFocused: HTMLElement): void {
+    if (!this.isAttached) {
+      return;
+    }
+    const active = document.activeElement;
+    const menuNode = this._contextMenu?.menu.node;
+    if (
+      active &&
+      active !== document.body &&
+      !(menuNode && menuNode.contains(active))
+    ) {
+      return;
+    }
+    if (
+      previouslyFocused.isConnected &&
+      this.node.contains(previouslyFocused)
+    ) {
+      previouslyFocused.focus();
+      return;
+    }
+    this._focusItem(this._focusIndex);
   }
 
   /**
@@ -2941,6 +3040,8 @@ export class DirListing extends Widget {
   // _focusIndex should never be set outside the range [0, this._items.length - 1]
   private _focusIndex = 0;
   private _focusPath = '';
+  private _contextMenu: ContextMenuSvg | null = null;
+  private _contextMenuFocusTarget: HTMLElement | null = null;
   private _modifiedStyle: Time.HumanStyle = 'short';
   private _createdStyle: Time.HumanStyle = 'short';
   private _allUploaded = new Signal<DirListing, void>(this);
@@ -2997,6 +3098,13 @@ export namespace DirListing {
      * The default is to open the file in the main area if it is not open already, or to reveal it otherwise.
      */
     handleOpenFile?: (path: string) => void;
+
+    /**
+     * The application context menu.
+     *
+     * When provided, the listing restores focus after that menu closes.
+     */
+    contextMenu?: ContextMenuSvg;
   }
 
   /**
