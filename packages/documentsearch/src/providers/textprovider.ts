@@ -37,6 +37,11 @@ export const TextSearchEngine = {
 
     let match: RegExpExecArray | null = null;
     while ((match = query.exec(data)) !== null) {
+      if (match[0].length === 0) {
+        // Step over an empty match, which would otherwise repeat forever
+        query.lastIndex += 1;
+        continue;
+      }
       matches.push({
         text: match[0],
         position: match.index
