@@ -30,6 +30,17 @@ const IGNORED_VERSIONS: Record<string, string[]> = {
 };
 
 /**
+ * Whether the registry lists a version needed to compute dist-tags.
+ */
+export async function isVersionListed(
+  name: string,
+  version: string
+): Promise<boolean> {
+  const data = await packageJson(name, { allVersions: true });
+  return version in data.versions;
+}
+
+/**
  * Handle an individual package on the path - update the dependency.
  */
 export async function handlePackage(packagePath: string): Promise<string[]> {

@@ -38,6 +38,7 @@
   "scripts": {
     "build": "tsc && cd template && npm run build",
     "clean": "rimraf lib && rimraf tsconfig.tsbuildinfo",
+    "test": "node --test test",
     "watch": "tsc -w --listEmittedFiles"
   },
   "dependencies": {
