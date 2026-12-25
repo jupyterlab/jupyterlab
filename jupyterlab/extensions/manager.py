@@ -189,42 +189,45 @@ class _ListingsCache(dict[str, dict[str, object]]):
         self._version = 0
         super().__init__(*args, **kwargs)
 
+    def _touch(self):
+        self._version = getattr(self, "_version", 0) + 1
+
     def __setitem__(self, key, value):
         super().__setitem__(key, value)
-        self._version += 1
+        self._touch()
 
     def __delitem__(self, key):
         super().__delitem__(key)
-        self._version += 1
+        self._touch()
 
     def clear(self):
         super().clear()
-        self._version += 1
+        self._touch()
 
     def pop(self, key, *args):
         value = super().pop(key, *args)
-        self._version += 1
+        self._touch()
         return value
 
     def popitem(self):
         value = super().popitem()
-        self._version += 1
+        self._touch()
         return value
 
     def setdefault(self, key, default=None):
         if key in self:
             return self[key]
         value = super().setdefault(key, default)
-        self._version += 1
+        self._touch()
         return value
 
     def update(self, *args, **kwargs):
         super().update(*args, **kwargs)
-        self._version += 1
+        self._touch()
 
     def __ior__(self, other):
         super().__ior__(other)
-        self._version += 1
+        self._touch()
         return self
 
 

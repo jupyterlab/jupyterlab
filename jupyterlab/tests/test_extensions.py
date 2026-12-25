@@ -5,6 +5,7 @@ import asyncio
 import io
 import json
 import logging
+import pickle
 import sys
 import tarfile
 from importlib.metadata import Distribution, PackageNotFoundError, distributions
@@ -23,6 +24,7 @@ from jupyterlab.extensions.manager import (
     ExtensionManager,
     ExtensionPackage,
     PluginManager,
+    _ListingsCache,
 )
 from jupyterlab.extensions.pypi import _check_python_version_compatible
 from jupyterlab.handlers.extension_manager_handler import ExtensionHandler
@@ -655,6 +657,16 @@ async def test_ExtensionManager_invalidates_normalized_listing_cache_on_mutation
     listings_cache.update({"jupyterlab-third": {"name": "jupyterlab-third"}})
     assert await manager.is_install_allowed("jupyterlab-third") is False
     assert await manager.is_install_allowed("jupyterlab-other") is True
+
+
+def test_listings_cache_pickle_roundtrip():
+    listings_cache = _ListingsCache({"jupyterlab-git": {"name": "jupyterlab-git"}})
+
+    restored = pickle.loads(pickle.dumps(listings_cache))
+
+    assert restored == listings_cache
+    restored["jupyterlab-other"] = {"name": "jupyterlab-other"}
+    assert restored._version == listings_cache._version + 1
 
 
 @patch("tornado.httpclient.AsyncHTTPClient", new_callable=fake_client_factory)
