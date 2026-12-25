@@ -3,11 +3,13 @@
 
 import {
   ReactWidget,
+  UseSignal,
   VDomModel,
   VDomRenderer
 } from '@jupyterlab/ui-components';
 import { framePromise } from '@jupyterlab/testing';
 import { MessageLoop } from '@lumino/messaging';
+import { Signal } from '@lumino/signaling';
 import { Panel, Widget } from '@lumino/widgets';
 import * as React from 'react';
 
@@ -117,6 +119,68 @@ describe('@jupyterlab/ui-components', () => {
         model.value = 'newvalue';
         expect(changed).toBe(true);
       });
+    });
+  });
+
+  describe('UseSignal', () => {
+    it('should render only the latest accepted signal when the parent is shown', async () => {
+      const panel = new Panel();
+      const signal = new Signal<Panel, number>(panel);
+      const render = jest.fn((_sender?: Panel, value?: number) =>
+        React.createElement('span', null, value)
+      );
+      const widget = ReactWidget.create(
+        React.createElement(UseSignal<Panel, number>, {
+          signal,
+          initialArgs: 0,
+          shouldUpdate: (_, value) => value >= 0,
+          children: render
+        })
+      );
+      panel.addWidget(widget);
+      Widget.attach(panel, document.body);
+      try {
+        await widget.renderPromise;
+        panel.hide();
+        render.mockClear();
+        signal.emit(1);
+        await framePromise();
+        signal.emit(2);
+        signal.emit(-1);
+        await framePromise();
+        expect(render).not.toHaveBeenCalled();
+        expect(widget.node.textContent).toBe('0');
+
+        panel.show();
+        await framePromise();
+        expect(render).toHaveBeenCalledTimes(1);
+        expect(render).toHaveBeenCalledWith(panel, 2);
+        expect(widget.node.textContent).toBe('2');
+      } finally {
+        panel.dispose();
+      }
+    });
+
+    it('should not replay a hidden value over a newer visible one', async () => {
+      const signal = new Signal<object, number>({});
+      const widget = ReactWidget.create(
+        React.createElement(UseSignal<object, number>, {
+          signal,
+          children: (_, value) => React.createElement('span', null, value)
+        })
+      );
+      Widget.attach(widget, document.body);
+      try {
+        await widget.renderPromise;
+        widget.hide();
+        signal.emit(1);
+        widget.show();
+        signal.emit(2);
+        await framePromise();
+        expect(widget.node.textContent).toBe('2');
+      } finally {
+        widget.dispose();
+      }
     });
   });
 
