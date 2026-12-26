@@ -13,7 +13,12 @@ import {
 import { PromiseDelegate } from '@lumino/coreutils';
 
 import type MermaidType from 'mermaid';
-import type { MermaidConfig, ParseResult, RenderResult } from 'mermaid';
+import type {
+  MermaidConfig,
+  ParseResult,
+  Prepared,
+  RenderResult
+} from 'mermaid';
 
 import { MockMermaidManager, MockThemeManager } from './utils';
 
@@ -22,7 +27,7 @@ jest.mock('mermaid', () => ({
   __esModule: true,
   default: {
     initialize: jest.fn(),
-    mermaidAPI: { defaultConfig: { secure: [] } }
+    prepare: jest.fn()
   }
 }));
 
@@ -55,11 +60,19 @@ class ContainerRecordingManager extends MermaidManager {
   styleSheetKeptWhileRendering = false;
 
   async getMermaid(): Promise<typeof MermaidType> {
-    const mermaid: Pick<typeof MermaidType, 'parse' | 'render'> = {
-      parse: async (): Promise<ParseResult> => ({
-        diagramType: 'mock-diagram',
-        config: this.config
-      }),
+    const mermaid = {
+      prepare: async (): Promise<Prepared> =>
+        ({
+          diagramType: 'mock-diagram',
+          config: this.config,
+          parse: {},
+          warnings: []
+        }) as unknown as Prepared,
+      parse: async (): Promise<ParseResult> =>
+        ({
+          diagramType: 'mock-diagram',
+          config: this.config
+        }) as unknown as ParseResult,
       render: async (
         id: string,
         text: string,
@@ -80,10 +93,16 @@ class ContainerRecordingManager extends MermaidManager {
           await Promise.resolve();
           this.styleSheetKeptWhileRendering = style.isConnected;
         }
-        return { svg: '<svg></svg>', diagramType: 'mock-diagram' };
+        return {
+          svg: '<svg></svg>',
+          diagramType: 'mock-diagram',
+          width: 0,
+          height: 0,
+          warnings: []
+        };
       }
     };
-    return mermaid as typeof MermaidType;
+    return mermaid as unknown as typeof MermaidType;
   }
 }
 

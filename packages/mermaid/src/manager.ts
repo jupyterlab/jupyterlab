@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 import type MermaidType from 'mermaid';
-import type { MermaidConfig } from 'mermaid/dist/config.type';
+import type { MermaidConfig } from 'mermaid';
 import type MermaidElkType from '@mermaid-js/layout-elk';
 
 import { PromiseDelegate } from '@lumino/coreutils';
@@ -219,9 +219,11 @@ export class MermaidManager implements IMermaidManager {
     const generation = this._generation;
 
     // Mermaid writes many configuration values from the diagram into its
-    // style sheet without checking them.
-    const { config } = await _mermaid.parse(text);
-    if (Private.hasUnsafeConfig(config)) {
+    // style sheet without checking them. Mermaid 13 resolves the config
+    // itself: `prepare` parses the text and returns the config it will render
+    // with, keeping the keys that reach its style sheet for the integrator.
+    const prepared = await _mermaid.prepare(text);
+    if (Private.hasUnsafeConfig(prepared.config)) {
       throw new Error(Private.UNSAFE_CONFIG_MESSAGE);
     }
 
@@ -371,8 +373,8 @@ export class MermaidManager implements IMermaidManager {
     const _mermaid = await this.getMermaid();
     let errorMessage = reason;
     try {
-      const { config } = await _mermaid.parse(text);
-      if (Private.hasUnsafeConfig(config)) {
+      const prepared = await _mermaid.prepare(text);
+      if (Private.hasUnsafeConfig(prepared.config)) {
         errorMessage = Private.UNSAFE_CONFIG_MESSAGE;
       }
     } catch (err) {
@@ -517,6 +519,13 @@ namespace Private {
    */
   const UNSAFE_CONFIG_CHARS = /[{}"'\\]/;
 
+  /**
+   * Keys that Mermaid 13 keeps for the integrator alone, because it writes
+   * them into its style sheet. A diagram cannot set them, so the value they
+   * have in a resolved config is the one we passed, which may hold a quote.
+   */
+  const INTEGRATOR_ONLY_CSS_KEYS = ['fontFamily', 'altFontFamily'];
+
   export const UNSAFE_CONFIG_MESSAGE =
     'Values in the diagram configuration must not contain { } " \' or \\';
 
@@ -529,7 +538,9 @@ namespace Private {
     }
     if (value !== null && typeof value === 'object') {
       return Object.entries(value).some(
-        ([key, item]) => UNSAFE_CONFIG_CHARS.test(key) || hasUnsafeConfig(item)
+        ([key, item]) =>
+          UNSAFE_CONFIG_CHARS.test(key) ||
+          (!INTEGRATOR_ONLY_CSS_KEYS.includes(key) && hasUnsafeConfig(item))
       );
     }
     return false;
@@ -664,12 +675,7 @@ namespace Private {
       fontFamily,
       // Diagrams must not set options that Mermaid inserts into its
       // style sheet as raw CSS.
-      secure: [
-        ...(mermaid.mermaidAPI.defaultConfig.secure ?? []),
-        'themeCSS',
-        'fontFamily',
-        'altFontFamily'
-      ],
+      secure: ['themeCSS', 'fontFamily', 'altFontFamily'],
       securityLevel: 'strict',
       maxTextSize: 100000,
       maxEdges: 100000,

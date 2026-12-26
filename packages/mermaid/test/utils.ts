@@ -5,7 +5,12 @@ import type { IThemeManager } from '@jupyterlab/apputils';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import { type ISignal, Signal } from '@lumino/signaling';
 import type MermaidType from 'mermaid';
-import type { ParseOptions, ParseResult, RenderResult } from 'mermaid';
+import type {
+  ParseOptions,
+  ParseResult,
+  Prepared,
+  RenderResult
+} from 'mermaid';
 
 import {
   MERMAID_MIME_TYPE,
@@ -64,8 +69,6 @@ export const SVG_XHTML_FOOTER = ['</div>', '</foreignObject>', '</svg>'];
 export class MockMermaid {
   currentTheme = 'default';
 
-  readonly mermaidAPI = { defaultConfig: { secure: [] as string[] } };
-
   /**
    * A promise that the next render waits for after it reads the theme, as
    * mermaid does while it loads the code of a diagram type.
@@ -94,8 +97,23 @@ export class MockMermaid {
     }
     return {
       svg: `<svg id="${id}" data-theme="${theme}"></svg>`,
-      diagramType: 'mock-diagram'
-    };
+      diagramType: 'mock-diagram',
+      width: null,
+      height: null,
+      warnings: []
+    } as unknown as RenderResult;
+  }
+
+  async prepare(text: string): Promise<Prepared> {
+    if (text.includes(FAIL)) {
+      throw new Error('Intentionally failed');
+    }
+    return {
+      diagramType: 'mock-diagram',
+      config: {},
+      parse: {},
+      warnings: []
+    } as unknown as Prepared;
   }
 
   async parse(
@@ -105,7 +123,11 @@ export class MockMermaid {
     if (text.includes(FAIL)) {
       throw new Error('Intentionally failed');
     }
-    return { diagramType: 'mock-diagram', config: {} };
+    return {
+      diagramType: 'mock-diagram',
+      config: {},
+      warnings: []
+    } as unknown as ParseResult;
   }
 }
 
