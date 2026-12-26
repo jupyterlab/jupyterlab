@@ -4,4 +4,6 @@
  */
 
 const func = require('@jupyterlab/testutils/lib/jest-config');
-module.exports = func(__dirname);
+// Mermaid 13 is ESM only, and the tests of the diagram configuration need the
+// real module: transform it rather than mocking it.
+module.exports = func(__dirname, { esModules: ['mermaid', '@mermaid-js'] });
