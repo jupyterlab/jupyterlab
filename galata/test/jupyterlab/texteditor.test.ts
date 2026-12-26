@@ -2,7 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { IJupyterLabPageFixture } from '@jupyterlab/galata';
-import { expect, test } from '@jupyterlab/galata';
+import { expect, galata, test } from '@jupyterlab/galata';
 
 const DEFAULT_NAME = 'untitled.txt';
 
@@ -72,6 +72,41 @@ test.describe('Text Editor Tests', () => {
     expect(
       await page.locator('.jp-FileEditorCodeWrapper .cm-editor').screenshot()
     ).toMatchSnapshot(imageName, { threshold: 0.01 });
+  });
+
+  test.describe('JupyterLab Dark', () => {
+    test.use({
+      mockSettings: {
+        ...galata.DEFAULT_SETTINGS,
+        '@jupyterlab/fileeditor-extension:plugin': {
+          editorConfig: { lineNumbers: true, highlightActiveLine: true }
+        }
+      }
+    });
+
+    test('Line numbers and the active line', async ({ page }) => {
+      await page.theme.setDarkTheme();
+      await page.menu.clickMenuItem('File>New>Text File');
+
+      const editor = page.locator('.jp-FileEditorCodeWrapper .cm-editor');
+      await editor.locator('.cm-content').fill('x = 1\ny = 2\nx + y');
+      await editor.getByText('y = 2').click();
+      await expect(editor.locator('.cm-activeLine')).toHaveText('y = 2');
+
+      const numbers = editor.locator('.cm-lineNumbers');
+      const first = (await numbers.getByText('1').boundingBox())!;
+      const last = (await numbers.getByText('3').boundingBox())!;
+      const clip = {
+        x: first.x,
+        y: first.y,
+        width: first.width + 80,
+        height: last.y + last.height - first.y
+      };
+      expect(await page.screenshot({ clip })).toMatchSnapshot(
+        'text-editor-line-numbers-dark.png',
+        { threshold: 0.01 }
+      );
+    });
   });
 
   test('Go to line with argument', async ({ page }) => {
