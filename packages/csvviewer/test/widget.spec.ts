@@ -9,6 +9,7 @@ import { UUID } from '@lumino/coreutils';
 import type { TextRenderer } from '@lumino/datagrid';
 import { CellRenderer, DataGrid, DataModel, JSONModel } from '@lumino/datagrid';
 import { MessageLoop } from '@lumino/messaging';
+import { Widget } from '@lumino/widgets';
 import type { TextRenderConfig } from '../src';
 import {
   CSVDocumentWidget,
@@ -743,6 +744,68 @@ describe('csvviewer/widget', () => {
       // The grid has to be painted again to remove the old highlights.
       searchService.find(createQuery('missing'));
       expect(indices).toEqual([0, 1, null]);
+    });
+
+    describe('#find()', () => {
+      const COLUMNS = 20;
+      const ROWS = 50;
+      let grid: DataGrid;
+
+      beforeEach(() => {
+        const header = Array.from({ length: COLUMNS }, (_, i) => `column${i}`);
+        const rows = Array.from({ length: ROWS }, () =>
+          Array.from({ length: COLUMNS }, () => '-')
+        );
+        rows[0][0] = 'first';
+        rows[1][COLUMNS - 1] = 'right';
+        rows[ROWS - 1][COLUMNS - 1] = 'corner';
+        grid = new DataGrid();
+        grid.dataModel = new EditableModel(header, rows);
+        // The layout sizes the viewport from the node, which has no size in jsdom.
+        jest.spyOn(grid.node, 'offsetWidth', 'get').mockReturnValue(400);
+        jest.spyOn(grid.node, 'offsetHeight', 'get').mockReturnValue(200);
+        Widget.attach(grid, document.body);
+        MessageLoop.flush();
+      });
+
+      afterEach(() => {
+        grid.dispose();
+      });
+
+      it('should scroll to a match in a column that is out of view', () => {
+        const searchService = new GridSearchService(grid);
+        expect(searchService.find(/right/)).toBe(true);
+        expect(grid.scrollX).toBe(grid.maxScrollX);
+        expect(grid.scrollY).toBe(0);
+
+        // The grid handles the scroll request in the next message loop.
+        MessageLoop.flush();
+        expect(searchService.find(/first/)).toBe(true);
+        expect(grid.scrollX).toBe(0);
+      });
+
+      it('should scroll to a match in a row and a column that are out of view', () => {
+        const searchService = new GridSearchService(grid);
+        expect(searchService.find(/corner/)).toBe(true);
+        expect(grid.scrollX).toBe(grid.maxScrollX);
+        expect(grid.scrollY).toBe(grid.maxScrollY);
+      });
+
+      it('should scroll only sideways to a match in the column headers', () => {
+        const searchService = new GridSearchService(grid);
+        grid.scrollTo(0, grid.maxScrollY);
+        expect(searchService.find(/column19/)).toBe(true);
+        expect(grid.scrollX).toBe(grid.maxScrollX);
+        expect(grid.scrollY).toBe(grid.maxScrollY);
+      });
+
+      it('should not scroll to a match that is in view', () => {
+        const searchService = new GridSearchService(grid);
+        expect(searchService.find(/first/)).toBe(true);
+        expect(grid.maxScrollX).toBeGreaterThan(0);
+        expect(grid.scrollX).toBe(0);
+        expect(grid.scrollY).toBe(0);
+      });
     });
 
     it('moves through the matches in the order they are read', () => {
