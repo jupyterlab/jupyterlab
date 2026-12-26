@@ -34,7 +34,8 @@ const LATEX_LEVELS: { [label: string]: number } = {
 /**
  * Regular expression to create the outline
  */
-const SECTIONS = /^\s*\\(section|subsection|subsubsection)\{(.+)\}/;
+const SECTIONS =
+  /^\s*\\(section|subsection|subsubsection)(?:\[([^\]]*)\])?\{(.+)\}/;
 
 /**
  * Table of content model for LaTeX files.
@@ -98,7 +99,7 @@ export class LaTeXTableOfContentsModel extends TableOfContentsModel<
           previousLevel = level;
 
           headings.push({
-            text: match[2],
+            text: match[2] || match[3],
             prefix: prefix,
             level,
             line: i
