@@ -40,7 +40,7 @@ export const fontsPlugin: JupyterFrontEndPlugin<void> = {
     });
 
     // Components created with jupyter-ui-toolkit do not respect variable overwrites
-    // as the toke system runs independently; we need to set --body-font manually
+    // as the token system runs independently; we need to set --body-font manually
     const ensureBodyFont = (): void => {
       if (
         document.body.style.getPropertyValue('--body-font') !== '"DejaVu Sans"'

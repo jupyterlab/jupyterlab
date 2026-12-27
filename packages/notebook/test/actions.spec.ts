@@ -19,10 +19,13 @@ import type {
   IMimeBundle
 } from '@jupyterlab/nbformat';
 import {
+  type INotebookCellExecutor,
   KernelError,
   Notebook,
   NotebookActions,
   NotebookModel,
+  runCell,
+  setCellExecutor,
   StaticNotebook
 } from '@jupyterlab/notebook';
 import type { Stdin } from '@jupyterlab/outputarea';
@@ -1767,9 +1770,88 @@ describe('@jupyterlab/notebook', () => {
     });
 
     describe('#runCells()', () => {
+      // The executor can be set only once per module.
+      const executor: INotebookCellExecutor = { runCell };
+
+      beforeAll(() => {
+        setCellExecutor(executor);
+      });
+
       beforeEach(() => {
         // Make sure all cells have valid code.
         widget.widgets[2].model.sharedModel.setSource('a = 1');
+      });
+
+      afterEach(() => {
+        executor.runCells = undefined;
+        executor.runCell = runCell;
+      });
+
+      it('should submit the selection in one call to a batch executor', async () => {
+        const batch = jest.fn().mockResolvedValue(true);
+        const individual = jest.fn().mockResolvedValue(true);
+        executor.runCell = individual;
+        executor.runCells = batch;
+        const cells = widget.widgets.slice(1, 4);
+        await expect(
+          NotebookActions.runCells(widget, cells, sessionContext)
+        ).resolves.toBe(true);
+        expect(batch).toHaveBeenCalledTimes(1);
+        expect(batch).toHaveBeenCalledWith(
+          cells.map(cell => expect.objectContaining({ cell }))
+        );
+        expect(individual).not.toHaveBeenCalled();
+      });
+
+      it('should return false when the batch executor returns false', async () => {
+        executor.runCells = jest.fn().mockResolvedValue(false);
+        await expect(
+          NotebookActions.runCells(widget, [widget.widgets[0]], sessionContext)
+        ).resolves.toBe(false);
+      });
+
+      it('should propagate a batch executor rejection', async () => {
+        const error = new Error('Batch failed');
+        executor.runCells = jest.fn().mockRejectedValue(error);
+        await expect(
+          NotebookActions.runCells(widget, [widget.widgets[0]], sessionContext)
+        ).rejects.toBe(error);
+      });
+
+      it('should skip code cells while the kernel initializes', async () => {
+        widget.notebookConfig.enableKernelInitNotification = true;
+        jest
+          .spyOn(sessionContext, 'kernelDisplayStatus', 'get')
+          .mockReturnValue('initializing');
+        const notify = jest.spyOn(Notification, 'emit').mockReturnValue('');
+        const batch = jest.fn().mockResolvedValue(true);
+        executor.runCells = batch;
+        await expect(
+          NotebookActions.runCells(
+            widget,
+            [widget.widgets[0], widget.widgets[1], widget.widgets[3]],
+            sessionContext
+          )
+        ).resolves.toBe(false);
+        expect(batch).toHaveBeenCalledWith([
+          expect.objectContaining({ cell: widget.widgets[1] })
+        ]);
+        expect(notify).toHaveBeenCalledTimes(1);
+      });
+
+      it('should reject when a batch executor throws', async () => {
+        executor.runCells = () => {
+          throw new Error('Batch failed');
+        };
+        let result: Promise<boolean> | undefined;
+        expect(() => {
+          result = NotebookActions.runCells(
+            widget,
+            [widget.widgets[2]],
+            sessionContext
+          );
+        }).not.toThrow();
+        await expect(result).rejects.toThrow('Batch failed');
       });
 
       it('should change to command mode', async () => {
@@ -1820,6 +1902,14 @@ describe('@jupyterlab/notebook', () => {
       beforeEach(() => {
         // Make sure all cells have valid code.
         widget.widgets[2].model.sharedModel.setSource('a = 1');
+      });
+
+      it('should preserve success when a cell is added during execution', async () => {
+        const result = NotebookActions.runAll(widget, sessionContext);
+        widget.model!.sharedModel.insertCell(widget.widgets.length, {
+          cell_type: 'code'
+        });
+        await expect(result).resolves.toBe(true);
       });
 
       it('should run all of the cells in the notebook', async () => {
@@ -3362,6 +3452,50 @@ describe('@jupyterlab/notebook', () => {
         expect(widget.mode).toBe('command');
       });
 
+      it.each([0, 3])(
+        'should keep cell %i active without scrolling when its type change is undone',
+        index => {
+          widget.activeCellIndex = index;
+          const id = widget.activeCell!.model.id;
+          NotebookActions.changeCellType(widget, 'markdown');
+          const scrollSpy = mockScrollToItem();
+          NotebookActions.undo(widget);
+          expect(widget.activeCellIndex).toBe(index);
+          expect(widget.activeCell!.model.id).toBe(id);
+          expect(scrollSpy).not.toHaveBeenCalled();
+        }
+      );
+
+      it('should keep a moved cell active and scroll to it when the move is undone', () => {
+        widget.activeCellIndex = 3;
+        const id = widget.activeCell!.model.id;
+        NotebookActions.moveDown(widget);
+        const scrollSpy = mockScrollToItem();
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(3);
+        expect(widget.activeCell!.model.id).toBe(id);
+        expect(scrollSpy).toHaveBeenCalledTimes(1);
+        expect(scrollSpy.mock.calls[0][0]).toBe(3);
+      });
+
+      it('should activate the cell above when an insertion is undone', () => {
+        widget.activeCellIndex = 3;
+        NotebookActions.insertBelow(widget);
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(3);
+      });
+
+      it('should not activate another cell with the same id', () => {
+        // A cut cell pasted after undoing the cut keeps its id
+        widget.activeCellIndex = 3;
+        NotebookActions.cut(widget);
+        NotebookActions.undo(widget);
+        widget.activeCellIndex = 5;
+        NotebookActions.paste(widget, 'below');
+        NotebookActions.undo(widget);
+        expect(widget.activeCellIndex).toBe(5);
+      });
+
       it('should be a no-op if there is no model', () => {
         widget.model = null;
         NotebookActions.undo(widget);
@@ -4369,6 +4503,17 @@ describe('@jupyterlab/notebook', () => {
         widget.mode = 'edit';
         NotebookActions.redo(widget);
         expect(widget.mode).toBe('command');
+      });
+
+      it('should keep a moved cell active when the move is redone', () => {
+        widget.activeCellIndex = 3;
+        const id = widget.activeCell!.model.id;
+        NotebookActions.moveDown(widget);
+        NotebookActions.undo(widget);
+        widget.activeCellIndex = 3;
+        NotebookActions.redo(widget);
+        expect(widget.activeCellIndex).toBe(4);
+        expect(widget.activeCell!.model.id).toBe(id);
       });
 
       it('should be a no-op if there is no model', () => {

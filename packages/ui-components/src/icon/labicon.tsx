@@ -457,7 +457,7 @@ export class LabIcon implements LabIcon.ILabIcon, VirtualElement.IRenderer {
 
   protected _initReact(displayName: string) {
     const component = React.forwardRef(
-      (props: LabIcon.IProps = {}, ref: LabIcon.IReactRef) => {
+      (props: LabIcon.IProps = {}, ref: React.ForwardedRef<SVGElement>) => {
         const {
           className,
           container,
@@ -485,6 +485,35 @@ export class LabIcon implements LabIcon.ILabIcon, VirtualElement.IRenderer {
           };
         });
 
+        // fill the svg with clones of the parsed children instead of setting
+        // innerHTML; a callback ref also refills a remounted svg node, and
+        // `filled` skips the refill when only the forwarded ref changed
+        const source = this.svgElement;
+        const filled = React.useRef<{
+          svg: SVGSVGElement | null;
+          source: HTMLElement | null;
+        }>({ svg: null, source: null });
+        const svgRef = React.useCallback(
+          (svg: SVGSVGElement | null) => {
+            if (
+              svg &&
+              source &&
+              (filled.current.svg !== svg || filled.current.source !== source)
+            ) {
+              svg.replaceChildren(
+                ...Array.from(source.childNodes, node => node.cloneNode(true))
+              );
+              filled.current = { svg, source };
+            }
+            if (typeof ref === 'function') {
+              ref(svg);
+            } else if (ref) {
+              ref.current = svg;
+            }
+          },
+          [source, ref]
+        );
+
         // make it so that tag can be used as a jsx component
         const Tag = tag ?? React.Fragment;
 
@@ -507,12 +536,7 @@ export class LabIcon implements LabIcon.ILabIcon, VirtualElement.IRenderer {
         }
 
         const svgComponent = (
-          <svg
-            {...svgProps}
-            {...this.svgReactAttrs}
-            dangerouslySetInnerHTML={{ __html: this.svgInnerHTML }}
-            ref={ref}
-          />
+          <svg {...svgProps} {...this.svgReactAttrs} ref={svgRef} />
         );
 
         if (container) {

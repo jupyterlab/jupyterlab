@@ -183,7 +183,8 @@ describe('rendermime/factories', () => {
         [
           'Prefix www.example.\x1b[0m\x1b[48;2;113;0;119mcom postfix\x1b[0m',
           '<pre>Prefix <a href="https://www.example.com" rel="noopener" target="_blank">www.example.<span style="background-color:rgb(113,0,119)">com</span></a><span style="background-color:rgb(113,0,119)"> postfix</span></pre>'
-        ]
+        ],
+        ['a\x1b[>4;2mb<\x1b[0m', '<pre>ab&lt;</pre>']
       ])(
         'should output the correct HTML with ansi colors',
         async (source, expected) => {
@@ -1429,45 +1430,29 @@ describe('rendermime/factories', () => {
           expect(end - start).toBeLessThan(timeout);
         });
 
-        it('should use a fast path when no ANSI codes are present', async () => {
+        it('should escape HTML without the sanitizer with and without ANSI codes', async () => {
           const mimeType = 'application/vnd.jupyter.stderr';
 
           const ansiEscape = '\x1b[01;41;32mtext\x1b[00m';
           const notAnsiEscape = '\x1a[01;41;32mtext\x1a[00m';
 
-          // We cannot just compare times here because:
-          // a) tests are run in jsdom thus "native" sanitizer is not much faster
-          // b) `Private.ansiSpan` has much higher cost when ANSI escapes are present
-
           const testSource = '<script>window.x = 1</script>';
           const spy = jest.spyOn(sanitizer, 'sanitize');
 
-          // Initialize slow path scenario
           let model = createModel(mimeType, testSource + ansiEscape);
           let w = errorRendererFactory.createRenderer({ mimeType, ...options });
-          expect(spy).toHaveBeenCalledTimes(0);
-
-          // Test slow path
           await w.renderModel(model);
-          // Sanitizer.sanitize should have been called
-          expect(spy).toHaveBeenCalledTimes(1);
+          const escapedAnsi = w.node.querySelector('pre')!.innerHTML;
 
-          const escapedSlow = w.node.querySelector('pre')!.innerHTML;
-
-          // Initialize fast path scenario.
           model = createModel(mimeType, testSource + notAnsiEscape);
           w = errorRendererFactory.createRenderer({ mimeType, ...options });
-
-          // Test fast path
           await w.renderModel(model);
-          // Sanitizer.sanitize should not have been called
-          expect(spy).toHaveBeenCalledTimes(1);
+          const escapedPlain = w.node.querySelector('pre')!.innerHTML;
 
-          const escapedFast = w.node.querySelector('pre')!.innerHTML;
-
+          expect(spy).not.toHaveBeenCalled();
           // Disregarding the suffix the escaped code should be the same.
-          expect(escapedFast.slice(0, testSource.length)).toEqual(
-            escapedSlow.slice(0, testSource.length)
+          expect(escapedAnsi.slice(0, testSource.length)).toEqual(
+            escapedPlain.slice(0, testSource.length)
           );
         });
       });

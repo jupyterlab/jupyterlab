@@ -349,6 +349,19 @@ class TestExtension(AppHandlerTest):
         assert install_extension(self.mock_extension) is True
         list_extensions()
 
+    def test_list_extensions_disabled(self):
+        options = AppOptions(app_dir=self.tempdir())
+        extension = "@jupyterlab/console-extension"
+        plugin = "@jupyterlab/notebook-extension:tracker"
+        assert disable_extension(extension, app_options=options) is True
+        assert disable_extension(plugin, app_options=options) is True
+        with self.assertLogs("jupyterlab", level="INFO") as logs:
+            list_extensions(app_options=options)
+        output = "\n".join(record.getMessage() for record in logs.records)
+        assert (
+            f"\nDisabled extensions and plugins:\n    {extension} (all plugins)\n    {plugin}"
+        ) in output
+
     def test_app_dir(self):
         app_dir = self.tempdir()
         options = AppOptions(app_dir=app_dir)
