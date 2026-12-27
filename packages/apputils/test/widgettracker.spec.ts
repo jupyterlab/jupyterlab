@@ -52,6 +52,40 @@ describe('@jupyterlab/apputils', () => {
       });
     });
 
+    it('should not install message hooks if disposed while adding a widget', async () => {
+      const widget = createWidget();
+      const adding = tracker.add(widget);
+
+      tracker.dispose();
+      expect(tracker.isDisposed).toBe(true);
+      await adding;
+
+      expect((tracker as any)._messageHooks.size).toBe(0);
+      widget.dispose();
+    });
+
+    it('should not install message hooks if widget is disposed while adding', async () => {
+      const widget = createWidget();
+      const adding = tracker.add(widget);
+
+      widget.dispose();
+      await adding;
+
+      expect((tracker as any)._messageHooks.size).toBe(0);
+    });
+
+    it('should not add widgets after the tracker is disposed', async () => {
+      const disposedTracker = new WidgetTracker({ namespace });
+      disposedTracker.dispose();
+      const widget = createWidget();
+
+      await disposedTracker.add(widget);
+
+      expect(disposedTracker.size).toBe(0);
+      expect((disposedTracker as any)._focusTracker.has(widget)).toBe(false);
+      widget.dispose();
+    });
+
     describe('#currentChanged', () => {
       let widget: Widget;
       let widget2: Widget;
@@ -159,6 +193,93 @@ describe('@jupyterlab/apputils', () => {
         await tracker.add(widget);
         expect(tracker.currentWidget).toBe(widget);
         widget.dispose();
+      });
+
+      it('should keep a visible widget current when a hidden widget is added', async () => {
+        const panel = new Panel();
+        const visibleWidget = createWidget();
+        const hiddenWidget = createWidget();
+        panel.addWidget(visibleWidget);
+        Widget.attach(panel, document.body);
+        hiddenWidget.hide();
+
+        await tracker.add(visibleWidget);
+        await tracker.add(hiddenWidget);
+
+        expect(tracker.currentWidget).toBe(visibleWidget);
+        panel.dispose();
+        hiddenWidget.dispose();
+      });
+
+      it('should follow visible widgets when they are shown and hidden', async () => {
+        const panel = new Panel();
+        const widget0 = createWidget();
+        const widget1 = createWidget();
+        const widget2 = createWidget();
+        widget0.hide();
+        widget1.hide();
+        widget2.hide();
+        panel.addWidget(widget0);
+        panel.addWidget(widget1);
+        panel.addWidget(widget2);
+        Widget.attach(panel, document.body);
+
+        await tracker.add(widget0);
+        await tracker.add(widget1);
+        await tracker.add(widget2);
+        widget0.show();
+        expect(tracker.currentWidget).toBe(widget0);
+        widget1.show();
+        expect(tracker.currentWidget).toBe(widget1);
+        widget2.show();
+        expect(tracker.currentWidget).toBe(widget2);
+        widget2.hide();
+        expect(tracker.currentWidget).toBe(widget1);
+
+        panel.dispose();
+      });
+
+      it('should select a newly added visible widget when the focused widget is hidden', async () => {
+        const panel = new Panel();
+        const first = createWidget();
+        const second = createWidget();
+        panel.addWidget(first);
+        panel.addWidget(second);
+        Widget.attach(panel, document.body);
+
+        try {
+          await tracker.add(first);
+          focus(first);
+          first.hide();
+          await tracker.add(second);
+
+          expect(tracker.currentWidget).toBe(second);
+        } finally {
+          panel.dispose();
+        }
+      });
+
+      it('should prefer a shown widget when the previously focused widget is hidden', async () => {
+        const panel = new Panel();
+        const defaultWidget = createWidget();
+        const customDriveWidget = createWidget();
+        defaultWidget.hide();
+        customDriveWidget.hide();
+        panel.addWidget(defaultWidget);
+        panel.addWidget(customDriveWidget);
+        Widget.attach(panel, document.body);
+
+        await tracker.add(defaultWidget);
+        await tracker.add(customDriveWidget);
+        customDriveWidget.show();
+        focus(customDriveWidget);
+        expect(tracker.currentWidget).toBe(customDriveWidget);
+
+        customDriveWidget.hide();
+        defaultWidget.show();
+
+        expect(tracker.currentWidget).toBe(defaultWidget);
+        panel.dispose();
       });
 
       it('should be updated when a widget is focused', async () => {
