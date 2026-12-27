@@ -239,6 +239,29 @@ describe('@jupyterlab/apputils', () => {
         panel.dispose();
       });
 
+      it('should prefer a shown widget when the previously focused widget is hidden', async () => {
+        const panel = new Panel();
+        const defaultWidget = createWidget();
+        const customDriveWidget = createWidget();
+        defaultWidget.hide();
+        customDriveWidget.hide();
+        panel.addWidget(defaultWidget);
+        panel.addWidget(customDriveWidget);
+        Widget.attach(panel, document.body);
+
+        await tracker.add(defaultWidget);
+        await tracker.add(customDriveWidget);
+        customDriveWidget.show();
+        focus(customDriveWidget);
+        expect(tracker.currentWidget).toBe(customDriveWidget);
+
+        customDriveWidget.hide();
+        defaultWidget.show();
+
+        expect(tracker.currentWidget).toBe(defaultWidget);
+        panel.dispose();
+      });
+
       it('should be updated when a widget is focused', async () => {
         const panel = new Panel();
         const widget0 = createWidget();

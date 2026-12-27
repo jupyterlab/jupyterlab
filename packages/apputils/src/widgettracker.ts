@@ -244,7 +244,7 @@ export class WidgetTracker<T extends Widget = Widget>
     }
 
     const hook: MessageHook = (_handler, msg) => {
-      if (this._focusTracker.activeWidget) {
+      if (this._focusTracker.activeWidget?.isVisible) {
         return true;
       }
 
