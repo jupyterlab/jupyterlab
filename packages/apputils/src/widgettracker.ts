@@ -226,8 +226,8 @@ export class WidgetTracker<T extends Widget = Widget>
    * restoration connector, if one is available.
    *
    * The newly added widget becomes the current widget unless the focus tracker
-   * already had a focused widget or another tracked widget is visible while the
-   * newly added widget is hidden.
+   * already had a visible focused widget or another tracked widget is visible
+   * while the newly added widget is hidden.
    */
   async add(widget: T): Promise<void> {
     if (this.isDisposed) {
@@ -272,7 +272,7 @@ export class WidgetTracker<T extends Widget = Widget>
     this._messageHooks.set(widget, { hook, onDisposed });
     widget.disposed.connect(onDisposed, this);
 
-    if (!this._focusTracker.activeWidget) {
+    if (!this._focusTracker.activeWidget?.isVisible) {
       const current = this._pool.current;
       if (!current?.isVisible || widget.isVisible) {
         this._pool.current = widget;
