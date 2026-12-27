@@ -190,7 +190,7 @@ export class RenderedVega extends Widget implements IRenderMime.IRenderer {
     const trans = this._translator.load('jupyterlab');
     const pre = document.createElement('pre');
     pre.textContent = trans.__(
-      'This Vega chart is from an untrusted source. Rendering it can run code from the chart specification within your JupyterLab session.'
+      'This Vega chart is from an untrusted source. Rendering it can fetch URLs from the chart specification with your JupyterLab session.'
     );
     const button = document.createElement('button');
     button.textContent = trans.__('Render');
