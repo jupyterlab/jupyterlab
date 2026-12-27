@@ -233,6 +233,12 @@ export class WidgetTracker<T extends Widget = Widget>
     this._focusTracker.add(widget);
     await this._pool.add(widget);
 
+    // The asynchronous pool operation may complete after the tracker or
+    // widget has been disposed. Do not install message hooks in that case.
+    if (this.isDisposed || widget.isDisposed) {
+      return;
+    }
+
     const hook: MessageHook = (_handler, msg) => {
       if (this._focusTracker.activeWidget) {
         return true;

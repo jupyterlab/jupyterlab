@@ -52,6 +52,28 @@ describe('@jupyterlab/apputils', () => {
       });
     });
 
+    it('should not install message hooks if disposed while adding a widget', async () => {
+      const widget = createWidget();
+      const adding = tracker.add(widget);
+
+      tracker.dispose();
+      expect(tracker.isDisposed).toBe(true);
+      await adding;
+
+      expect((tracker as any)._messageHooks.size).toBe(0);
+      widget.dispose();
+    });
+
+    it('should not install message hooks if widget is disposed while adding', async () => {
+      const widget = createWidget();
+      const adding = tracker.add(widget);
+
+      widget.dispose();
+      await adding;
+
+      expect((tracker as any)._messageHooks.size).toBe(0);
+    });
+
     describe('#currentChanged', () => {
       let widget: Widget;
       let widget2: Widget;
