@@ -19,6 +19,27 @@ describe('@jupyterlab/coreutils', () => {
     });
 
     describe('.findMarkdownCodeBlocks()', () => {
+      it('should find tilde-fenced blocks alongside backtick-fenced blocks', () => {
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(
+          '```python\nprint("first")\n```\n\n~~~python\nprint("second")\n~~~'
+        );
+
+        expect(codeblocks.map(block => block.code)).toEqual([
+          'print("first")\n',
+          'print("second")\n'
+        ]);
+      });
+
+      it('should close a block only with the same fence character', () => {
+        const codeblocks = MarkdownCodeBlocks.findMarkdownCodeBlocks(
+          '~~~python\nprint("first")\n```\nprint("second")\n~~~'
+        );
+
+        expect(codeblocks.map(block => block.code)).toEqual([
+          'print("first")\n```\nprint("second")\n'
+        ]);
+      });
+
       it('should find a simple block', () => {
         const codeblocks =
           MarkdownCodeBlocks.findMarkdownCodeBlocks(MULTI_LINE_BLOCK);
