@@ -181,20 +181,26 @@ describe('@jupyterlab/apputils', () => {
         const panel = new Panel();
         const widget0 = createWidget();
         const widget1 = createWidget();
+        const widget2 = createWidget();
         widget0.hide();
         widget1.hide();
+        widget2.hide();
         panel.addWidget(widget0);
         panel.addWidget(widget1);
+        panel.addWidget(widget2);
         Widget.attach(panel, document.body);
 
         await tracker.add(widget0);
         await tracker.add(widget1);
+        await tracker.add(widget2);
         widget0.show();
         expect(tracker.currentWidget).toBe(widget0);
         widget1.show();
         expect(tracker.currentWidget).toBe(widget1);
-        widget1.hide();
-        expect(tracker.currentWidget).toBe(widget0);
+        widget2.show();
+        expect(tracker.currentWidget).toBe(widget2);
+        widget2.hide();
+        expect(tracker.currentWidget).toBe(widget1);
 
         panel.dispose();
       });

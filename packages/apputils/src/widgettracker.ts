@@ -241,9 +241,12 @@ export class WidgetTracker<T extends Widget = Widget>
       if (msg.type === 'after-show') {
         this._pool.current = widget;
       } else if (msg.type === 'after-hide' && this._pool.current === widget) {
-        const visibleWidget = this._pool.find(
-          candidate => candidate !== widget && candidate.isVisible
-        );
+        let visibleWidget: T | null = null;
+        this._pool.forEach(candidate => {
+          if (candidate !== widget && candidate.isVisible) {
+            visibleWidget = candidate;
+          }
+        });
         if (visibleWidget) {
           this._pool.current = visibleWidget;
         }
