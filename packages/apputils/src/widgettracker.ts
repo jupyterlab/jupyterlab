@@ -4,6 +4,7 @@
 import type { IRestorable } from '@jupyterlab/statedb';
 import { RestorablePool } from '@jupyterlab/statedb';
 import type { IDisposable } from '@lumino/disposable';
+import { type MessageHook, MessageLoop } from '@lumino/messaging';
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
 import type { Widget } from '@lumino/widgets';
@@ -21,11 +22,12 @@ export interface IWidgetTracker<T extends Widget = Widget> extends IDisposable {
   readonly widgetAdded: ISignal<this, T>;
 
   /**
-   * The current widget is the most recently focused or added widget.
+   * The current widget is the most recently focused or added visible widget.
    *
    * #### Notes
-   * It is the most recently focused widget, or the most recently added
-   * widget if no widget has taken focus.
+   * It is the most recently focused widget, or the most recently added visible
+   * widget if no widget has taken focus. If no tracked widget is visible, the
+   * most recently added widget is used.
    */
   readonly currentWidget: T | null;
 
@@ -224,13 +226,44 @@ export class WidgetTracker<T extends Widget = Widget>
    * restoration connector, if one is available.
    *
    * The newly added widget becomes the current widget unless the focus tracker
-   * already had a focused widget.
+   * already had a focused widget or another tracked widget is visible while the
+   * newly added widget is hidden.
    */
   async add(widget: T): Promise<void> {
     this._focusTracker.add(widget);
     await this._pool.add(widget);
+
+    const hook: MessageHook = (_handler, msg) => {
+      if (this._focusTracker.activeWidget) {
+        return true;
+      }
+
+      if (msg.type === 'after-show') {
+        this._pool.current = widget;
+      } else if (msg.type === 'after-hide' && this._pool.current === widget) {
+        const visibleWidget = this._pool.find(
+          candidate => candidate !== widget && candidate.isVisible
+        );
+        if (visibleWidget) {
+          this._pool.current = visibleWidget;
+        }
+      }
+
+      return true;
+    };
+    MessageLoop.installMessageHook(widget, hook);
+    const onDisposed = () => {
+      MessageLoop.removeMessageHook(widget, hook);
+      this._messageHooks.delete(widget);
+    };
+    this._messageHooks.set(widget, { hook, onDisposed });
+    widget.disposed.connect(onDisposed, this);
+
     if (!this._focusTracker.activeWidget) {
-      this._pool.current = widget;
+      const current = this._pool.current;
+      if (!current?.isVisible || widget.isVisible) {
+        this._pool.current = widget;
+      }
     }
   }
 
@@ -249,6 +282,11 @@ export class WidgetTracker<T extends Widget = Widget>
       return;
     }
     this._isDisposed = true;
+    for (const [widget, { hook, onDisposed }] of this._messageHooks) {
+      MessageLoop.removeMessageHook(widget, hook);
+      widget.disposed.disconnect(onDisposed, this);
+    }
+    this._messageHooks.clear();
     this._pool.dispose();
     this._focusTracker.dispose();
     Signal.clearData(this);
@@ -372,6 +410,10 @@ export class WidgetTracker<T extends Widget = Widget>
   private _currentChanged = new Signal<this, T | null>(this);
   private _deferred: IRestorable.IOptions<T> | null = null;
   private _focusTracker: FocusTracker<T>;
+  private _messageHooks = new Map<
+    T,
+    { hook: MessageHook; onDisposed: () => void }
+  >();
   private _pool: RestorablePool<T>;
   private _isDisposed = false;
   private _widgetAdded = new Signal<this, T>(this);

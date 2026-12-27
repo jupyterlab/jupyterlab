@@ -161,6 +161,44 @@ describe('@jupyterlab/apputils', () => {
         widget.dispose();
       });
 
+      it('should keep a visible widget current when a hidden widget is added', async () => {
+        const panel = new Panel();
+        const visibleWidget = createWidget();
+        const hiddenWidget = createWidget();
+        panel.addWidget(visibleWidget);
+        Widget.attach(panel, document.body);
+        hiddenWidget.hide();
+
+        await tracker.add(visibleWidget);
+        await tracker.add(hiddenWidget);
+
+        expect(tracker.currentWidget).toBe(visibleWidget);
+        panel.dispose();
+        hiddenWidget.dispose();
+      });
+
+      it('should follow visible widgets when they are shown and hidden', async () => {
+        const panel = new Panel();
+        const widget0 = createWidget();
+        const widget1 = createWidget();
+        widget0.hide();
+        widget1.hide();
+        panel.addWidget(widget0);
+        panel.addWidget(widget1);
+        Widget.attach(panel, document.body);
+
+        await tracker.add(widget0);
+        await tracker.add(widget1);
+        widget0.show();
+        expect(tracker.currentWidget).toBe(widget0);
+        widget1.show();
+        expect(tracker.currentWidget).toBe(widget1);
+        widget1.hide();
+        expect(tracker.currentWidget).toBe(widget0);
+
+        panel.dispose();
+      });
+
       it('should be updated when a widget is focused', async () => {
         const panel = new Panel();
         const widget0 = createWidget();
