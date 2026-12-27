@@ -14,7 +14,7 @@ also require input arguments. Those arguments are maybe different in the command
 and the keyboard shortcuts for example. That can explain varying behavior depending on the
 source of a command trigger.
 
-# Commands in Markdown Output and Files
+## Commands in Markdown Output and Files
 
 JupyterLab supports using commands in Markdown files with the following syntax:
 

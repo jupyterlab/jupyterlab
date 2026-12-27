@@ -8,12 +8,12 @@
 
 (architecture-walkthrough)=
 
-A JupyterLab architecture walkthrough from June 16, 2016, provides an overview of the notebook architecture.
+A notebook panel displays the cells and outputs of a notebook model.
+Each cell widget displays a cell from the model. Running a code cell
+updates its list of outputs.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/4Qm6oD_Rlw8?rel=0&amp;showinfo=0&amp;start=3326" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} notebook-panel
+
 ```
 
 The most complicated plugin included in the **JupyterLab application**

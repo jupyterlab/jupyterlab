@@ -1753,6 +1753,7 @@ export namespace NotebookActions {
     }
 
     const state = Private.getState(notebook);
+    const restoreActiveCell = Private.rememberActiveCell(notebook, state);
     const trans = notebook.translator.load('jupyterlab');
     notebook.mode = 'command';
 
@@ -1826,8 +1827,9 @@ export namespace NotebookActions {
       }
     });
 
+    const activeCellMoved = restoreActiveCell();
     notebook.deselectAll();
-    void Private.handleState(notebook, state);
+    void Private.handleState(notebook, state, activeCellMoved);
   }
 
   /**
@@ -1844,6 +1846,7 @@ export namespace NotebookActions {
     }
 
     const state = Private.getState(notebook);
+    const restoreActiveCell = Private.rememberActiveCell(notebook, state);
     const redoExecutions = Private.captureRedoExecutions(notebook);
     const undoManager = (notebook.model.sharedModel as YNotebook).undoManager;
     const redoItem = undoManager.redoStack[undoManager.redoStack.length - 1];
@@ -1866,8 +1869,9 @@ export namespace NotebookActions {
         executionCaptureSource
       );
     }
+    const activeCellMoved = restoreActiveCell();
     notebook.deselectAll();
-    void Private.handleState(notebook, state);
+    void Private.handleState(notebook, state, activeCellMoved);
   }
 
   /**
@@ -3353,6 +3357,36 @@ namespace Private {
   }
 
   /**
+   * Remember the active cell before an undo or redo. The returned function
+   * activates that cell again if the undo or redo replaced it with a new
+   * widget, and returns whether the cell moved.
+   */
+  export function rememberActiveCell(
+    notebook: Notebook,
+    state: IState
+  ): () => boolean {
+    const { activeCell, activeCellIndex } = notebook;
+    const { activeCellId } = state;
+    // Two cells share an id when a cut cell is pasted after undoing the cut
+    const isIdShared = notebook.widgets.some(
+      cell => cell !== activeCell && cell.model.id === activeCellId
+    );
+    return () => {
+      if (isIdShared || notebook.activeCell?.model.id === activeCellId) {
+        return false;
+      }
+      const index = notebook.widgets.findIndex(
+        cell => cell.model.id === activeCellId
+      );
+      if (index === -1) {
+        return false;
+      }
+      notebook.activeCellIndex = index;
+      return index !== activeCellIndex;
+    };
+  }
+
+  /**
    * Handle the state of a widget after running an action.
    */
   export async function handleState(
@@ -3437,47 +3471,43 @@ namespace Private {
     const lastCell = cells[cells.length - 1];
     notebook.mode = 'command';
 
-    let initializingDialogShown = false;
-    return Promise.all(
-      cells.map(cell => {
-        if (
-          cell.model.type === 'code' &&
-          notebook.notebookConfig.enableKernelInitNotification &&
-          sessionContext &&
-          sessionContext.kernelDisplayStatus === 'initializing' &&
-          !initializingDialogShown
-        ) {
-          initializingDialogShown = true;
-          translator = translator || nullTranslator;
-          const trans = translator.load('jupyterlab');
-          Notification.emit(
-            trans.__(
-              "Kernel '%1' for '%2' is still initializing. You can run code cells when the kernel has initialized.",
-              sessionContext.kernelDisplayName,
-              sessionContext.path
-            ),
-            'warning',
-            { autoClose: false }
-          );
-          return Promise.resolve(false);
-        }
-        if (
-          cell.model.type === 'code' &&
-          notebook.notebookConfig.enableKernelInitNotification &&
-          initializingDialogShown
-        ) {
-          return Promise.resolve(false);
-        }
-        return runCell(
-          notebook,
-          cell,
-          sessionContext,
-          sessionDialogs,
-          translator
+    let skippedCodeCells = false;
+    const options: INotebookCellExecutor.IRunCellOptions[] = [];
+    for (const cell of cells) {
+      if (
+        cell.model.type === 'code' &&
+        notebook.notebookConfig.enableKernelInitNotification &&
+        sessionContext &&
+        sessionContext.kernelDisplayStatus === 'initializing' &&
+        !skippedCodeCells
+      ) {
+        skippedCodeCells = true;
+        translator = translator || nullTranslator;
+        const trans = translator.load('jupyterlab');
+        Notification.emit(
+          trans.__(
+            "Kernel '%1' for '%2' is still initializing. You can run code cells when the kernel has initialized.",
+            sessionContext.kernelDisplayName,
+            sessionContext.path
+          ),
+          'warning',
+          { autoClose: false }
         );
-      })
-    )
-      .then(results => {
+        continue;
+      }
+      if (
+        cell.model.type === 'code' &&
+        notebook.notebookConfig.enableKernelInitNotification &&
+        skippedCodeCells
+      ) {
+        continue;
+      }
+      options.push(
+        cellOptions(notebook, cell, sessionContext, sessionDialogs, translator)
+      );
+    }
+    return executeCells(options)
+      .then(success => {
         if (notebook.isDisposed) {
           return false;
         }
@@ -3488,7 +3518,7 @@ namespace Private {
         // Post an update request.
         notebook.update();
 
-        return results.every(result => result);
+        return success && !skippedCodeCells;
       })
       .catch(reason => {
         if (reason.message.startsWith('KernelReplyNotOK')) {
@@ -3556,21 +3586,16 @@ namespace Private {
   }
 
   /**
-   * Run a cell.
+   * Build execution options for a cell.
    */
-  async function runCell(
+  function cellOptions(
     notebook: Notebook,
     cell: Cell,
     sessionContext?: ISessionContext,
     sessionDialogs?: ISessionContextDialogs,
     translator?: ITranslator
-  ): Promise<boolean> {
-    if (!executor) {
-      console.warn(
-        'Requesting cell execution without any cell executor defined. Falling back to default execution.'
-      );
-    }
-    const options = {
+  ): INotebookCellExecutor.IRunCellOptions {
+    return {
       cell,
       notebook: notebook.model!,
       notebookConfig: notebook.notebookConfig,
@@ -3583,8 +3608,30 @@ namespace Private {
       sessionContext,
       sessionDialogs,
       translator
-    } satisfies INotebookCellExecutor.IRunCellOptions;
+    };
+  }
+
+  async function executeCell(
+    options: INotebookCellExecutor.IRunCellOptions
+  ): Promise<boolean> {
+    if (!executor) {
+      console.warn(
+        'Requesting cell execution without any cell executor defined. Falling back to default execution.'
+      );
+    }
     return executor ? executor.runCell(options) : defaultRunCell(options);
+  }
+
+  async function executeCells(
+    options: readonly INotebookCellExecutor.IRunCellOptions[]
+  ): Promise<boolean> {
+    if (options.length && executor?.runCells) {
+      return executor.runCells(options);
+    }
+    const results = await Promise.all(
+      options.map(option => executeCell(option))
+    );
+    return results.every(result => result);
   }
 
   /**

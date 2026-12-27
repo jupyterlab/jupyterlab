@@ -87,6 +87,43 @@ test.describe('Kernel without debugger support', () => {
   });
 });
 
+test.describe('Kernel with debugger support registered after startup', () => {
+  test.use({ autoGoto: false });
+
+  test('Debugger panel should be added', async ({ page }) => {
+    let supportsDebugger = false;
+    await page.route(/\/api\/kernelspecs(\?.*)?$/, async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      if (!supportsDebugger) {
+        const kernelspecs: Record<
+          string,
+          { spec: { metadata?: Record<string, unknown> } }
+        > = json.kernelspecs;
+        for (const kernelspec of Object.values(kernelspecs)) {
+          kernelspec.spec.metadata = {
+            ...kernelspec.spec.metadata,
+            debugger: false
+          };
+        }
+      }
+      await route.fulfill({ response, json });
+    });
+
+    await page.goto();
+    const debuggerTab = page.sidebar.getTabLocator('jp-debugger-sidebar');
+    await expect(debuggerTab).toHaveCount(0);
+
+    supportsDebugger = true;
+    // JupyterLite refreshes the specs when an extension registers a kernel.
+    await page.evaluate(() =>
+      window.jupyterapp.serviceManager.kernelspecs.refreshSpecs()
+    );
+
+    await expect(debuggerTab).toHaveCount(1);
+  });
+});
+
 /* Parametrized tests : tests depending on showSourcesInMainArea setting */
 for (const c of showSourcesCases) {
   test.describe(`Debugger – ${c.name}`, () => {
@@ -178,6 +215,33 @@ for (const c of showSourcesCases) {
           140
         ); /* Variables panel is higher (149 px high) when sources panel is displayed */
       }
+    });
+
+    test('Activate the cell the debugger stops in', async ({
+      page,
+      tmpPath
+    }) => {
+      const notebookName = 'code_notebook.ipynb';
+      openedDocument = notebookName;
+      openedDocumentIsNotebook = true;
+      await openNotebook(page, tmpPath, notebookName);
+
+      await page.debugger.switchOn(notebookName);
+      await page.sidebar.openTab('jp-debugger-sidebar');
+
+      expect(await page.notebook.activate(notebookName)).toBe(true);
+      await page.notebook.waitForCellGutter(0, notebookName);
+      expect(await page.notebook.clickCellGutter(0, 2, notebookName)).toBe(
+        true
+      );
+      await page.debugger.waitForBreakPoints();
+
+      // `runCell` presses Shift+Enter, which makes the new cell below active.
+      expect(await page.notebook.runCell(0, { wait: false })).toBe(true);
+      await page.debugger.waitForCallStack();
+
+      const cell = (await page.notebook.getCellLocator(0, notebookName))!;
+      await expect(cell).toHaveClass(/jp-mod-active/);
     });
 
     test('Rich variables inspector', async ({ page, tmpPath }) => {

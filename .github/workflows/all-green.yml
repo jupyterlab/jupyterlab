@@ -5,7 +5,7 @@ name: All Green
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, milestoned, demilestoned, ready_for_review]
 
 permissions: {}
 
@@ -31,8 +31,8 @@ jobs:
           api="repos/${GITHUB_REPOSITORY}"
 
           # Sleeping first also lets the runs started by the same event appear. The
-          # first waits are short because label and description changes start only
-          # runs that take seconds.
+          # first waits are short because label, milestone and description changes
+          # start only runs that take seconds.
           delay=15
           while sleep "${delay}"; do
             delay=$(( delay < 60 ? delay * 2 : 60 ))

@@ -5,7 +5,12 @@ import type { Session } from '@jupyterlab/services';
 
 import { createSession } from '@jupyterlab/docregistry/lib/testutils';
 
-import { JupyterServer, signalToPromises, sleep } from '@jupyterlab/testing';
+import {
+  JupyterServer,
+  signalToPromises,
+  sleep,
+  testEmission
+} from '@jupyterlab/testing';
 
 import { find } from '@lumino/algorithm';
 
@@ -392,8 +397,13 @@ describe('protocol', () => {
       });
       await debugSession.sendRequest('configurationDone', {});
 
+      // ipykernel does not answer `variables` until it forwards the stop
+      const stopped = testEmission(debugSession.eventMessage, {
+        find: (_, event) => event.event === 'stopped'
+      });
       // advance to the conditional breakpoint
       await debugSession.sendRequest('continue', { threadId });
+      await stopped;
 
       const variables = await getVariables();
       const j = find(variables, variable => variable.name === 'j');

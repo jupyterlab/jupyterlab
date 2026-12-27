@@ -189,18 +189,10 @@ The following environment variables are respected
 
 #### Authorization
 
-The extension manager, the plugin manager and the build API check the
-[authorizer](https://jupyter-server.readthedocs.io/en/stable/operators/security.html#authentication-and-authorization)
-configured in Jupyter Server, so that a custom authorizer can restrict who may
-change the installed extensions. They use these resources and actions:
-
-| Resource                | Actions                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `jupyterlab:extensions` | `read` to list extensions; `write` to install, uninstall, enable or disable one; `execute` as well to install one |
-| `jupyterlab:plugins`    | `read` to list plugin locks; `write` to enable or disable a plugin                                                |
-| `jupyterlab:build`      | `read` to get the build status; `write` to start or cancel a build                                                |
-
-The default authorizer allows every request.
+The extension manager, the plugin manager and the build API check the authorizer
+configured in Jupyter Server, with the resources `jupyterlab:extensions`,
+`jupyterlab:plugins` and `jupyterlab:build`. See {ref}`authorization` for the
+actions that each request needs.
 
 ### Extension manager implementations
 

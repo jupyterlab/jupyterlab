@@ -47,36 +47,71 @@ main img.jp-screenshot {
   margin-bottom: 24px;
 }
 
-/*
- * The div.jp-youtube-video styling is done to get the YouTube video to size dynamically
- * to 100% of the content width.
- */
-
-main div.jp-youtube-video {
-  position: relative;
-  width: 100%;
-  height: 0;
-
-  /* This must be equal to the inverse of the aspect ratio of the video */
-
-  /* The current value is: 56.25% = 315/560 */
-  padding-bottom: 56.25%;
-  border: none;
-
-  /* MD Elevation 8 */
-  box-shadow:
-    0 5px 5px -3px rgba(0, 0, 0, 0.2),
-    0 8px 10px 1px rgba(0, 0, 0, 0.14),
-    0 3px 14px 2px rgba(0, 0, 0, 0.12);
-  margin-bottom: 24px;
+main figure.jp-screencast {
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 8px;
+  scroll-margin-top: 6rem;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
 }
 
-main div.jp-youtube-video iframe {
-  position: absolute;
-  left: 0;
-  top: 0;
+main figure.jp-screencast:target {
+  outline: 2px solid var(--pst-color-primary);
+  outline-offset: 3px;
+}
+
+.jp-screencast video {
+  display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+main .jp-screencast figcaption {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--pst-color-border);
+  font-size: var(--pst-font-size-small);
+  text-align: left;
+}
+
+main .jp-screencast details {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--pst-color-border);
+}
+
+.jp-screencast summary {
+  cursor: pointer;
+}
+
+.jp-screencast ol {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-screencast button {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  text-align: left;
+}
+
+.jp-screencast button:hover {
+  background: var(--pst-color-surface);
+}
+
+.jp-screencast button span {
+  color: var(--pst-color-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 /*

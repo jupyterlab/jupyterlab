@@ -107,10 +107,8 @@ The tabs can be moved between the left sidebar, the right sidebar,
 the {ref}`main work area <main-area>`, and the down area from the
 {ref}`context menu <context-menus-rightclick>`.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/PlJGecfetek?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} sidebar-toggle
+
 ```
 
 JupyterLab extensions can add additional panels to the sidebars.
@@ -125,12 +123,10 @@ The main work area in JupyterLab enables you to arrange documents (notebooks,
 text files, etc.) and other activities (terminals, code consoles, etc.) into
 panels of tabs that can be resized or subdivided. Drag a tab to the center of a
 tab panel to move the tab to the panel. Subdivide a tab panel by dragging a tab to
-the left, right, top, or bottom of the panel:
+the left, right, top, or bottom of the panel.
 
-```{raw} html
-<div class="jp-youtube-video">
-  <iframe src="https://www.youtube-nocookie.com/embed/Ka8qS7CO1XQ?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} arrange-tabs
+
 ```
 
 The work area has a single current activity. The tab for the current activity is
@@ -177,12 +173,10 @@ The same information is also available in the Tabs menu:
 It is often useful to focus on a single document or activity without closing
 other tabs in the main work area. Simple Interface mode enables this, while making
 it easy to return to your multi-activity layout in the main work area.
-Toggle Simple Interface mode using the View menu:
+Toggle Simple Interface mode using the View menu.
 
-```{raw} html
-<div class="jp-youtube-video">
-  <iframe src="https://www.youtube-nocookie.com/embed/DO7NOenMQC0?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} simple-interface
+
 ```
 
 When you leave Simple Interface mode, the original layout of the main
@@ -219,23 +213,19 @@ JupyterLab exposes some tags in its settings:
 
 Many parts of JupyterLab, such as notebooks, text files, code consoles,
 and tabs, have context menus that can be accessed by right-clicking on
-the element:
+the element.
 
-```{raw} html
-<div class="jp-youtube-video">
-  <iframe src="https://www.youtube-nocookie.com/embed/y30fs6kg6fc?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} context-menus
+
 ```
 
 (context-menus-shiftrightclick)=
 
 The browser’s native context menu can be accessed by holding down
-`Shift` and right-clicking:
+`Shift` and right-clicking.
 
-```{raw} html
-<div class="jp-youtube-video">
-  <iframe src="https://www.youtube-nocookie.com/embed/XPPWW-7WJ40?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} browser-context-menu
+
 ```
 
 (user-shortcuts)=
@@ -245,14 +235,11 @@ The browser’s native context menu can be accessed by holding down
 (shortcuts-settings)=
 
 As in the classic Notebook, you can navigate the user interface through keyboard
-shortcuts. You can find and customize the current list of keyboard shortcuts by
-selecting the Advanced Settings Editor item in the Settings menu, then selecting
-Keyboard Shortcuts in the Settings tab.
+shortcuts. To find or customize a shortcut, open **Settings** → **Settings Editor**
+and select **Keyboard Shortcuts**.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/rhW3kAExCik?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} keyboard-shortcuts
+
 ```
 
 ### Assigning a shortcut to a command without a default
@@ -379,12 +366,11 @@ Pressing {kbd}`Ctrl+B` again on already bold text (text wrapped with `**`) will 
 
 (editor-keymaps)=
 
-You can also customize the {ref}`text editor <file-editor>` to use vim, emacs, or Sublime Text
-keyboard maps by using the Text Editor Key Map submenu in the Settings
-menu:
+To assign a shortcut to a {ref}`text editor <file-editor>` command, click
+**+** in **Keyboard Shortcuts** and search for the command. Earlier versions
+of JupyterLab also offered Vim, Emacs and Sublime Text key maps under
+**Settings** → **Text Editor Key Map**.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/COheO7sA4-U?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} editor-keybinding
+
 ```
