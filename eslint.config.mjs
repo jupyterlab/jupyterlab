@@ -291,7 +291,9 @@ export default defineConfig([
             'marked',
             'marked-gfm-heading-id',
             '@mathjax/*',
-            'vega-embed'
+            'd3-dsv',
+            'vega-embed',
+            'vega-interpreter'
           ],
           allowedPackages: [
             // Keep defaults
