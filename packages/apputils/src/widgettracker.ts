@@ -230,6 +230,10 @@ export class WidgetTracker<T extends Widget = Widget>
    * newly added widget is hidden.
    */
   async add(widget: T): Promise<void> {
+    if (this.isDisposed) {
+      return;
+    }
+
     this._focusTracker.add(widget);
     await this._pool.add(widget);
 

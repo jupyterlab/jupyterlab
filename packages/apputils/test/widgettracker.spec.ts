@@ -74,6 +74,18 @@ describe('@jupyterlab/apputils', () => {
       expect((tracker as any)._messageHooks.size).toBe(0);
     });
 
+    it('should not add widgets after the tracker is disposed', async () => {
+      const disposedTracker = new WidgetTracker({ namespace });
+      disposedTracker.dispose();
+      const widget = createWidget();
+
+      await disposedTracker.add(widget);
+
+      expect(disposedTracker.size).toBe(0);
+      expect((disposedTracker as any)._focusTracker.has(widget)).toBe(false);
+      widget.dispose();
+    });
+
     describe('#currentChanged', () => {
       let widget: Widget;
       let widget2: Widget;
