@@ -239,6 +239,26 @@ describe('@jupyterlab/apputils', () => {
         panel.dispose();
       });
 
+      it('should select a newly added visible widget when the focused widget is hidden', async () => {
+        const panel = new Panel();
+        const first = createWidget();
+        const second = createWidget();
+        panel.addWidget(first);
+        panel.addWidget(second);
+        Widget.attach(panel, document.body);
+
+        try {
+          await tracker.add(first);
+          focus(first);
+          first.hide();
+          await tracker.add(second);
+
+          expect(tracker.currentWidget).toBe(second);
+        } finally {
+          panel.dispose();
+        }
+      });
+
       it('should prefer a shown widget when the previously focused widget is hidden', async () => {
         const panel = new Panel();
         const defaultWidget = createWidget();
