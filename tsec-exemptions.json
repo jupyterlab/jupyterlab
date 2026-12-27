@@ -12,6 +12,8 @@
   // Real sinks, to fix in #20531. Remove a file from its list when it is fixed.
   "ban-document-write-calls": ["packages/outputarea/src/widget.ts"],
   "ban-domparser-parsefromstring": [
+    // Safe sink: the helper takes only values made by a policy.
+    "packages/coreutils/src/trustedtypes.ts",
     "packages/htmlviewer/src/widget.tsx",
     "packages/mermaid/src/manager.ts",
     "packages/toc/src/utils/markdown.ts",
@@ -19,6 +21,8 @@
   ],
   "ban-element-innerhtml-assignments": [
     "packages/completer/src/widget.ts",
+    // Safe sink: the helper takes only values made by a policy.
+    "packages/coreutils/src/trustedtypes.ts",
     "packages/rendermime/src/renderers.ts",
     "packages/toc/src/utils/common.ts"
   ],
@@ -28,5 +32,13 @@
   "ban-iframe-srcdoc-assignments": ["packages/apputils/src/printing.ts"],
   // A sink in Chromium only; Firefox and WebKit do not check object.data.
   "ban-object-data-assignments": ["packages/pdf-extension/src/index.ts"],
-  "ban-script-content-assignments": ["packages/rendermime/src/renderers.ts"]
+  "ban-script-content-assignments": [
+    // Safe sink: the helper takes only values made by a policy.
+    "packages/coreutils/src/trustedtypes.ts",
+    "packages/rendermime/src/renderers.ts"
+  ],
+  "ban-script-src-assignments": [
+    // Safe sink: the helper takes only values made by a policy.
+    "packages/coreutils/src/trustedtypes.ts"
+  ]
 }
