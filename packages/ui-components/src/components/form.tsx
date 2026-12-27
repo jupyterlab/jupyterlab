@@ -165,6 +165,7 @@ export const MoveButton = (
   } else {
     return (
       <button
+        type="button"
         className="jp-mod-styled jp-mod-reject jp-ArrayOperationsButton"
         onClick={onMove}
         disabled={disabled()}
@@ -201,6 +202,7 @@ export const DropButton = (
   } else {
     return (
       <button
+        type="button"
         className="jp-mod-styled jp-mod-warn jp-ArrayOperationsButton"
         onClick={props.item.onRemoveItem}
       >
@@ -231,6 +233,7 @@ export const AddButton = (
 
   return (
     <button
+      type="button"
       className="jp-mod-styled jp-mod-accept jp-ArrayOperationsButton"
       onClick={props.onAddClick}
       title={trans.__('Add item')}

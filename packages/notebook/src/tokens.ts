@@ -188,6 +188,14 @@ export namespace INotebookCellExecutor {
 
 /**
  * Notebook cell executor interface
+ *
+ * #### Notes
+ * `NotebookActions` passes every cell that it runs or renders to the
+ * executor, including markdown and raw cells. The `runCell` function that
+ * this package exports renders markdown cells and skips raw cells, and an
+ * executor is expected to handle them the same way. An error in a code cell
+ * is expected to stop the code cells queued after it, unless the failing
+ * cell has the `raises-exception` tag.
  */
 export interface INotebookCellExecutor {
   /**
@@ -196,6 +204,21 @@ export interface INotebookCellExecutor {
    * @param options Cell execution options
    */
   runCell(options: INotebookCellExecutor.IRunCellOptions): Promise<boolean>;
+
+  /**
+   * Submit a group of cells from the same notebook.
+   *
+   * @param options - Cell execution options, in the order in which the cells
+   * should run.
+   * @returns Whether the cells were successfully submitted or executed.
+   *
+   * #### Notes
+   * When defined, `NotebookActions` calls it in place of `runCell`, also for
+   * a single cell.
+   */
+  runCells?(
+    options: readonly INotebookCellExecutor.IRunCellOptions[]
+  ): Promise<boolean>;
 }
 
 /**
