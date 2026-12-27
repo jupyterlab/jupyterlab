@@ -57,27 +57,29 @@ export namespace MarkdownCodeBlocks {
     const lines = text.split('\n');
     const codeBlocks: MarkdownCodeBlock[] = [];
     let currentBlock = null;
+    let openingMarker: string | undefined;
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex];
-      const lineContainsMarker = line.indexOf(CODE_BLOCK_MARKER) === 0;
+      const marker = line.match(/^(?:```|~~~)/)?.[0];
       const constructingBlock = currentBlock != null;
       // Skip this line if it is not part of any code block and doesn't contain a marker.
-      if (!lineContainsMarker && !constructingBlock) {
+      if (!marker && !constructingBlock) {
         continue;
       }
 
       // Check if we are already constructing a code block.
-      if (!constructingBlock) {
+      if (!constructingBlock && marker) {
         // Start constructing a new code block.
         currentBlock = new MarkdownCodeBlock(lineIndex);
+        openingMarker = marker;
 
         // Check whether this is a single line code block of the form ```a = 10```.
-        const firstIndex = line.indexOf(CODE_BLOCK_MARKER);
-        const lastIndex = line.lastIndexOf(CODE_BLOCK_MARKER);
+        const firstIndex = line.indexOf(marker);
+        const lastIndex = line.lastIndexOf(marker);
         const isSingleLine = firstIndex !== lastIndex;
         if (isSingleLine) {
           currentBlock.code = line.substring(
-            firstIndex + CODE_BLOCK_MARKER.length,
+            firstIndex + marker.length,
             lastIndex
           );
           currentBlock.endLine = lineIndex;
@@ -85,7 +87,7 @@ export namespace MarkdownCodeBlocks {
           currentBlock = null;
         }
       } else if (currentBlock) {
-        if (lineContainsMarker) {
+        if (marker === openingMarker) {
           // End of block, finish it up.
           currentBlock.endLine = lineIndex - 1;
           codeBlocks.push(currentBlock);
