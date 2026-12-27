@@ -2018,6 +2018,7 @@ __metadata:
     "@babel/plugin-transform-dynamic-import": ^7.27.1
     "@babel/plugin-transform-export-namespace-from": ^7.27.1
     "@babel/plugin-transform-modules-commonjs": ^7.28.6
+    "@jupyterlab/rendermime-interfaces": ^3.15.0-rc.0
     "@lumino/coreutils": ^2.2.3
     "@lumino/disposable": ^2.1.6
     "@lumino/signaling": ^2.1.6

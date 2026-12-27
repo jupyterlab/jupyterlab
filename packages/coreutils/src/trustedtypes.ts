@@ -1,6 +1,8 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
+
 declare const brand: unique symbol;
 // The browser's factory, which TypeScript's DOM types do not declare.
 declare const trustedTypes: unknown;
@@ -137,13 +139,13 @@ export namespace TrustedTypes {
   /**
    * Sanitize HTML through the {@link SANITIZER_POLICY_NAME} policy.
    *
-   * @param sanitizer - The sanitizer to run, such as `IRenderMime.ISanitizer`.
+   * @param sanitizer - The sanitizer to run.
    * @param options - The options to pass to `sanitizer.sanitize()`.
    */
-  export function sanitizeToTrustedHTML<T>(
+  export function sanitizeToTrustedHTML(
     dirty: string,
-    sanitizer: { sanitize(dirty: string, options?: T): string },
-    options?: T
+    sanitizer: IRenderMime.ISanitizer,
+    options?: IRenderMime.ISanitizerOptions
   ): ITrustedHTML {
     const policy = getPolicy(SANITIZER_POLICY_NAME, sanitizerRules);
     return policy.createHTML(dirty, sanitizer, options);
@@ -159,8 +161,8 @@ export namespace TrustedTypes {
   const sanitizerRules: IPolicyRules = {
     createHTML: (
       dirty: string,
-      sanitizer: { sanitize(dirty: string, options?: unknown): string },
-      options?: unknown
+      sanitizer: IRenderMime.ISanitizer,
+      options?: IRenderMime.ISanitizerOptions
     ) => sanitizer.sanitize(dirty, options)
   };
 
