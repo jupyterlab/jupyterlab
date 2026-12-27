@@ -4,7 +4,7 @@
     "outDir": "lib",
     "rootDir": "src"
   },
-  "files": ["src/plugin-schema.json"],
+  "files": ["src/json-schema-draft-07.json", "src/plugin-schema.json"],
   "include": ["src/*"],
   "references": [
     {
