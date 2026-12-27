@@ -18,7 +18,8 @@
   describes. The changes that the custom fields of JupyterLab needed were:
   - `props.formContext` was removed: read `props.registry.formContext`.
   - `props.idSchema` was replaced by `props.fieldPathId`. Its `$id` is the id of the field,
-    and its `path` is the path of the field in the form data.
+    and its `path` is the path of the field in the form data. A field whose schema has
+    `anyOf` or `oneOf` can also get `props.childFieldPathId`: use that one when it is set.
   - The `onChange` callback of a field takes the path of the value as second argument.
   - Each item of an array is rendered by the new `ArrayFieldItemTemplate`, and its buttons by
     `ArrayFieldItemButtonsTemplate`. `FormComponent` sets both. The `item` prop of `MoveButton`
@@ -61,6 +62,12 @@
     );
   }
   ```
+
+  Custom components that still use `props.formContext`, `props.idSchema.$id` or
+  `props.onChange(value)` without a path keep working in JupyterLab 4.8, but these are
+  deprecated and a future version will remove them. The browser console shows a warning when a
+  component first uses each one. The other properties of `idSchema` are not supported. The type
+  declarations are those of version 6, so TypeScript can report code that still works.
 
   The type declarations of version 6 need `@types/react` 18.3 or later. An extension that lists
   `@rjsf/*` 5 in its `dependencies` keeps its own copy, because JupyterLab shares version 6,
