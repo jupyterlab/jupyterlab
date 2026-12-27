@@ -7,6 +7,10 @@
  */
 export namespace MarkdownCodeBlocks {
   export const CODE_BLOCK_MARKER = '```';
+  // A fenced code block opens with at least three backticks or tildes
+  // (CommonMark allows both); the closing fence must use the same
+  // character and be at least as long as the opening fence.
+  const FENCE_REGEX = /^(`{3,}|~{3,})/;
   const markdownExtensions: string[] = [
     '.markdown',
     '.mdown',
@@ -57,41 +61,49 @@ export namespace MarkdownCodeBlocks {
     const lines = text.split('\n');
     const codeBlocks: MarkdownCodeBlock[] = [];
     let currentBlock = null;
+    let currentFence: string | null = null;
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       const line = lines[lineIndex];
-      const lineContainsMarker = line.indexOf(CODE_BLOCK_MARKER) === 0;
+      const fenceMatch = FENCE_REGEX.exec(line);
+      const fence = fenceMatch ? fenceMatch[1] : null;
       const constructingBlock = currentBlock != null;
-      // Skip this line if it is not part of any code block and doesn't contain a marker.
-      if (!lineContainsMarker && !constructingBlock) {
+      // Skip this line if it is not part of any code block and doesn't
+      // open a fenced code block.
+      if (!fence && !constructingBlock) {
         continue;
       }
 
       // Check if we are already constructing a code block.
-      if (!constructingBlock) {
+      if (!constructingBlock && fence) {
         // Start constructing a new code block.
         currentBlock = new MarkdownCodeBlock(lineIndex);
+        currentFence = fence;
 
-        // Check whether this is a single line code block of the form ```a = 10```.
-        const firstIndex = line.indexOf(CODE_BLOCK_MARKER);
-        const lastIndex = line.lastIndexOf(CODE_BLOCK_MARKER);
-        const isSingleLine = firstIndex !== lastIndex;
-        if (isSingleLine) {
-          currentBlock.code = line.substring(
-            firstIndex + CODE_BLOCK_MARKER.length,
-            lastIndex
-          );
+        // Check whether this is a single line code block of the form
+        // ```a = 10``` or ~~~a = 10~~~.
+        const closingIndex = line.indexOf(fence, fence.length);
+        if (closingIndex !== -1) {
+          currentBlock.code = line.substring(fence.length, closingIndex);
           currentBlock.endLine = lineIndex;
           codeBlocks.push(currentBlock);
           currentBlock = null;
+          currentFence = null;
         }
-      } else if (currentBlock) {
-        if (lineContainsMarker) {
+      } else if (currentBlock && currentFence) {
+        const isClosingFence =
+          fence !== null &&
+          fence[0] === currentFence[0] &&
+          fence.length >= currentFence.length &&
+          line.substring(fence.length).trim() === '';
+        if (isClosingFence) {
           // End of block, finish it up.
           currentBlock.endLine = lineIndex - 1;
           codeBlocks.push(currentBlock);
           currentBlock = null;
+          currentFence = null;
         } else {
-          // Append the current line.
+          // Append the current line. A fence of the other character, or a
+          // shorter fence of the same character, is code content.
           currentBlock.code += line + '\n';
         }
       }
