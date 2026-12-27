@@ -32,6 +32,7 @@ import {
 import React from 'react';
 import type { LabIcon } from '../icon';
 import { addIcon, deleteIcon, moveDownIcon, moveUpIcon } from '../icon';
+import { InputTemplate, supportDeprecatedProps } from './formcompat';
 
 /**
  * Default `ui:options` for the UiSchema.
@@ -739,10 +740,15 @@ export function FormComponent(props: IFormComponentProps): JSX.Element {
     ArrayFieldItemTemplate: (ArrayFieldItemTemplate ??
       CustomArrayItemTemplate) as React.FunctionComponent,
     ArrayFieldItemButtonsTemplate: arrayItemButtonsTemplate,
-    ObjectFieldTemplate: objectTemplate
+    ObjectFieldTemplate: objectTemplate,
+    BaseInputTemplate: InputTemplate as React.FunctionComponent
   };
 
   return (
-    <Form templates={templates} formContext={formContext as any} {...others} />
+    <Form
+      templates={templates}
+      formContext={formContext as any}
+      {...supportDeprecatedProps(others)}
+    />
   );
 }
