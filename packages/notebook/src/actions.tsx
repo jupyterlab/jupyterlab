@@ -1258,12 +1258,10 @@ export namespace NotebookActions {
     if (hInfoActiveCell.isHeading && !hInfoActiveCell.collapsed) {
       setHeadingCollapse(notebook.activeCell, true, notebook);
     } else {
-      let targetHeadingCellIdx =
-        Private.Headings.findLowerEqualLevelParentHeadingAbove(
-          notebook.activeCell,
-          notebook,
-          true
-        ) as number;
+      const targetHeadingCellIdx = Private.Headings.findParentHeadingAbove(
+        notebook.activeCell,
+        notebook
+      );
       if (targetHeadingCellIdx > -1) {
         notebook.activeCellIndex = targetHeadingCellIdx;
       }
@@ -4097,41 +4095,22 @@ namespace Private {
       return returnIndex ? -1 : null;
     }
 
-    /** Find heading above with leq level than baseCell heading level.
-     *
-     * @param baseCell - cell relative to which so search
-     * @param notebook - target notebook widget
-     * @param returnIndex [default=false] - if set to true, the cell index is returned rather than the cell object.
-     *
-     * @returns the (index | Cell object) of the found heading or (-1 | null) if no heading found.
-     */
-    export function findLowerEqualLevelParentHeadingAbove(
+    /** Find the enclosing section, skipping siblings of a heading. */
+    export function findParentHeadingAbove(
       baseCell: Cell,
-      notebook: Notebook,
-      returnIndex = false
-    ): number | Cell | null {
-      let baseHeadingLevel = Private.Headings.determineHeadingLevel(
-        baseCell,
-        notebook
-      );
-      if (baseHeadingLevel == -1) {
-        baseHeadingLevel = 1; // if no heading level can be determined, assume we're on level 1
-      }
-
-      // find the heading above with heading level <= baseHeadingLevel and return its index
-      let cellIdx = notebook.widgets.indexOf(baseCell) - 1;
-      while (cellIdx >= 0) {
-        let cell = notebook.widgets[cellIdx];
-        let headingInfo = NotebookActions.getHeadingInfo(cell);
+      notebook: Notebook
+    ): number {
+      const base = NotebookActions.getHeadingInfo(baseCell);
+      for (let i = notebook.widgets.indexOf(baseCell) - 1; i >= 0; i--) {
+        const info = NotebookActions.getHeadingInfo(notebook.widgets[i]);
         if (
-          headingInfo.isHeading &&
-          headingInfo.headingLevel <= baseHeadingLevel
+          info.isHeading &&
+          (!base.isHeading || info.headingLevel < base.headingLevel)
         ) {
-          return returnIndex ? cellIdx : cell;
+          return i;
         }
-        cellIdx--;
       }
-      return returnIndex ? -1 : null; // no heading found
+      return -1;
     }
 
     /** Find next heading with equal or lower level.
