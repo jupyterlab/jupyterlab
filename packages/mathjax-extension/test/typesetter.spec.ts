@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { MathJaxTypesetter } from '@jupyterlab/mathjax-extension';
+import { renderMarkdown, RenderMimeRegistry } from '@jupyterlab/rendermime';
 
 describe('@jupyterlab/mathjax-extension', () => {
   describe('MathJaxTypesetter', () => {
@@ -10,6 +11,163 @@ describe('@jupyterlab/mathjax-extension', () => {
       typesetter = new MathJaxTypesetter();
     });
     describe('#typeset()', () => {
+      it.each([
+        '$20,000 and $30,000',
+        '$ x$',
+        '$x $',
+        '$x$2',
+        '$\tx$',
+        '$x\n$',
+        '$\nx$',
+        '$x\t$',
+        '$\u00a0x$',
+        '$x\u00a0$',
+        '$'
+      ])(
+        'should leave %j literal with smart dollar inline math',
+        async input => {
+          const host = document.createElement('div');
+          host.textContent = input;
+          const configured = typesetter.withParseOptions({
+            dollarInlineMath: 'smart'
+          });
+          await configured.typeset(host);
+          expect(host.querySelector('mjx-container')).toBeNull();
+          expect(host.textContent).toBe(input);
+        }
+      );
+
+      it.each([
+        ['$x$', 'x'],
+        ['$2$', '2'],
+        ['${x}$', 'x'],
+        [String.raw`$\{x\}$`, '{x}'],
+        ['$x$!', 'x'],
+        ['$x$y', 'x'],
+        ['$x $ y$', 'x$y'],
+        ['$x$2 + y$', 'x$2+y'],
+        [String.raw`$x\$y$`, 'x$y'],
+        ['$$ x $$', 'x'],
+        [String.raw`\( x \)`, 'x'],
+        [String.raw`\[ x \]`, 'x'],
+        [String.raw`\begin{align} x \end{align}`, 'x'],
+        ['$ invalid and $x$', 'x']
+      ])(
+        'should typeset %j with smart dollar inline math',
+        async (input, expected) => {
+          const host = document.createElement('div');
+          host.textContent = input;
+          const configured = typesetter.withParseOptions({
+            dollarInlineMath: 'smart'
+          });
+          await configured.typeset(host);
+          expect(host.querySelectorAll('mjx-container')).toHaveLength(1);
+          expect(
+            host.querySelector('mjx-assistive-mml math')?.textContent
+          ).toBe(expected);
+        }
+      );
+
+      it('should preserve escaped dollars with smart dollar inline math', async () => {
+        const host = document.createElement('div');
+        host.textContent = String.raw`\$x\$`;
+        await typesetter
+          .withParseOptions({ dollarInlineMath: 'smart' })
+          .typeset(host);
+        expect(host.querySelector('mjx-container')).toBeNull();
+        expect(host.textContent).toBe('$x$');
+      });
+
+      it.each([
+        {
+          source: '$x_1 + x_2$ costs $20,000 and $30,000.',
+          preprocessed: '@@0@@ costs $20,000 and $30,000.',
+          math: ['x1+x2'],
+          literal: ' costs $20,000 and $30,000.'
+        },
+        {
+          source: String.raw`\$x\$`,
+          preprocessed: '@@0@@x@@1@@',
+          math: [],
+          literal: '$x$'
+        },
+        {
+          source: String.raw`$20 and \$x\$`,
+          preprocessed: '$20 and @@0@@x@@1@@',
+          math: [],
+          literal: '$20 and $x$'
+        }
+      ])(
+        'should use smart parsing throughout Markdown rendering of $source',
+        async ({ source, preprocessed, math, literal }) => {
+          const configured = typesetter.withParseOptions({
+            dollarInlineMath: 'smart'
+          });
+          const typeset = jest.spyOn(configured, 'typeset');
+          const host = document.createElement('div');
+          // Model Markdown's backslash-escape handling.
+          const render = jest.fn(async (source: string) =>
+            source.replace(/\\\$/g, '$')
+          );
+          await renderMarkdown({
+            host,
+            source,
+            trusted: false,
+            sanitizer: new RenderMimeRegistry().sanitizer,
+            resolver: null,
+            linkHandler: null,
+            shouldTypeset: true,
+            latexTypesetter: configured,
+            markdownParser: { render }
+          });
+          expect(render).toHaveBeenCalledWith(preprocessed);
+          expect(typeset).toHaveBeenCalledWith(host);
+          await typeset.mock.results[0].value;
+          expect(
+            Array.from(
+              host.querySelectorAll('mjx-assistive-mml math'),
+              node => node.textContent
+            )
+          ).toEqual(math);
+          expect(host.textContent).toContain(literal);
+        }
+      );
+
+      it.each(['$$ x $$', String.raw`\[ x \]`])(
+        'should retain display mode for %j with smart parsing',
+        async input => {
+          const host = document.createElement('div');
+          host.textContent = input;
+          await typesetter
+            .withParseOptions({ dollarInlineMath: 'smart' })
+            .typeset(host);
+          expect(
+            host.querySelector('mjx-container')?.getAttribute('display')
+          ).toBe('true');
+        }
+      );
+
+      it.each([
+        [true, 2],
+        [false, 0],
+        ['smart', 1]
+      ] as const)(
+        'should keep %j parsing independent during concurrent typesetting',
+        async (dollarInlineMath, expected) => {
+          const configured = typesetter.withParseOptions({ dollarInlineMath });
+          const host = document.createElement('div');
+          host.textContent = '$x$ and $20,000 and $30,000';
+          const otherHost = document.createElement('div');
+          otherHost.textContent = '$ y $';
+          await Promise.all([
+            configured.typeset(host),
+            typesetter.typeset(otherHost)
+          ]);
+          expect(host.querySelectorAll('mjx-container')).toHaveLength(expected);
+          expect(otherHost.querySelectorAll('mjx-container')).toHaveLength(1);
+        }
+      );
+
       it('should typeset inline equations', async () => {
         const host = document.createElement('div');
         host.innerHTML = '$1 + 1$';
@@ -270,6 +428,18 @@ describe('@jupyterlab/mathjax-extension', () => {
     });
 
     describe('#mathDocument()', () => {
+      it('should cache smart math documents separately from boolean modes', async () => {
+        const smart = new MathJaxTypesetter({ dollarInlineMath: 'smart' });
+        expect(await smart.mathDocument()).toBe(
+          await smart.withParseOptions({}).mathDocument()
+        );
+        for (const dollarInlineMath of [true, false]) {
+          expect(await smart.mathDocument()).not.toBe(
+            await new MathJaxTypesetter({ dollarInlineMath }).mathDocument()
+          );
+        }
+      });
+
       it('should share a MathDocument between typesetters with equal options', async () => {
         const a = new MathJaxTypesetter();
         const b = new MathJaxTypesetter({ dollarInlineMath: true });

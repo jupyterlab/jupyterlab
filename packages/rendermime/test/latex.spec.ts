@@ -113,6 +113,71 @@ describe('jupyter-ui', () => {
       expect(math).toEqual(['\\\\[\n          /alpha\n      \\\\]']);
     });
 
+    it.each([
+      '$20,000 and $30,000',
+      '$ x$',
+      '$x $',
+      '$x$2',
+      '$\tx$',
+      '$x\n$',
+      '$\nx$',
+      '$x\t$',
+      '$\u00a0x$',
+      '$x\u00a0$',
+      '$',
+      '`$x$`',
+      '```\n$x$\n```'
+    ])('should leave %j literal with smart dollar inline math', input => {
+      expect(removeMath(input, { dollarInlineMath: 'smart' })).toEqual({
+        text: input,
+        math: []
+      });
+    });
+
+    it.each([
+      ['$x$', '$x$', ''],
+      ['$2$', '$2$', ''],
+      ['${x}$', '${x}$', ''],
+      [String.raw`$\{x\}$`, String.raw`$\{x\}$`, ''],
+      ['$x$!', '$x$', '!'],
+      ['$x$y', '$x$', 'y'],
+      ['$x $ y$', '$x $ y$', ''],
+      ['$x$2 + y$', '$x$2 + y$', ''],
+      [String.raw`$x\$y$`, String.raw`$x\$y$`, ''],
+      ['$$ x $$', '$$ x $$', ''],
+      [String.raw`\\( x \\)`, String.raw`\\( x \\)`, ''],
+      [String.raw`\\[ x \\]`, String.raw`\\[ x \\]`, ''],
+      [
+        String.raw`\begin{align} x \end{align}`,
+        String.raw`\begin{align} x \end{align}`,
+        ''
+      ]
+    ])(
+      'should extract math from %j with smart dollar inline math',
+      (input, expected, suffix) => {
+        expect(removeMath(input, { dollarInlineMath: 'smart' })).toEqual({
+          text: `@@0@@${suffix}`,
+          math: [expected]
+        });
+      }
+    );
+
+    it.each([String.raw`\$x\$`, String.raw`$20 and \$x\$`])(
+      'should protect escaped dollars in %j from Markdown with smart parsing',
+      input => {
+        const { text, math } = removeMath(input, { dollarInlineMath: 'smart' });
+        expect(text).not.toContain(String.raw`\$`);
+        expect(math).toEqual([String.raw`\$`, String.raw`\$`]);
+        expect(replaceMath(text, math)).toBe(input);
+      }
+    );
+
+    it('should skip invalid openings before valid smart inline math', () => {
+      expect(
+        removeMath('$ invalid and $x$', { dollarInlineMath: 'smart' })
+      ).toEqual({ text: '$ invalid and @@0@@', math: ['$x$'] });
+    });
+
     describe('dollarInlineMath option', () => {
       it('should treat single `$` as inline math by default', () => {
         const input = 'You owe me $5 and $10.';

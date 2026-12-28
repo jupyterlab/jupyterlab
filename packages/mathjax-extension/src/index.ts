@@ -80,9 +80,7 @@ export class MathJaxTypesetter implements ILatexTypesetter {
   protected async _ensureInitialized() {
     if (!this._initialized) {
       this._mathDocument = await Private.ensureMathDocument(
-        this.mathParseOptions.dollarInlineMath === false
-          ? Private.INLINE_MATH_WITHOUT_DOLLAR
-          : Private.DEFAULT_INLINE_MATH
+        this.mathParseOptions.dollarInlineMath ?? true
       );
       this._initialized = true;
     }
@@ -280,7 +278,8 @@ namespace Private {
       { HTMLHandler },
       { browserAdaptor },
       { AssistiveMmlHandler },
-      { MathJaxMhchemFontExtension }
+      { MathJaxMhchemFontExtension },
+      { FindTeX }
     ] = await Promise.all([
       import('@mathjax/src/mjs/mathjax.js'),
       import('@mathjax/src/mjs/output/chtml.js'),
@@ -291,7 +290,8 @@ namespace Private {
       import('@mathjax/src/mjs/handlers/html/HTMLHandler.js'),
       import('@mathjax/src/mjs/adaptors/browserAdaptor.js'),
       import('@mathjax/src/mjs/a11y/assistive-mml.js'),
-      import('@mathjax/mathjax-mhchem-font-extension/mjs/chtml.js')
+      import('@mathjax/mathjax-mhchem-font-extension/mjs/chtml.js'),
+      import('@mathjax/src/mjs/input/tex/FindTeX.js')
     ]);
 
     mathjax.handlers.register(
@@ -330,7 +330,22 @@ namespace Private {
       chtml.options.scale = _scale;
     }
 
-    return { mathjax, chtml, TeX, TEX_PACKAGES };
+    class SmartFindTeX extends FindTeX<HTMLElement, Text, Document> {
+      protected addPattern(
+        starts: string[],
+        delims: [string, string],
+        display: boolean
+      ): void {
+        super.addPattern(starts, delims, display);
+        if (delims[0] === '$' && delims[1] === '$' && !display) {
+          // MathJax sorts patterns by length; keep `$$` as display math.
+          starts[starts.length - 1] = '\\$(?!\\$)(?=\\S)';
+          this.end['$'][2] = this.endPattern('$', '(?<=\\S)\\$(?!\\d)');
+        }
+      }
+    }
+
+    return { mathjax, chtml, TeX, TEX_PACKAGES, SmartFindTeX };
   }
 
   let _loading: ReturnType<typeof loadModules> | null = null;
@@ -345,26 +360,28 @@ namespace Private {
     return _loading;
   }
 
-  const _documents = new Map<string, Promise<MathDocument<any, any, any>>>();
+  const _documents = new Map<
+    boolean | 'smart',
+    Promise<MathDocument<any, any, any>>
+  >();
 
   /**
-   * Get (or lazily create) the MathDocument for the given inline delimiters.
+   * Get (or lazily create) the MathDocument for the given parse mode.
    *
    * Building a MathDocument costs on the order of ~5 ms and retains memory for
-   * the lifetime of the page. Caching one document per distinct delimiter
+   * the lifetime of the page. Caching one document per distinct parse
    * configuration keeps that bounded, so constructing many typesetters with
    * the same configuration (for example one per markdown cell across a large
    * notebook) reuses a single document instead of multiplying the time and
    * memory cost.
    */
   export function ensureMathDocument(
-    inlineMath: [string, string][]
+    dollarInlineMath: boolean | 'smart'
   ): Promise<MathDocument<any, any, any>> {
-    const key = JSON.stringify(inlineMath);
-    let document = _documents.get(key);
+    let document = _documents.get(dollarInlineMath);
     if (!document) {
-      document = createMathDocument(inlineMath);
-      _documents.set(key, document);
+      document = createMathDocument(dollarInlineMath);
+      _documents.set(dollarInlineMath, document);
     }
     return document;
   }
@@ -420,22 +437,31 @@ namespace Private {
   }
 
   /**
-   * Build a MathDocument configured with the given inline delimiters.
+   * Build a MathDocument configured with the given parse mode.
    */
   async function createMathDocument(
-    inlineMath: [string, string][]
+    dollarInlineMath: boolean | 'smart'
   ): Promise<MathDocument<any, any, any>> {
-    const { mathjax, chtml, TeX, TEX_PACKAGES } = await ensureMathModules();
+    const { mathjax, chtml, TeX, TEX_PACKAGES, SmartFindTeX } =
+      await ensureMathModules();
 
-    const tex = new TeX({
-      packages: TEX_PACKAGES,
-      inlineMath,
+    const findOptions = {
+      inlineMath:
+        dollarInlineMath === false
+          ? INLINE_MATH_WITHOUT_DOLLAR
+          : DEFAULT_INLINE_MATH,
       displayMath: [
         ['$$', '$$'],
         ['\\[', '\\]']
       ],
       processEscapes: true,
       processEnvironments: true
+    };
+    const tex = new TeX({
+      packages: TEX_PACKAGES,
+      ...findOptions,
+      FindTeX:
+        dollarInlineMath === 'smart' ? new SmartFindTeX(findOptions) : null
     });
 
     return mathjax.document(window.document, {

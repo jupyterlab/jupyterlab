@@ -89,6 +89,13 @@ export function removeMath(
       //    and balance braces within the math.
       //
       if (block === end) {
+        if (block === inline && dollarInlineMath === 'smart') {
+          const before = blocks[i - 1] || blocks[i - 2] || '';
+          const after = blocks[i + 1] || blocks[i + 2] || '';
+          if (!/\S$/.test(before) || /^\d/.test(after)) {
+            continue;
+          }
+        }
         if (braces) {
           last = i;
         } else {
@@ -117,6 +124,13 @@ export function removeMath(
       //    found, set up the end delimiter.
       //
       if ((block === inline && dollarInlineMath) || block === '$$') {
+        if (
+          block === inline &&
+          dollarInlineMath === 'smart' &&
+          !/^\S/.test(blocks[i + 1] || blocks[i + 2] || '')
+        ) {
+          continue;
+        }
         start = i;
         end = block;
         braces = 0;
@@ -136,6 +150,14 @@ export function removeMath(
     start = null;
     end = null;
     last = null;
+  }
+  if (dollarInlineMath === 'smart') {
+    // Preserve escapes outside extracted math until MathJax processes them.
+    for (let i = 1; i < blocks.length; i += 2) {
+      if (blocks[i] === '\\$') {
+        blocks = processMath(i, i, deTilde, math, blocks);
+      }
+    }
   }
   return { text: deTilde(blocks.join('')), math };
 }
