@@ -1593,7 +1593,7 @@ __metadata:
     jest: ^29.2.0
     react: ^18.2.0
     rimraf: ~5.0.5
-    sanitize-html: ~2.18.1
+    sanitize-html: ~2.18.2
     typescript: ~5.9.3
   languageName: unknown
   linkType: soft
@@ -13682,9 +13682,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sanitize-html@npm:~2.18.1":
-  version: 2.18.1
-  resolution: "sanitize-html@npm:2.18.1"
+"sanitize-html@npm:~2.18.2":
+  version: 2.18.2
+  resolution: "sanitize-html@npm:2.18.2"
   dependencies:
     escape-string-regexp: ^4.0.0
     htmlparser2: ^12.0.0
@@ -13692,7 +13692,7 @@ __metadata:
     launder: ^1.7.2
     parse-srcset: ^1.0.2
     postcss: ^8.5.27
-  checksum: 32162f79a425d2fdfed5ee9c77886d86c1f64d098caa86bab75b3cb861d72f1062562080f414ea07f11a69378d5c96ab91aee413bdd0643d50d089cba5acd785
+  checksum: f78f4d0bc0d52b73ecb3545d2e13eaf4db158f642de899134dcb0b49fb4b767f6a9472707c45d6c83a66304a008da2af2ae084f407720c6e0ef8adbcbef7cde7
   languageName: node
   linkType: hard
 
