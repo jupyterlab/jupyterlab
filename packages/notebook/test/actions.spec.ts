@@ -1144,6 +1144,33 @@ describe('@jupyterlab/notebook', () => {
       });
     });
 
+    describe('#selectHeadingAboveOrCollapseHeading()', () => {
+      it('should skip siblings when navigating from a collapsed heading', () => {
+        widget.model!.fromJSON({
+          cells: [
+            { cell_type: 'markdown', source: '# Parent', metadata: {} },
+            { cell_type: 'markdown', source: '## First', metadata: {} },
+            { cell_type: 'markdown', source: '## Second', metadata: {} }
+          ],
+          metadata: {},
+          nbformat: 4,
+          nbformat_minor: 5
+        });
+        const headings = widget.widgets as MarkdownCell[];
+        headings.forEach((cell, index) => {
+          jest
+            .spyOn(cell, 'headingInfo', 'get')
+            .mockReturnValue({ text: cell.model.id, level: index ? 2 : 1 });
+        });
+        widget.activeCellIndex = 2;
+        headings[2].headingCollapsed = true;
+
+        NotebookActions.selectHeadingAboveOrCollapseHeading(widget);
+
+        expect(widget.activeCellIndex).toBe(0);
+      });
+    });
+
     describe('#setHeadingCollapse()', () => {
       it('should not collapse a heading again after it was expanded', async () => {
         widget.model!.fromJSON({
