@@ -203,9 +203,14 @@ for (const theme of ['JupyterLab Light', 'JupyterLab Dark']) {
     const notebook = page.locator('.jp-Notebook.jp-mod-printTarget');
     await expect(notebook).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(notebook).toHaveCSS('color', 'rgb(0, 0, 0)');
-    expect(await notebook.screenshot()).toMatchSnapshot(
-      'print-light-palette.png'
+    await expect(notebook).toHaveCSS(
+      '--jp-mirror-editor-string-color',
+      '#ba2121'
     );
+    const code = notebook.locator('.jp-PrintCode');
+    await expect(code).toBeVisible();
+    await expect(code).toHaveText('print("Readable on paper")');
+    await expect(code).toHaveCSS('color', 'rgb(0, 0, 0)');
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     expect(await page.theme.getTheme()).toBe(theme);
