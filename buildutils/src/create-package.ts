@@ -40,6 +40,9 @@ async function main(): Promise<void> {
   }
   data.name = name;
   data.description = description;
+  if (data.repository) {
+    data.repository.directory = `packages/${name.replace(/^@jupyterlab\//, '')}`;
+  }
   utils.writePackageData(jsonPath, data);
 
   // Add the launch file to git.

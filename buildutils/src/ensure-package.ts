@@ -636,6 +636,20 @@ export async function ensurePackage(
     delete data.devDependencies;
   }
 
+  // Ensure the repository directory points at this package.
+  if (data.repository && typeof data.repository === 'object') {
+    const repoDir = utils.ensureUnixPathSep(
+      path.relative(process.cwd(), pkgPath)
+    );
+    if (
+      data.name !== '@jupyterlab/template' &&
+      data.repository.directory !== repoDir
+    ) {
+      messages.push('Updated repository directory');
+      data.repository.directory = repoDir;
+    }
+  }
+
   // Make sure there are no gitHead keys, which are only temporary keys used
   // when a package is actually being published.
   delete data.gitHead;
