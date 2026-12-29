@@ -13,6 +13,13 @@ from jupyter_server.auth.authorizer import Authorizer
 from tornado.httpclient import HTTPClientError
 
 from jupyterlab.extensions.manager import ActionResult
+from jupyterlab.handlers import announcements
+from jupyterlab.handlers.announcements import (
+    CheckForUpdateHandler,
+    NewsHandler,
+    check_update_handler_path,
+    news_handler_path,
+)
 from jupyterlab.handlers.build_handler import BuildHandler, build_path
 from jupyterlab.handlers.extension_manager_handler import (
     ExtensionHandler,
@@ -62,11 +69,20 @@ def managers():
             cancel=AsyncMock(),
             canceled=False,
         ),
+        news=SimpleNamespace(
+            fetch=AsyncMock(
+                return_value=SimpleNamespace(body=b'<feed xmlns="http://www.w3.org/2005/Atom"/>')
+            ),
+        ),
+        update=SimpleNamespace(check=AsyncMock(return_value=None)),
     )
 
 
 @pytest.fixture
-def labapp(jp_serverapp, make_labserver_extension_app, managers):
+def labapp(jp_serverapp, make_labserver_extension_app, managers, monkeypatch):
+    monkeypatch.setattr(
+        announcements, "httpclient", SimpleNamespace(AsyncHTTPClient=lambda: managers.news)
+    )
     app = make_labserver_extension_app()
     app._link_jupyter_server_extension(jp_serverapp)
     app.handlers.extend(
@@ -74,6 +90,12 @@ def labapp(jp_serverapp, make_labserver_extension_app, managers):
             (extensions_handler_path, ExtensionHandler, {"manager": managers.extensions}),
             (plugins_handler_path, PluginHandler, {"manager": managers.plugins}),
             (build_path, BuildHandler, {"name": app.name, "builder": managers.builder}),
+            (news_handler_path, NewsHandler, {"news_url": "https://example.com/feed.xml"}),
+            (
+                check_update_handler_path,
+                CheckForUpdateHandler,
+                {"update_checker": managers.update.check},
+            ),
         ]
     )
     app.initialize()
@@ -94,6 +116,7 @@ def plugin(cmd):
 EXTENSIONS = "jupyterlab:extensions"
 PLUGINS = "jupyterlab:plugins"
 BUILD = "jupyterlab:build"
+ANNOUNCEMENTS = "jupyterlab:announcements"
 
 # Method, path, body, and the actions checked on the resource
 REQUESTS = [
@@ -108,6 +131,8 @@ REQUESTS = [
     ("GET", build_path, None, {"read"}, BUILD),
     ("POST", build_path, {}, {"write"}, BUILD),
     ("DELETE", build_path, None, {"write"}, BUILD),
+    ("GET", news_handler_path, None, {"read"}, ANNOUNCEMENTS),
+    ("GET", check_update_handler_path, None, {"read"}, ANNOUNCEMENTS),
 ]
 
 

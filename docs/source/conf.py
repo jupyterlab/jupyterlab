@@ -59,9 +59,14 @@ extensions = [
     "sphinxcontrib.mermaid",
     "shellcheck_builder",  # Custom shellcheck builder for shell code blocks
     "typedoc_links",  # Custom extension for TypeDoc API links
+    "jupyterlab_video",
 ]
 
 mermaid_version = "latest"
+
+# Pin the screencasts independently of the documentation release.
+jupyterlab_screencast_version = "4.7"
+jupyterlab_screencasts = "https://jupyterlab.github.io/jupyterlab-media"
 
 SPELLING_BUILD_ENABLED = os.environ.get("JUPYTERLAB_SPELLING_BUILD") == "1"
 
@@ -87,6 +92,7 @@ if SPELLING_BUILD_ENABLED:
         extensions += ["sphinxcontrib.spelling"]
 
 myst_enable_extensions = ["html_image", "colon_fence", "substitution"]
+myst_substitutions = {"screencast_gallery": f"[screencast collection]({jupyterlab_screencasts}/)"}
 myst_heading_anchors = 3
 myst_fence_as_directive = ["mermaid"]
 

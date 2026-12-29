@@ -43,6 +43,51 @@ describe('@jupyterlab/codemirror', () => {
         const spec = (await languages.getLanguage('this is not a mode'))!;
         expect(spec.name).toBe('none');
       });
+
+      const countPythonErrors = async (code: string): Promise<number> => {
+        for (const language of EditorLanguageRegistry.getDefaultLanguages().filter(
+          spec => spec.name === 'Python'
+        )) {
+          languages.addLanguage(language);
+        }
+        const spec = (await languages.getLanguage('text/x-python'))!;
+        let errors = 0;
+        spec.support!.language.parser.parse(code).iterate({
+          enter: node => {
+            if (node.type.isError) {
+              errors++;
+            }
+          }
+        });
+        return errors;
+      };
+
+      it('should load a Python spec that parses a match guard with a comparison', async () => {
+        const code = [
+          'match x:',
+          '    case 1 if x == 1 and y:',
+          '        pass',
+          '    case 2:',
+          '        pass',
+          ''
+        ].join('\n');
+        expect(await countPythonErrors(code)).toBe(0);
+      });
+
+      it('should load a Python spec that parses a type-annotated star parameter', async () => {
+        const code = 'def f(*args: tuple[int]) -> int:\n    return 1\n';
+        expect(await countPythonErrors(code)).toBe(0);
+      });
+
+      it('should load a Python spec that parses a with statement on a parenthesized expression', async () => {
+        const code = [
+          "with (Path('a') / 'b.txt').open() as f:",
+          '    data = f.read()',
+          'print(data)',
+          ''
+        ].join('\n');
+        expect(await countPythonErrors(code)).toBe(0);
+      });
     });
 
     describe('#highlight', () => {

@@ -1,0 +1,28 @@
+name: Enforce PR milestone
+
+on:
+  # All Green counts only the runs on the head commit, so this runs again on each push
+  pull_request:
+    types: [opened, reopened, synchronize, milestoned, demilestoned]
+
+permissions: {}
+
+jobs:
+  enforce-milestone:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check that the pull request has a milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Fetch the milestone when run start instead of using `github.event.pull_request.milestone.title`
+          # because the milestone could have been added between the creation and approval
+          milestone=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.milestone.title // empty')
+          if [[ -z "${milestone}" ]]; then
+            echo "::error title=Missing milestone::A maintainer needs to set the milestone of this pull request to the release that will include it."
+            exit 1
+          fi
+          echo "Milestone: ${milestone}"
