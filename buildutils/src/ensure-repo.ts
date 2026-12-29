@@ -44,8 +44,11 @@ const MISSING: Dict<string[]> = {
   '@jupyterlab/buildutils': [
     'assert',
     'child_process',
+    'crypto',
     'fs',
+    'os',
     'path',
+    'process',
     'readline'
   ],
   '@jupyterlab/galata': ['fs', 'path', '@jupyterlab/galata'],

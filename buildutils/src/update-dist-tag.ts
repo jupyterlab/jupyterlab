@@ -6,7 +6,6 @@
 
 import * as path from 'path';
 import * as utils from './utils';
-import packageJson from 'package-json';
 import { program as commander } from 'commander';
 import semver from 'semver';
 
@@ -51,9 +50,13 @@ export async function handlePackage(packagePath: string): Promise<string[]> {
 
   const pkg = data.name;
 
-  const npmData = await packageJson(pkg, { allVersions: true });
+  const npmData = utils.npmView(pkg, ['versions', 'dist-tags']) as {
+    versions: string | string[];
+    'dist-tags': Record<string, string>;
+  };
   const ignoredVersions = IGNORED_VERSIONS[pkg] || [];
-  const versions = Object.keys(npmData.versions)
+  const versions = [npmData.versions]
+    .flat()
     .filter(v => !ignoredVersions.includes(v))
     .sort(semver.rcompare);
   const tags = npmData['dist-tags'];
