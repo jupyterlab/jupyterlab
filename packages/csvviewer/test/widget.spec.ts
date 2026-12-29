@@ -758,6 +758,7 @@ describe('csvviewer/widget', () => {
         );
         rows[0][0] = 'first';
         rows[1][COLUMNS - 1] = 'right';
+        rows[25][10] = 'middle';
         rows[ROWS - 1][COLUMNS - 1] = 'corner';
         grid = new DataGrid();
         grid.dataModel = new EditableModel(header, rows);
@@ -771,6 +772,18 @@ describe('csvviewer/widget', () => {
       afterEach(() => {
         grid.dispose();
       });
+
+      function expectInView(row: number, column: number): void {
+        const { columnWidth, rowHeight } = grid.defaultSizes;
+        const left = column * columnWidth;
+        const right = left + columnWidth - 1;
+        const top = row * rowHeight;
+        const bottom = top + rowHeight - 1;
+        expect(left).toBeGreaterThanOrEqual(grid.scrollX);
+        expect(right).toBeLessThanOrEqual(grid.scrollX + grid.pageWidth);
+        expect(top).toBeGreaterThanOrEqual(grid.scrollY);
+        expect(bottom).toBeLessThanOrEqual(grid.scrollY + grid.pageHeight);
+      }
 
       it('should scroll to a match in a column that is out of view', () => {
         const searchService = new GridSearchService(grid);
@@ -791,9 +804,29 @@ describe('csvviewer/widget', () => {
         expect(grid.scrollY).toBe(grid.maxScrollY);
       });
 
+      it('should scroll to a match in the middle of the grid', () => {
+        const searchService = new GridSearchService(grid);
+        expect(searchService.find(/middle/)).toBe(true);
+        expectInView(25, 10);
+      });
+
+      it('should scroll back to the previous match in a reverse search', () => {
+        const searchService = new GridSearchService(grid);
+        const query = /middle|corner/;
+        grid.scrollTo(grid.maxScrollX, grid.maxScrollY);
+        MessageLoop.flush();
+        expect(searchService.find(query, true)).toBe(true);
+        expectInView(ROWS - 1, COLUMNS - 1);
+
+        MessageLoop.flush();
+        expect(searchService.find(query, true)).toBe(true);
+        expectInView(25, 10);
+      });
+
       it('should scroll only sideways to a match in the column headers', () => {
         const searchService = new GridSearchService(grid);
         grid.scrollTo(0, grid.maxScrollY);
+        MessageLoop.flush();
         expect(searchService.find(/column19/)).toBe(true);
         expect(grid.scrollX).toBe(grid.maxScrollX);
         expect(grid.scrollY).toBe(grid.maxScrollY);
