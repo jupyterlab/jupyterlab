@@ -225,26 +225,6 @@ export class GridSearchService {
     this._hasMatch = false;
     this._currentMatchIndex = null;
 
-    // check if the match is in current viewport
-
-    const minRow = this._grid.scrollY / this._grid.defaultSizes.rowHeight;
-    const maxRow =
-      (this._grid.scrollY + this._grid.pageHeight) /
-      this._grid.defaultSizes.rowHeight;
-    const minColumn =
-      this._grid.scrollX / this._grid.defaultSizes.columnHeaderHeight;
-    const maxColumn =
-      (this._grid.scrollX + this._grid.pageWidth) /
-      this._grid.defaultSizes.columnHeaderHeight;
-    const isInViewport = (row: number, column: number) => {
-      return (
-        row >= minRow &&
-        row <= maxRow &&
-        column >= minColumn &&
-        column <= maxColumn
-      );
-    };
-
     const increment = reverse ? -1 : 1;
     this._column += increment;
     for (
@@ -258,10 +238,12 @@ export class GridSearchService {
         col += increment
       ) {
         if (Private.matches(Private.data(model, headerRows, row, col), query)) {
-          // The column headers do not scroll.
           const bodyRow = row - headerRows;
-          if (bodyRow >= 0 && !isInViewport(bodyRow, col)) {
-            this._grid.scrollToRow(bodyRow);
+          if (bodyRow >= 0) {
+            this._grid.scrollToCell(bodyRow, col);
+          } else {
+            // The column headers scroll only sideways.
+            this._grid.scrollToColumn(col);
           }
           this._row = row;
           this._column = col;
