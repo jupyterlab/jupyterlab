@@ -226,6 +226,42 @@ describe('@jupyterlab/settingeditor', () => {
       }
     });
 
+    it('should not render submit buttons in the form', async () => {
+      const id = 'alpha';
+      connector.schemas[id] = {
+        type: 'object',
+        properties: {
+          list: { type: 'array', items: { type: 'string' }, default: ['a'] },
+          map: {
+            type: 'object',
+            additionalProperties: { type: 'string' },
+            default: { key: 'value' }
+          }
+        }
+      };
+      settings = (await registry.load(id)) as Settings;
+
+      const component = renderer.create(
+        <SettingsFormEditor
+          filteredValues={{ kind: 'all' }}
+          hasError={() => void 0}
+          onSelect={() => void 0}
+          renderers={{}}
+          settings={settings}
+          translator={nullTranslator}
+          updateDirtyState={() => void 0}
+        />
+      );
+
+      const buttons = component.root.findByType('form').findAllByType('button');
+      expect(buttons.map(button => button.props.type)).toEqual([
+        'button',
+        'button',
+        'button'
+      ]);
+      component.unmount();
+    });
+
     describe('#reset()', () => {
       let component: renderer.ReactTestRenderer;
 

@@ -342,10 +342,15 @@ function BuildSettingForm(props: ISettingFormProps): JSX.Element {
         </div>
       </div>
       <div className="jp-ArrayOperations">
-        <button className="jp-mod-styled jp-mod-reject" onClick={addProperty}>
+        <button
+          type="button"
+          className="jp-mod-styled jp-mod-reject"
+          onClick={addProperty}
+        >
           {props.trans.__('Add property')}
         </button>
         <button
+          type="button"
           className="jp-mod-styled jp-mod-warn jp-FormGroup-removeButton"
           onClick={() => props.removeSetting(props.serverHash)}
         >
@@ -456,7 +461,11 @@ function PropertyFrom(props: {
               : e => changeValue(e.target.checked, state.type)
           }
         />
-        <button className="jp-mod-minimal jp-Button" onClick={removeItem}>
+        <button
+          type="button"
+          className="jp-mod-minimal jp-Button"
+          onClick={removeItem}
+        >
           <closeIcon.react />
         </button>
       </div>
@@ -632,6 +641,7 @@ class SettingRenderer extends React.Component<IProps, IState> {
           </div>
           <div>
             <button
+              type="button"
               style={{ margin: 2 }}
               className="jp-mod-styled jp-mod-reject"
               onClick={this.addServerSetting}
