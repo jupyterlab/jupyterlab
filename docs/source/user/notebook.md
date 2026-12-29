@@ -119,7 +119,7 @@ collapser button on left of each cell.
 ```{jupyterlab-video} collapse-code
 
 ```
-
+Additionally, JupyterLab allows collapsing cells while still displaying the first line of the cell. This helps users quickly identify the content of a cell without expanding it fully, improving readability when working with long notebooks.
 (enable-scrolling)=
 
 Enable scrolling for long outputs by right-clicking on a cell and
