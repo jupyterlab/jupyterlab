@@ -3430,7 +3430,13 @@ export class Notebook extends StaticNotebook {
     }
 
     if (targetArea === 'notebook') {
-      this.deselectAll();
+      // The native scrollbar and the blank space below the cells share a target.
+      const onScrollbar =
+        event.target === this.outerNode &&
+        event.offsetX >= this.outerNode.clientWidth;
+      if (!onScrollbar) {
+        this.deselectAll();
+      }
     } else if (targetArea === 'prompt' || targetArea === 'cell') {
       if (
         button === 0 &&
