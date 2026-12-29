@@ -37,24 +37,20 @@ should open correctly in JupyterLab. If they don’t, please open an issue on ou
 (create-notebook)=
 
 Create a notebook by clicking the `+` button in the file browser and
-then selecting a kernel in the new Launcher tab:
+then selecting a kernel in the new Launcher tab.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/QL0IxDAOEc0?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} create-notebook
+
 ```
 
 (rename-file)=
 
 A new file is created with a default name. Rename a file by
 right-clicking on its name in the file browser and selecting “Rename”
-from the context menu:
+from the context menu.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/y3xzXelypjs?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} rename-notebook
+
 ```
 
 The user interface for notebooks in JupyterLab closely follows that of
@@ -92,75 +88,64 @@ in {ref}`urls`.
 
 (drag-drop)=
 
-Drag and drop cells to rearrange your notebook:
+Drag and drop cells to rearrange your notebook.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/J9xoTGdqWIo?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} cells
+
 ```
 
 (drag-copy)=
 
-Drag cells between notebooks to quickly copy content:
+Drag cells between notebooks to quickly copy content.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/YTNZ5TS2LfU?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} copy-cells
+
 ```
 
 (multiple-views)=
 
-Create multiple synchronized views of a single notebook:
+To create a synchronized view of a notebook, right-click its tab and
+select **New View for Notebook**.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/SQn9aRc050w?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} notebook-views
+
 ```
 
 (collapse-code)=
 
 Collapse and expand code and output using the View menu or the blue
-collapser button on left of each cell:
+collapser button on left of each cell.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/WgiX3ZRaTiY?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} collapse-code
+
 ```
 
 (enable-scrolling)=
 
 Enable scrolling for long outputs by right-clicking on a cell and
-selecting “Enable Scrolling for Outputs”:
+selecting “Enable Scrolling for Outputs”.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/U4usAUZCv_c?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} scroll-outputs
+
 ```
 
 (cell-output-mirror)=
 
-Create a new synchronized view of a cell’s output:
+To display a cell’s output in a separate tab, right-click the code cell and
+select **Create New View for Cell Output**. The view updates when you run
+the cell again.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/Asa_ML45HP8?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} output-view
+
 ```
 
 (tab-completion)=
 
 Tab completion (activated with the `Tab` key) can now include additional
-information about the types of the matched items:
+information about the types of the matched items.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/MuNr0i8LgpM?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} tab-completion
+
 ```
 
 Note: IPython 6.3.1 has temporarily disabled type annotations.
@@ -170,26 +155,21 @@ To re-enable them, add `c.Completer.use_jedi = True` to an
 (user-tooltip)=
 
 The tooltip (activated with `Shift Tab`) contains additional
-information about objects:
+information about objects.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/TgqMK1SG7XI?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} tooltip
+
 ```
 
 (create-console)=
 
-You can connect a {ref}`code console <code-console>` to a notebook kernel to have a log of
-computations done in the kernel, in the order in which they were done.
-The attached code console also provides a place to interactively inspect
-kernel state without changing the notebook. Right-click on a notebook
-and select “New Console for Notebook”:
+To inspect kernel state without changing the notebook, right-click the
+notebook and select **New Console for Notebook**. You can also use the
+attached {ref}`code console <code-console>` to
+{ref}`follow activity in the kernel <log-inspect>`.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/eq1l7DBngQQ?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} notebook-console
+
 ```
 
 (kernel-history)=

@@ -3471,47 +3471,43 @@ namespace Private {
     const lastCell = cells[cells.length - 1];
     notebook.mode = 'command';
 
-    let initializingDialogShown = false;
-    return Promise.all(
-      cells.map(cell => {
-        if (
-          cell.model.type === 'code' &&
-          notebook.notebookConfig.enableKernelInitNotification &&
-          sessionContext &&
-          sessionContext.kernelDisplayStatus === 'initializing' &&
-          !initializingDialogShown
-        ) {
-          initializingDialogShown = true;
-          translator = translator || nullTranslator;
-          const trans = translator.load('jupyterlab');
-          Notification.emit(
-            trans.__(
-              "Kernel '%1' for '%2' is still initializing. You can run code cells when the kernel has initialized.",
-              sessionContext.kernelDisplayName,
-              sessionContext.path
-            ),
-            'warning',
-            { autoClose: false }
-          );
-          return Promise.resolve(false);
-        }
-        if (
-          cell.model.type === 'code' &&
-          notebook.notebookConfig.enableKernelInitNotification &&
-          initializingDialogShown
-        ) {
-          return Promise.resolve(false);
-        }
-        return runCell(
-          notebook,
-          cell,
-          sessionContext,
-          sessionDialogs,
-          translator
+    let skippedCodeCells = false;
+    const options: INotebookCellExecutor.IRunCellOptions[] = [];
+    for (const cell of cells) {
+      if (
+        cell.model.type === 'code' &&
+        notebook.notebookConfig.enableKernelInitNotification &&
+        sessionContext &&
+        sessionContext.kernelDisplayStatus === 'initializing' &&
+        !skippedCodeCells
+      ) {
+        skippedCodeCells = true;
+        translator = translator || nullTranslator;
+        const trans = translator.load('jupyterlab');
+        Notification.emit(
+          trans.__(
+            "Kernel '%1' for '%2' is still initializing. You can run code cells when the kernel has initialized.",
+            sessionContext.kernelDisplayName,
+            sessionContext.path
+          ),
+          'warning',
+          { autoClose: false }
         );
-      })
-    )
-      .then(results => {
+        continue;
+      }
+      if (
+        cell.model.type === 'code' &&
+        notebook.notebookConfig.enableKernelInitNotification &&
+        skippedCodeCells
+      ) {
+        continue;
+      }
+      options.push(
+        cellOptions(notebook, cell, sessionContext, sessionDialogs, translator)
+      );
+    }
+    return executeCells(options)
+      .then(success => {
         if (notebook.isDisposed) {
           return false;
         }
@@ -3522,7 +3518,7 @@ namespace Private {
         // Post an update request.
         notebook.update();
 
-        return results.every(result => result);
+        return success && !skippedCodeCells;
       })
       .catch(reason => {
         if (reason.message.startsWith('KernelReplyNotOK')) {
@@ -3590,21 +3586,16 @@ namespace Private {
   }
 
   /**
-   * Run a cell.
+   * Build execution options for a cell.
    */
-  async function runCell(
+  function cellOptions(
     notebook: Notebook,
     cell: Cell,
     sessionContext?: ISessionContext,
     sessionDialogs?: ISessionContextDialogs,
     translator?: ITranslator
-  ): Promise<boolean> {
-    if (!executor) {
-      console.warn(
-        'Requesting cell execution without any cell executor defined. Falling back to default execution.'
-      );
-    }
-    const options = {
+  ): INotebookCellExecutor.IRunCellOptions {
+    return {
       cell,
       notebook: notebook.model!,
       notebookConfig: notebook.notebookConfig,
@@ -3617,8 +3608,30 @@ namespace Private {
       sessionContext,
       sessionDialogs,
       translator
-    } satisfies INotebookCellExecutor.IRunCellOptions;
+    };
+  }
+
+  async function executeCell(
+    options: INotebookCellExecutor.IRunCellOptions
+  ): Promise<boolean> {
+    if (!executor) {
+      console.warn(
+        'Requesting cell execution without any cell executor defined. Falling back to default execution.'
+      );
+    }
     return executor ? executor.runCell(options) : defaultRunCell(options);
+  }
+
+  async function executeCells(
+    options: readonly INotebookCellExecutor.IRunCellOptions[]
+  ): Promise<boolean> {
+    if (options.length && executor?.runCells) {
+      return executor.runCells(options);
+    }
+    const results = await Promise.all(
+      options.map(option => executeCell(option))
+    );
+    return results.every(result => result);
   }
 
   /**
