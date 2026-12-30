@@ -1395,7 +1395,10 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
       );
       widgets
         ?.filter(widget => !titleIds.includes(widget.id))
-        .map(widget => this._downPanel.addWidget(widget));
+        .forEach(widget => {
+          this._prepareTab(widget);
+          this._downPanel.addWidget(widget);
+        });
       // Reorder tabs
       while (
         !ArrayExt.shallowEqual(
@@ -1719,7 +1722,7 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
       ref = find(dock.widgets(), value => value.id === options!.ref!) || null;
     }
 
-    this._prepareMainAreaTab(widget);
+    this._prepareTab(widget);
 
     dock.addWidget(widget, { mode, ref });
 
@@ -1744,15 +1747,15 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
     this._dockPanel.restoreLayout(layout);
     for (const widget of this._dockPanel.widgets()) {
       if (!existing.has(widget)) {
-        this._prepareMainAreaTab(widget);
+        this._prepareTab(widget);
       }
     }
   }
 
   /**
-   * Apply the metadata and icon styling used by main-area tabs.
+   * Apply the metadata and icon styling used by main and down area tabs.
    */
-  private _prepareMainAreaTab(widget: Widget): void {
+  private _prepareTab(widget: Widget): void {
     const { title } = widget;
     // Add widget ID to tab so that we can get a handle on the tab's widget
     // (for context menu support)
@@ -1892,20 +1895,7 @@ export class LabShell extends Widget implements JupyterFrontEnd.IShell {
       return;
     }
 
-    const { title } = widget;
-    // Add widget ID to tab so that we can get a handle on the tab's widget
-    // (for context menu support)
-    title.dataset = { ...title.dataset, id: widget.id };
-
-    if (title.icon instanceof LabIcon) {
-      // bind an appropriate style to the icon
-      title.icon = title.icon.bindprops({
-        stylesheet: 'mainAreaTab'
-      });
-    } else if (typeof title.icon === 'string' || !title.icon) {
-      // add some classes to help with displaying css background imgs
-      title.iconClass = classes(title.iconClass, 'jp-Icon');
-    }
+    this._prepareTab(widget);
 
     this._downPanel.addWidget(widget);
 
