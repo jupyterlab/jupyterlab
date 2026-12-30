@@ -353,6 +353,22 @@ describe('filebrowser/model', () => {
         expect(get).toHaveBeenCalledTimes(1);
       });
 
+      it('should fall back to the configured root when a subdirectory is missing', async () => {
+        // Give the relative path a valid target so a regression fails without looping.
+        await serviceManager.contents.save(`${subSubDir}/${subDir}`, {
+          type: 'directory'
+        });
+        const restrictedModel = new FileBrowserModel({
+          manager,
+          root: subDir,
+          auto: false
+        });
+        await restrictedModel.cd(subSubDir);
+        await restrictedModel.cd('missing');
+        expect(restrictedModel.path).toBe(subDir);
+        restrictedModel.dispose();
+      });
+
       it('should stay at the root when a refresh starts during the change to the root', async () => {
         await model.cd(subDir);
         const changeToRoot = model.cd('/');
