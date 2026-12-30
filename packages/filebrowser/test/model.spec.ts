@@ -344,6 +344,15 @@ describe('filebrowser/model', () => {
         expect(model.path).toBe('');
       });
 
+      it('should not retry a root directory listing that returns 404', async () => {
+        const get = jest.mocked(serviceManager.contents.get);
+        get.mockClear().mockRejectedValueOnce({ response: { status: 404 } });
+
+        await model.cd();
+
+        expect(get).toHaveBeenCalledTimes(1);
+      });
+
       it('should stay at the root when a refresh starts during the change to the root', async () => {
         await model.cd(subDir);
         const changeToRoot = model.cd('/');
