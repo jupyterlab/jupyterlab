@@ -113,16 +113,22 @@
 }
 
 .jp-CodeCell.jp-mod-outputsScrolled .jp-OutputArea-promptOverlay {
-  position: fixed;
-  top: anchor(top);
-  bottom: anchor(bottom);
-  left: anchor(left);
-  position-anchor: --jp-output-area;
-  height: unset;
   width: calc(
     var(--jp-cell-prompt-width) - 1 *
       var(--jp-private-cell-scrolling-output-offset)
   );
+}
+
+/* Keep the base overlay geometry unless each output can scope its own anchor. */
+@supports (anchor-scope: --jp-output-area) and (position-anchor: --jp-output-area) and (top: anchor(top)) {
+  .jp-CodeCell.jp-mod-outputsScrolled .jp-OutputArea-promptOverlay {
+    position: fixed;
+    top: anchor(top);
+    bottom: anchor(bottom);
+    left: anchor(left);
+    position-anchor: --jp-output-area;
+    height: unset;
+  }
 }
 
 /*-----------------------------------------------------------------------------
