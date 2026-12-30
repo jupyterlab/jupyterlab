@@ -207,7 +207,7 @@
 
 /** Panel **/
 
-.jp-SettingsPanel .checkbox p {
+.jp-SettingsPanel .checkbox .field-description {
   font-size: var(--jp-content-font-size1);
 }
 

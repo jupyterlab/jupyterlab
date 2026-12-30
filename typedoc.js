@@ -226,6 +226,12 @@ module.exports = {
       'Widget.Flag.IsVisible':
         'https://lumino.readthedocs.io/en/latest/api/enums/widgets.Widget.Flag.html#IsVisible'
     },
+    '@types/react': {
+      'React.Component.render':
+        'https://react.dev/reference/react/Component#render',
+      'React.StaticLifecycle.getDerivedStateFromProps':
+        'https://react.dev/reference/react/Component#static-getderivedstatefromprops'
+    },
     '@rjsf/utils': {
       FieldProps:
         'https://rjsf-team.github.io/react-jsonschema-form/docs/advanced-customization/custom-widgets-fields/#field-props'

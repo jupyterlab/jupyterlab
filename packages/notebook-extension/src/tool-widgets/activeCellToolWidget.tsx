@@ -143,11 +143,11 @@ export function CellIdField(props: ICellIdFieldProps): JSX.Element {
 
   return (
     <div className={CELL_ID_FIELD_CLASS}>
-      <label htmlFor={props.idSchema.$id}>{title}</label>
+      <label htmlFor={props.fieldPathId.$id}>{title}</label>
       <div className="jp-CellIdField-row">
         <input
           className="jp-mod-styled jp-CellIdField-input"
-          id={props.idSchema.$id}
+          id={props.fieldPathId.$id}
           readOnly
           type="text"
           value={activeCellId}

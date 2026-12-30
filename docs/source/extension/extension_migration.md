@@ -6,6 +6,22 @@
 
 # Extension Migration Guide
 
+## JupyterLab 4.7 to 4.8 (not released yet)
+
+### API updates
+
+- `@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8`, used by `@jupyterlab/ui-components`,
+  were upgraded from 5.x to 6.x. Extensions with custom form fields, widgets or templates should
+  follow the [upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide).
+  Notable changes for extensions:
+  - `props.formContext`, `props.idSchema.$id` and calling the `props.onChange(value)` of a field
+    without a path are deprecated and will be removed in a future version. Use
+    `props.registry.formContext`, `props.fieldPathId.$id` and
+    `props.onChange(value, props.fieldPathId.path)`. The other properties of `idSchema` were removed.
+  - The `item` prop of `MoveButton` and `DropButton` is now an `ArrayFieldItemButtonsTemplateProps`.
+  - The class names that forms add now start with `rjsf-`, for example `rjsf-array-item`.
+  - Choosing the `null` option of an `anyOf` or `oneOf` removes the value instead of setting it to `null`.
+
 ## JupyterLab 4.6 to 4.7 (not released yet)
 
 ### Behavior updates

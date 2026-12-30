@@ -11,11 +11,7 @@ import type { ISettingRegistry, Settings } from '@jupyterlab/settingregistry';
 import type { ITranslator } from '@jupyterlab/translation';
 import { FormComponent } from '@jupyterlab/ui-components';
 import { Button } from '@jupyterlab/ui-components';
-import type {
-  PartialJSONObject,
-  ReadonlyJSONObject,
-  ReadonlyPartialJSONObject
-} from '@lumino/coreutils';
+import type { PartialJSONObject, ReadonlyJSONObject } from '@lumino/coreutils';
 import { JSONExt } from '@lumino/coreutils';
 import { Debouncer } from '@lumino/polling';
 import type { IChangeEvent } from '@rjsf/core';
@@ -277,7 +273,7 @@ export class SettingsFormEditor extends React.Component<
           uiSchema={this.state.uiSchema}
           fields={this.props.renderers[this.props.settings.id]}
           formContext={this.state.formContext}
-          liveValidate
+          liveValidate="onChange"
           idPrefix={`jp-SettingsEditor-${this.props.settings.id}`}
           onChange={this._onChange}
           translator={this.props.translator}
@@ -290,7 +286,7 @@ export class SettingsFormEditor extends React.Component<
     );
   }
 
-  private _onChange = (e: IChangeEvent<ReadonlyPartialJSONObject>): void => {
+  private _onChange = (e: IChangeEvent<ReadonlyJSONObject>): void => {
     this.props.hasError(e.errors.length !== 0);
 
     // Create a deep copy of the current form data to work with

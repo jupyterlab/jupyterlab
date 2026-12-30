@@ -14,17 +14,25 @@ import type { FormProps, IChangeEvent } from '@rjsf/core';
 import Form from '@rjsf/core';
 
 import type {
+  ArrayFieldItemButtonsTemplateProps,
+  ArrayFieldItemTemplateProps,
   ArrayFieldTemplateProps,
   FieldTemplateProps,
   ObjectFieldTemplateProps,
   Registry,
   UiSchema
 } from '@rjsf/utils';
-import { ADDITIONAL_PROPERTY_FLAG, canExpand, getTemplate } from '@rjsf/utils';
+import {
+  ADDITIONAL_PROPERTY_FLAG,
+  canExpand,
+  getTemplate,
+  getUiOptions
+} from '@rjsf/utils';
 
 import React from 'react';
 import type { LabIcon } from '../icon';
 import { addIcon, deleteIcon, moveDownIcon, moveUpIcon } from '../icon';
+import { InputTemplate, supportDeprecatedProps } from './formcompat';
 
 /**
  * Default `ui:options` for the UiSchema.
@@ -76,9 +84,9 @@ export namespace FormComponent {
    */
   export interface IMoveButtonProps extends IButtonProps {
     /**
-     * Item index to move with this button.
+     * Item to move with this button.
      */
-    item: ArrayFieldTemplateProps['items'][number];
+    item: ArrayFieldItemButtonsTemplateProps;
     /**
      * Direction in which to move the item.
      */
@@ -90,9 +98,9 @@ export namespace FormComponent {
    */
   export interface IDropButtonProps extends IButtonProps {
     /**
-     * Item index to drop with this button.
+     * Item to drop with this button.
      */
-    item: ArrayFieldTemplateProps['items'][number];
+    item: ArrayFieldItemButtonsTemplateProps;
   }
 
   /**
@@ -127,8 +135,10 @@ export const MoveButton = (
     }
   };
 
-  const moveTo =
-    props.direction === 'up' ? props.item.index - 1 : props.item.index + 1;
+  const onMove =
+    props.direction === 'up'
+      ? props.item.onMoveUpItem
+      : props.item.onMoveDownItem;
 
   if (props.buttonStyle === 'icons') {
     const iconProps: LabIcon.IReactProps = {
@@ -145,7 +155,7 @@ export const MoveButton = (
     return (
       <Button
         className="jp-ArrayOperationsButton"
-        onClick={props.item.onReorderClick(props.item.index, moveTo)}
+        onClick={onMove}
         disabled={disabled()}
         appearance="stealth"
         title={trans.__('Move item %1', props.direction)}
@@ -158,7 +168,7 @@ export const MoveButton = (
       <button
         type="button"
         className="jp-mod-styled jp-mod-reject jp-ArrayOperationsButton"
-        onClick={props.item.onReorderClick(props.item.index, moveTo)}
+        onClick={onMove}
         disabled={disabled()}
       >
         {props.direction === 'up' ? trans.__('Move up') : trans.__('Move down')}
@@ -183,7 +193,7 @@ export const DropButton = (
     return (
       <Button
         className="jp-mod-styled jp-mod-warn jp-ArrayOperationsButton"
-        onClick={props.item.onDropIndexClick(props.item.index)}
+        onClick={props.item.onRemoveItem}
         appearance="stealth"
         title={trans.__('Remove item')}
       >
@@ -195,7 +205,7 @@ export const DropButton = (
       <button
         type="button"
         className="jp-mod-styled jp-mod-warn jp-ArrayOperationsButton"
-        onClick={props.item.onDropIndexClick(props.item.index)}
+        onClick={props.item.onRemoveItem}
       >
         {trans.__('Remove')}
       </button>
@@ -311,13 +321,13 @@ const CustomArrayTemplateFactory = (
             <div className="jp-FormGroup-compactTitle">
               <div
                 className="jp-FormGroup-fieldLabel jp-FormGroup-contentItem"
-                id={`${props.idSchema.$id}__title`}
+                id={`${props.fieldPathId.$id}__title`}
               >
                 {props.title || ''}
               </div>
               <div
                 className="jp-FormGroup-description"
-                id={`${props.idSchema.$id}-description`}
+                id={`${props.fieldPathId.$id}-description`}
               >
                 {props.schema.description || ''}
               </div>
@@ -328,42 +338,17 @@ const CustomArrayTemplateFactory = (
                 <TitleField
                   {...commonProps}
                   title={props.title}
-                  id={`${props.idSchema.$id}-title`}
+                  id={`${props.fieldPathId.$id}-title`}
                 />
               )}
               <DescriptionField
                 {...commonProps}
-                id={`${props.idSchema.$id}-description`}
+                id={`${props.fieldPathId.$id}-description`}
                 description={props.schema.description ?? ''}
               />
             </>
           )}
-          {props.items.map(item => {
-            return (
-              <div key={item.key} className={item.className}>
-                {item.children}
-                <div className="jp-ArrayOperations">
-                  <MoveButton
-                    buttonStyle={props.buttonStyle}
-                    translator={props.translator}
-                    item={item}
-                    direction="up"
-                  />
-                  <MoveButton
-                    buttonStyle={props.buttonStyle}
-                    translator={props.translator}
-                    item={item}
-                    direction="down"
-                  />
-                  <DropButton
-                    buttonStyle={props.buttonStyle}
-                    translator={props.translator}
-                    item={item}
-                  />
-                </div>
-              </div>
-            );
-          })}
+          {props.items}
           {props.canAdd && (
             <AddButton
               onAddClick={props.onAddClick}
@@ -372,6 +357,62 @@ const CustomArrayTemplateFactory = (
             />
           )}
         </div>
+      );
+    }
+  });
+
+/**
+ * Template of an array item, with its buttons beside it.
+ */
+function CustomArrayItemTemplate(
+  props: ArrayFieldItemTemplateProps
+): JSX.Element {
+  const ButtonsTemplate = getTemplate<'ArrayFieldItemButtonsTemplate'>(
+    'ArrayFieldItemButtonsTemplate',
+    props.registry,
+    getUiOptions(props.uiSchema)
+  );
+  return (
+    <div className={props.className}>
+      {props.children}
+      <div className="jp-ArrayOperations">
+        <ButtonsTemplate {...props.buttonsProps} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Template with the buttons to re-order/remove an array item.
+ */
+const CustomArrayItemButtonsTemplateFactory = (
+  options: FormComponent.ILabCustomizerProps
+) =>
+  customizeForLab<ArrayFieldItemButtonsTemplateProps>({
+    ...options,
+    name: 'JupyterLabArrayItemButtonsTemplate',
+    component: props => {
+      const { buttonStyle, translator, ...item } = props;
+      return (
+        <>
+          <MoveButton
+            buttonStyle={buttonStyle}
+            translator={translator}
+            item={item}
+            direction="up"
+          />
+          <MoveButton
+            buttonStyle={buttonStyle}
+            translator={translator}
+            item={item}
+            direction="down"
+          />
+          <DropButton
+            buttonStyle={buttonStyle}
+            translator={translator}
+            item={item}
+          />
+        </>
       );
     }
   });
@@ -391,18 +432,18 @@ const CustomObjectTemplateFactory = (
       const { TitleField, DescriptionField } = getTemplates(registry, uiSchema);
 
       return (
-        <fieldset id={props.idSchema.$id}>
+        <fieldset id={props.fieldPathId.$id}>
           {props.compact ? (
             <div className="jp-FormGroup-compactTitle">
               <div
                 className="jp-FormGroup-fieldLabel jp-FormGroup-contentItem"
-                id={`${props.idSchema.$id}__title`}
+                id={`${props.fieldPathId.$id}__title`}
               >
                 {props.title || ''}
               </div>
               <div
                 className="jp-FormGroup-description"
-                id={`${props.idSchema.$id}__description`}
+                id={`${props.fieldPathId.$id}__description`}
               >
                 {props.schema.description || ''}
               </div>
@@ -413,7 +454,7 @@ const CustomObjectTemplateFactory = (
                 (props.uiSchema || JSONExt.emptyObject)['ui:title']) && (
                 <TitleField
                   {...commonProps}
-                  id={`${props.idSchema.$id}__title`}
+                  id={`${props.fieldPathId.$id}__title`}
                   title={
                     props.title ||
                     `${(props.uiSchema || JSONExt.emptyObject)['ui:title']}` ||
@@ -423,7 +464,7 @@ const CustomObjectTemplateFactory = (
               )}
               <DescriptionField
                 {...commonProps}
-                id={`${props.idSchema.$id}__description`}
+                id={`${props.fieldPathId.$id}__description`}
                 description={props.schema.description ?? ''}
               />
             </>
@@ -431,7 +472,7 @@ const CustomObjectTemplateFactory = (
           {props.properties.map(property => property.content)}
           {canExpand(props.schema, props.uiSchema, props.formData) && (
             <AddButton
-              onAddClick={props.onAddClick(props.schema)}
+              onAddClick={props.onAddProperty}
               buttonStyle={props.buttonStyle}
               translator={props.translator}
             />
@@ -458,15 +499,15 @@ const CustomTemplateFactory = (options: FormComponent.ILabCustomizerProps) =>
         label,
         displayLabel,
         id,
-        formContext,
+        registry,
         errors,
         rawErrors,
         children,
-        onKeyChange,
-        onDropPropertyClick
+        onKeyRenameBlur,
+        onRemoveProperty
       } = props;
 
-      const { defaultFormData } = formContext;
+      const { defaultFormData } = registry.formContext;
       const schemaIds = id.split('_');
       schemaIds.shift();
       const schemaId = schemaIds.join('.');
@@ -556,7 +597,7 @@ const CustomTemplateFactory = (options: FormComponent.ILabCustomizerProps) =>
               <input
                 className="jp-FormGroup-contentItem jp-mod-styled"
                 type="text"
-                onBlur={event => onKeyChange(event.target.value)}
+                onBlur={onKeyRenameBlur}
                 defaultValue={label}
               />
             )}
@@ -577,7 +618,7 @@ const CustomTemplateFactory = (options: FormComponent.ILabCustomizerProps) =>
               <button
                 type="button"
                 className="jp-FormGroup-contentItem jp-mod-styled jp-mod-warn jp-FormGroup-removeButton"
-                onClick={onDropPropertyClick(label)}
+                onClick={onRemoveProperty}
               >
                 {trans.__('Remove')}
               </button>
@@ -644,8 +685,13 @@ export function FormComponent(props: IFormComponentProps): JSX.Element {
 
   others.uiSchema = uiSchema;
 
-  const { FieldTemplate, ArrayFieldTemplate, ObjectFieldTemplate } =
-    props.templates || JSONExt.emptyObject;
+  const {
+    FieldTemplate,
+    ArrayFieldTemplate,
+    ArrayFieldItemTemplate,
+    ArrayFieldItemButtonsTemplate,
+    ObjectFieldTemplate
+  } = props.templates || JSONExt.emptyObject;
 
   const customization = {
     buttonStyle,
@@ -670,6 +716,13 @@ export function FormComponent(props: IFormComponentProps): JSX.Element {
     ]
   ) as React.FunctionComponent;
 
+  const arrayItemButtonsTemplate = React.useMemo(
+    () =>
+      ArrayFieldItemButtonsTemplate ??
+      CustomArrayItemButtonsTemplateFactory(customization),
+    [ArrayFieldItemButtonsTemplate, buttonStyle, translator]
+  ) as React.FunctionComponent;
+
   const objectTemplate = React.useMemo(
     () => ObjectFieldTemplate ?? CustomObjectTemplateFactory(customization),
     [
@@ -684,10 +737,18 @@ export function FormComponent(props: IFormComponentProps): JSX.Element {
   const templates: Record<string, React.FunctionComponent> = {
     FieldTemplate: fieldTemplate,
     ArrayFieldTemplate: arrayTemplate,
-    ObjectFieldTemplate: objectTemplate
+    ArrayFieldItemTemplate: (ArrayFieldItemTemplate ??
+      CustomArrayItemTemplate) as React.FunctionComponent,
+    ArrayFieldItemButtonsTemplate: arrayItemButtonsTemplate,
+    ObjectFieldTemplate: objectTemplate,
+    BaseInputTemplate: InputTemplate as React.FunctionComponent
   };
 
   return (
-    <Form templates={templates} formContext={formContext as any} {...others} />
+    <Form
+      templates={templates}
+      formContext={formContext as any}
+      {...supportDeprecatedProps(others)}
+    />
   );
 }

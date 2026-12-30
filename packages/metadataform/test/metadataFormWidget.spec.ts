@@ -40,15 +40,15 @@ async function typeInto(input: HTMLInputElement, value: string): Promise<void> {
  * widget of pixi-kernel does.
  */
 function FillOnMount(props: FieldProps): JSX.Element {
-  const { formData, idSchema, onChange } = props;
+  const { formData, fieldPathId, onChange } = props;
   React.useEffect(() => {
-    if (!formData) onChange('filled');
+    if (!formData) onChange('filled', fieldPathId.path);
   }, [formData, onChange]);
   return React.createElement('input', {
-    id: idSchema.$id,
+    id: fieldPathId.$id,
     value: formData ?? '',
     onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-      onChange(event.target.value)
+      onChange(event.target.value, fieldPathId.path)
   });
 }
 
@@ -1117,8 +1117,8 @@ describe('metadataform/form field ids', () => {
         {
           type: 'button',
           onClick: () => {
-            props.onChange('intermediate');
-            props.onChange('final');
+            props.onChange('intermediate', props.fieldPathId.path);
+            props.onChange('final', props.fieldPathId.path);
           }
         },
         'Change'
@@ -1377,11 +1377,14 @@ describe('metadataform/form field ids', () => {
     expect(cellMetadata()).toEqual({ show: true });
   });
 
-  it.each<[string, MetadataForm.IMetadataSchema['properties'], string]>([
+  it.each<
+    [string, MetadataForm.IMetadataSchema['properties'], string, unknown]
+  >([
     [
       'a key',
       { '/opt/x': { anyOf: [{ type: 'string' }, { type: 'null' }] } },
-      '_/opt/x'
+      '_/opt/x',
+      {}
     ],
     [
       'a field of an object key',
@@ -1391,11 +1394,12 @@ describe('metadataform/form field ids', () => {
           properties: { x: { anyOf: [{ type: 'string' }, { type: 'null' }] } }
         }
       },
-      '_/opt_x'
+      '_/opt_x',
+      { opt: {} }
     ]
   ])(
-    'should write null when the null option of %s is chosen',
-    async (_name, properties, fieldId) => {
+    'should remove the value when the null option of %s is chosen',
+    async (_name, properties, fieldId, expected) => {
       tracker.activeCell!.model.setMetadata('opt', { x: 'a' });
       const metadataForm = await buildForm(properties);
 
@@ -1406,7 +1410,8 @@ describe('metadataform/form field ids', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await sleep(100);
 
-      expect(cellMetadata()).toEqual({ opt: { x: null } });
+      // rjsf 6 stores no value for a null option.
+      expect(cellMetadata()).toEqual(expected);
     }
   );
 });

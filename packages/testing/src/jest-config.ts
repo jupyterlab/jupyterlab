@@ -13,6 +13,7 @@ const esModules = [
   '@jupyter/web-components',
   '@jupyter/ydoc',
   '@jupyterlab/',
+  '@x0k/json-schema-merge',
   'color',
   'dom-serializer',
   'domelementtype',
