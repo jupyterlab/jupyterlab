@@ -69,6 +69,7 @@ fi
 if [[ $GROUP == docs ]]; then
     # Build the docs (includes API docs)
     python -m pip install --group docs
+    python -m unittest discover -s docs/tests -v
     pushd docs
     make html
     make shellcheck

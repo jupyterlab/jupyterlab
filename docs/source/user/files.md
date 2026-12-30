@@ -30,22 +30,18 @@ Many actions on files can also be carried out in the File menu:
 
 (open-file)=
 
-To open any file, double-click on its name in the file browser:
+To open any file, double-click on its name in the file browser.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/Rh-vwjTwBTI?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} open-file
+
 ```
 
 (newtab)=
 
-You can also drag a file into the main work area to create a new tab:
+You can also drag a file into the main work area to create a new tab.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/uwMmHeDmRxk?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} drag-file
+
 ```
 
 (multiple-viewers)=
@@ -54,34 +50,28 @@ Many files types have {ref}`multiple viewers/editors <file-and-output-formats>`.
 For example, you can open a Markdown file in a {ref}`text editor <file-editor>` or as rendered HTML.
 A JupyterLab extension can also add new viewers/editors for files.
 To open a file in a non-default viewer/editor, right-click on its name in the
-file browser and use the "Open With..." submenu to select the viewer/editor:
+file browser and use the "Open With..." submenu to select the viewer/editor.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/1kEgUqAeYo0?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} open-with
+
 ```
 
 (single-doc-sync)=
 
 A single file can be open simultaneously in multiple viewer/editors and
-they will remain in sync:
+they will remain in sync.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/87ALbxm1Y3I?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} live-updates
+
 ```
 
 (file-navigation)=
 
 The file system can be navigated by double-clicking on folders in the
-listing or clicking on the folders at the top of the folder listing:
+listing or clicking on the folders at the top of the folder listing.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/2OHwJzjG-l4?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} navigate-folders
+
 ```
 
 (file-share)=
@@ -110,12 +100,10 @@ If you want to copy the filesystem absolute path, you must add the jupyterlab se
 
 Create new files or activities by clicking the `+` button at the top
 of the file browser. This will open a new Launcher tab in the main work area,
-which enables you to pick an activity and kernel:
+which enables you to pick an activity and kernel.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/QL0IxDAOEc0?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} create-notebook
+
 ```
 
 (file-create-menu)=
@@ -132,24 +120,20 @@ You can also create new documents or activities using the File menu:
 
 The current working folder of a new activity or document will be the
 folder listed in the file browser (except for a terminal, which
-always starts in the root directory of the file browser):
+always starts in the root directory of the file browser).
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/OfISSOTiGTY?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} current-folder
+
 ```
 
 (file-rename)=
 
 A new file is created with a default name. Rename a file by
 right-clicking on its name in the file browser and selecting “Rename”
-from the context menu:
+from the context menu.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/y3xzXelypjs?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} rename-notebook
+
 ```
 
 ## Copying and Moving Files
@@ -184,23 +168,19 @@ You can configure this behavior in the **Settings Editor**:
 
 Files can be uploaded to the current folder of the file browser by
 dragging and dropping files onto the file browser, or by clicking the
-"Upload Files" button at the top of the file browser:
+"Upload Files" button at the top of the file browser.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/1bd2QHqQSH4?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} upload-file
+
 ```
 
 (file-download)=
 
 Any file in JupyterLab can be downloaded by right-clicking its name in
-the file browser and selecting “Download” from the context menu:
+the file browser and selecting “Download” from the context menu.
 
-```{raw} html
-<div class="jp-youtube-video">
-   <iframe src="https://www.youtube-nocookie.com/embed/Wl7Ozl6rMcc?rel=0&amp;showinfo=0" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-</div>
+```{jupyterlab-video} download-file
+
 ```
 
 ## Disabling File Uploads
@@ -289,6 +269,10 @@ You can click on the empty space to the right of the breadcrumb path to enter
 edit mode. This opens a text input pre-filled with the current path and a
 completion dropdown that suggests matching subdirectories as you type, allowing
 you to quickly navigate to any folder.
+
+```{jupyterlab-video} edit-path
+
+```
 
 ## File name sort order
 
