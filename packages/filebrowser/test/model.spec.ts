@@ -344,6 +344,36 @@ describe('filebrowser/model', () => {
         expect(model.path).toBe('');
       });
 
+      it.each(['', '/projects'])(
+        'should not retry a 404 when refreshing the root %j',
+        async root => {
+          model.dispose();
+          model = new FileBrowserModel({ manager, root, auto: false });
+          const get = jest.mocked(serviceManager.contents.get);
+          get.mockClear().mockRejectedValueOnce({ response: { status: 404 } });
+
+          await model.cd();
+
+          expect(get).toHaveBeenCalledTimes(1);
+        }
+      );
+
+      it('should fall back to the configured root when a subdirectory is missing', async () => {
+        // Give the relative path a valid target so a regression fails without looping.
+        await serviceManager.contents.save(`${subSubDir}/${subDir}`, {
+          type: 'directory'
+        });
+        const restrictedModel = new FileBrowserModel({
+          manager,
+          root: subDir,
+          auto: false
+        });
+        await restrictedModel.cd(subSubDir);
+        await restrictedModel.cd('missing');
+        expect(restrictedModel.path).toBe(subDir);
+        restrictedModel.dispose();
+      });
+
       it('should stay at the root when a refresh starts during the change to the root', async () => {
         await model.cd(subDir);
         const changeToRoot = model.cd('/');

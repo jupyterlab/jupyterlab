@@ -267,7 +267,7 @@ export class FileBrowserModel implements IDisposable {
     if (!isPathWithinRoot(path, this._root)) {
       if (isRefresh) {
         // During refresh, if current path is outside root, navigate to root
-        path = this._root;
+        path = PathExt.removeSlash(this._root);
       } else {
         return;
       }
@@ -315,11 +315,11 @@ export class FileBrowserModel implements IDisposable {
       .catch(error => {
         this._pendingPath = null;
         this._pending = null;
-        const fallbackPath = this._root || '/';
+        const fallbackPath = `/${services.contents.localPath(this._root)}`;
         if (
           error.response &&
           error.response.status === 404 &&
-          path !== fallbackPath
+          path !== services.contents.resolvePath(this._model.path, fallbackPath)
         ) {
           error.message = this._trans.__(
             'Directory not found: "%1"',
