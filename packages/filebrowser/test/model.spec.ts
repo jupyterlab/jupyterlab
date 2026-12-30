@@ -344,14 +344,19 @@ describe('filebrowser/model', () => {
         expect(model.path).toBe('');
       });
 
-      it('should not retry a root directory listing that returns 404', async () => {
-        const get = jest.mocked(serviceManager.contents.get);
-        get.mockClear().mockRejectedValueOnce({ response: { status: 404 } });
+      it.each(['', '/projects'])(
+        'should not retry a 404 when refreshing the root %j',
+        async root => {
+          model.dispose();
+          model = new FileBrowserModel({ manager, root, auto: false });
+          const get = jest.mocked(serviceManager.contents.get);
+          get.mockClear().mockRejectedValueOnce({ response: { status: 404 } });
 
-        await model.cd();
+          await model.cd();
 
-        expect(get).toHaveBeenCalledTimes(1);
-      });
+          expect(get).toHaveBeenCalledTimes(1);
+        }
+      );
 
       it('should fall back to the configured root when a subdirectory is missing', async () => {
         // Give the relative path a valid target so a regression fails without looping.
