@@ -2,10 +2,12 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { LabShell, LayoutRestorer } from '@jupyterlab/application';
+import { WidgetTracker } from '@jupyterlab/apputils';
 import { StateDB } from '@jupyterlab/statedb';
 import { framePromise } from '@jupyterlab/testing';
-import { SidePanel } from '@jupyterlab/ui-components';
+import { jupyterIcon, SidePanel } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
+import { PromiseDelegate } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
 import { Signal } from '@lumino/signaling';
 import type { DockPanel } from '@lumino/widgets';
@@ -1198,6 +1200,82 @@ describe('LabShell', () => {
         custom: 'preserved',
         id: widget.id
       });
+      expect(widget.title.iconClass.split(' ')).toContain('jp-Icon');
+    });
+
+    it('should set tab metadata for a widget restored after leaving single-document mode', async () => {
+      const connector = new StateDB();
+      const registry = new CommandRegistry();
+      const widget = new Widget();
+      widget.id = 'deferred-main-widget';
+      widget.title.icon = jupyterIcon;
+
+      const saver = new LayoutRestorer({
+        connector,
+        first: Promise.resolve<void>(void 0),
+        registry
+      });
+      saver.add(widget, 'deferred-main-widget');
+      await saver.restored;
+      await saver.save({
+        ...shell.saveLayout(),
+        mainArea: {
+          currentWidget: widget,
+          dock: {
+            main: { type: 'tab-area', widgets: [widget], currentIndex: 0 }
+          }
+        }
+      });
+
+      const first = new PromiseDelegate<void>();
+      const restorer = new LayoutRestorer({
+        connector,
+        first: first.promise,
+        registry,
+        mode: 'single-document'
+      });
+      restorer.add(widget, 'deferred-main-widget');
+      // The restorer defers the main area only if it has a tracker to restore.
+      void restorer.restore(new WidgetTracker({ namespace: 'deferred' }), {
+        command: 'deferred:open',
+        name: () => ''
+      });
+      first.resolve();
+      await shell.restoreLayout('single-document', restorer);
+      expect(widget.isAttached).toBe(false);
+
+      shell.mode = 'multiple-document';
+      await framePromise();
+
+      expect(Array.from(shell.widgets('main'))).toEqual([widget]);
+      expect(widget.title.dataset.id).toBe(widget.id);
+      expect(widget.title.icon).not.toBe(jupyterIcon);
+    });
+
+    it('should set tab metadata for a widget restored directly into the down area', async () => {
+      const restorer = new LayoutRestorer({
+        connector: new StateDB(),
+        first: Promise.resolve<void>(void 0),
+        registry: new CommandRegistry()
+      });
+      const widget = new Widget();
+      widget.id = 'restored-down-widget';
+      restorer.add(widget, 'restore-down-widget');
+
+      await restorer.restored;
+      await restorer.save({
+        ...shell.saveLayout(),
+        downArea: {
+          collapsed: false,
+          currentWidget: widget,
+          widgets: [widget],
+          size: 0.25
+        }
+      });
+      await shell.restoreLayout('multiple-document', restorer);
+
+      expect(Array.from(shell.widgets('down'))).toEqual([widget]);
+      expect(widget.title.dataset.id).toBe(widget.id);
       expect(widget.title.iconClass.split(' ')).toContain('jp-Icon');
     });
 
