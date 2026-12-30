@@ -267,7 +267,7 @@ export class FileBrowserModel implements IDisposable {
     if (!isPathWithinRoot(path, this._root)) {
       if (isRefresh) {
         // During refresh, if current path is outside root, navigate to root
-        path = this._root;
+        path = PathExt.removeSlash(this._root);
       } else {
         return;
       }
