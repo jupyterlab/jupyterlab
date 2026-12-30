@@ -8,6 +8,7 @@ import type {
   JupyterFrontEndPlugin
 } from '@jupyterlab/application';
 import {
+  IAccessibleAnnouncer,
   type IMovableSectionDestination,
   IMovableSectionRegistry,
   type IMovableSectionSource
@@ -60,13 +61,14 @@ export const moveSectionsPlugin: JupyterFrontEndPlugin<void> = {
   description:
     'Enables moving sections between any registered source and target sidebars.',
   requires: [ITranslator],
-  optional: [IMovableSectionRegistry, IStateDB],
+  optional: [IMovableSectionRegistry, IStateDB, IAccessibleAnnouncer],
   autoStart: true,
   activate: (
     app: JupyterFrontEnd,
     translator: ITranslator,
     registry: IMovableSectionRegistry | null,
-    stateDB: IStateDB | null
+    stateDB: IStateDB | null,
+    announcer: IAccessibleAnnouncer | null
   ): void => {
     const trans = translator.load('jupyterlab');
 
@@ -365,15 +367,15 @@ export const moveSectionsPlugin: JupyterFrontEndPlugin<void> = {
       return true;
     };
 
-    const moveSectionBack = (widget: Widget): void => {
+    const moveSectionBack = (widget: Widget): boolean => {
       const info = widgetToInfo.get(widget);
       if (!info) {
-        return;
+        return false;
       }
       const sourceEntry = registry.getSources().get(info.sourceId);
       const targetEntry = registry.getTargets().get(info.targetId);
       if (!sourceEntry || !targetEntry) {
-        return;
+        return false;
       }
       const isHidden = widget.isHidden;
       targetEntry.panel.removeSectionWidget(widget);
@@ -399,6 +401,7 @@ export const moveSectionsPlugin: JupyterFrontEndPlugin<void> = {
       }
 
       void saveState();
+      return true;
     };
 
     // Source / target wiring
@@ -512,7 +515,18 @@ export const moveSectionsPlugin: JupyterFrontEndPlugin<void> = {
         if (!sectionInfo) {
           return;
         }
-        moveSection(sectionInfo.sourceId, sectionInfo.sectionId, targetId);
+        const targetEntry = registry.getTargets().get(targetId);
+        if (!targetEntry) {
+          return;
+        }
+        const sectionLabel = titleEl.textContent?.trim() || trans.__('section');
+        if (
+          moveSection(sectionInfo.sourceId, sectionInfo.sectionId, targetId)
+        ) {
+          announcer?.announce(
+            trans.__('Moved %1 to %2', sectionLabel, targetEntry.label)
+          );
+        }
       }
     });
 
@@ -563,7 +577,14 @@ export const moveSectionsPlugin: JupyterFrontEndPlugin<void> = {
         }
         const widget = hostedTitleToWidget.get(titleEl);
         if (widget) {
-          moveSectionBack(widget);
+          const info = widgetToInfo.get(widget);
+          const sectionLabel =
+            titleEl.textContent?.trim() || trans.__('section');
+          if (moveSectionBack(widget) && info) {
+            announcer?.announce(
+              trans.__('Moved %1 back to %2', sectionLabel, info.sourceLabel)
+            );
+          }
         }
       }
     });
