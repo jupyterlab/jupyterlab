@@ -10,72 +10,17 @@
 
 ### API updates
 
-- `@jupyterlab/ui-components`, `@jupyterlab/settingeditor` and `@jupyterlab/metadataform` now use
-  version 6 of `@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8`.
-  The fields, widgets and templates that an extension registers in `IFormRendererRegistry`,
-  passes to `FormComponent` or uses in a metadata form get the props of version 6. Update them
-  as the [upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide)
-  describes. The changes that the custom fields of JupyterLab needed were:
-  - `props.formContext` was removed: read `props.registry.formContext`.
-  - `props.idSchema` was replaced by `props.fieldPathId`. Its `$id` is the id of the field,
-    and its `path` is the path of the field in the form data. A field whose schema has
-    `anyOf` or `oneOf` can also get `props.childFieldPathId`: use that one when it is set.
-  - The `onChange` callback of a field takes the path of the value as second argument.
-  - Each item of an array is rendered by the new `ArrayFieldItemTemplate`, and its buttons by
-    `ArrayFieldItemButtonsTemplate`. `FormComponent` sets both. The `item` prop of `MoveButton`
-    and `DropButton` is now an `ArrayFieldItemButtonsTemplateProps`.
-  - A boolean `liveValidate` is deprecated: use `liveValidate="onChange"`.
-  - Live validation no longer runs when the form first renders, so a form shows its errors
-    after the first change.
-  - Choosing the `null` option of an `anyOf` or `oneOf` removes the value instead of setting it
-    to `null`. In a metadata form, this removes the metadata key.
-  - The class names that the forms add start with `rjsf-`, for example `rjsf-array-item` and
-    `rjsf-field-array`. Style sheets and UI tests that select `.array-item` or `.field-array`
-    need the new names.
-
-  For example, a custom field changes from
-
-  ```tsx
-  function MyField(props: FieldProps): JSX.Element {
-    const { defaultFormData } = props.formContext;
-    return (
-      <input
-        id={props.idSchema.$id}
-        value={props.formData ?? defaultFormData[props.name]}
-        onChange={e => props.onChange(e.target.value)}
-      />
-    );
-  }
-  ```
-
-  to
-
-  ```tsx
-  function MyField(props: FieldProps): JSX.Element {
-    const { defaultFormData } = props.registry.formContext;
-    return (
-      <input
-        id={props.fieldPathId.$id}
-        value={props.formData ?? defaultFormData[props.name]}
-        onChange={e => props.onChange(e.target.value, props.fieldPathId.path)}
-      />
-    );
-  }
-  ```
-
-  Custom components that still use `props.formContext`, `props.idSchema.$id` or
-  `props.onChange(value)` without a path keep working in JupyterLab 4.8, but these are
-  deprecated and a future version will remove them. The browser console shows a warning when a
-  component first uses each one. The other properties of `idSchema` are not supported. The type
-  declarations are those of version 6, so TypeScript can report code that still works.
-
-  The type declarations of version 6 need `@types/react` 18.3 or later. An extension that lists
-  `@rjsf/*` 5 in its `dependencies` keeps its own copy, because JupyterLab shares version 6,
-  but the fields rendered in the forms of JupyterLab still get the props of version 6.
-
-### Testing with Jest
-
-- The Jest configuration of `@jupyterlab/testutils` now also transforms `@x0k/json-schema-merge`, an ES module that `@rjsf/utils` 6 depends on. If you keep your own `transformIgnorePatterns`, add `@x0k/json-schema-merge` to its list.
+- `@rjsf/core`, `@rjsf/utils` and `@rjsf/validator-ajv8`, used by `@jupyterlab/ui-components`,
+  were upgraded from 5.x to 6.x. Extensions with custom form fields, widgets or templates should
+  follow the [upgrade guide](https://rjsf-team.github.io/react-jsonschema-form/docs/migration-guides/v6.x%20upgrade%20guide).
+  Notable changes for extensions:
+  - `props.formContext`, `props.idSchema.$id` and calling the `props.onChange(value)` of a field
+    without a path are deprecated and will be removed in a future version. Use
+    `props.registry.formContext`, `props.fieldPathId.$id` and
+    `props.onChange(value, props.fieldPathId.path)`. The other properties of `idSchema` were removed.
+  - The `item` prop of `MoveButton` and `DropButton` is now an `ArrayFieldItemButtonsTemplateProps`.
+  - The class names that forms add now start with `rjsf-`, for example `rjsf-array-item`.
+  - Choosing the `null` option of an `anyOf` or `oneOf` removes the value instead of setting it to `null`.
 
 ## JupyterLab 4.6 to 4.7 (not released yet)
 
