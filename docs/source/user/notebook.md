@@ -176,6 +176,19 @@ attached {ref}`code console <code-console>` to
 
 You can iterate through the kernel history in a document cell using `Alt Up-Arrow` and `Alt Down-Arrow`. To use this feature, enable kernel history access in the notebook settings.
 
+### Markdown font size
+
+The notebook's **Markdown Cell Configuration** controls the editor shown when
+you edit a Markdown cell. Set its `customStyles` to
+`{ "fontSize": 18 }` to use an 18-pixel editor font. To adjust the
+size of rendered Markdown, use **Settings → Theme → Increase Content Font Size**
+or **Decrease Content Font Size**. This changes the content font size across
+JupyterLab.
+
+For a specific value, open the Theme settings in the Settings Editor and set
+the `content-font-size1` override, for example
+`"overrides": { "content-font-size1": "18px" }`.
+
 (cell-toolbar)=
 
 ## Cell Toolbar

@@ -763,7 +763,7 @@
     },
     "markdownCellConfig": {
       "title": "Markdown Cell Configuration",
-      "description": "The configuration for all markdown cells; it will override the CodeMirror default configuration.",
+      "description": "The CodeMirror configuration for editing Markdown cells. To change the size of rendered Markdown, use the Theme content font size setting.",
       "type": "object",
       "default": {
         "lineNumbers": false,
