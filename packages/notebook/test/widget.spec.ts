@@ -1209,6 +1209,46 @@ describe('@jupyter/notebook', () => {
         widget.dispose();
       });
 
+      it('should print once when requested again while printing', async () => {
+        const widget = createNotebook('full');
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        const printNotebook = Printing.getPrintFunction(widget);
+        await Promise.all([printNotebook?.(), printNotebook?.()]);
+
+        expect(print).toHaveBeenCalledTimes(1);
+        expect(widget.viewportNode.style.position).toBe('absolute');
+
+        await printNotebook?.();
+        expect(print).toHaveBeenCalledTimes(2);
+        widget.dispose();
+      });
+
+      it('should print the complete source of an unrendered markdown cell', async () => {
+        const source = Array.from({ length: 300 }, (_, i) => `Line ${i}`).join(
+          '\n'
+        );
+        const widget = new StaticNotebook(options);
+        widget.model = new NotebookModel();
+        widget.model.sharedModel.insertCells(0, [
+          { cell_type: 'markdown', source }
+        ]);
+        Widget.attach(widget, document.body);
+        (widget.widgets[0] as MarkdownCell).rendered = false;
+        let printed: string | null | undefined;
+        jest.spyOn(window, 'print').mockImplementation(() => {
+          printed = widget.node.querySelector('.jp-PrintCode')?.textContent;
+          window.dispatchEvent(new Event('afterprint'));
+        });
+
+        await Printing.getPrintFunction(widget)?.();
+
+        expect(printed).toBe(source);
+        widget.dispose();
+      });
+
       it('should restore windowing after printing', async () => {
         const widget = createNotebook('full');
         expect(widget.viewportNode.style.position).toBe('absolute');

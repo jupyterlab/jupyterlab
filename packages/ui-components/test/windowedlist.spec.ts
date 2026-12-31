@@ -451,6 +451,22 @@ describe('@jupyterlab/ui-components', () => {
         list.dispose();
       });
 
+      it('should not report a user scroll when enabling windowing', () => {
+        const types: string[] = [];
+        class TestList extends WindowedList {
+          protected onScroll(event: Event): void {
+            types.push(event.type);
+            super.onScroll(event);
+          }
+        }
+        const model = new TestModel({ count: 100, windowingActive: false });
+        const list = new TestList({ model });
+        model.windowingActive = true;
+        expect(types).toHaveLength(1);
+        expect(types).not.toContain('scroll');
+        list.dispose();
+      });
+
       it('should read the outer scroll position when enabling windowing', () => {
         const model = new TestModel({ count: 100, windowingActive: false });
         const list = new WindowedList({ model });
