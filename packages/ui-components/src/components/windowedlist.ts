@@ -1509,11 +1509,9 @@ export class WindowedList<
         if (this.viewModel.windowingActive) {
           this._applyWindowingStyles();
           this._updateTotalSize(true);
-          const event = new Event('scroll');
-          Object.defineProperty(event, 'currentTarget', {
-            value: this._outerElement
-          });
-          this.onScroll(event);
+          this.onScroll({
+            currentTarget: this._outerElement
+          } as unknown as Event);
           this._addListeners();
           this.update();
           return;
