@@ -9,6 +9,13 @@ import {
   toNativeConfig,
   UNWRAPPED_ELEMENTS
 } from '@jupyterlab/apputils/lib/sanitizer/native';
+import {
+  filterClassNames,
+  hasDisallowedScheme,
+  type IRules,
+  PostPass,
+  store
+} from '@jupyterlab/apputils/lib/sanitizer/postpass';
 import sanitize from 'sanitize-html';
 import { CORPUS, SETTINGS } from './sanitizer-corpus';
 
@@ -750,5 +757,177 @@ describe('toNativeConfig()', () => {
     expect(
       REMOVED_ELEMENTS.filter(name => UNWRAPPED_ELEMENTS.includes(name))
     ).toEqual([]);
+  });
+});
+
+describe('PostPass', () => {
+  describe('#run()', () => {
+    const run = (
+      html: string,
+      rules: Partial<IRules> = {},
+      onDeprecatedClassName?: (name: string) => void
+    ) => {
+      const inert = document.implementation.createHTMLDocument('');
+      const host = inert.createElement('div');
+      host.innerHTML = html;
+      new PostPass(
+        { ...Allowlist.build(DEFAULT_SETTINGS), ...rules },
+        inert,
+        onDeprecatedClassName
+      ).run(host);
+      return host.innerHTML;
+    };
+
+    it('should remove reserved class names', () => {
+      expect(run('<p class="a jp-Dialog b">x</p>')).toBe(
+        '<p class="a b">x</p>'
+      );
+      expect(run('<p class="jp-Dialog lm-Widget">x</p>')).toBe('<p>x</p>');
+      expect(run('<p class="">x</p>')).toBe('<p>x</p>');
+    });
+
+    it('should report the deprecated class names that it keeps', () => {
+      const names: string[] = [];
+      run(
+        '<b class="jp-chat-mention jp-Dialog">x</b><i class="jp-chat-mention-x">y</i>',
+        {},
+        name => names.push(name)
+      );
+      expect(names).toEqual(['jp-chat-mention']);
+    });
+
+    it('should remove URLs that are empty or have a disallowed scheme', () => {
+      expect(
+        run(
+          '<q cite="javascript:alert(1)">a</q><q cite="">b</q><q cite="/c">c</q><img href="attachment:a"><q cite="attachment:a">d</q>'
+        )
+      ).toBe(
+        '<q>a</q><q>b</q><q cite="/c">c</q><img href="attachment:a"><q>d</q>'
+      );
+    });
+
+    it('should move the id to data-jupyter-id', () => {
+      expect(run('<b id="a" data-jupyter-id="b">x</b><i id="">y</i>')).toBe(
+        '<b data-jupyter-id="a">x</b><i data-jupyter-id="">y</i>'
+      );
+    });
+
+    it('should keep the id when named properties are allowed', () => {
+      const { transforms } = Allowlist.build({
+        ...DEFAULT_SETTINGS,
+        allowNamedProperties: true
+      });
+      expect(run('<b id="a">x</b>', { transforms })).toBe('<b id="a">x</b>');
+    });
+
+    it('should set the rel of links and disable inputs', () => {
+      expect(run('<a rel="opener">x</a><input disabled="false">')).toBe(
+        '<a rel="nofollow">x</a><input disabled="disabled">'
+      );
+    });
+
+    it('should not add attributes that are not allowed', () => {
+      expect(
+        run('<a id="x">x</a><input>', {
+          globalAttributes: ['class'],
+          elementAttributes: { a: ['href'] }
+        })
+      ).toBe('<a>x</a><input>');
+      expect(
+        run('<a id="x">x</a><b id="y">y</b>', {
+          globalAttributes: ['class'],
+          elementAttributes: { b: ['data-jupyter-id'] }
+        })
+      ).toBe('<a>x</a><b data-jupyter-id="y">y</b>');
+    });
+
+    it('should remove an empty style', () => {
+      expect(run('<p style="">x</p>')).toBe('<p>x</p>');
+    });
+  });
+});
+
+describe('filterClassNames()', () => {
+  const { classNames } = Allowlist.build(DEFAULT_SETTINGS);
+
+  it.each([
+    'a b',
+    ' a  b ',
+    '\ta\nb\f',
+    'a\u00a0jp-Dialog',
+    'jp-Dialog',
+    'JP-Dialog a',
+    'jp-RenderedText jp-renderedtext',
+    'jp-chat-mention',
+    'xjp-a lm-b cm-c toastify xterm-d',
+    '\u2028jp-a',
+    'jp\u200b-a',
+    '__proto__ constructor'
+  ])('should keep the same class names of %j as sanitize-html', value => {
+    const expected = document.createElement('div');
+    expected.innerHTML = sanitize(
+      `<p class="${value}"></p>`,
+      toLegacyOptions(Allowlist.build(DEFAULT_SETTINGS))
+    );
+    expect(filterClassNames(value, classNames)).toBe(
+      expected.firstElementChild?.getAttribute('class') ?? ''
+    );
+  });
+});
+
+describe('hasDisallowedScheme()', () => {
+  const { allowedSchemes } = Allowlist.build(DEFAULT_SETTINGS);
+
+  it.each([
+    'https://example.com',
+    'HTTPS://example.com',
+    '//example.com',
+    '\\\\example.com',
+    '/a:b',
+    '#a:b',
+    '?a:b',
+    'a/b:c',
+    'mailto:a@example.com',
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    ' \u0001 javascript:alert(1)',
+    'java\tscript:alert(1)',
+    'java\nscript\r:alert(1)',
+    'java<!-- x -->script:alert(1)',
+    'java<!--script:alert(1)',
+    '<!--<!---->-->javascript:alert(1)',
+    'ja<!<!-- -->-- x -->vascript:alert(1)',
+    '\u00a0javascript:alert(1)',
+    'javascript&colon;alert(1)',
+    'javascript\uff1aalert(1)',
+    'vbscript:x',
+    'data:text/html,x',
+    'blob:https://example.com/x',
+    'view-source:https://example.com',
+    'a+b.c-d:x',
+    '1a:x',
+    ':x',
+    'attachment:a.png',
+    'constructor:x'
+  ])('should give the same result for %j as sanitize-html', url => {
+    const escaped = url.replace(/&(?!colon)/g, '&amp;').replace(/"/g, '&quot;');
+    const decoded = document.createElement('div');
+    decoded.innerHTML = `<q cite="${escaped}"></q>`;
+    const value = decoded.firstElementChild?.getAttribute('cite') ?? '';
+    const kept = sanitize(
+      `<q cite="${escaped}"></q>`,
+      toLegacyOptions(Allowlist.build(DEFAULT_SETTINGS))
+    ).includes('cite');
+    expect(hasDisallowedScheme(value, allowedSchemes)).toBe(!kept);
+  });
+});
+
+describe('store()', () => {
+  it('should clear a full cache before it stores a value', () => {
+    const cache = new Map<string, number>();
+    ['a', 'b'].forEach((key, i) => store(cache, key, i, 2));
+    expect([...cache.keys()]).toEqual(['a', 'b']);
+    store(cache, 'c', 2, 2);
+    expect([...cache]).toEqual([['c', 2]]);
   });
 });
