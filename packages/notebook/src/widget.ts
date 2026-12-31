@@ -503,6 +503,10 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
    */
   [Printing.symbol](): Printing.OptionalAsyncThunk {
     return async (): Promise<void> => {
+      if (this._isPrinting) {
+        return;
+      }
+      this._isPrinting = true;
       const windowingActive = this.viewModel.windowingActive;
       const scrollTop = this.outerNode.scrollTop;
       const staticSources: HTMLElement[] = [];
@@ -519,7 +523,8 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
             }
             if (cell instanceof MarkdownCell) {
               await cell.waitForRendering();
-            } else {
+            }
+            if (!(cell instanceof MarkdownCell && cell.rendered)) {
               const source = await prepareCode(cell);
               if (source) {
                 staticSources.push(source);
@@ -547,6 +552,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
         restoreSVGs = prepareSVGs(this.node);
         await Printing.printContent(this.node);
       } finally {
+        this._isPrinting = false;
         restoreSVGs?.();
         staticSources.forEach(source => source.remove());
         if (!this.isDisposed) {
@@ -1361,6 +1367,7 @@ export class StaticNotebook extends WindowedList<NotebookViewModel> {
   private _cellInViewportChanged = new Signal<this, Cell>(this);
   private _editorConfig: StaticNotebook.IEditorConfig;
   private _idleCallBack: number | null;
+  private _isPrinting = false;
   private _mimetype: string;
   private _mimetypeService: IEditorMimeTypeService;
   readonly kernelHistory: INotebookHistory | undefined;
