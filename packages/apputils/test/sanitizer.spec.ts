@@ -21,7 +21,7 @@ import {
   store
 } from '@jupyterlab/apputils/lib/sanitizer/postpass';
 import sanitize from 'sanitize-html';
-import { CORPUS, SETTINGS } from './sanitizer-corpus';
+import { CORPUS, DECLARATIONS, SETTINGS } from './sanitizer-corpus';
 
 const sanitizer = new Sanitizer();
 
@@ -702,6 +702,20 @@ describe('Sanitizer', () => {
         const start = Date.now();
         expect(sanitizer.sanitize(div)).toBe('<div></div>');
         expect(Date.now() - start).toBeLessThan(1000);
+      }
+    });
+
+    it('should keep the declaration of each allowed CSS property', () => {
+      const declarations = DECLARATIONS.map(text => text.split(/: (.*)/, 2));
+      expect(declarations.map(([property]) => property)).toEqual(
+        Object.keys(Allowlist.build(DEFAULT_SETTINGS).cssProperties).sort()
+      );
+      const paragraph = document.createElement('p');
+      for (const [property, value] of declarations) {
+        paragraph.setAttribute('style', `${property}: ${value}`);
+        expect(sanitizer.sanitize(paragraph.outerHTML)).toBe(
+          `<p style="${property}:${value.replace(/"/g, '&quot;')}"></p>`
+        );
       }
     });
 

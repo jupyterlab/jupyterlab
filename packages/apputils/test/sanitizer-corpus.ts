@@ -105,3 +105,66 @@ export const CORPUS: Record<string, string> = {
   'plain text': 'just text with a URL https://example.com and no tags',
   empty: ''
 };
+
+/**
+ * One allowed declaration for each allowed CSS property.
+ */
+export const DECLARATIONS: string[] = `
+  align-content: center; align-items: center; align-self: center;
+  backface-visibility: hidden; background: red;
+  background-attachment: scroll; background-clip: border-box;
+  background-color: #fff; background-image: url("x.png");
+  background-origin: border-box; background-position: 50% 50%;
+  background-repeat: no-repeat; background-size: 10px 20px;
+  border: 1px solid red; border-bottom: 1px solid red;
+  border-bottom-color: red; border-bottom-left-radius: 1px;
+  border-bottom-right-radius: 1px; border-bottom-style: solid;
+  border-bottom-width: 1px; border-collapse: collapse; border-color: red;
+  border-left: 1px solid red; border-left-color: red;
+  border-left-style: solid; border-left-width: 1px; border-radius: 1px 2px;
+  border-right: 1px solid red; border-right-color: red;
+  border-right-style: solid; border-right-width: 1px; border-spacing: 1px 2px;
+  border-style: solid; border-top: 1px solid red; border-top-color: red;
+  border-top-left-radius: 1px; border-top-right-radius: 1px;
+  border-top-style: solid; border-top-width: 1px; border-width: 1px 2px;
+  bottom: 1px; box: normal; box-shadow: 1px 1px 2px red;
+  box-sizing: border-box; caption-side: bottom; clear: both;
+  clip: rect(1px, 2px, 3px, 4px); color: red; column-gap: 1px; cursor: pointer;
+  direction: rtl; display: inline-block; display-inside: block;
+  display-outside: none; elevation: 0; empty-cells: hide; flex: 1 1 0;
+  flex-basis: 10px; flex-direction: column; flex-grow: 1; flex-shrink: 0;
+  flex-wrap: wrap; float: left; font: italic bold 12px serif;
+  font-family: "Comic Sans MS", serif; font-size: 12px;
+  font-stretch: condensed; font-style: italic; font-variant: small-caps;
+  font-weight: bold; gap: 1px 2px; grid: none; grid-area: 1;
+  grid-auto-columns: 10px; grid-auto-flow: column; grid-auto-rows: 10px;
+  grid-column: 1; grid-column-end: 2; grid-column-gap: 1px;
+  grid-column-start: 1; grid-gap: 1px 2px; grid-row: 1; grid-row-end: 2;
+  grid-row-gap: 1px; grid-row-start: 1; grid-template: none;
+  grid-template-areas: "a b"; grid-template-columns: 1px 2px;
+  grid-template-rows: 1px 2px; height: 50%; justify-content: center;
+  justify-items: center; justify-self: center; left: 1px; letter-spacing: 1px;
+  line-height: 1.5; list-style: square; list-style-image: url("x.png");
+  list-style-position: inside; list-style-type: decimal; margin: 0 auto;
+  margin-bottom: 1px; margin-left: -1px; margin-right: 1px; margin-top: 1px;
+  max-height: 10px; max-width: 100%; min-height: 1px; min-width: 1px;
+  opacity: 0.5; order: 1; outline: 1px solid red; outline-color: red;
+  outline-style: solid; outline-width: 1px; overflow: auto;
+  overflow-wrap: break-word; overflow-x: scroll; overflow-y: hidden;
+  padding: 1px 2px; padding-bottom: 1px; padding-left: 1px;
+  padding-right: 1px; padding-top: 1px; page-break-after: always;
+  page-break-before: always; page-break-inside: avoid; pause-after: 1s;
+  perspective: 10px; pitch: medium; pitch-range: 1; place-content: center;
+  place-items: center; place-self: center; position: relative;
+  quotes: "a" "b"; resize: both; richness: 1; right: 1px; row-gap: 1px;
+  speak: none; speak-header: always; speak-numeral: digits;
+  speak-punctuation: none; speech-rate: 1; stress: 1; table-layout: fixed;
+  text-align: center; text-decoration: underline; text-indent: 1px;
+  text-overflow: clip; text-shadow: 1px 1px 2px red;
+  text-transform: uppercase; text-wrap: normal; top: 1px;
+  unicode-bidi: embed; vertical-align: middle; visibility: hidden; volume: 1;
+  white-space: nowrap; width: 100px; word-break: break-all;
+  word-spacing: 1px; word-wrap: break-word; z-index: 1; zoom: 1
+`
+  .split(';')
+  .map(declaration => declaration.trim());
