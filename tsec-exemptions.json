@@ -18,6 +18,7 @@
     "packages/ui-components/src/icon/labicon.tsx"
   ],
   "ban-element-innerhtml-assignments": [
+    "packages/apputils/src/sanitizer/legacy.ts",
     "packages/completer/src/widget.ts",
     "packages/rendermime/src/renderers.ts",
     "packages/toc/src/utils/common.ts"

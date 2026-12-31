@@ -4,10 +4,14 @@
 import { Sanitizer } from '@jupyterlab/apputils';
 import { Allowlist } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
+import type { INativeConfig } from '@jupyterlab/apputils/lib/sanitizer/native';
 import {
+  findUnknownElements,
+  NativeEngine,
   REMOVED_ELEMENTS,
   toNativeConfig,
-  UNWRAPPED_ELEMENTS
+  UNWRAPPED_ELEMENTS,
+  withOptions
 } from '@jupyterlab/apputils/lib/sanitizer/native';
 import {
   filterClassNames,
@@ -73,7 +77,55 @@ function collectArrays(value: unknown, arrays: unknown[] = []): unknown[] {
   return arrays;
 }
 
+/**
+ * A stand-in for the browser Sanitizer API, which jsdom does not have. It
+ * records how it is used, and does not sanitize.
+ */
+class FakeSanitizer {
+  static instances: FakeSanitizer[] = [];
+  static used: unknown[] = [];
+
+  static install(constructor: unknown = FakeSanitizer): void {
+    FakeSanitizer.instances = [];
+    FakeSanitizer.used = [];
+    Object.assign(window, { Sanitizer: constructor });
+    Object.assign(Element.prototype, {
+      setHTML(this: Element, html: string, options: { sanitizer: unknown }) {
+        FakeSanitizer.used.push(options.sanitizer);
+        this.innerHTML = html;
+      }
+    });
+  }
+
+  static uninstall(): void {
+    Reflect.deleteProperty(window, 'Sanitizer');
+    Reflect.deleteProperty(Element.prototype, 'setHTML');
+  }
+
+  constructor(readonly config: INativeConfig) {
+    FakeSanitizer.instances.push(this);
+  }
+
+  get(): INativeConfig {
+    return this.config;
+  }
+}
+
+/**
+ * Get the HTML of the nodes in a fragment.
+ */
+function toHTML(fragment: DocumentFragment): string {
+  const host = document.createElement('div');
+  host.appendChild(fragment);
+  return host.innerHTML;
+}
+
 describe('Sanitizer', () => {
+  afterEach(() => {
+    FakeSanitizer.uninstall();
+    jest.restoreAllMocks();
+  });
+
   describe('#sanitize()', () => {
     it.each(SETTINGS)(
       'should sanitize the golden corpus with %s settings',
@@ -652,6 +704,173 @@ describe('Sanitizer', () => {
         expect(Date.now() - start).toBeLessThan(1000);
       }
     });
+
+    it('should use sanitize-html with the native engine too', () => {
+      FakeSanitizer.install();
+      expect(new Sanitizer().sanitize('<p onclick="x()">x</p>')).toBe(
+        '<p>x</p>'
+      );
+      expect(FakeSanitizer.used).toEqual([]);
+    });
+  });
+
+  describe('#sanitizeToFragment()', () => {
+    it.each(SETTINGS)(
+      'should give the nodes of #sanitize() with %s settings',
+      (_, settings) => {
+        const custom = createSanitizer(settings);
+        for (const html of Object.values(CORPUS)) {
+          const expected = document.createElement('template');
+          expected.innerHTML = custom.sanitize(html);
+          const fragment = custom.sanitizeToFragment(html);
+          expect(fragment.ownerDocument).toBe(document);
+          expect(fragment.isEqualNode(expected.content)).toBe(true);
+        }
+      }
+    );
+
+    it('should apply the options of the call with the legacy engine', () => {
+      const fragment = sanitizer.sanitizeToFragment('<p><b>x</b></p>', {
+        allowedTags: ['b']
+      });
+      expect(toHTML(fragment)).toBe('<b>x</b>');
+    });
+
+    it('should use the native engine', () => {
+      FakeSanitizer.install();
+      const fragment = new Sanitizer().sanitizeToFragment('<p id="a">x</p>');
+      expect(FakeSanitizer.used).toHaveLength(1);
+      expect(fragment.ownerDocument).toBe(document);
+      expect(toHTML(fragment)).toBe('<p data-jupyter-id="a">x</p>');
+    });
+
+    it('should use the legacy engine for options that native cannot apply', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      const fragment = custom.sanitizeToFragment(
+        '<p data-a="1" title="b">x</p>',
+        {
+          allowedAttributes: { p: ['data-*'] }
+        }
+      );
+      expect(FakeSanitizer.used).toEqual([]);
+      expect(toHTML(fragment)).toBe('<p data-a="1">x</p>');
+      expect(custom.engine).toBe('native');
+    });
+
+    it('should warn once for a deprecated class name', () => {
+      FakeSanitizer.install();
+      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      const custom = new Sanitizer();
+      const html = '<b class="jp-chat-mention">x</b>';
+      custom.sanitizeToFragment(html);
+      custom.sanitizeToFragment(html);
+      custom.sanitize(html);
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('#engine', () => {
+    it('should be legacy without the browser Sanitizer API', () => {
+      expect(new Sanitizer().engine).toBe('legacy');
+    });
+
+    it('should be native with the browser Sanitizer API', () => {
+      FakeSanitizer.install();
+      expect(new Sanitizer().engine).toBe('native');
+    });
+
+    it('should be legacy without `setHTML()`', () => {
+      FakeSanitizer.install();
+      Reflect.deleteProperty(Element.prototype, 'setHTML');
+      expect(new Sanitizer().engine).toBe('legacy');
+    });
+
+    it('should be legacy with the old Sanitizer API, which has no `get()`', () => {
+      const constructor = jest.fn();
+      FakeSanitizer.install(constructor);
+      const error = jest.spyOn(console, 'error').mockImplementation();
+      expect(new Sanitizer().engine).toBe('legacy');
+      expect(constructor).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('should be legacy, and log once, if the configuration is rejected', () => {
+      FakeSanitizer.install(
+        class {
+          constructor() {
+            throw new TypeError('rejected');
+          }
+          get() {
+            return {};
+          }
+        }
+      );
+      const error = jest.spyOn(console, 'error').mockImplementation();
+      const custom = new Sanitizer();
+      custom.setAllowNamedProperties(true);
+      expect(custom.engine).toBe('legacy');
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(toHTML(custom.sanitizeToFragment('<p id="a">x</p>'))).toBe(
+        '<p id="a">x</p>'
+      );
+    });
+  });
+
+  describe('#setEngine()', () => {
+    it('should switch between the engines', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      custom.setEngine('legacy');
+      expect(custom.engine).toBe('legacy');
+      custom.sanitizeToFragment('<p>x</p>');
+      expect(FakeSanitizer.used).toEqual([]);
+
+      custom.setAllowNamedProperties(true);
+      expect(custom.engine).toBe('legacy');
+
+      custom.setEngine('auto');
+      expect(custom.engine).toBe('native');
+    });
+  });
+
+  describe('#setAllowedSchemes()', () => {
+    it('should configure the native engine', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      const html = '<a href="vscode://file">x</a>';
+      expect(toHTML(custom.sanitizeToFragment(html))).not.toContain('href');
+      custom.setAllowedSchemes(['vscode']);
+      expect(toHTML(custom.sanitizeToFragment(html))).toContain('href');
+    });
+  });
+
+  describe('#setAllowNamedProperties()', () => {
+    it('should configure the native engine', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      custom.setAllowNamedProperties(true);
+      expect(toHTML(custom.sanitizeToFragment('<p id="a">x</p>'))).toBe(
+        '<p id="a">x</p>'
+      );
+    });
+  });
+
+  describe('#setAllowCommandLinker()', () => {
+    it('should configure the native engine', () => {
+      const attributes = () => {
+        const { config } = FakeSanitizer.instances.slice(-1)[0];
+        return [
+          ...config.attributes,
+          ...config.elements.flatMap(element => element.attributes)
+        ];
+      };
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      expect(attributes()).toContain('data-commandlinker-command');
+      custom.setAllowCommandLinker(false);
+      expect(attributes()).not.toContain('data-commandlinker-command');
+    });
   });
 });
 
@@ -757,6 +976,191 @@ describe('toNativeConfig()', () => {
     expect(
       REMOVED_ELEMENTS.filter(name => UNWRAPPED_ELEMENTS.includes(name))
     ).toEqual([]);
+  });
+});
+
+describe('withOptions()', () => {
+  const allowlist = Allowlist.build(DEFAULT_SETTINGS);
+
+  it('should return the allowlist without options', () => {
+    expect(withOptions(allowlist, {})).toEqual(allowlist);
+  });
+
+  it('should replace the allowed elements', () => {
+    expect(withOptions(allowlist, { allowedTags: ['b'] })).toEqual({
+      ...allowlist,
+      elements: ['b']
+    });
+  });
+
+  it('should replace the allowed attributes, but keep `class`', () => {
+    expect(
+      withOptions(allowlist, {
+        allowedAttributes: { '*': ['title'], a: ['href'] }
+      })
+    ).toEqual({
+      ...allowlist,
+      globalAttributes: ['title', 'class'],
+      elementAttributes: { a: ['href'] }
+    });
+    expect(
+      withOptions(allowlist, { allowedAttributes: {} })?.globalAttributes
+    ).toEqual(['class']);
+  });
+
+  it('should replace the allowed styles', () => {
+    const color = [/^red$/];
+    const width = [/^1px$/];
+    expect(
+      withOptions(allowlist, {
+        allowedStyles: { '*': { color }, p: { width } }
+      })
+    ).toEqual({
+      ...allowlist,
+      cssProperties: { color },
+      elementCssProperties: { p: { width } }
+    });
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['template elements', { allowedTags: ['p', 'template'] }],
+    ['svg elements', { allowedTags: ['svg'] }],
+    ['math elements', { allowedTags: ['math'] }],
+    ['no list of elements', { allowedTags: false }],
+    ['wildcards in attributes', { allowedAttributes: { a: ['data-*'] } }],
+    ['the attribute wildcard', { allowedAttributes: { '*': ['*'] } }],
+    ['no list of attributes', { allowedAttributes: false }],
+    [
+      'attributes with a list of values',
+      { allowedAttributes: { a: [{ name: 'rel', values: ['x'] }] } }
+    ],
+    ['styles of given elements only', { allowedStyles: { p: {} } }],
+    ['styles without patterns', { allowedStyles: { '*': { color: ['red'] } } }],
+    ['undefined values', { allowedTags: undefined }],
+    ['other options', { allowedSchemes: ['http'] }]
+  ])('should return null for %s', (_, options) => {
+    expect(withOptions(allowlist, options)).toBeNull();
+  });
+});
+
+describe('NativeEngine', () => {
+  const createEngine = () => {
+    const engine = NativeEngine.create(
+      Allowlist.build(DEFAULT_SETTINGS),
+      () => undefined
+    );
+    if (!engine) {
+      throw new Error('The native engine is not supported');
+    }
+    return engine;
+  };
+
+  beforeEach(() => {
+    FakeSanitizer.install();
+  });
+
+  afterEach(() => {
+    FakeSanitizer.uninstall();
+  });
+
+  describe('#toFragment()', () => {
+    it('should create one `Sanitizer` for each configuration', () => {
+      const engine = createEngine();
+      for (let i = 0; i < 2; i++) {
+        engine.toFragment('x');
+        engine.toFragment('x', {
+          allowedStyles: { '*': { color: [/^red$/] } }
+        });
+        engine.toFragment('x', {
+          allowedStyles: { '*': { color: [/^tan$/] } }
+        });
+      }
+      const { instances, used } = FakeSanitizer;
+      expect(used.map(item => instances.findIndex(i => i === item))).toEqual([
+        0, 1, 2, 0, 1, 2
+      ]);
+    });
+
+    it('should return null if the browser rejects the options', () => {
+      const engine = createEngine();
+      const push = jest
+        .spyOn(FakeSanitizer.instances, 'push')
+        .mockImplementation(() => {
+          throw new TypeError('rejected');
+        });
+      const options = { allowedTags: ['b'] };
+      expect(engine.toFragment('<b>x</b>', options)).toBeNull();
+      expect(engine.toFragment('<b>x</b>', options)).toBeNull();
+      expect(push).toHaveBeenCalledTimes(1);
+      push.mockRestore();
+    });
+
+    it('should unwrap the unknown elements of the input', () => {
+      const engine = createEngine();
+      const [{ config }] = FakeSanitizer.instances;
+      engine.toFragment('<p>a</p><x-b>b</x-b><FOO>c');
+      engine.toFragment('<foo>a</foo><x-b>');
+      engine.toFragment('<p>a</p>');
+
+      const [base, derived] = FakeSanitizer.instances;
+      expect(derived.config).toEqual({
+        ...config,
+        replaceWithChildrenElements: [
+          ...config.replaceWithChildrenElements,
+          'foo',
+          'x-b'
+        ]
+      });
+      expect(FakeSanitizer.used).toEqual([derived, derived, base]);
+      expect(FakeSanitizer.instances).toHaveLength(2);
+    });
+
+    it('should not unwrap the elements that the browser must remove', () => {
+      createEngine().toFragment(
+        '<script></script><iframe></iframe><template></template><svg></svg><math></math>'
+      );
+      expect(FakeSanitizer.used).toEqual([FakeSanitizer.instances[0]]);
+    });
+
+    it('should use the base `Sanitizer` if the browser rejects the names', () => {
+      const engine = createEngine();
+      const push = jest
+        .spyOn(FakeSanitizer.instances, 'push')
+        .mockImplementation(() => {
+          throw new TypeError('rejected');
+        });
+      expect(engine.toFragment('<foo>x</foo>')).not.toBeNull();
+      push.mockRestore();
+      expect(FakeSanitizer.used).toEqual([FakeSanitizer.instances[0]]);
+    });
+  });
+});
+
+describe('findUnknownElements()', () => {
+  const known = new Set(['p', 'script']);
+
+  it.each<[string, string[]]>([
+    ['<p>a</p><script>', []],
+    ["'git log <TAB>' to show", ['tab']],
+    ['std::vector<int> v', ['int']],
+    ['<x-b><x-a>1</x-a></x-b><x-a/>', ['x-a', 'x-b']],
+    ['<o:p>a</o:p><a"b>', ['a"b', 'o:p']],
+    ['<foo\nbar><baz/bar>', ['baz', 'foo']],
+    ['a < b, 1 <2, <!--c-->, <?d>, </e>', []]
+  ])('should find the names in %j', (html, expected) => {
+    expect(findUnknownElements(html, known)).toEqual(expected);
+  });
+
+  it('should give no names if there are too many', () => {
+    const tags = (count: number) =>
+      Array.from({ length: count }, (_, i) => `<x${i}>`).join('');
+    expect(findUnknownElements(tags(100), known)).toHaveLength(100);
+    expect(findUnknownElements(tags(101), known)).toEqual([]);
+  });
+
+  it('should ignore long names', () => {
+    const name = 'x'.repeat(100);
+    expect(findUnknownElements(`<${name}><${name}y>`, known)).toEqual([name]);
   });
 });
 
