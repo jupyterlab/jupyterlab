@@ -316,7 +316,20 @@ function ensureBranch(): string[] {
     if (path.basename(filePath) === 'ensure-repo.ts') {
       return;
     }
-    const oldData = fs.readFileSync(filePath, 'utf-8');
+    let oldData: string;
+    try {
+      oldData = fs.readFileSync(filePath, 'utf-8');
+    } catch (error) {
+      // HEAD still lists files deleted from the working tree.
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'ENOENT'
+      ) {
+        return;
+      }
+      throw error;
+    }
     let newData = oldData;
     urlMap.forEach(section => {
       const test = new RegExp(section[0], 'g');
