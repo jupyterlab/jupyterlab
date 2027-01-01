@@ -6,7 +6,7 @@ import { Dialog, showDialog } from '@jupyterlab/apputils';
 import type { IChangedArgs } from '@jupyterlab/coreutils';
 import { compareVersions, PageConfig, PathExt } from '@jupyterlab/coreutils';
 import type { IDocumentManager } from '@jupyterlab/docmanager';
-import { shouldOverwrite } from '@jupyterlab/docmanager';
+import { shouldOverwriteUpload } from '@jupyterlab/docmanager';
 import type { Contents, KernelSpec, Session } from '@jupyterlab/services';
 import type { IStateDB } from '@jupyterlab/statedb';
 import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
@@ -490,7 +490,10 @@ export class FileBrowserModel implements IDisposable {
       }
       await this._uploadCheckDisposed();
     }
-    if (fileExists && !(await this._prompt(() => shouldOverwrite(file.name)))) {
+    if (
+      fileExists &&
+      !(await this._prompt(() => shouldOverwriteUpload(file.name)))
+    ) {
       throw err;
     }
     await this._uploadCheckDisposed();
