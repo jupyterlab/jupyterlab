@@ -2680,6 +2680,9 @@ export class Notebook extends StaticNotebook {
           }
         }
         break;
+      case 'click':
+        this._evtClick(event as MouseEvent);
+        break;
       case 'mouseup':
         if (event.currentTarget === document) {
           this._evtDocumentMouseup(event as MouseEvent);
@@ -2814,6 +2817,7 @@ export class Notebook extends StaticNotebook {
     node.addEventListener('contextmenu', this, true);
     node.addEventListener('mousedown', this, true);
     node.addEventListener('mousedown', this);
+    node.addEventListener('click', this);
     node.addEventListener('keydown', this);
     node.addEventListener('dblclick', this);
 
@@ -2836,6 +2840,7 @@ export class Notebook extends StaticNotebook {
     node.removeEventListener('contextmenu', this, true);
     node.removeEventListener('mousedown', this, true);
     node.removeEventListener('mousedown', this);
+    node.removeEventListener('click', this);
     node.removeEventListener('keydown', this);
     node.removeEventListener('dblclick', this);
     node.removeEventListener('focusin', this);
@@ -3369,6 +3374,7 @@ export class Notebook extends StaticNotebook {
    */
   private _evtMouseDownCapture(event: MouseEvent): void {
     const { button, shiftKey } = event;
+    this._pressedScroller = button === 0 && event.target === this.outerNode;
 
     const [target, index] = this._findEventTargetAndCell(event);
     const widget = this.widgets[index];
@@ -3430,7 +3436,10 @@ export class Notebook extends StaticNotebook {
     }
 
     if (targetArea === 'notebook') {
-      this.deselectAll();
+      // A press on the scroller can be on its native scrollbar: wait for `click`.
+      if (!this._pressedScroller) {
+        this.deselectAll();
+      }
     } else if (targetArea === 'prompt' || targetArea === 'cell') {
       if (
         button === 0 &&
@@ -3504,6 +3513,20 @@ export class Notebook extends StaticNotebook {
 
     // If we didn't set focus above, make sure we get focus now.
     this._ensureFocus(true);
+  }
+
+  /**
+   * Handle `click` events for the widget.
+   *
+   * #### Notes
+   * Browsers send `mousedown` but not `click` for a native scrollbar, whose
+   * position cannot be measured when it is an overlay. A `click` can also end
+   * a drag between two cells, hence the check of where the press started.
+   */
+  private _evtClick(event: MouseEvent): void {
+    if (this._pressedScroller && event.target === this.outerNode) {
+      this.deselectAll();
+    }
   }
 
   /**
@@ -3995,6 +4018,7 @@ export class Notebook extends StaticNotebook {
     startingCellIndex: number;
   } | null = null;
   private _mouseMode: 'select' | 'couldDrag' | null = null;
+  private _pressedScroller = false;
   private _viewOnly = false;
   private _activeCellChanged = new Signal<this, Cell | null>(this);
   private _stateChanged = new Signal<this, IChangedArgs<any>>(this);

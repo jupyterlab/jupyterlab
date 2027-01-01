@@ -2463,6 +2463,23 @@ describe('@jupyter/notebook', () => {
           expect(widget.activeCellIndex).toBe(0);
         });
 
+        it('should clear the selection on a click on blank space', () => {
+          widget.extendContiguousSelectionTo(2);
+          simulate(widget.outerNode, 'mousedown');
+          // No click follows when the press is on the native scrollbar.
+          expect(widget.selectedCells).toHaveLength(3);
+          simulate(widget.outerNode, 'click');
+          expect(widget.selectedCells).toHaveLength(1);
+        });
+
+        it('should keep the selection on a click ending a drag between cells', () => {
+          widget.extendContiguousSelectionTo(2);
+          simulate(widget.widgets[1].node, 'mousedown');
+          // The click goes to the closest common ancestor of both cells.
+          simulate(widget.outerNode, 'click');
+          expect(widget.selectedCells).toHaveLength(3);
+        });
+
         it('should preserve "command" mode if in a markdown cell', async () => {
           widget.model!.sharedModel.insertCell(0, {
             cell_type: 'markdown',
