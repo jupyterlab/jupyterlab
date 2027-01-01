@@ -35,13 +35,14 @@ const NOTEBOOK_PANEL_NOTEBOOK_CLASS = 'jp-NotebookPanel-notebook';
  */
 export class NotebookPanel extends DocumentWidget<Notebook, INotebookModel> {
   /**
-   * Print using the notebook filename as the document title.
+   * Print using the notebook name, without its extension, as the document title.
    */
   [Printing.symbol](): Printing.OptionalAsyncThunk {
     return async () => {
       const title = document.title;
       const setTitle = () => {
-        document.title = PathExt.basename(this.context.path);
+        const path = this.context.path;
+        document.title = PathExt.basename(path, PathExt.extname(path));
       };
       window.addEventListener('beforeprint', setTitle);
       try {
