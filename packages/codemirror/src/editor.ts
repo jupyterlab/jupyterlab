@@ -119,6 +119,19 @@ export class CodeMirrorEditor implements CodeEditor.IEditor {
   readonly edgeRequested = new Signal<this, CodeEditor.EdgeLocation>(this);
 
   /**
+   * Render all the source as highlighted markup, without editor viewport clipping.
+   */
+  async getStaticContent(): Promise<HTMLElement> {
+    const node = document.createElement('pre');
+    await this._languages.highlight(
+      this.model.sharedModel.getSource(),
+      this._languages.findBest(this.model.mimeType),
+      node
+    );
+    return node;
+  }
+
+  /**
    * The DOM node that hosts the editor.
    */
   readonly host: HTMLElement;

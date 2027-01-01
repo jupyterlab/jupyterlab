@@ -21,7 +21,7 @@ import {
   DEFAULT_OUTPUTS,
   defaultRenderMime
 } from '@jupyterlab/rendermime/lib/testutils';
-import { UUID } from '@lumino/coreutils';
+import { PromiseDelegate, UUID } from '@lumino/coreutils';
 import type { ReadonlyJSONObject } from '@lumino/coreutils';
 import type { Message } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
@@ -175,6 +175,53 @@ describe('outputarea/widget', () => {
   });
 
   describe('OutputArea', () => {
+    describe('#waitForRendering()', () => {
+      it('should wait for an asynchronous output renderer', async () => {
+        const finished = new PromiseDelegate<void>();
+        const registry = rendermime.clone();
+        registry.addFactory(
+          {
+            safe: true,
+            mimeTypes: ['application/test-delayed'],
+            createRenderer: () => {
+              const renderer = new Widget();
+              return Object.assign(renderer, {
+                renderModel: async () => {
+                  await finished.promise;
+                  renderer.node.textContent = 'Rendered widget';
+                }
+              });
+            }
+          },
+          0
+        );
+        const outputModel = new OutputAreaModel({
+          values: [
+            {
+              output_type: 'display_data',
+              metadata: {},
+              data: { 'application/test-delayed': {} }
+            }
+          ]
+        });
+        const area = new OutputArea({
+          model: outputModel,
+          rendermime: registry
+        });
+        let rendered = false;
+        const pending = area.waitForRendering().then(() => {
+          rendered = true;
+        });
+        await Promise.resolve();
+        expect(rendered).toBe(false);
+        finished.resolve();
+        await pending;
+        expect(area.node.textContent).toContain('Rendered widget');
+        area.dispose();
+        outputModel.dispose();
+      });
+    });
+
     describe('#constructor()', () => {
       it('should create an output area widget', () => {
         expect(widget).toBeInstanceOf(OutputArea);

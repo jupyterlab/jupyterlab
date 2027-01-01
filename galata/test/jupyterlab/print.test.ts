@@ -2,39 +2,14 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { expect, test } from '@jupyterlab/galata';
-import * as fs from 'fs';
 import * as path from 'path';
 
 test.use({ autoGoto: false });
 
 const fileName = 'simple_notebook.ipynb';
 
-/**
- * CSS with the fonts which Galata pins, for the printed notebook.
- *
- * The printed notebook does not load the Galata extension, and its sandbox
- * blocks requests for the extension's font files, so the fonts are inlined.
- */
-function pinnedFontsCSS(): string {
-  const fontFaces = [
-    ['DejaVu Sans', 'dejavu-sans'],
-    ['DejaVu Mono', 'dejavu-mono']
-  ].map(([family, name]) => {
-    const file = `@fontsource/${name}/files/${name}-latin-400-normal.woff2`;
-    const data = fs.readFileSync(require.resolve(file)).toString('base64');
-    return `@font-face { font-family: '${family}'; src: url(data:font/woff2;base64,${data}); }`;
-  });
-  return `${fontFaces.join('\n')}
-:root {
-  --jp-ui-font-family: 'DejaVu Sans';
-  --jp-content-font-family: 'DejaVu Sans';
-  --jp-code-font-family-default: 'DejaVu Mono';
-}`;
-}
-
 test.describe('Print layout', () => {
   test('Notebook', async ({ page, tmpPath }) => {
-    await page.emulateMedia({ media: 'print' });
     await page.contents.uploadFile(
       path.resolve(__dirname, `./notebooks/${fileName}`),
       `${tmpPath}/${fileName}`
@@ -52,33 +27,43 @@ test.describe('Print layout', () => {
 
     await page.notebook.run();
 
-    let printedNotebookURL = '';
-    await Promise.all([
-      page.waitForRequest(
-        async request => {
-          const url = request.url();
-          if (url.match(/\/nbconvert\//) !== null) {
-            printedNotebookURL = url;
-            return true;
-          }
-          return false;
-        },
-        { timeout: 1000 }
-      ),
-      page.keyboard.press('Control+P')
-    ]);
+    // Keep the print layout available for capture without opening a native dialog.
+    await page.evaluate(() => {
+      window.print = () => {
+        document.body.dataset.printCalled = 'true';
+      };
+    });
+    const nbconvertRequests: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/nbconvert/')) {
+        nbconvertRequests.push(request.url());
+      }
+    });
 
-    const newPage = await page.context().newPage();
-    // The notebook has no math, so block the scripts that the page loads from
-    // cdnjs: when cdnjs stalls, the page never fires `load`.
-    await newPage.route(/^https:\/\/cdnjs\.cloudflare\.com\//, route =>
-      route.abort()
+    await page.keyboard.press('Control+P');
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-print-called',
+      'true'
     );
+    const notebook = page.locator('.jp-Notebook.jp-mod-printTarget');
+    await expect(notebook).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
 
-    await newPage.goto(printedNotebookURL, { waitUntil: 'load' });
+    try {
+      expect(await notebook.screenshot()).toMatchSnapshot(
+        'printed-notebook.png'
+      );
+    } finally {
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event('afterprint'));
+        delete document.body.dataset.printCalled;
+      });
+      await page.emulateMedia({ media: 'screen' });
+    }
 
-    await newPage.addStyleTag({ content: pinnedFontsCSS() });
-
-    expect(await newPage.screenshot()).toMatchSnapshot('printed-notebook.png');
+    await expect(
+      page.locator('.jp-mod-printTarget, .jp-mod-printAncestor')
+    ).toHaveCount(0);
+    expect(nbconvertRequests).toEqual([]);
   });
 });

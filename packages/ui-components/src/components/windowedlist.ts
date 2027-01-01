@@ -1508,9 +1508,12 @@ export class WindowedList<
         this._removeListeners();
         if (this.viewModel.windowingActive) {
           this._applyWindowingStyles();
-          this.onScroll({ currentTarget: this.node } as any);
+          this._updateTotalSize(true);
+          this.onScroll({
+            currentTarget: this._outerElement
+          } as unknown as Event);
           this._addListeners();
-          // Bail as onScroll will trigger update
+          this.update();
           return;
         } else {
           this._applyNoWindowingStyles();

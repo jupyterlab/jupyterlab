@@ -525,8 +525,139 @@
 /*-----------------------------------------------------------------------------
 | Printing
 |----------------------------------------------------------------------------*/
+
+/* Static source is used only by the print layout. */
+.jp-Notebook .jp-PrintCode {
+  display: none;
+}
+
 @media print {
+  .jp-Notebook.jp-mod-printTarget {
+    --jp-border-color0: var(--md-grey-400, #bdbdbd);
+    --jp-border-color1: var(--md-grey-400, #bdbdbd);
+    --jp-border-color2: var(--md-grey-300, #e0e0e0);
+    --jp-border-color3: var(--md-grey-200, #eee);
+    --jp-ui-font-color0: rgba(0, 0, 0, 1);
+    --jp-ui-font-color1: rgba(0, 0, 0, 0.87);
+    --jp-ui-font-color2: rgba(0, 0, 0, 0.54);
+    --jp-ui-font-color3: rgba(0, 0, 0, 0.38);
+    --jp-content-font-color0: rgba(0, 0, 0, 1);
+    --jp-content-font-color1: rgba(0, 0, 0, 0.87);
+    --jp-content-font-color2: rgba(0, 0, 0, 0.54);
+    --jp-content-font-color3: rgba(0, 0, 0, 0.38);
+    --jp-content-link-color: var(--md-blue-900, #0d47a1);
+    --jp-content-link-visited-color: var(--md-purple-700, #7b1fa2);
+    --jp-layout-color0: white;
+    --jp-layout-color1: white;
+    --jp-layout-color2: var(--md-grey-200, #eee);
+    --jp-layout-color3: var(--md-grey-400, #bdbdbd);
+    --jp-layout-color4: var(--md-grey-600, #757575);
+    --jp-cell-editor-background: var(--md-grey-100, #f5f5f5);
+    --jp-cell-editor-border-color: var(--md-grey-300, #e0e0e0);
+    --jp-rendermime-error-background: #fdd;
+    --jp-rendermime-table-row-background: var(--md-grey-100, #cfd8dc);
+    --jp-rendermime-table-row-hover-background: var(
+      --md-light-blue-50,
+      #e1f5fe
+    );
+    --jp-mirror-editor-keyword-color: #008000;
+    --jp-mirror-editor-atom-color: #88f;
+    --jp-mirror-editor-number-color: #080;
+    --jp-mirror-editor-def-color: #00f;
+    --jp-mirror-editor-variable-color: var(--md-grey-900, #212121);
+    --jp-mirror-editor-variable-2-color: rgb(0, 54, 109);
+    --jp-mirror-editor-variable-3-color: #085;
+    --jp-mirror-editor-punctuation-color: #05a;
+    --jp-mirror-editor-property-color: #05a;
+    --jp-mirror-editor-operator-color: #7800c2;
+    --jp-mirror-editor-comment-color: #408080;
+    --jp-mirror-editor-string-color: #ba2121;
+    --jp-mirror-editor-string-2-color: #708;
+    --jp-mirror-editor-meta-color: #a2f;
+    --jp-mirror-editor-qualifier-color: #555;
+    --jp-mirror-editor-builtin-color: #008000;
+    --jp-mirror-editor-bracket-color: #997;
+    --jp-mirror-editor-tag-color: #170;
+    --jp-mirror-editor-attribute-color: #00c;
+    --jp-mirror-editor-header-color: blue;
+    --jp-mirror-editor-quote-color: #090;
+    --jp-mirror-editor-link-color: #00c;
+    --jp-mirror-editor-error-color: #f00;
+    --jp-mirror-editor-hr-color: #999;
+
+    color-scheme: light;
+    color: var(--jp-content-font-color0);
+    background: var(--jp-layout-color0);
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-PrintCode {
+    display: block;
+    margin: 0;
+    padding: var(--jp-code-padding);
+    font-family: var(--jp-code-font-family);
+    font-size: var(--jp-code-font-size);
+    line-height: var(--jp-code-line-height);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-PrintCode + .jp-InputArea-editor {
+    display: none;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-Cell-outputWrapper,
+  .jp-Notebook.jp-mod-printTarget .jp-OutputArea {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-OutputArea-output {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-OutputArea-output svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-PrintSVGContainer {
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: var(--jp-print-svg-aspect-ratio, auto);
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-Cell-outputArea::after,
+  .jp-Notebook.jp-mod-printTarget .jp-OutputArea-promptOverlay {
+    display: none !important;
+  }
+
   .jp-Notebook .jp-Cell .jp-InputPrompt {
     float: none;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-outer,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-inner,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-viewport {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    contain: none !important;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-Notebook-cell {
+    content-visibility: visible !important;
+    contain: none !important;
+  }
+
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-outer::after,
+  .jp-Notebook.jp-mod-printTarget .jp-WindowedPanel-scrollbar,
+  .jp-Notebook.jp-mod-printTarget .jp-Notebook-footer,
+  .jp-Notebook.jp-mod-printTarget .jp-cell-toolbar,
+  .jp-Notebook.jp-mod-printTarget .jp-cell-menu {
+    display: none !important;
   }
 }
