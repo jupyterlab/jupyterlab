@@ -368,6 +368,13 @@ export class DirListing extends Widget {
       this.translator
     );
     this._sortState = state;
+    // The focused item may now be in another row.
+    const focusIndex = this._sortedItems.findIndex(
+      item => item.path === this._focusPath
+    );
+    if (focusIndex !== -1) {
+      this._focusIndex = focusIndex;
+    }
     this.update();
     this._saveState();
   }
@@ -1300,6 +1307,10 @@ export class DirListing extends Widget {
     const needsResize = nodes.length === 0;
     const content = DOMUtils.findElement(this.node, CONTENT_CLASS);
     const renderer = this._renderer;
+    // Item nodes are reused, so the DOM focus does not move with the item.
+    const active = document.activeElement;
+    const nameHasFocus =
+      content.contains(active) && active?.classList.contains(ITEM_TEXT_CLASS);
 
     this.removeClass(MULTI_SELECTED_CLASS);
     this.removeClass(SELECTED_CLASS);
@@ -1340,6 +1351,9 @@ export class DirListing extends Widget {
         if (i === this._focusIndex) {
           nameNode.setAttribute('tabIndex', '0');
           nameNode.setAttribute('role', 'button');
+          if (nameHasFocus) {
+            nameNode.focus({ preventScroll: true });
+          }
         } else {
           nameNode.setAttribute('tabIndex', '-1');
           nameNode.removeAttribute('role');
