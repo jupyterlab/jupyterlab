@@ -161,6 +161,21 @@ export namespace TableOfContents {
   };
 
   /**
+   * A literal or math part of a heading text.
+   */
+  export interface IHeadingSegment {
+    /**
+     * Segment text, including the delimiters of a math segment.
+     */
+    text: string;
+
+    /**
+     * Whether the segment is math to typeset.
+     */
+    math?: boolean;
+  }
+
+  /**
    * Interface describing a heading.
    */
   export interface IHeading {
@@ -168,6 +183,22 @@ export namespace TableOfContents {
      * Heading text.
      */
     text: string;
+
+    /**
+     * Heading text split into literal and math segments, when the
+     * distinction is known, as for Markdown headings.
+     *
+     * Concatenating the segment texts gives `text`. Only math
+     * segments are typeset, so dollars in literal text, such as in
+     * code spans or escaped dollars, stay literal.
+     */
+    segments?: IHeadingSegment[];
+
+    /**
+     * How math was recognized when parsing this heading, so that
+     * its math segments can be typeset with the same options.
+     */
+    mathParseOptions?: IRenderMime.ILatexTypesetter.IMathParseOptions;
 
     /**
      * HTML heading level.
