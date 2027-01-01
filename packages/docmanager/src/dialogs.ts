@@ -5,7 +5,7 @@ import { Dialog, showDialog, showErrorMessage } from '@jupyterlab/apputils';
 import type { DocumentRegistry } from '@jupyterlab/docregistry';
 import { PathExt } from '@jupyterlab/coreutils';
 import type { Contents } from '@jupyterlab/services';
-import type { ITranslator } from '@jupyterlab/translation';
+import type { ITranslator, TranslationBundle } from '@jupyterlab/translation';
 import { nullTranslator } from '@jupyterlab/translation';
 import type { JSONObject } from '@lumino/coreutils';
 import { Widget } from '@lumino/widgets';
@@ -200,6 +200,48 @@ export function renameDialog(
 }
 
 /**
+ * shouldOverwriteOrRename funtion Widget, contruct html code ui for this function.
+ */
+class RenameConflictDialogBody extends Widget {
+  readonly inputNode: HTMLInputElement;
+  readonly statusNode: HTMLElement;
+
+  constructor(oldName: string, newName: string, translator: TranslationBundle) {
+    super({ node: document.createElement('div') });
+
+    this.addClass('jp-RenameConflictDialog');
+
+    const currentLabel = document.createElement('label');
+    currentLabel.textContent = translator.__('Current filename');
+
+    const currentName = document.createElement('div');
+    currentName.textContent = oldName;
+
+    const newLabel = document.createElement('label');
+    newLabel.textContent = translator.__('New filename');
+
+    this.inputNode = document.createElement('input');
+    this.inputNode.type = 'text';
+    this.inputNode.value = newName;
+    this.inputNode.className = 'jp-mod-styled';
+
+    this.statusNode = document.createElement('div');
+    this.statusNode.className = 'jp-RenameConflictDialog-status';
+
+    this.node.append(
+      currentLabel,
+      currentName,
+      newLabel,
+      this.inputNode,
+      this.statusNode
+    );
+  }
+
+  getValue(): string {
+    return this.inputNode.value.trim();
+  }
+}
+/**
  * Rename a file, asking for confirmation if it is overwriting another.
  */
 export function renameFile(
@@ -209,33 +251,188 @@ export function renameFile(
 ): Promise<Contents.IModel | null> {
   return manager.rename(oldPath, newPath).catch(async error => {
     if (error?.response?.status !== 409) {
-      // if it's not caused by an already existing file, rethrow
       throw error;
     }
 
-    // Overwriting a directory would replace its content instead of merging
-    // into it, so keep the error.
+    // Do not allow overwriting directories.
     const existing = await manager.services.contents
       .get(newPath, { content: false })
       .catch(() => null);
+
     if (existing?.type === 'directory') {
       throw error;
     }
 
-    // otherwise, ask for confirmation
-    return shouldOverwrite(newPath).then((value: boolean) => {
-      if (value) {
-        return manager.overwrite(oldPath, newPath);
-      }
-      return Promise.reject('File not renamed');
-    });
+    // Open the rename/overwrite dialog.
+    return shouldOverwriteOrRename(manager, oldPath, newPath);
   });
 }
-
 /**
- * Ask the user whether to overwrite a file.
+ * Ask the user whether to overwrite a file Or rename.
  */
-export function shouldOverwrite(
+export function shouldOverwriteOrRename(
+  manager: IDocumentManager,
+  oldPath: string,
+  newPath: string,
+  translator: ITranslator = nullTranslator
+): Promise<Contents.IModel | null> {
+  const trans = translator.load('jupyterlab');
+
+  const oldName = PathExt.basename(oldPath);
+  const newName = PathExt.basename(newPath);
+
+  const body = new RenameConflictDialogBody(oldName, newName, trans);
+
+  const renameButton = Dialog.okButton({
+    label: trans.__('Rename'),
+    ariaLabel: trans.__('Rename File')
+  });
+
+  const overwriteButton = Dialog.warnButton({
+    label: trans.__('Overwrite'),
+    ariaLabel: trans.__('Overwrite Existing File')
+  });
+
+  const dialog = new Dialog({
+    title: trans.__('Rename file'),
+    body,
+    buttons: [Dialog.cancelButton(), renameButton, overwriteButton],
+    focusNodeSelector: 'input',
+    defaultButton: 1,
+    hasClose: false
+  });
+
+  const answer = Private.overwritePrompts.then(async () => {
+    const resultPromise = dialog.launch();
+
+    await dialog.ready;
+
+    const buttons = dialog.node.querySelectorAll<HTMLButtonElement>('button');
+
+    const renameNode = buttons[1];
+    const overwriteNode = buttons[2];
+
+    let requestId = 0;
+
+    const updateState = async (): Promise<void> => {
+      const currentRequest = ++requestId;
+      const name = body.getValue();
+
+      // Invalid or unchanged names cannot be submitted.
+      if (!isValidFileName(name) || name === oldName) {
+        renameNode.disabled = true;
+        overwriteNode.disabled = true;
+
+        body.statusNode.textContent = trans.__('Enter a valid new filename.');
+
+        return;
+      }
+
+      const destination = PathExt.join(PathExt.dirname(oldPath), name);
+
+      try {
+        const item = await manager.services.contents.get(destination, {
+          content: false
+        });
+
+        // Ignore an outdated asynchronous response.
+        if (currentRequest !== requestId) {
+          return;
+        }
+
+        if (item.type === 'directory') {
+          renameNode.disabled = true;
+          overwriteNode.disabled = true;
+
+          body.statusNode.textContent = trans.__(
+            'A directory with this name already exists.'
+          );
+
+          return;
+        }
+
+        // Existing file: only Overwrite is enabled.
+        renameNode.disabled = true;
+        overwriteNode.disabled = false;
+
+        body.statusNode.textContent = trans.__(
+          'A file with this name already exists.'
+        );
+      } catch (error) {
+        if (currentRequest !== requestId) {
+          return;
+        }
+
+        const statusCode = (error as { response?: { status?: number } })
+          ?.response?.status;
+
+        if (statusCode === 404) {
+          // New filename: only Rename is enabled.
+          renameNode.disabled = false;
+          overwriteNode.disabled = true;
+
+          body.statusNode.textContent = trans.__('This filename is available.');
+        } else {
+          renameNode.disabled = true;
+          overwriteNode.disabled = true;
+
+          body.statusNode.textContent = trans.__(
+            'Unable to check whether this filename exists.'
+          );
+        }
+      }
+    };
+
+    body.inputNode.addEventListener('input', () => {
+      void updateState();
+    });
+
+    // Initial state: check the conflicting filename.
+    await updateState();
+
+    const result = await resultPromise;
+
+    if (!result.button.accept || !result.value) {
+      return null;
+    }
+
+    const finalName = result.value.trim();
+
+    if (!isValidFileName(finalName) || finalName === oldName) {
+      return null;
+    }
+
+    const finalPath = PathExt.join(PathExt.dirname(oldPath), finalName);
+
+    if (result.button.label === overwriteButton.label) {
+      // Verify the destination again before replacing it.
+      const latest = await manager.services.contents.get(finalPath, {
+        content: false
+      });
+
+      if (latest.type === 'directory') {
+        throw new Error(trans.__('Cannot overwrite a directory.'));
+      }
+
+      return manager.overwrite(oldPath, finalPath);
+    }
+
+    // Rename selected.
+    return manager.rename(oldPath, finalPath);
+  });
+
+  // Keep the existing overwrite-dialog queue working.
+  Private.overwritePrompts = answer.then(
+    () => true,
+    () => false
+  );
+
+  return answer;
+}
+/**
+ * Ask the user whether to overwrite an existing file during upload.
+ */
+export function shouldOverwriteUpload(
   path: string,
   translator?: ITranslator
 ): Promise<boolean> {
