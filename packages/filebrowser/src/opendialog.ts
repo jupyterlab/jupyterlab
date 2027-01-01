@@ -72,6 +72,14 @@ export namespace FileDialog {
      * Text to display above the file browser.
      */
     label?: string;
+
+    /**
+     * Whether to show hidden files and directories in the dialog.
+     *
+     * Defaults to `false`. The server must also serve hidden content,
+     * for example with `ContentsManager.allow_hidden` enabled.
+     */
+    includeHiddenFiles?: boolean;
   }
 
   /**
@@ -147,7 +155,8 @@ class OpenDialog extends Dialog<Contents.IModel[]> {
       options.root,
       options.label,
       true,
-      handleOpenFile
+      handleOpenFile,
+      options.includeHiddenFiles
     );
 
     super({
@@ -181,7 +190,8 @@ class OpenDialogBody
     root?: string,
     label?: string,
     filterDirectories?: boolean,
-    handleOpenFile?: (path: string) => void
+    handleOpenFile?: (path: string) => void,
+    includeHiddenFiles?: boolean
   ) {
     super();
     translator = translator ?? nullTranslator;
@@ -197,7 +207,8 @@ class OpenDialogBody
       defaultPath,
       root,
       filterDirectories,
-      handleOpenFile
+      handleOpenFile,
+      includeHiddenFiles
     )
       .then(browser => {
         this._browser = browser;
@@ -335,7 +346,8 @@ namespace Private {
     defaultPath?: string,
     root?: string,
     filterDirectories?: boolean,
-    handleOpenFile?: (path: string) => void
+    handleOpenFile?: (path: string) => void,
+    includeHiddenFiles?: boolean
   ): Promise<FileBrowser> => {
     translator = translator || nullTranslator;
     const model = new FilterFileBrowserModel({
@@ -345,7 +357,8 @@ namespace Private {
       driveName: options.driveName,
       refreshInterval: options.refreshInterval,
       root,
-      filterDirectories
+      filterDirectories,
+      includeHiddenFiles
     });
 
     const widget = new FileBrowser({
