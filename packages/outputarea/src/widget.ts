@@ -1339,6 +1339,11 @@ export class Stdin extends Widget implements IStdin {
     const input = this._input;
 
     if (event.type === 'keydown') {
+      if (event.isComposing || event.keyCode === 229) {
+        // The keystroke belongs to an IME composition (for example,
+        // Enter confirming a conversion); do not act on it.
+        return;
+      }
       if (event.key === 'Enter') {
         this.resetSearch();
 

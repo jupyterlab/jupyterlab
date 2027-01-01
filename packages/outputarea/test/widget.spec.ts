@@ -4,15 +4,12 @@
 import type { SessionContext } from '@jupyterlab/apputils';
 import { Sanitizer } from '@jupyterlab/apputils';
 import { createSessionContext } from '@jupyterlab/apputils/lib/testutils';
-import type {
-  IOutputAreaModel,
-  IPageHandler,
-  Stdin
-} from '@jupyterlab/outputarea';
+import type { IOutputAreaModel, IPageHandler } from '@jupyterlab/outputarea';
 import {
   OutputArea,
   OutputAreaModel,
-  SimplifiedOutputArea
+  SimplifiedOutputArea,
+  Stdin
 } from '@jupyterlab/outputarea';
 import type { Kernel } from '@jupyterlab/services';
 import { KernelManager, KernelMessage } from '@jupyterlab/services';
@@ -974,6 +971,45 @@ describe('outputarea/widget', () => {
         expect(OutputArea.defaultContentFactory).toBeInstanceOf(
           OutputArea.ContentFactory
         );
+      });
+    });
+  });
+
+  describe('Stdin', () => {
+    describe('#handleEvent()', () => {
+      it('should not submit on Enter during IME composition', () => {
+        const sendInputReply = jest.fn();
+        const stdin = new Stdin({
+          prompt: 'Name:',
+          password: false,
+          future: { sendInputReply } as unknown as Kernel.IShellFuture<
+            KernelMessage.IExecuteRequestMsg,
+            KernelMessage.IExecuteReplyMsg
+          >,
+          parent_header: {
+            date: '',
+            msg_id: '',
+            msg_type: 'input_request',
+            session: '',
+            username: '',
+            version: ''
+          }
+        });
+        const input = stdin.node.querySelector('input')!;
+        input.value = 'converted text';
+
+        stdin.handleEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', isComposing: true })
+        );
+        expect(sendInputReply).not.toHaveBeenCalled();
+
+        stdin.handleEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        expect(sendInputReply).toHaveBeenCalledTimes(1);
+        expect(sendInputReply.mock.calls[0][0]).toEqual({
+          status: 'ok',
+          value: 'converted text'
+        });
+        stdin.dispose();
       });
     });
   });
