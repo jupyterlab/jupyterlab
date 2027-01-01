@@ -793,6 +793,7 @@ front: matter
           [
             {
               text: 'Revenue ($M)',
+              segments: [{ text: 'Revenue ($M)' }],
               level: 2,
               line: 0,
               raw: '## Revenue ($M)',
@@ -806,6 +807,7 @@ front: matter
           [
             {
               text: 'Pricing (US$)',
+              segments: [{ text: 'Pricing (US$)' }],
               level: 1,
               line: 0,
               raw: 'Pricing (US$)\n===',
@@ -909,6 +911,66 @@ front: matter
         ]
       ])(
         'should keep literal dollars out of the math segments in %s',
+        async (src, headers) => {
+          expect(await tocHeadings(src)).toEqual(headers);
+        }
+      );
+
+      it.each<[string, TableOfContentsUtils.Markdown.IMarkdownHeading[]]>([
+        // Math delimiters in a code span are not typeset in the
+        // rendered heading, so they stay literal here too.
+        [
+          '# Title `\\\\(x\\\\)`',
+          [
+            {
+              text: 'Title \\(x\\)',
+              segments: [{ text: 'Title \\(x\\)' }],
+              level: 1,
+              line: 0,
+              raw: '# Title `\\\\(x\\\\)`',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        // Literal `@@0@@` text is stored alongside the math, but
+        // only the `$x$` after it is an equation.
+        [
+          '# `@@0@@` and $x$',
+          [
+            {
+              text: '@@0@@ and $x$',
+              segments: [
+                { text: '@@0@@ and ' },
+                { text: '$x$', math: true }
+              ],
+              level: 1,
+              line: 0,
+              raw: '# `@@0@@` and $x$',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        [
+          '# `\\\\(x\\\\)` and \\\\(y\\\\)',
+          [
+            {
+              text: '\\(x\\) and \\(y\\)',
+              segments: [
+                { text: '\\(x\\) and ' },
+                { text: '\\(y\\)', math: true }
+              ],
+              level: 1,
+              line: 0,
+              raw: '# `\\\\(x\\\\)` and \\\\(y\\\\)',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ]
+      ])(
+        'should keep code-span text out of the math segments in %s',
         async (src, headers) => {
           expect(await tocHeadings(src)).toEqual(headers);
         }

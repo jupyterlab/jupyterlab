@@ -373,8 +373,10 @@ function cleanTitle(heading: string): string {
  * Split a rendered heading into literal and math segments.
  *
  * The math hidden by `removeMath` is still present as `@@n@@`
- * placeholders in the heading element; every other text node,
- * including code spans, is literal.
+ * placeholders in the heading element; every other text node is
+ * literal. A placeholder inside a code span or `pre` element is
+ * literal too, as is a stored `@@n@@` that was literal text in
+ * the source, since neither is typeset in the rendered heading.
  */
 function headingSegments(
   element: Element,
@@ -392,7 +394,7 @@ function headingSegments(
       segments.push(isMath ? { text, math: true } : { text });
     }
   };
-  const visit = (node: Node): void => {
+  const visit = (node: Node, literal: boolean): void => {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent ?? '';
       const placeholder = /@@(\d+)@@/g;
@@ -408,15 +410,20 @@ function headingSegments(
           continue;
         }
         push(text.slice(index, match.index));
-        push(mathText(source), true);
+        // `removeMath` stores literal `@@n@@` text in the same
+        // array as math; only the latter is typeset, and neither
+        // is typeset inside code or `pre` elements.
+        push(mathText(source), !literal && !/^@@\d+@@$/.test(source));
         index = placeholder.lastIndex;
       }
       push(text.slice(index));
     } else {
-      node.childNodes.forEach(visit);
+      const childLiteral =
+        literal || node.nodeName === 'CODE' || node.nodeName === 'PRE';
+      node.childNodes.forEach(child => visit(child, childLiteral));
     }
   };
-  visit(element);
+  visit(element, false);
 
   // Trim the heading text, as `textContent.trim()` did.
   const trimmed = segments.filter(segment => segment.text.length > 0);
