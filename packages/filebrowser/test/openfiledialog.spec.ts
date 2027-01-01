@@ -471,5 +471,47 @@ describe('@jupyterlab/filebrowser', () => {
 
       document.body.removeChild(node);
     });
+
+    it('should show hidden directories when includeHiddenFiles is true', async () => {
+      const contents = serviceManager.contents;
+      const hidden = await contents.newUntitled({
+        type: 'directory',
+        path: testDirectory
+      });
+      const hiddenPath = `${testDirectory}/.hidden-directory`;
+      await contents.rename(hidden.path, hiddenPath);
+
+      const node = document.createElement('div');
+      document.body.appendChild(node);
+
+      const dialog = FileDialog.getExistingDirectory({
+        manager,
+        title: 'Select a folder',
+        host: node,
+        defaultPath: testDirectory,
+        includeHiddenFiles: true
+      });
+
+      await waitForDialog();
+      await framePromise();
+
+      const listing = node.getElementsByClassName('jp-DirListing-content')[0];
+      expect(listing).toBeTruthy();
+
+      let items = listing.getElementsByTagName('li');
+      let counter = 0;
+      while (items.length === 0 && counter < 100) {
+        await sleep(10);
+        items = listing.getElementsByTagName('li');
+        counter++;
+      }
+
+      expect(listing.textContent).toContain('.hidden-directory');
+
+      await dismissDialog();
+      await dialog;
+      document.body.removeChild(node);
+      await contents.delete(hiddenPath);
+    });
   });
 });
