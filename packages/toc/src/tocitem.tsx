@@ -62,25 +62,60 @@ export class TableOfContentsItem extends React.PureComponent<
       return;
     }
     const { heading, latexTypesetter } = this.props;
+    const key = JSON.stringify([
+      heading.text,
+      heading.segments ?? null,
+      heading.mathParseOptions ?? null
+    ]);
     if (
-      this._renderedText === heading.text &&
+      this._renderedKey === key &&
       this._renderedTypesetter === latexTypesetter
     ) {
       return;
     }
-    this._renderedText = heading.text;
+    this._renderedKey = key;
     this._renderedTypesetter = latexTypesetter;
-    node.textContent = heading.text;
-    if (latexTypesetter) {
-      const result = latexTypesetter.typeset(node);
-      if (result instanceof Promise) {
-        result.catch(console.warn);
+    node.textContent = '';
+    if (!heading.segments) {
+      node.textContent = heading.text;
+      if (latexTypesetter) {
+        const result = latexTypesetter.typeset(node);
+        if (result instanceof Promise) {
+          result.catch(console.warn);
+        }
+      }
+      return;
+    }
+    // Typeset only the math segments: literal text can contain
+    // dollars, as in code spans or escaped dollars, that are not
+    // equations and must not be paired up by the typesetter.
+    const mathNodes: HTMLSpanElement[] = [];
+    for (const segment of heading.segments) {
+      if (segment.math) {
+        const span = document.createElement('span');
+        span.textContent = segment.text;
+        node.appendChild(span);
+        mathNodes.push(span);
+      } else {
+        node.appendChild(document.createTextNode(segment.text));
       }
     }
+    if (!latexTypesetter || mathNodes.length === 0) {
+      return;
+    }
+    const typesetter = heading.mathParseOptions
+      ? (latexTypesetter.withParseOptions?.(heading.mathParseOptions) ??
+        latexTypesetter)
+      : latexTypesetter;
+    void (async () => {
+      for (const mathNode of mathNodes) {
+        await typesetter.typeset(mathNode);
+      }
+    })().catch(console.warn);
   }
 
   private _headingNode: HTMLSpanElement | null = null;
-  private _renderedText: string | null = null;
+  private _renderedKey: string | null = null;
   private _renderedTypesetter?: IRenderMime.ILatexTypesetter | null;
 
   /**
