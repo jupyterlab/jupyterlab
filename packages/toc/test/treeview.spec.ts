@@ -32,7 +32,7 @@ describe('TableOfContentsWidget', () => {
         placeholderHeadline: 'No Headings',
         placeholderText: 'No headings',
         latexTypesetter: { typeset }
-      } as unknown as TableOfContents.IOptions);
+      });
 
       Widget.attach(widget, document.body);
       await framePromise();
@@ -55,7 +55,7 @@ describe('TableOfContentsWidget', () => {
         placeholderHeadline: 'No Headings',
         placeholderText: 'No headings',
         latexTypesetter: { typeset }
-      } as unknown as TableOfContents.IOptions);
+      });
 
       Widget.attach(widget, document.body);
       await framePromise();

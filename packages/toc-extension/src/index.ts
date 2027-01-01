@@ -11,6 +11,7 @@ import type {
   JupyterFrontEndPlugin
 } from '@jupyterlab/application';
 import { ILabShell, ILayoutRestorer } from '@jupyterlab/application';
+import { ILatexTypesetter } from '@jupyterlab/rendermime';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import {
   ITableOfContentsRegistry,
@@ -66,6 +67,7 @@ namespace ToolbarItemIDs {
  * @param restorer - application layout restorer
  * @param labShell - Jupyter lab shell
  * @param settingRegistry - setting registry
+ * @param latexTypesetter - typesetter for equations in headings
  * @returns table of contents registry
  */
 async function activateTOC(
@@ -74,13 +76,17 @@ async function activateTOC(
   translator?: ITranslator | null,
   restorer?: ILayoutRestorer | null,
   labShell?: ILabShell | null,
-  settingRegistry?: ISettingRegistry | null
+  settingRegistry?: ISettingRegistry | null,
+  latexTypesetter?: ILatexTypesetter | null
 ): Promise<ITableOfContentsTracker> {
   const trans = (translator ?? nullTranslator).load('jupyterlab');
   let configuration = { ...TableOfContents.defaultConfig };
 
   // Create the ToC widget:
-  const toc = new TableOfContentsPanel(translator ?? undefined);
+  const toc = new TableOfContentsPanel(
+    translator ?? undefined,
+    latexTypesetter
+  );
   toc.title.icon = tocIcon;
   toc.title.dataset = {
     ...toc.title.dataset,
@@ -411,7 +417,13 @@ const tracker: JupyterFrontEndPlugin<ITableOfContentsTracker> = {
   autoStart: true,
   provides: ITableOfContentsTracker,
   requires: [ITableOfContentsRegistry],
-  optional: [ITranslator, ILayoutRestorer, ILabShell, ISettingRegistry],
+  optional: [
+    ITranslator,
+    ILayoutRestorer,
+    ILabShell,
+    ISettingRegistry,
+    ILatexTypesetter
+  ],
   activate: activateTOC
 };
 

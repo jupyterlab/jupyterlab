@@ -10,6 +10,9 @@
       "path": "../application"
     },
     {
+      "path": "../rendermime"
+    },
+    {
       "path": "../settingregistry"
     },
     {

@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { ToolbarRegistry } from '@jupyterlab/apputils';
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { IObservableList } from '@jupyterlab/observables';
 import type { VDomRenderer } from '@jupyterlab/ui-components';
 import type { JSONObject } from '@lumino/coreutils';
@@ -308,6 +309,12 @@ export namespace TableOfContents {
      * If no headings are present, text to display as a placeholder
      */
     placeholderText: string;
+
+    /**
+     * Typesetter used to render equations in headings of notebook,
+     * Markdown and LaTeX documents, if available.
+     */
+    latexTypesetter?: IRenderMime.ILatexTypesetter | null;
   }
 
   /**

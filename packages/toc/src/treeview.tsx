@@ -1,6 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { VDomRenderer } from '@jupyterlab/ui-components';
 import * as React from 'react';
 import { TableOfContentsTree } from './toctree';
@@ -19,6 +20,7 @@ export class TableOfContentsWidget extends VDomRenderer<TableOfContents.IModel<T
     super(options.model);
     this._placeholderHeadline = options.placeholderHeadline;
     this._placeholderText = options.placeholderText;
+    this._latexTypesetter = options.latexTypesetter ?? null;
   }
 
   /**
@@ -39,8 +41,21 @@ export class TableOfContentsWidget extends VDomRenderer<TableOfContents.IModel<T
       );
     }
 
+    // Only typeset headings of documents whose headings are prose.
+    // Headings of code documents are symbol names, in which a `$`
+    // does not start an equation.
+    const latexTypesetter = [
+      'notebook',
+      'markdown',
+      'markdown-viewer',
+      'latex'
+    ].includes(this.model.documentType)
+      ? this._latexTypesetter
+      : null;
+
     return (
       <TableOfContentsTree
+        latexTypesetter={latexTypesetter}
         activeHeading={this.model.activeHeading}
         documentType={this.model.documentType}
         headings={this.model.headings}
@@ -56,4 +71,5 @@ export class TableOfContentsWidget extends VDomRenderer<TableOfContents.IModel<T
 
   readonly _placeholderHeadline: string;
   readonly _placeholderText: string;
+  private _latexTypesetter: IRenderMime.ILatexTypesetter | null;
 }
