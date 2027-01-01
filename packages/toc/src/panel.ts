@@ -3,6 +3,7 @@
  * Distributed under the terms of the Modified BSD License.
  */
 
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { ITranslator } from '@jupyterlab/translation';
 import { SidePanel } from '@jupyterlab/ui-components';
 import { Panel, Widget } from '@lumino/widgets';
@@ -18,8 +19,12 @@ export class TableOfContentsPanel extends SidePanel {
    * Constructor
    *
    * @param translator - Translator tool
+   * @param latexTypesetter - Typesetter for equations in headings
    */
-  constructor(translator?: ITranslator) {
+  constructor(
+    translator?: ITranslator,
+    latexTypesetter?: IRenderMime.ILatexTypesetter | null
+  ) {
     super({ content: new Panel(), translator });
     this._model = null;
 
@@ -32,7 +37,8 @@ export class TableOfContentsPanel extends SidePanel {
       placeholderHeadline: this._trans.__('No Headings'),
       placeholderText: this._trans.__(
         'The table of contents shows headings in notebooks and supported files.'
-      )
+      ),
+      latexTypesetter
     });
     this._treeview.addClass('jp-TableOfContents-tree');
     this.content.addWidget(this._treeview);

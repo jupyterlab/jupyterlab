@@ -1,6 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import * as React from 'react';
 import type { TableOfContents } from './tokens';
 import type { TreeItemElement } from '@jupyter/react-components';
@@ -20,6 +21,11 @@ export interface ITableOfContentsItemsProps {
   heading: TableOfContents.IHeading;
 
   /**
+   * Typesetter used to render equations in the heading, if available.
+   */
+  latexTypesetter?: IRenderMime.ILatexTypesetter | null;
+
+  /**
    * On `mouse-down` event callback.
    */
   onMouseDown: (heading: TableOfContents.IHeading) => void;
@@ -36,6 +42,82 @@ export interface ITableOfContentsItemsProps {
 export class TableOfContentsItem extends React.PureComponent<
   React.PropsWithChildren<ITableOfContentsItemsProps>
 > {
+  componentDidMount(): void {
+    this._renderHeading();
+  }
+
+  componentDidUpdate(): void {
+    this._renderHeading();
+  }
+
+  /**
+   * Write the heading text into its node and typeset equations in it.
+   *
+   * The node is not managed by React, because the typesetter replaces
+   * the equation source with rendered output.
+   */
+  private _renderHeading(): void {
+    const node = this._headingNode;
+    if (!node) {
+      return;
+    }
+    const { heading, latexTypesetter } = this.props;
+    const key = JSON.stringify([
+      heading.text,
+      heading.segments ?? null,
+      heading.mathParseOptions ?? null
+    ]);
+    if (
+      this._renderedKey === key &&
+      this._renderedTypesetter === latexTypesetter
+    ) {
+      return;
+    }
+    this._renderedKey = key;
+    this._renderedTypesetter = latexTypesetter;
+    node.textContent = '';
+    if (!heading.segments) {
+      node.textContent = heading.text;
+      if (latexTypesetter) {
+        const result = latexTypesetter.typeset(node);
+        if (result instanceof Promise) {
+          result.catch(console.warn);
+        }
+      }
+      return;
+    }
+    // Typeset only the math segments: literal text can contain
+    // dollars, as in code spans or escaped dollars, that are not
+    // equations and must not be paired up by the typesetter.
+    const mathNodes: HTMLSpanElement[] = [];
+    for (const segment of heading.segments) {
+      if (segment.math) {
+        const span = document.createElement('span');
+        span.textContent = segment.text;
+        node.appendChild(span);
+        mathNodes.push(span);
+      } else {
+        node.appendChild(document.createTextNode(segment.text));
+      }
+    }
+    if (!latexTypesetter || mathNodes.length === 0) {
+      return;
+    }
+    const typesetter = heading.mathParseOptions
+      ? (latexTypesetter.withParseOptions?.(heading.mathParseOptions) ??
+        latexTypesetter)
+      : latexTypesetter;
+    void (async () => {
+      for (const mathNode of mathNodes) {
+        await typesetter.typeset(mathNode);
+      }
+    })().catch(console.warn);
+  }
+
+  private _headingNode: HTMLSpanElement | null = null;
+  private _renderedKey: string | null = null;
+  private _renderedTypesetter?: IRenderMime.ILatexTypesetter | null;
+
   /**
    * Renders a table of contents entry.
    *
@@ -86,7 +168,11 @@ export class TableOfContentsItem extends React.PureComponent<
             {...heading.dataset}
           >
             {heading.prefix}
-            {heading.text}
+            <span
+              ref={node => {
+                this._headingNode = node;
+              }}
+            />
           </span>
         </div>
         {children}

@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import { TreeView } from '@jupyter/react-components';
+import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import * as React from 'react';
 import { TableOfContentsItem } from './tocitem';
 import type { TableOfContents } from './tokens';
@@ -30,6 +31,10 @@ export interface ITableOfContentsTreeProps {
    * Collapse heading callback.
    */
   onCollapseChange: (heading: TableOfContents.IHeading) => void;
+  /**
+   * Typesetter used to render equations in headings, if available.
+   */
+  latexTypesetter?: IRenderMime.ILatexTypesetter | null;
 }
 
 /**
@@ -81,6 +86,7 @@ export class TableOfContentsTree extends React.PureComponent<ITableOfContentsTre
             !!this.props.activeHeading && current === this.props.activeHeading
           }
           heading={current}
+          latexTypesetter={this.props.latexTypesetter}
           onMouseDown={this.props.setActiveHeading}
           onCollapse={this.props.onCollapseChange}
         >

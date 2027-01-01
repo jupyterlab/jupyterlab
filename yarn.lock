@@ -4201,6 +4201,7 @@ __metadata:
   resolution: "@jupyterlab/toc-extension@workspace:packages/toc-extension"
   dependencies:
     "@jupyterlab/application": ^4.7.0
+    "@jupyterlab/rendermime": ^4.7.0
     "@jupyterlab/settingregistry": ^4.7.0
     "@jupyterlab/toc": ^6.7.0
     "@jupyterlab/translation": ^4.7.0

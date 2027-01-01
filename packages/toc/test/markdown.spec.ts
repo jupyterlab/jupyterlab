@@ -648,6 +648,10 @@ front: matter
           [
             {
               text: 'Title $x=1$',
+              segments: [
+                { text: 'Title ' },
+                { text: '$x=1$', math: true }
+              ],
               level: 1,
               line: 0,
               raw: '# Title $x=1$',
@@ -662,6 +666,10 @@ front: matter
           [
             {
               text: 'Case $n > 0$',
+              segments: [
+                { text: 'Case ' },
+                { text: '$n > 0$', math: true }
+              ],
               level: 1,
               line: 0,
               raw: '# Case $n > 0$',
@@ -676,6 +684,10 @@ front: matter
           [
             {
               text: 'Title $x*y*z$',
+              segments: [
+                { text: 'Title ' },
+                { text: '$x*y*z$', math: true }
+              ],
               level: 1,
               line: 0,
               raw: '# Title $x*y*z$',
@@ -718,6 +730,7 @@ front: matter
           [
             {
               text: '$$\nx = 1\n$$',
+              segments: [{ text: '$$\nx = 1\n$$', math: true }],
               level: 2,
               line: 0,
               raw: '$$\nx = 1\n$$\n---',
@@ -732,6 +745,12 @@ front: matter
           [
             {
               text: '$$\n\\text{This}\n=\n\\text{broken.}\n$$',
+              segments: [
+                {
+                  text: '$$\n\\text{This}\n=\n\\text{broken.}\n$$',
+                  math: true
+                }
+              ],
               level: 2,
               line: 0,
               raw: '$$\n\\text{This}\n=\n\\text{broken.}\n$$\n---',
@@ -774,6 +793,7 @@ front: matter
           [
             {
               text: 'Revenue ($M)',
+              segments: [{ text: 'Revenue ($M)' }],
               level: 2,
               line: 0,
               raw: '## Revenue ($M)',
@@ -787,6 +807,7 @@ front: matter
           [
             {
               text: 'Pricing (US$)',
+              segments: [{ text: 'Pricing (US$)' }],
               level: 1,
               line: 0,
               raw: 'Pricing (US$)\n===',
@@ -808,6 +829,8 @@ front: matter
           [
             {
               text: 'Prices from $5 up to $10',
+              segments: [{ text: 'Prices from $5 up to $10' }],
+              mathParseOptions: { dollarInlineMath: false },
               level: 2,
               line: 0,
               raw: '## Prices from $5 *up to* $10',
@@ -823,6 +846,133 @@ front: matter
           expect(await tocHeadings(src, { dollarInlineMath: false })).toEqual(
             headers
           );
+        }
+      );
+
+      it.each<[string, TableOfContentsUtils.Markdown.IMarkdownHeading[]]>([
+        [
+          '# The `$HOME` variable',
+          [
+            {
+              text: 'The $HOME variable',
+              segments: [{ text: 'The $HOME variable' }],
+              level: 1,
+              line: 0,
+              raw: '# The `$HOME` variable',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        [
+          '# Costs \\$5 and \\$10',
+          [
+            {
+              text: 'Costs $5 and $10',
+              segments: [{ text: 'Costs $5 and $10' }],
+              level: 1,
+              line: 0,
+              raw: '# Costs \\$5 and \\$10',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        [
+          '# The `$x$` variable and $y$',
+          [
+            {
+              text: 'The $x$ variable and $y$',
+              segments: [
+                { text: 'The $x$ variable and ' },
+                { text: '$y$', math: true }
+              ],
+              level: 1,
+              line: 0,
+              raw: '# The `$x$` variable and $y$',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        [
+          '# Title \\\\(x\\\\)',
+          [
+            {
+              text: 'Title \\(x\\)',
+              segments: [{ text: 'Title ' }, { text: '\\(x\\)', math: true }],
+              level: 1,
+              line: 0,
+              raw: '# Title \\\\(x\\\\)',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ]
+      ])(
+        'should keep literal dollars out of the math segments in %s',
+        async (src, headers) => {
+          expect(await tocHeadings(src)).toEqual(headers);
+        }
+      );
+
+      it.each<[string, TableOfContentsUtils.Markdown.IMarkdownHeading[]]>([
+        // Math delimiters in a code span are not typeset in the
+        // rendered heading, so they stay literal here too.
+        [
+          '# Title `\\\\(x\\\\)`',
+          [
+            {
+              text: 'Title \\(x\\)',
+              segments: [{ text: 'Title \\(x\\)' }],
+              level: 1,
+              line: 0,
+              raw: '# Title `\\\\(x\\\\)`',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        // Literal `@@0@@` text is stored alongside the math, but
+        // only the `$x$` after it is an equation.
+        [
+          '# `@@0@@` and $x$',
+          [
+            {
+              text: '@@0@@ and $x$',
+              segments: [
+                { text: '@@0@@ and ' },
+                { text: '$x$', math: true }
+              ],
+              level: 1,
+              line: 0,
+              raw: '# `@@0@@` and $x$',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ],
+        [
+          '# `\\\\(x\\\\)` and \\\\(y\\\\)',
+          [
+            {
+              text: '\\(x\\) and \\(y\\)',
+              segments: [
+                { text: '\\(x\\) and ' },
+                { text: '\\(y\\)', math: true }
+              ],
+              level: 1,
+              line: 0,
+              raw: '# `\\\\(x\\\\)` and \\\\(y\\\\)',
+              prefix: '1. ',
+              skip: false
+            }
+          ]
+        ]
+      ])(
+        'should keep code-span text out of the math segments in %s',
+        async (src, headers) => {
+          expect(await tocHeadings(src)).toEqual(headers);
         }
       );
 

@@ -254,7 +254,13 @@ export abstract class TableOfContentsModel<
     return (
       heading1.level === heading2.level &&
       heading1.text === heading2.text &&
-      heading1.prefix === heading2.prefix
+      heading1.prefix === heading2.prefix &&
+      // The same text can stop or start being math, as when it is
+      // put in a code span, without the text itself changing.
+      JSON.stringify(heading1.segments ?? null) ===
+        JSON.stringify(heading2.segments ?? null) &&
+      JSON.stringify(heading1.mathParseOptions ?? null) ===
+        JSON.stringify(heading2.mathParseOptions ?? null)
     );
   }
 

@@ -3,11 +3,7 @@
 
 import { Sanitizer } from '@jupyterlab/apputils';
 import type { IMarkdownParser } from '@jupyterlab/rendermime';
-import {
-  removeMath,
-  renderMarkdown,
-  replaceMath
-} from '@jupyterlab/rendermime';
+import { removeMath, renderMarkdown } from '@jupyterlab/rendermime';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import type { TableOfContents } from '../tokens';
 
@@ -103,21 +99,37 @@ export async function parseHeadings(
   // as this provides a clean and reliable way to retrieve the headings.
   const parseHeadings = await Promise.all(
     headingTokens.map(async token => {
-      // Hide math from the parser, as `renderMarkdown` does.
+      // Hide math from the parser, as `renderMarkdown` does. The
+      // placeholders stay in the HTML so that the math segments can
+      // be told apart from literal text, such as code spans and
+      // escaped dollars, which the heading text alone cannot do.
       const { text, math } = removeMath(token.raw, mathParseOptions);
-      const renderedHtml = replaceMath(await parser.render(text), math);
+      const renderedHtml = await parser.render(text);
       const dom = new DOMParser().parseFromString(renderedHtml, 'text/html');
       const htmlHeadings = Array.from(
         dom.querySelectorAll('h1, h2, h3, h4, h5, h6')
       );
 
-      return htmlHeadings.map(e => ({
-        text: e.textContent?.trim() || '',
-        line: token.line,
-        level: parseInt(e.tagName[1], 10),
-        raw: token.raw.replace(/\n+$/, ''),
-        skip: skipHeading.test(token.raw)
-      }));
+      return htmlHeadings.map(e => {
+        const segments = headingSegments(e, math);
+        const heading: IMarkdownHeading = {
+          text: segments.map(segment => segment.text).join(''),
+          line: token.line,
+          level: parseInt(e.tagName[1], 10),
+          raw: token.raw.replace(/\n+$/, ''),
+          skip: skipHeading.test(token.raw)
+        };
+        if (
+          segments.some(segment => segment.math) ||
+          /[$]|\\[([]|\\begin\{/.test(heading.text)
+        ) {
+          heading.segments = segments;
+          if (mathParseOptions) {
+            heading.mathParseOptions = mathParseOptions;
+          }
+        }
+        return heading;
+      });
     })
   );
 
@@ -355,6 +367,91 @@ function parseHeading(line: string, nextLine?: string): IHeader | null {
 function cleanTitle(heading: string): string {
   // take special care to parse Markdown links into raw text
   return heading.replace(/\[(.+)\]\(.+\)/g, '$1');
+}
+
+/**
+ * Split a rendered heading into literal and math segments.
+ *
+ * The math hidden by `removeMath` is still present as `@@n@@`
+ * placeholders in the heading element; every other text node is
+ * literal. A placeholder inside a code span or `pre` element is
+ * literal too, as is a stored `@@n@@` that was literal text in
+ * the source, since neither is typeset in the rendered heading.
+ */
+function headingSegments(
+  element: Element,
+  math: string[]
+): TableOfContents.IHeadingSegment[] {
+  const segments: TableOfContents.IHeadingSegment[] = [];
+  const push = (text: string, isMath = false): void => {
+    if (!text) {
+      return;
+    }
+    const last = segments[segments.length - 1];
+    if (last && !!last.math === isMath) {
+      last.text += text;
+    } else {
+      segments.push(isMath ? { text, math: true } : { text });
+    }
+  };
+  const visit = (node: Node, literal: boolean): void => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+      const placeholder = /@@(\d+)@@/g;
+      let index = 0;
+      let match: RegExpExecArray | null;
+      while ((match = placeholder.exec(text)) !== null) {
+        const source: string | undefined = math[Number(match[1])];
+        if (source === undefined) {
+          // Text such as `@@1` right before a placeholder forms a
+          // `@@n@@` that has no math: look for the placeholder from
+          // the next character.
+          placeholder.lastIndex = match.index + 1;
+          continue;
+        }
+        push(text.slice(index, match.index));
+        // `removeMath` stores literal `@@n@@` text in the same
+        // array as math; only the latter is typeset, and neither
+        // is typeset inside code or `pre` elements.
+        push(mathText(source), !literal && !/^@@\d+@@$/.test(source));
+        index = placeholder.lastIndex;
+      }
+      push(text.slice(index));
+    } else {
+      const childLiteral =
+        literal || node.nodeName === 'CODE' || node.nodeName === 'PRE';
+      node.childNodes.forEach(child => visit(child, childLiteral));
+    }
+  };
+  visit(element, false);
+
+  // Trim the heading text, as `textContent.trim()` did.
+  const trimmed = segments.filter(segment => segment.text.length > 0);
+  if (trimmed.length > 0) {
+    trimmed[0].text = trimmed[0].text.replace(/^\s+/, '');
+    trimmed[trimmed.length - 1].text = trimmed[
+      trimmed.length - 1
+    ].text.replace(/\s+$/, '');
+  }
+  return trimmed.filter(segment => segment.text.length > 0);
+}
+
+/**
+ * The heading text of a math segment hidden by `removeMath`.
+ *
+ * Undoes the escaping `removeMath` applies, as `replaceMath` does
+ * when it puts the math back into rendered Markdown.
+ */
+function mathText(source: string): string {
+  let text = source;
+  if (text.startsWith('\\\\(') && text.endsWith('\\\\)')) {
+    text = '\\(' + text.slice(3, -3) + '\\)';
+  } else if (text.startsWith('\\\\[') && text.endsWith('\\\\]')) {
+    text = '\\[' + text.slice(3, -3) + '\\]';
+  }
+  return text.replace(/&(lt|gt|amp);/g, (match, name: string) =>
+    name === 'lt' ? '<' : name === 'gt' ? '>' : '&'
+  );
 }
 
 /**
