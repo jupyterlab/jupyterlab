@@ -124,7 +124,7 @@ for (const windowingMode of [
       );
       await expect(page.locator('body')).toHaveAttribute(
         'data-print-title',
-        name
+        'print-regressions'
       );
       await expect(page.locator('.jp-mod-printTarget .jp-Cell')).toHaveCount(
         43

@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { SessionContextDialogs } from '@jupyterlab/apputils';
+import { Printing, SessionContextDialogs } from '@jupyterlab/apputils';
 import { Context } from '@jupyterlab/docregistry';
 import { initNotebookContext } from '@jupyterlab/notebook/lib/testutils';
 import { ServiceManagerMock } from '@jupyterlab/services/lib/testutils';
@@ -14,6 +14,7 @@ import {
   NotebookModelFactory,
   NotebookPanel
 } from '@jupyterlab/notebook';
+import { Widget } from '@lumino/widgets';
 import * as utils from './utils';
 
 /**
@@ -188,6 +189,31 @@ describe('@jupyterlab/notebook', () => {
         panel.dispose();
         panel.dispose();
         expect(panel.isDisposed).toBe(true);
+      });
+    });
+
+    describe('#[Printing.symbol]()', () => {
+      it('should title the printout with the notebook name, without its extension', async () => {
+        const panel = utils.createNotebookPanel(context);
+        await context.initialize(true);
+        await context.ready;
+        await context.rename('my.notebook.ipynb');
+        Widget.attach(panel, document.body);
+        document.title = 'JupyterLab';
+        let printTitle = '';
+        const print = jest.spyOn(window, 'print').mockImplementation(() => {
+          window.dispatchEvent(new Event('beforeprint'));
+          printTitle = document.title;
+          window.dispatchEvent(new Event('afterprint'));
+        });
+        try {
+          await Printing.getPrintFunction(panel)?.();
+          expect(printTitle).toBe('my.notebook');
+          expect(document.title).toBe('JupyterLab');
+        } finally {
+          print.mockRestore();
+          panel.dispose();
+        }
       });
     });
 
