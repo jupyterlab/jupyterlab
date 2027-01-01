@@ -111,6 +111,29 @@ describe('filebrowser/listing', () => {
       });
     });
 
+    describe('#sort()', () => {
+      beforeEach(async () => {
+        dirListing['_selectItem'](0, false);
+        await signalToPromise(dirListing.updated);
+        // Moves the focused item from the first row to the last one.
+        dirListing.sort({ key: 'name', direction: 'descending' });
+        await signalToPromise(dirListing.updated);
+      });
+
+      it('should keep the focused item as the start of a Shift-click selection', () => {
+        simulate(dirListing.contentNode.children[2], 'mousedown', {
+          shiftKey: true
+        });
+        const items = [...dirListing.sortedItems()];
+        expect([...dirListing.selectedItems()]).toEqual(items.slice(2));
+      });
+
+      it('should keep the DOM focus on the focused item', () => {
+        const row = dirListing.contentNode.children[3];
+        expect(row.contains(document.activeElement)).toBe(true);
+      });
+    });
+
     describe('#handleEvent()', () => {
       it('should upload a nested folder on drag', async () => {
         const dt = new DataTransfer();
