@@ -213,7 +213,7 @@ const BAD_PART =
 const EMPTY =
   'Legacy drops empty attributes. This one is allowed, and an empty value cannot hold anything unsafe.';
 const REMOVED =
-  'Native removes the content that legacy unwraps, so it only keeps less.';
+  'Native removes the content that legacy unwraps. It is safe, but the text inside is lost.';
 const PARSER =
   'The parsers build different trees from malformed HTML. Native checks the final nodes, which are not parsed again.';
 
@@ -225,7 +225,11 @@ const ACCEPTED: IAcceptedDifference[] = [
     reason: EMPTY
   },
   { case: 'empty title', reason: EMPTY },
-  { case: 'bare hidden', reason: EMPTY },
+  {
+    case: 'bare hidden',
+    reason:
+      'Legacy drops the empty attribute and shows the element. Native keeps it, so the element is hidden as the author wrote it.'
+  },
   { case: 'corpus: svg and math', reason: REMOVED },
   { case: 'corpus: embedded content', reason: REMOVED },
   { case: 'object fallback content', reason: REMOVED },
