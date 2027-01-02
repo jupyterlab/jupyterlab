@@ -1010,6 +1010,10 @@ export class SessionContext implements ISessionContext {
         throw err;
       }
       this._isChangingKernel = false;
+      // A newer change or a shutdown may have replaced the pending name.
+      if (this._pendingKernelName === model.name) {
+        this._pendingKernelName = '';
+      }
       this._statusChanged.emit(this._session?.kernel?.status || 'unknown');
       return this._session.kernel;
     }
