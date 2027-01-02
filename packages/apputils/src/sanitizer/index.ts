@@ -30,9 +30,6 @@ export class Sanitizer implements IRenderMime.ISanitizer {
 
   /**
    * Sanitize an HTML string to nodes, so that it is not parsed again.
-   *
-   * With the native engine, the options cannot allow what the browser always
-   * removes, such as `script` and `iframe` elements.
    */
   sanitizeToFragment(
     dirty: string,

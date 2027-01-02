@@ -221,8 +221,7 @@ export function withOptions(
   let rules: IRules = allowlist;
   for (const [key, value] of Object.entries<unknown>({ ...options })) {
     if (key === 'allowedTags' && Private.isListOf(value, Private.isString)) {
-      // The post-pass does not see `template` content.
-      if (['template', 'svg', 'math'].some(name => value.includes(name))) {
+      if (Private.UNSUPPORTED_ELEMENTS.some(name => value.includes(name))) {
         return null;
       }
       rules = { ...rules, elements: value };
@@ -242,8 +241,14 @@ export function withOptions(
       Private.isRecordOf(value, Private.isCssRules)
     ) {
       const { '*': cssProperties, ...elementCssProperties } = value;
-      if (!cssProperties) {
-        // sanitize-html does not filter the styles of the other elements.
+      // sanitize-html does not filter the styles of the other elements, and
+      // the post-pass removes all custom properties.
+      if (
+        !cssProperties ||
+        Object.values(value).some(properties =>
+          Object.keys(properties).some(name => name.startsWith('--'))
+        )
+      ) {
         return null;
       }
       rules = { ...rules, cssProperties, elementCssProperties };
@@ -293,10 +298,11 @@ export class NativeEngine {
   ): DocumentFragment | null {
     const configuration = this._forOptions(options);
     const host = this._inert.createElement('div');
-    if (!configuration || !Private.hasSetHTML(host)) {
+    const sanitizer = configuration && this._forInput(configuration, dirty);
+    if (!configuration || !sanitizer || !Private.hasSetHTML(host)) {
       return null;
     }
-    host.setHTML(dirty, { sanitizer: this._forInput(configuration, dirty) });
+    host.setHTML(dirty, { sanitizer });
     configuration.postPass.run(host);
 
     const fragment = document.createDocumentFragment();
@@ -332,14 +338,17 @@ export class NativeEngine {
   }
 
   /**
-   * Get a `Sanitizer` that also unwraps the unknown elements of the input. The
-   * browser would remove them with their text.
+   * Get a `Sanitizer` that also unwraps the unknown elements of the input, or
+   * null if it cannot. The browser would remove them with their text.
    */
   private _forInput(
     { config, known, sanitizer, derived }: Private.IConfiguration,
     dirty: string
-  ): object {
+  ): object | null {
     const names = findUnknownElements(dirty, known);
+    if (!names) {
+      return null;
+    }
     if (names.length === 0) {
       return sanitizer;
     }
@@ -389,21 +398,38 @@ export class NativeEngine {
 }
 
 /**
- * Find the names of unknown elements. The input controls them, so this gives
- * none if there are too many. It does not decide what is safe.
+ * Find the names of unknown elements, or give null if the native engine should
+ * not unwrap them. It does not decide what is safe.
  */
 export function findUnknownElements(
   html: string,
   known: ReadonlySet<string>
-): string[] {
+): string[] | null {
   const names = new Set<string>();
-  for (const [, tag] of html.matchAll(/<([a-z][^\t\n\f\r />]*)/gi)) {
-    const name = tag.toLowerCase();
-    if (!known.has(name) && name.length <= MAX_UNKNOWN_ELEMENT_LENGTH) {
-      names.add(name);
-      if (names.size > MAX_UNKNOWN_ELEMENTS) {
-        return [];
-      }
+  let depth = 0;
+  for (const [, slash, tag] of html.matchAll(
+    /<(\/?)([a-z][^\t\n\f\r />]*)/gi
+  )) {
+    // The parser lowercases only the ASCII letters.
+    const name = tag.replace(/[A-Z]+/g, letters => letters.toLowerCase());
+    if (known.has(name)) {
+      continue;
+    }
+    if (slash) {
+      depth = Math.max(depth - 1, 0);
+      continue;
+    }
+    names.add(name);
+    depth++;
+    if (
+      names.size > MAX_UNKNOWN_ELEMENTS ||
+      name.length > MAX_UNKNOWN_ELEMENT_LENGTH ||
+      // Chromium takes quadratic time to unwrap nested elements.
+      depth > MAX_UNKNOWN_ELEMENT_DEPTH ||
+      // The parser replaces NUL, so the name would not match.
+      name.includes('\0')
+    ) {
+      return null;
     }
   }
   return Array.from(names).sort();
@@ -411,6 +437,7 @@ export function findUnknownElements(
 
 const MAX_UNKNOWN_ELEMENTS = 100;
 const MAX_UNKNOWN_ELEMENT_LENGTH = 100;
+const MAX_UNKNOWN_ELEMENT_DEPTH = 1000;
 
 const MAX_CACHED_SANITIZERS = 16;
 
@@ -418,6 +445,21 @@ const MAX_CACHED_SANITIZERS = 16;
  * The namespace for module private data.
  */
 namespace Private {
+  /**
+   * The elements that `allowedTags` cannot allow: the post-pass does not see
+   * the content of the first three, and `setHTML()` always removes the others.
+   */
+  export const UNSUPPORTED_ELEMENTS: readonly string[] = [
+    'template',
+    'svg',
+    'math',
+    'script',
+    'iframe',
+    'frame',
+    'object',
+    'embed'
+  ];
+
   export interface ISanitizerConstructor {
     new (config: INativeConfig): object;
   }
@@ -470,9 +512,13 @@ namespace Private {
     );
   }
 
-  // `Sanitizer` takes wildcards as literal names.
+  // `Sanitizer` takes wildcards as literal names, and `setHTML()` always
+  // removes event handlers.
   export function isAttributeList(value: unknown): value is string[] {
-    return isListOf(value, isString) && !value.some(name => name.includes('*'));
+    return (
+      isListOf(value, isString) &&
+      !value.some(name => name.includes('*') || /^on/i.test(name))
+    );
   }
 
   export function isCssRules(
