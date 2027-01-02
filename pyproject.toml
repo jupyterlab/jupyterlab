@@ -77,7 +77,7 @@ docs-screenshots = [
     # Freeze the packages to ensure consistent look and feel
     # IPython is frozen because its version is displayed in
     # the console header
-    "altair==6.3.0",
+    "altair==6.4.0",
     # Held at 9.16.1: https://github.com/ipython/ipykernel/issues/1596
     "ipython==9.16.1",
     "ipywidgets==8.1.9",
@@ -85,7 +85,7 @@ docs-screenshots = [
     "jupyterlab-language-pack-zh-CN==4.5.post3",
     "matplotlib==3.11.2",
     "nbconvert>=7.0.0",
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     "scipy==1.17.1",
 ]
 test = [
@@ -111,8 +111,8 @@ dev = [
     "coverage",
     "hatch",
     "bump-my-version>=1,<2",
-    "mypy==2.4.1",
-    "ruff==0.17.6",
+    "mypy==2.5.0",
+    "ruff==0.17.8",
 ]
 upgrade-extension = [
     "pyyaml-include<3.0",

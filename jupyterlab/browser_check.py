@@ -56,7 +56,7 @@ class LogErrorHandler(logging.StreamHandler):
         # https://github.com/tornadoweb/tornado/issues/2834
         if (
             hasattr(record, "exc_info")
-            and record.exc_info is not None
+            and isinstance(record.exc_info, tuple)
             and isinstance(record.exc_info[1], (StreamClosedError, WebSocketClosedError))
         ):
             return False
