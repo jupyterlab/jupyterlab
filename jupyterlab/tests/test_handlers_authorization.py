@@ -119,7 +119,7 @@ BUILD = "jupyterlab:build"
 ANNOUNCEMENTS = "jupyterlab:announcements"
 
 # Method, path, body, and the actions checked on the resource
-REQUESTS = [
+REQUESTS: list[tuple[str, str, dict | None, set[str], str]] = [
     ("GET", extensions_handler_path, None, {"read"}, EXTENSIONS),
     ("POST", extensions_handler_path, extension("install"), {"write", "execute"}, EXTENSIONS),
     ("POST", extensions_handler_path, extension("uninstall"), {"write"}, EXTENSIONS),
