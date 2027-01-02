@@ -4,109 +4,26 @@
 import { Sanitizer } from '@jupyterlab/apputils';
 import { Allowlist } from '@jupyterlab/apputils/lib/sanitizer/allowlist';
 import { toLegacyOptions } from '@jupyterlab/apputils/lib/sanitizer/legacy';
+import type { INativeConfig } from '@jupyterlab/apputils/lib/sanitizer/native';
+import {
+  findUnknownElements,
+  NativeEngine,
+  REMOVED_ELEMENTS,
+  toNativeConfig,
+  UNWRAPPED_ELEMENTS,
+  withOptions
+} from '@jupyterlab/apputils/lib/sanitizer/native';
+import {
+  filterClassNames,
+  hasDisallowedScheme,
+  type IRules,
+  PostPass,
+  store
+} from '@jupyterlab/apputils/lib/sanitizer/postpass';
 import sanitize from 'sanitize-html';
+import { CORPUS, DECLARATIONS, SETTINGS } from './sanitizer-corpus';
+
 const sanitizer = new Sanitizer();
-
-/**
- * Settings under which the golden corpus is sanitized.
- */
-const SETTINGS: [string, (sanitizer: Sanitizer) => void][] = [
-  ['default', () => undefined],
-  ['named properties', s => s.setAllowNamedProperties(true)],
-  ['no command linker', s => s.setAllowCommandLinker(false)],
-  ['custom schemes', s => s.setAllowedSchemes(['http', 'https'])]
-];
-
-/**
- * HTML inputs whose sanitized output is snapshotted for each of `SETTINGS`.
- */
-const CORPUS: Record<string, string> = {
-  'text-level tags':
-    '<p>Hi <b>b</b> <i>i</i> <u>u</u> <s>s</s> <strike>x</strike> <tt>t</tt> <big>B</big> <small>s</small> <mark>m</mark> <sub>1</sub><sup>2</sup> <code>c</code> <kbd>k</kbd> <samp>s</samp> <var>v</var> <abbr title="t">a</abbr> <acronym>A</acronym> <dfn>d</dfn> <cite>c</cite> <em>e</em> <strong>s</strong> <bdi>x</bdi> <bdo dir="rtl">y</bdo> <nobr>n</nobr> a<wbr>b <br clear="all"> <font color="red" face="serif" size="2">f</font> <center>c</center></p>',
-  'headings and rules':
-    '<hgroup><h1 align="center">1</h1><h2 align="left">2</h2></hgroup><h3>3</h3><h4>4</h4><h5>5</h5><h6 align="right">6</h6><hr align="left" noshade size="2" width="50%" color="red">',
-  'sectioning tags':
-    '<article><header>h</header><nav>n</nav><section>s</section><aside>a</aside><footer>f</footer><address>ad</address></article><main>m</main>',
-  lists:
-    '<ul compact type="disc"><li type="a" value="3">x</li></ul><ol reversed start="5" type="i"><li>y</li></ol><dl compact><dt>t</dt><dd>d</dd></dl><menu type="toolbar" label="m"><li>z</li></menu><dir compact><li>w</li></dir>',
-  tables:
-    '<table align="center" bgcolor="#fff" border="1" cellpadding="2" cellspacing="0" frame="box" rules="all" summary="s" width="100%" height="5"><caption align="top">c</caption><colgroup span="2" width="10" align="left" char="." charoff="1" valign="top"><col align="left" span="1" width="5"></colgroup><thead align="left" char="." charoff="1" valign="top"><tr align="left" bgcolor="red" char="." charoff="1" valign="top"><th abbr="a" axis="x" scope="col" colspan="2" headers="h" height="5" nowrap rowspan="1" width="3">h</th></tr></thead><tbody valign="top"><tr><td rowspan="2" nowrap headers="h" height="5" scope="row">d</td></tr></tbody><tfoot char="."><tr><td>f</td></tr></tfoot></table>',
-  'colspan and rowspan tags': '<colspan>a</colspan><rowspan>b</rowspan>',
-  forms:
-    '<form accept="text/plain" action="https://example.com/post" autocomplete="off" enctype="multipart/form-data" method="post" novalidate target="_blank"><fieldset disabled><legend accesskey="l" align="top">L</legend><label for="x" accesskey="k">x</label><select autocomplete="off" disabled multiple required size="2" tabindex="1"><optgroup label="g" disabled><option value="1" selected label="o" disabled>One</option></optgroup></select><textarea accesskey="t" autocomplete="off" cols="3" disabled inputmode="text" placeholder="p" readonly required rows="2" tabindex="1" wrap="hard">text</textarea><output for="x">0</output><datalist><option value="a"></datalist><button accesskey="b" disabled tabindex="1" type="submit" value="v" formaction="https://example.com/x" autofocus>Go</button></fieldset></form>',
-  inputs:
-    '<input accept="image/*" accesskey="i" align="left" alt="a" autocomplete="off" checked inputmode="numeric" ismap list="dl" max="9" maxlength="3" min="0" multiple placeholder="p" readonly required size="3" src="i.png" step="1" tabindex="1" type="checkbox" usemap="#m" value="v" formaction="javascript:alert(1)" onfocus="alert(1)" autofocus><input type="text" disabled="false">',
-  media:
-    '<audio autoplay controls loop mediagroup="g" muted preload="auto" src="a.ogg"><source src="a.mp3" type="audio/mpeg" srcset="x"><track default kind="captions" label="English" srclang="en" src="c.vtt"></audio><video autoplay controls height="240" loop mediagroup="g" muted poster="p.png" preload="none" src="v.mp4" width="320" crossorigin="anonymous"></video>',
-  'images and maps':
-    '<img align="left" alt="a" border="0" height="1" hspace="1" ismap src="i.png" usemap="#m" vspace="1" width="1" srcset="x 2x" loading="lazy" onerror="alert(1)"><map><area accesskey="a" alt="x" coords="0,0,1,1" href="https://example.com" nohref shape="rect" tabindex="1" target="_blank"></map>',
-  'interactive and other tags':
-    '<details open><summary>S</summary>body</details><figure><figcaption>c</figcaption></figure><meter high="8" low="2" max="10" min="0" value="5">5</meter><progress max="100" min="0" value="70"></progress><time datetime="2020-01-01">t</time><data value="1">one</data><canvas height="10" width="10"></canvas><command checked command="x" disabled icon="i.png" label="c" radiogroup="r" type="command">',
-  'quotations and edits':
-    '<blockquote cite="https://example.com/b">b</blockquote><ins cite="javascript:alert(1)" datetime="2020">i</ins><del cite="/relative" datetime="2020">d</del><q cite="data:text/html,x">q</q><q cite="zoommtg://x">z</q>',
-  'global attributes':
-    '<div class="c" data-jupyter-id="j" dir="rtl" draggable="true" hidden inert itemprop="p" itemref="r" itemscope lang="en" spellcheck="false" style="color: red" title="t" translate="no">x</div>',
-  'disallowed and unknown attributes':
-    '<div accesskey="k" tabindex="0" onclick="alert(1)" onmouseover="alert(2)" data-foo="bar" aria-label="l" role="button" contenteditable="true" xmlns="http://www.w3.org/1999/xhtml" foo="bar" align="center">x</div>',
-  'element attributes on other elements':
-    '<span align="center" href="https://example.com" src="x.png" colspan="2" open cite="https://example.com">x</span>',
-  'id attributes':
-    '<div id="foo">x</div><a href="#foo" id="bar">l</a><span id="">e</span>',
-  'id with data-jupyter-id':
-    '<span id="a" data-jupyter-id="b">x</span><span data-jupyter-id="c">y</span>',
-  'name attributes':
-    '<a name="anchor">a</a><button name="b">b</button><form name="f"></form><img name="n" src="x.png"><input name="i"><map name="m"></map><output name="o"></output><select name="s"></select><textarea name="t"></textarea><div name="d">d</div><span name="s">s</span>',
-  'command linker attributes':
-    '<button data-commandlinker-command="help:about" data-commandlinker-args=\'{"a":1}\' onclick="alert(1)">b</button><div data-commandlinker-command="help:about">d</div>',
-  'anchor attributes':
-    '<a accesskey="a" coords="1" download href="https://example.com" hreflang="en" ping="https://example.com/ping" rel="noopener" shape="rect" tabindex="1" target="_blank" type="text/html" referrerpolicy="no-referrer">l</a><a>no href</a>',
-  'allowed style properties':
-    '<span style="color: red; background-color: #fff; font-weight: bold; margin: 0 auto; padding: 1px 2px; border: 1px solid rgb(0, 0, 0); display: inline-block; width: 50%; z-index: 3; font-family: \'Comic Sans MS\', serif; text-align: center; opacity: .5">x</span>',
-  'disallowed style properties':
-    '<span style="content: \'x\'; behavior: url(x.htc); -moz-binding: url(x); filter: blur(2px); transform: rotate(1deg); transition: all 1s; color: red">x</span>',
-  'style url()':
-    '<div style="background: url(https://example.com/x.png); background-image: url(\'javascript:alert(1)\'); list-style-image: url(data:image/png;base64,AAAA); cursor: url(x.cur), auto">x</div>',
-  'style gradients':
-    '<div style="background-image: linear-gradient(to right, red, blue); background: repeating-linear-gradient(45deg, red 0, blue 10%)">x</div><div style="background: radial-gradient(circle at center, red 0, blue 100%)">y</div>',
-  'style position':
-    '<div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999">overlay</div><div style="position: absolute; right: 1px; bottom: 2px">a</div><div style="position: sticky">s</div>',
-  'malformed style':
-    '<div style="width: expression(alert(1)); color: red !important; height: 1px;;; margin: ; padding 1px; font-size: 12px">x</div><div style="">e</div><div style="color: red; color: blue">d</div>',
-  'href with default schemes':
-    '<a href="http://example.com">h</a><a href="https://example.com/p?q=1#f">s</a><a href="ftp://example.com/f">f</a><a href="mailto:a@example.com">m</a><a href="tel:+123">t</a><a href="HTTPS://EXAMPLE.COM">u</a>',
-  'href with javascript:':
-    '<a href="javascript:alert(1)">1</a><a href="JAVASCRIPT:alert(1)">2</a><a href="JavaScript:alert(1)">3</a><a href="java\tscript:alert(1)">4</a><a href="java\nscript:alert(1)">5</a><a href="&#106;avascript:alert(1)">6</a><a href="&#x6A;avascript&#x3A;alert(1)">7</a><a href="javascript&colon;alert(1)">8</a><a href=" javascript:alert(1)">9</a><a href="\tjavascript:alert(1)">10</a><a href="vbscript:msgbox(1)">11</a>',
-  'href with data:':
-    '<a href="data:text/html,<script>alert(1)</script>">d</a><a href="data:image/png;base64,AAAA">i</a>',
-  'href with custom schemes':
-    '<a href="zoommtg://meeting">z</a><a href="vscode://file/x">v</a><a href="attachment:x.png">a</a>',
-  'relative and protocol-relative href':
-    '<a href="/path">abs</a><a href="path/file.html">rel</a><a href="#frag">frag</a><a href="?q=1">query</a><a href="//example.com/x">proto</a><a href="\\\\example.com/x">backslash</a><a href="">empty</a>',
-  'img src':
-    '<img src="data:image/png;base64,iVBORw0KGgo=" alt="d"><img src="attachment:image.png" alt="a"><img src="javascript:alert(1)" alt="j"><img src="https://example.com/i.png" alt="h">',
-  comments:
-    '<!-- comment --><p>x<!-- inner --></p><!--[if IE]><script>alert(1)</script><![endif]--><!--><img src="x" onerror="alert(1)">-->',
-  'script and style':
-    '<script>alert(1)</script><style>body { display: none }</style><noscript><p>n</p></noscript><p>after</p><SCRIPT SRC="https://example.com/x.js"></SCRIPT>',
-  'embedded content':
-    '<iframe src="https://example.com" width="10" height="10" frameborder="0" align="left">i</iframe><object data="x.swf">o</object><embed src="x.swf"><frameset><frame src="x"></frameset><applet code="x">a</applet>',
-  'svg and math':
-    '<svg viewBox="0 0 1 1"><script>alert(1)</script><a xlink:href="javascript:alert(1)"><text>t</text></a><foreignObject><p>f</p></foreignObject></svg><math><mi>x</mi><mtext><img src="x" onerror="alert(1)"></mtext></math>',
-  'unknown elements':
-    '<custom-element foo="bar">text<blink>b</blink><marquee>m</marquee></custom-element><x-y>xy</x-y>',
-  'raw text elements':
-    '<textarea><script>alert(1)</script></textarea><option><img src="x" onerror="alert(1)"></option><xmp><script>alert(1)</script></xmp><title>t</title>',
-  'nested tag tricks':
-    '<<script>script>alert(1)<</script>/script><scr<script>ipt>alert(1)</script><p title="</p><script>alert(1)</script>">t</p>',
-  'malformed markup':
-    '<div><p>unclosed <b>bold <i>both</div></b> after</i><p>a<p>b</br><div<p>x</p><img src="x.png" alt="a"<span>y</span><a href="https://example.com>q</a>',
-  'full document':
-    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=javascript:alert(1)"><title>T</title><link rel="stylesheet" href="x.css"><base href="https://example.com/"><style>p { color: red }</style></head><body onload="alert(1)" class="b"><h1>Hi</h1><p>body</p></body></html>',
-  entities:
-    '<p>&lt;script&gt; &amp; &quot; &#39; &nbsp; &copy; 5 > 3 < 4 "double" \'single\'</p>',
-  'plain text': 'just text with a URL https://example.com and no tags',
-  empty: ''
-};
 
 /**
  * Map the values of a record.
@@ -129,6 +46,23 @@ const DEFAULT_SETTINGS: Allowlist.ISettings = {
 };
 
 /**
+ * Create a sanitizer with the given settings.
+ */
+function createSanitizer(settings: Partial<Allowlist.ISettings>): Sanitizer {
+  const custom = new Sanitizer();
+  if (settings.allowNamedProperties !== undefined) {
+    custom.setAllowNamedProperties(settings.allowNamedProperties);
+  }
+  if (settings.allowCommandLinker !== undefined) {
+    custom.setAllowCommandLinker(settings.allowCommandLinker);
+  }
+  if (settings.allowedSchemes !== undefined) {
+    custom.setAllowedSchemes([...settings.allowedSchemes]);
+  }
+  return custom;
+}
+
+/**
  * Collect the arrays nested in a value, the value included.
  */
 function collectArrays(value: unknown, arrays: unknown[] = []): unknown[] {
@@ -143,13 +77,60 @@ function collectArrays(value: unknown, arrays: unknown[] = []): unknown[] {
   return arrays;
 }
 
+/**
+ * A stand-in for the browser Sanitizer API, which jsdom does not have. It
+ * records how it is used, and does not sanitize.
+ */
+class FakeSanitizer {
+  static instances: FakeSanitizer[] = [];
+  static used: unknown[] = [];
+
+  static install(constructor: unknown = FakeSanitizer): void {
+    FakeSanitizer.instances = [];
+    FakeSanitizer.used = [];
+    Object.assign(window, { Sanitizer: constructor });
+    Object.assign(Element.prototype, {
+      setHTML(this: Element, html: string, options: { sanitizer: unknown }) {
+        FakeSanitizer.used.push(options.sanitizer);
+        this.innerHTML = html;
+      }
+    });
+  }
+
+  static uninstall(): void {
+    Reflect.deleteProperty(window, 'Sanitizer');
+    Reflect.deleteProperty(Element.prototype, 'setHTML');
+  }
+
+  constructor(readonly config: INativeConfig) {
+    FakeSanitizer.instances.push(this);
+  }
+
+  get(): INativeConfig {
+    return this.config;
+  }
+}
+
+/**
+ * Get the HTML of the nodes in a fragment.
+ */
+function toHTML(fragment: DocumentFragment): string {
+  const host = document.createElement('div');
+  host.appendChild(fragment);
+  return host.innerHTML;
+}
+
 describe('Sanitizer', () => {
+  afterEach(() => {
+    FakeSanitizer.uninstall();
+    jest.restoreAllMocks();
+  });
+
   describe('#sanitize()', () => {
     it.each(SETTINGS)(
       'should sanitize the golden corpus with %s settings',
-      (_, configure) => {
-        const custom = new Sanitizer();
-        configure(custom);
+      (_, settings) => {
+        const custom = createSanitizer(settings);
         expect(
           mapValues(CORPUS, html => custom.sanitize(html))
         ).toMatchSnapshot();
@@ -723,6 +704,187 @@ describe('Sanitizer', () => {
         expect(Date.now() - start).toBeLessThan(1000);
       }
     });
+
+    it('should keep the declaration of each allowed CSS property', () => {
+      const declarations = DECLARATIONS.map(text => text.split(/: (.*)/, 2));
+      expect(declarations.map(([property]) => property)).toEqual(
+        Object.keys(Allowlist.build(DEFAULT_SETTINGS).cssProperties).sort()
+      );
+      const paragraph = document.createElement('p');
+      for (const [property, value] of declarations) {
+        paragraph.setAttribute('style', `${property}: ${value}`);
+        expect(sanitizer.sanitize(paragraph.outerHTML)).toBe(
+          `<p style="${property}:${value.replace(/"/g, '&quot;')}"></p>`
+        );
+      }
+    });
+
+    it('should use sanitize-html with the native engine too', () => {
+      FakeSanitizer.install();
+      expect(new Sanitizer().sanitize('<p onclick="x()">x</p>')).toBe(
+        '<p>x</p>'
+      );
+      expect(FakeSanitizer.used).toEqual([]);
+    });
+  });
+
+  describe('#sanitizeToFragment()', () => {
+    it.each(SETTINGS)(
+      'should give the nodes of #sanitize() with %s settings',
+      (_, settings) => {
+        const custom = createSanitizer(settings);
+        for (const html of Object.values(CORPUS)) {
+          const expected = document.createElement('template');
+          expected.innerHTML = custom.sanitize(html);
+          const fragment = custom.sanitizeToFragment(html);
+          expect(fragment.ownerDocument).toBe(document);
+          expect(fragment.isEqualNode(expected.content)).toBe(true);
+        }
+      }
+    );
+
+    it('should apply the options of the call with the legacy engine', () => {
+      const fragment = sanitizer.sanitizeToFragment('<p><b>x</b></p>', {
+        allowedTags: ['b']
+      });
+      expect(toHTML(fragment)).toBe('<b>x</b>');
+    });
+
+    it('should use the native engine', () => {
+      FakeSanitizer.install();
+      const fragment = new Sanitizer().sanitizeToFragment('<p id="a">x</p>');
+      expect(FakeSanitizer.used).toHaveLength(1);
+      expect(fragment.ownerDocument).toBe(document);
+      expect(toHTML(fragment)).toBe('<p data-jupyter-id="a">x</p>');
+    });
+
+    it('should use the legacy engine for options that native cannot apply', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      const fragment = custom.sanitizeToFragment(
+        '<p data-a="1" title="b">x</p>',
+        {
+          allowedAttributes: { p: ['data-*'] }
+        }
+      );
+      expect(FakeSanitizer.used).toEqual([]);
+      expect(toHTML(fragment)).toBe('<p data-a="1">x</p>');
+      expect(custom.engine).toBe('native');
+    });
+
+    it('should warn once for a deprecated class name', () => {
+      FakeSanitizer.install();
+      const warn = jest.spyOn(console, 'warn').mockImplementation();
+      const custom = new Sanitizer();
+      const html = '<b class="jp-chat-mention">x</b>';
+      custom.sanitizeToFragment(html);
+      custom.sanitizeToFragment(html);
+      custom.sanitize(html);
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('#engine', () => {
+    it('should be legacy without the browser Sanitizer API', () => {
+      expect(new Sanitizer().engine).toBe('legacy');
+    });
+
+    it('should be native with the browser Sanitizer API', () => {
+      FakeSanitizer.install();
+      expect(new Sanitizer().engine).toBe('native');
+    });
+
+    it('should be legacy without `setHTML()`', () => {
+      FakeSanitizer.install();
+      Reflect.deleteProperty(Element.prototype, 'setHTML');
+      expect(new Sanitizer().engine).toBe('legacy');
+    });
+
+    it('should be legacy with the old Sanitizer API, which has no `get()`', () => {
+      const constructor = jest.fn();
+      FakeSanitizer.install(constructor);
+      const error = jest.spyOn(console, 'error').mockImplementation();
+      expect(new Sanitizer().engine).toBe('legacy');
+      expect(constructor).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it('should be legacy, and log once, if the configuration is rejected', () => {
+      FakeSanitizer.install(
+        class {
+          constructor() {
+            throw new TypeError('rejected');
+          }
+          get() {
+            return {};
+          }
+        }
+      );
+      const error = jest.spyOn(console, 'error').mockImplementation();
+      const custom = new Sanitizer();
+      custom.setAllowNamedProperties(true);
+      expect(custom.engine).toBe('legacy');
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(toHTML(custom.sanitizeToFragment('<p id="a">x</p>'))).toBe(
+        '<p id="a">x</p>'
+      );
+    });
+  });
+
+  describe('#setEngine()', () => {
+    it('should switch between the engines', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      custom.setEngine('legacy');
+      expect(custom.engine).toBe('legacy');
+      custom.sanitizeToFragment('<p>x</p>');
+      expect(FakeSanitizer.used).toEqual([]);
+
+      custom.setAllowNamedProperties(true);
+      expect(custom.engine).toBe('legacy');
+
+      custom.setEngine('auto');
+      expect(custom.engine).toBe('native');
+    });
+  });
+
+  describe('#setAllowedSchemes()', () => {
+    it('should configure the native engine', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      const html = '<a href="vscode://file">x</a>';
+      expect(toHTML(custom.sanitizeToFragment(html))).not.toContain('href');
+      custom.setAllowedSchemes(['vscode']);
+      expect(toHTML(custom.sanitizeToFragment(html))).toContain('href');
+    });
+  });
+
+  describe('#setAllowNamedProperties()', () => {
+    it('should configure the native engine', () => {
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      custom.setAllowNamedProperties(true);
+      expect(toHTML(custom.sanitizeToFragment('<p id="a">x</p>'))).toBe(
+        '<p id="a">x</p>'
+      );
+    });
+  });
+
+  describe('#setAllowCommandLinker()', () => {
+    it('should configure the native engine', () => {
+      const attributes = () => {
+        const { config } = FakeSanitizer.instances.slice(-1)[0];
+        return [
+          ...config.attributes,
+          ...config.elements.flatMap(element => element.attributes)
+        ];
+      };
+      FakeSanitizer.install();
+      const custom = new Sanitizer();
+      expect(attributes()).toContain('data-commandlinker-command');
+      custom.setAllowCommandLinker(false);
+      expect(attributes()).not.toContain('data-commandlinker-command');
+    });
   });
 });
 
@@ -761,5 +923,468 @@ describe('toLegacyOptions()', () => {
     expect(
       optionArrays.filter(array => allowlistArrays.includes(array))
     ).toEqual([]);
+  });
+});
+
+describe('toNativeConfig()', () => {
+  it.each(SETTINGS)(
+    'should return a valid configuration with %s settings',
+    (_, settings) => {
+      const allowlist = Allowlist.build({ ...DEFAULT_SETTINGS, ...settings });
+      const config = toNativeConfig(allowlist);
+      const elements = config.elements.map(element => element.name);
+      const names = [...elements, ...config.replaceWithChildrenElements];
+      expect(new Set(names).size).toBe(names.length);
+      expect(names).not.toContain('html');
+
+      for (const element of config.elements) {
+        const attributes = [...config.attributes, ...element.attributes];
+        expect(new Set(attributes).size).toBe(attributes.length);
+        expect(attributes.filter(name => name.includes('*'))).toEqual([]);
+      }
+
+      const orphans = Object.keys(allowlist.elementAttributes).filter(
+        name => !elements.includes(name)
+      );
+      expect(orphans).toEqual(['iframe']);
+    }
+  );
+
+  it('should remove repeated names', () => {
+    const allowlist = Allowlist.build(DEFAULT_SETTINGS);
+    const config = toNativeConfig({
+      ...allowlist,
+      elements: ['a', 'p', 'a'],
+      globalAttributes: ['class', 'class', 'data-jupyter-id'],
+      elementAttributes: { a: ['href', 'class', 'href'] }
+    });
+    expect(config.elements).toEqual([
+      { name: 'a', attributes: ['href'] },
+      { name: 'p', attributes: [] }
+    ]);
+    expect(config.attributes).toEqual(['class', 'data-jupyter-id', 'id']);
+  });
+
+  it('should not read element attributes from the object prototype', () => {
+    const allowlist = Allowlist.build(DEFAULT_SETTINGS);
+    expect(
+      toNativeConfig({ ...allowlist, elements: ['constructor'] }).elements
+    ).toEqual([{ name: 'constructor', attributes: [] }]);
+  });
+
+  it('should unwrap the elements whose text sanitize-html keeps', () => {
+    const allowlist = { ...Allowlist.build(DEFAULT_SETTINGS), elements: [] };
+    const { replaceWithChildrenElements } = toNativeConfig(allowlist);
+    expect(replaceWithChildrenElements).toEqual(UNWRAPPED_ELEMENTS);
+
+    const keepsText = (name: string) =>
+      sanitize(`<${name}>text`, { allowedTags: [] }) === 'text';
+    expect(UNWRAPPED_ELEMENTS.filter(name => !keepsText(name))).toEqual([]);
+    expect(REMOVED_ELEMENTS.filter(name => !keepsText(name))).toEqual([
+      'script',
+      'style',
+      'textarea',
+      'option',
+      'xmp'
+    ]);
+    expect(
+      REMOVED_ELEMENTS.filter(name => UNWRAPPED_ELEMENTS.includes(name))
+    ).toEqual([]);
+  });
+});
+
+describe('withOptions()', () => {
+  const allowlist = Allowlist.build(DEFAULT_SETTINGS);
+
+  it('should return the allowlist without options', () => {
+    expect(withOptions(allowlist, {})).toEqual(allowlist);
+  });
+
+  it('should replace the allowed elements', () => {
+    expect(withOptions(allowlist, { allowedTags: ['b'] })).toEqual({
+      ...allowlist,
+      elements: ['b']
+    });
+  });
+
+  it('should replace the allowed attributes, but keep `class`', () => {
+    expect(
+      withOptions(allowlist, {
+        allowedAttributes: { '*': ['title'], a: ['href'] }
+      })
+    ).toEqual({
+      ...allowlist,
+      globalAttributes: ['title', 'class'],
+      elementAttributes: { a: ['href'] }
+    });
+    expect(
+      withOptions(allowlist, { allowedAttributes: {} })?.globalAttributes
+    ).toEqual(['class']);
+  });
+
+  it('should replace the allowed styles', () => {
+    const color = [/^red$/];
+    const width = [/^1px$/];
+    expect(
+      withOptions(allowlist, {
+        allowedStyles: { '*': { color }, p: { width } }
+      })
+    ).toEqual({
+      ...allowlist,
+      cssProperties: { color },
+      elementCssProperties: { p: { width } }
+    });
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['template elements', { allowedTags: ['p', 'template'] }],
+    ['svg elements', { allowedTags: ['svg'] }],
+    ['math elements', { allowedTags: ['math'] }],
+    ['script elements', { allowedTags: ['p', 'script'] }],
+    ['iframe elements', { allowedTags: ['iframe'] }],
+    ['frame elements', { allowedTags: ['frame'] }],
+    ['object elements', { allowedTags: ['object'] }],
+    ['embed elements', { allowedTags: ['embed'] }],
+    ['event handler attributes', { allowedAttributes: { p: ['onclick'] } }],
+    ['global event handlers', { allowedAttributes: { '*': ['ONLOAD'] } }],
+    ['custom properties', { allowedStyles: { '*': { '--x': [/^1px$/] } } }],
+    ['no list of elements', { allowedTags: false }],
+    ['wildcards in attributes', { allowedAttributes: { a: ['data-*'] } }],
+    ['the attribute wildcard', { allowedAttributes: { '*': ['*'] } }],
+    ['no list of attributes', { allowedAttributes: false }],
+    [
+      'attributes with a list of values',
+      { allowedAttributes: { a: [{ name: 'rel', values: ['x'] }] } }
+    ],
+    ['styles of given elements only', { allowedStyles: { p: {} } }],
+    ['styles without patterns', { allowedStyles: { '*': { color: ['red'] } } }],
+    ['undefined values', { allowedTags: undefined }],
+    ['other options', { allowedSchemes: ['http'] }]
+  ])('should return null for %s', (_, options) => {
+    expect(withOptions(allowlist, options)).toBeNull();
+  });
+});
+
+describe('NativeEngine', () => {
+  const createEngine = () => {
+    const engine = NativeEngine.create(
+      Allowlist.build(DEFAULT_SETTINGS),
+      () => undefined
+    );
+    if (!engine) {
+      throw new Error('The native engine is not supported');
+    }
+    return engine;
+  };
+
+  beforeEach(() => {
+    FakeSanitizer.install();
+  });
+
+  afterEach(() => {
+    FakeSanitizer.uninstall();
+  });
+
+  describe('#toFragment()', () => {
+    it('should create one `Sanitizer` for each configuration', () => {
+      const engine = createEngine();
+      for (let i = 0; i < 2; i++) {
+        engine.toFragment('x');
+        engine.toFragment('x', {
+          allowedStyles: { '*': { color: [/^red$/] } }
+        });
+        engine.toFragment('x', {
+          allowedStyles: { '*': { color: [/^tan$/] } }
+        });
+      }
+      const { instances, used } = FakeSanitizer;
+      expect(used.map(item => instances.findIndex(i => i === item))).toEqual([
+        0, 1, 2, 0, 1, 2
+      ]);
+    });
+
+    it('should return null if the browser rejects the options', () => {
+      const engine = createEngine();
+      const push = jest
+        .spyOn(FakeSanitizer.instances, 'push')
+        .mockImplementation(() => {
+          throw new TypeError('rejected');
+        });
+      const options = { allowedTags: ['b'] };
+      expect(engine.toFragment('<b>x</b>', options)).toBeNull();
+      expect(engine.toFragment('<b>x</b>', options)).toBeNull();
+      expect(push).toHaveBeenCalledTimes(1);
+      push.mockRestore();
+    });
+
+    it('should unwrap the unknown elements of the input', () => {
+      const engine = createEngine();
+      const [{ config }] = FakeSanitizer.instances;
+      engine.toFragment('<p>a</p><x-b>b</x-b><FOO>c');
+      engine.toFragment('<foo>a</foo><x-b>');
+      engine.toFragment('<p>a</p>');
+
+      const [base, derived] = FakeSanitizer.instances;
+      expect(derived.config).toEqual({
+        ...config,
+        replaceWithChildrenElements: [
+          ...config.replaceWithChildrenElements,
+          'foo',
+          'x-b'
+        ]
+      });
+      expect(FakeSanitizer.used).toEqual([derived, derived, base]);
+      expect(FakeSanitizer.instances).toHaveLength(2);
+    });
+
+    it('should return null for input that it cannot unwrap', () => {
+      const engine = createEngine();
+      expect(engine.toFragment('<x>'.repeat(1001))).toBeNull();
+      expect(engine.toFragment(`<${'x'.repeat(101)}>a`)).toBeNull();
+      expect(FakeSanitizer.used).toEqual([]);
+    });
+
+    it('should not unwrap the elements that the browser must remove', () => {
+      createEngine().toFragment(
+        '<script></script><iframe></iframe><template></template><svg></svg><math></math>'
+      );
+      expect(FakeSanitizer.used).toEqual([FakeSanitizer.instances[0]]);
+    });
+
+    it('should use the base `Sanitizer` if the browser rejects the names', () => {
+      const engine = createEngine();
+      const push = jest
+        .spyOn(FakeSanitizer.instances, 'push')
+        .mockImplementation(() => {
+          throw new TypeError('rejected');
+        });
+      expect(engine.toFragment('<foo>x</foo>')).not.toBeNull();
+      push.mockRestore();
+      expect(FakeSanitizer.used).toEqual([FakeSanitizer.instances[0]]);
+    });
+  });
+});
+
+describe('findUnknownElements()', () => {
+  const known = new Set(['p', 'script']);
+
+  it.each<[string, string[]]>([
+    ['<p>a</p><script>', []],
+    ["'git log <TAB>' to show", ['tab']],
+    ['std::vector<int> v', ['int']],
+    ['<x-b><x-a>1</x-a></x-b><x-a/>', ['x-a', 'x-b']],
+    ['<o:p>a</o:p><a"b>', ['a"b', 'o:p']],
+    ['<foo\nbar><baz/bar>', ['baz', 'foo']],
+    ['a < b, 1 <2, <!--c-->, <?d>, </e>', []]
+  ])('should find the names in %j', (html, expected) => {
+    expect(findUnknownElements(html, known)).toEqual(expected);
+  });
+
+  it('should match the names as the parser does', () => {
+    expect(findUnknownElements('<FOO\u212a><x\u0130>', known)).toEqual([
+      'foo\u212a',
+      'x\u0130'
+    ]);
+  });
+
+  it('should give null if there are too many names', () => {
+    const tags = (count: number) =>
+      Array.from({ length: count }, (_, i) => `<x${i}>`).join('');
+    expect(findUnknownElements(tags(100), known)).toHaveLength(100);
+    expect(findUnknownElements(tags(101), known)).toBeNull();
+  });
+
+  it('should give null for names that are long or have a NUL', () => {
+    const name = 'x'.repeat(100);
+    expect(findUnknownElements(`<${name}>`, known)).toEqual([name]);
+    expect(findUnknownElements(`<${name}y>`, known)).toBeNull();
+    expect(findUnknownElements('<p\0x>', known)).toBeNull();
+  });
+
+  it('should give null for deeply nested unknown elements', () => {
+    expect(findUnknownElements('<x>'.repeat(1000), known)).toEqual(['x']);
+    expect(findUnknownElements('<x>'.repeat(1001), known)).toBeNull();
+    expect(findUnknownElements('<x>a</x>'.repeat(2000), known)).toEqual(['x']);
+    expect(findUnknownElements('<p>'.repeat(2000), known)).toEqual([]);
+  });
+});
+
+describe('PostPass', () => {
+  describe('#run()', () => {
+    const run = (
+      html: string,
+      rules: Partial<IRules> = {},
+      onDeprecatedClassName?: (name: string) => void
+    ) => {
+      const inert = document.implementation.createHTMLDocument('');
+      const host = inert.createElement('div');
+      host.innerHTML = html;
+      new PostPass(
+        { ...Allowlist.build(DEFAULT_SETTINGS), ...rules },
+        inert,
+        onDeprecatedClassName
+      ).run(host);
+      return host.innerHTML;
+    };
+
+    it('should remove reserved class names', () => {
+      expect(run('<p class="a jp-Dialog b">x</p>')).toBe(
+        '<p class="a b">x</p>'
+      );
+      expect(run('<p class="jp-Dialog lm-Widget">x</p>')).toBe('<p>x</p>');
+      expect(run('<p class="">x</p>')).toBe('<p>x</p>');
+    });
+
+    it('should report the deprecated class names that it keeps', () => {
+      const names: string[] = [];
+      run(
+        '<b class="jp-chat-mention jp-Dialog">x</b><i class="jp-chat-mention-x">y</i>',
+        {},
+        name => names.push(name)
+      );
+      expect(names).toEqual(['jp-chat-mention']);
+    });
+
+    it('should remove URLs that are empty or have a disallowed scheme', () => {
+      expect(
+        run(
+          '<q cite="javascript:alert(1)">a</q><q cite="">b</q><q cite="/c">c</q><img href="attachment:a"><q cite="attachment:a">d</q>'
+        )
+      ).toBe(
+        '<q>a</q><q>b</q><q cite="/c">c</q><img href="attachment:a"><q>d</q>'
+      );
+    });
+
+    it('should move the id to data-jupyter-id', () => {
+      expect(run('<b id="a" data-jupyter-id="b">x</b><i id="">y</i>')).toBe(
+        '<b data-jupyter-id="a">x</b><i data-jupyter-id="">y</i>'
+      );
+    });
+
+    it('should keep the id when named properties are allowed', () => {
+      const { transforms } = Allowlist.build({
+        ...DEFAULT_SETTINGS,
+        allowNamedProperties: true
+      });
+      expect(run('<b id="a">x</b>', { transforms })).toBe('<b id="a">x</b>');
+    });
+
+    it('should set the rel of links and disable inputs', () => {
+      expect(run('<a rel="opener">x</a><input disabled="false">')).toBe(
+        '<a rel="nofollow">x</a><input disabled="disabled">'
+      );
+    });
+
+    it('should not add attributes that are not allowed', () => {
+      expect(
+        run('<a id="x">x</a><input>', {
+          globalAttributes: ['class'],
+          elementAttributes: { a: ['href'] }
+        })
+      ).toBe('<a>x</a><input>');
+      expect(
+        run('<a id="x">x</a><b id="y">y</b>', {
+          globalAttributes: ['class'],
+          elementAttributes: { b: ['data-jupyter-id'] }
+        })
+      ).toBe('<a>x</a><b data-jupyter-id="y">y</b>');
+    });
+
+    it('should remove the styles that are not allowed', () => {
+      expect(
+        run(
+          '<p style="text-align: center; position: fixed">x</p><b style="position: fixed">y</b>'
+        )
+      ).toBe('<p style="text-align: center;">x</p><b>y</b>');
+    });
+
+    it('should remove an empty style', () => {
+      expect(run('<p style="">x</p>')).toBe('<p>x</p>');
+    });
+  });
+});
+
+describe('filterClassNames()', () => {
+  const { classNames } = Allowlist.build(DEFAULT_SETTINGS);
+
+  it.each([
+    'a b',
+    ' a  b ',
+    '\ta\nb\f',
+    'a\u00a0jp-Dialog',
+    'jp-Dialog',
+    'JP-Dialog a',
+    'jp-RenderedText jp-renderedtext',
+    'jp-chat-mention',
+    'xjp-a lm-b cm-c toastify xterm-d',
+    '\u2028jp-a',
+    'jp\u200b-a',
+    '__proto__ constructor'
+  ])('should keep the same class names of %j as sanitize-html', value => {
+    const expected = document.createElement('div');
+    expected.innerHTML = sanitize(
+      `<p class="${value}"></p>`,
+      toLegacyOptions(Allowlist.build(DEFAULT_SETTINGS))
+    );
+    expect(filterClassNames(value, classNames)).toBe(
+      expected.firstElementChild?.getAttribute('class') ?? ''
+    );
+  });
+});
+
+describe('hasDisallowedScheme()', () => {
+  const { allowedSchemes } = Allowlist.build(DEFAULT_SETTINGS);
+
+  it.each([
+    'https://example.com',
+    'HTTPS://example.com',
+    '//example.com',
+    '\\\\example.com',
+    '/a:b',
+    '#a:b',
+    '?a:b',
+    'a/b:c',
+    'mailto:a@example.com',
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    ' \u0001 javascript:alert(1)',
+    'java\tscript:alert(1)',
+    'java\nscript\r:alert(1)',
+    'java<!-- x -->script:alert(1)',
+    'java<!--script:alert(1)',
+    '<!--<!---->-->javascript:alert(1)',
+    'ja<!<!-- -->-- x -->vascript:alert(1)',
+    '\u00a0javascript:alert(1)',
+    'javascript&colon;alert(1)',
+    'javascript\uff1aalert(1)',
+    'vbscript:x',
+    'data:text/html,x',
+    'blob:https://example.com/x',
+    'view-source:https://example.com',
+    'a+b.c-d:x',
+    '1a:x',
+    ':x',
+    'attachment:a.png',
+    'constructor:x'
+  ])('should give the same result for %j as sanitize-html', url => {
+    const escaped = url.replace(/&(?!colon)/g, '&amp;').replace(/"/g, '&quot;');
+    const decoded = document.createElement('div');
+    decoded.innerHTML = `<q cite="${escaped}"></q>`;
+    const value = decoded.firstElementChild?.getAttribute('cite') ?? '';
+    const kept = sanitize(
+      `<q cite="${escaped}"></q>`,
+      toLegacyOptions(Allowlist.build(DEFAULT_SETTINGS))
+    ).includes('cite');
+    expect(hasDisallowedScheme(value, allowedSchemes)).toBe(!kept);
+  });
+});
+
+describe('store()', () => {
+  it('should clear a full cache before it stores a value', () => {
+    const cache = new Map<string, number>();
+    ['a', 'b'].forEach((key, i) => store(cache, key, i, 2));
+    expect([...cache.keys()]).toEqual(['a', 'b']);
+    store(cache, 'c', 2, 2);
+    expect([...cache]).toEqual([['c', 2]]);
   });
 });

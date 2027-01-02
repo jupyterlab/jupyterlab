@@ -4,15 +4,17 @@
 import sanitize from 'sanitize-html';
 import type { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { Allowlist } from './allowlist';
-import { toLegacyOptions } from './legacy';
+import { toFragment, toLegacyOptions } from './legacy';
+import { NativeEngine } from './native';
 
 /**
  * A class to sanitize HTML strings.
  */
 export class Sanitizer implements IRenderMime.ISanitizer {
   constructor() {
-    this._options = this._generateOptions();
+    this._configure();
   }
+
   /**
    * Sanitize an HTML string.
    *
@@ -24,6 +26,36 @@ export class Sanitizer implements IRenderMime.ISanitizer {
    */
   sanitize(dirty: string, options?: IRenderMime.ISanitizerOptions): string {
     return sanitize(dirty, { ...this._options, ...(options || {}) });
+  }
+
+  /**
+   * Sanitize an HTML string to nodes, so that it is not parsed again.
+   */
+  sanitizeToFragment(
+    dirty: string,
+    options?: IRenderMime.ISanitizerOptions
+  ): DocumentFragment {
+    return (
+      this._native?.toFragment(dirty, options) ??
+      toFragment(this.sanitize(dirty, options))
+    );
+  }
+
+  /**
+   * The engine of `sanitizeToFragment()`: the browser Sanitizer API or
+   * sanitize-html, which also takes calls with options that native cannot apply.
+   */
+  get engine(): 'native' | 'legacy' {
+    return this._native ? 'native' : 'legacy';
+  }
+
+  /**
+   * Set the engine of `sanitizeToFragment()`. `'auto'` is native where the
+   * browser supports it.
+   */
+  setEngine(engine: 'auto' | 'legacy'): void {
+    this._engine = engine;
+    this._configure();
   }
 
   /**
@@ -65,7 +97,7 @@ export class Sanitizer implements IRenderMime.ISanitizer {
   setAllowedSchemes(scheme: Array<string>): void {
     // Force copy of `scheme`
     this._customAllowedSchemes = [...scheme];
-    this._options = this._generateOptions();
+    this._configure();
   }
 
   /**
@@ -95,7 +127,7 @@ export class Sanitizer implements IRenderMime.ISanitizer {
    */
   setAllowNamedProperties(allowNamedProperties: boolean): void {
     this._allowNamedProperties = allowNamedProperties;
-    this._options = this._generateOptions();
+    this._configure();
   }
 
   /**
@@ -105,7 +137,32 @@ export class Sanitizer implements IRenderMime.ISanitizer {
    */
   setAllowCommandLinker(allowCommandLinker: boolean): void {
     this._allowCommandLinker = allowCommandLinker;
-    this._options = this._generateOptions();
+    this._configure();
+  }
+
+  private _configure(): void {
+    const allowlist = Allowlist.build({
+      allowedSchemes: this._customAllowedSchemes,
+      allowNamedProperties: this._allowNamedProperties,
+      allowCommandLinker: this._allowCommandLinker
+    });
+    const onDeprecatedClassName = (name: string) =>
+      this._warnDeprecatedClassName(name);
+    this._options = toLegacyOptions(allowlist, onDeprecatedClassName);
+    this._native = null;
+    if (this._engine === 'auto') {
+      try {
+        this._native = NativeEngine.create(allowlist, onDeprecatedClassName);
+      } catch (error) {
+        if (!this._loggedNativeError) {
+          this._loggedNativeError = true;
+          console.error(
+            'The browser rejected the HTML sanitizer configuration. Using sanitize-html instead.',
+            error
+          );
+        }
+      }
+    }
   }
 
   /**
@@ -126,14 +183,8 @@ export class Sanitizer implements IRenderMime.ISanitizer {
   private _allowCommandLinker: boolean = true;
   private _customAllowedSchemes: string[] | undefined;
   private _warnedClassNames = new Set<string>();
+  private _engine: 'auto' | 'legacy' = 'auto';
+  private _native: NativeEngine | null = null;
+  private _loggedNativeError = false;
   private _options: sanitize.IOptions;
-  private _generateOptions = (): sanitize.IOptions =>
-    toLegacyOptions(
-      Allowlist.build({
-        allowedSchemes: this._customAllowedSchemes,
-        allowNamedProperties: this._allowNamedProperties,
-        allowCommandLinker: this._allowCommandLinker
-      }),
-      name => this._warnDeprecatedClassName(name)
-    );
 }

@@ -66,6 +66,17 @@ export function toLegacyOptions(
 }
 
 /**
+ * Parse sanitized HTML to nodes of the page document.
+ */
+export function toFragment(html: string): DocumentFragment {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const fragment = document.createDocumentFragment();
+  fragment.appendChild(template.content);
+  return fragment;
+}
+
+/**
  * The namespace for module private data.
  */
 namespace Private {
