@@ -1040,6 +1040,14 @@ describe('withOptions()', () => {
     ['template elements', { allowedTags: ['p', 'template'] }],
     ['svg elements', { allowedTags: ['svg'] }],
     ['math elements', { allowedTags: ['math'] }],
+    ['script elements', { allowedTags: ['p', 'script'] }],
+    ['iframe elements', { allowedTags: ['iframe'] }],
+    ['frame elements', { allowedTags: ['frame'] }],
+    ['object elements', { allowedTags: ['object'] }],
+    ['embed elements', { allowedTags: ['embed'] }],
+    ['event handler attributes', { allowedAttributes: { p: ['onclick'] } }],
+    ['global event handlers', { allowedAttributes: { '*': ['ONLOAD'] } }],
+    ['custom properties', { allowedStyles: { '*': { '--x': [/^1px$/] } } }],
     ['no list of elements', { allowedTags: false }],
     ['wildcards in attributes', { allowedAttributes: { a: ['data-*'] } }],
     ['the attribute wildcard', { allowedAttributes: { '*': ['*'] } }],
@@ -1129,6 +1137,13 @@ describe('NativeEngine', () => {
       expect(FakeSanitizer.instances).toHaveLength(2);
     });
 
+    it('should return null for input that it cannot unwrap', () => {
+      const engine = createEngine();
+      expect(engine.toFragment('<x>'.repeat(1001))).toBeNull();
+      expect(engine.toFragment(`<${'x'.repeat(101)}>a`)).toBeNull();
+      expect(FakeSanitizer.used).toEqual([]);
+    });
+
     it('should not unwrap the elements that the browser must remove', () => {
       createEngine().toFragment(
         '<script></script><iframe></iframe><template></template><svg></svg><math></math>'
@@ -1165,16 +1180,32 @@ describe('findUnknownElements()', () => {
     expect(findUnknownElements(html, known)).toEqual(expected);
   });
 
-  it('should give no names if there are too many', () => {
+  it('should match the names as the parser does', () => {
+    expect(findUnknownElements('<FOO\u212a><x\u0130>', known)).toEqual([
+      'foo\u212a',
+      'x\u0130'
+    ]);
+  });
+
+  it('should give null if there are too many names', () => {
     const tags = (count: number) =>
       Array.from({ length: count }, (_, i) => `<x${i}>`).join('');
     expect(findUnknownElements(tags(100), known)).toHaveLength(100);
-    expect(findUnknownElements(tags(101), known)).toEqual([]);
+    expect(findUnknownElements(tags(101), known)).toBeNull();
   });
 
-  it('should ignore long names', () => {
+  it('should give null for names that are long or have a NUL', () => {
     const name = 'x'.repeat(100);
-    expect(findUnknownElements(`<${name}><${name}y>`, known)).toEqual([name]);
+    expect(findUnknownElements(`<${name}>`, known)).toEqual([name]);
+    expect(findUnknownElements(`<${name}y>`, known)).toBeNull();
+    expect(findUnknownElements('<p\0x>', known)).toBeNull();
+  });
+
+  it('should give null for deeply nested unknown elements', () => {
+    expect(findUnknownElements('<x>'.repeat(1000), known)).toEqual(['x']);
+    expect(findUnknownElements('<x>'.repeat(1001), known)).toBeNull();
+    expect(findUnknownElements('<x>a</x>'.repeat(2000), known)).toEqual(['x']);
+    expect(findUnknownElements('<p>'.repeat(2000), known)).toEqual([]);
   });
 });
 
@@ -1257,6 +1288,14 @@ describe('PostPass', () => {
           elementAttributes: { b: ['data-jupyter-id'] }
         })
       ).toBe('<a>x</a><b data-jupyter-id="y">y</b>');
+    });
+
+    it('should remove the styles that are not allowed', () => {
+      expect(
+        run(
+          '<p style="text-align: center; position: fixed">x</p><b style="position: fixed">y</b>'
+        )
+      ).toBe('<p style="text-align: center;">x</p><b>y</b>');
     });
 
     it('should remove an empty style', () => {

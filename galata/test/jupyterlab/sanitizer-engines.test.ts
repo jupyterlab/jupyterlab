@@ -87,6 +87,15 @@ const HTML: Record<string, string> = {
   'nested unknown elements': '<x-a>1<x-b foo="bar">2<b>3</b></x-b></x-a>4',
   'unknown names with other characters':
     '<o:p>1</o:p><a"b>2</a"b><a\'b\'>3 <é>4</é> <a=b>5',
+  'unknown names that only Unicode lowercases':
+    '<foo\u212a>1</foo\u212a>2<X\u0130>3</X\u0130>4',
+  'unknown name with a NUL': 'a<p\0x>b</p><p>c</p>',
+  'long unknown name': `<${'x'.repeat(101)}>1</${'x'.repeat(101)}>2`,
+  'many unknown names': Array.from(
+    { length: 101 },
+    (_, i) => `<x${i}>${i}</x${i}>`
+  ).join(''),
+  'deeply nested unknown elements': `${'<x-a>'.repeat(1001)}1`,
   'processing instructions': '<?xml version="1.0"?><?php echo 1 ?>x',
   'empty title': '<p title="">x</p>',
   'bare hidden': '<p hidden>x</p>',
@@ -111,6 +120,14 @@ const OPTIONS: Record<string, [string, IRenderMime.ISanitizerOptions]> = {
   'allowedTags option with template': [
     '<template><p onclick="alert(1)">x</p></template>',
     { allowedTags: ['p', 'template'] }
+  ],
+  'allowedTags option with script': [
+    '<script>x</script><p>y</p>',
+    { allowedTags: ['p', 'script'] }
+  ],
+  'allowedAttributes option with an event handler': [
+    '<p onclick="x" title="t">y</p>',
+    { allowedAttributes: { p: ['onclick'] } }
   ],
   'allowedAttributes option': [
     '<a href="https://example.com" title="t" class="c">x</a><p title="t">y</p>',
@@ -141,6 +158,10 @@ const OPTIONS: Record<string, [string, IRenderMime.ISanitizerOptions]> = {
   'allowedStyles option without a default': [
     '<p style="color: red; width: 1px">x</p><b style="width: 1px">y</b>',
     { allowedStyles: { p: { color: [/^red$/] } } }
+  ],
+  'allowedStyles option with a custom property': [
+    '<p style="--x: 1px; color: red">x</p>',
+    { allowedStyles: { '*': { '--x': [/^1px$/] } } }
   ]
 };
 
