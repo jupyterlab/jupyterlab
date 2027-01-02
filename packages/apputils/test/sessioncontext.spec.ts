@@ -551,6 +551,20 @@ describe('@jupyterlab/apputils', () => {
         };
         expect(sessionContext.kernelDisplayName).toBe('No Kernel');
       });
+
+      it('should follow a kernel change made outside of the session context', async () => {
+        await sessionContext.initialize();
+        await sessionContext.changeKernel({ name: 'echo' });
+
+        await SessionAPI.updateSession({
+          id: sessionContext.session!.id,
+          kernel: { name: 'ipython' }
+        });
+        await sessionManager.refreshRunning();
+
+        expect(sessionContext.session!.kernel!.name).toBe('ipython');
+        expect(sessionContext.kernelDisplayName).toBe('Python 3');
+      });
     });
 
     describe('#kernelDisplayStatus', () => {
